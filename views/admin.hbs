@@ -1,0 +1,547 @@
+{{> header}}
+
+
+<style>
+    /* General styling */
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Poppins', sans-serif;
+        color: #333;
+    }
+
+       .dashboard-header {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+
+    .content {
+        padding: 30px;
+    }
+
+    /* Card styling */
+    .card {
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: none;
+        overflow: hidden;
+        transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-header {
+        background-color: #5F47FF;
+        color: white;
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: 600;
+        padding: 1.5rem;
+        border-bottom: none;
+    }
+
+    /* Profile box styling */
+    .box-profile {
+        background: linear-gradient(135deg, #5F47FF 0%, #8A75FF 100%);
+        color: white;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        height: 100%;
+    }
+
+    .box-profile .text-center i {
+        font-size: 5rem;
+        margin-bottom: 1.5rem;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .box-profile .list-group-item {
+        background-color: transparent;
+        color: white;
+        border: none;
+        padding: 1rem 0;
+        font-size: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .box-profile .list-group-item:last-child {
+        border-bottom: none;
+    }
+
+    .box-profile .list-group-item b {
+        font-weight: 500;
+        flex: 1;
+        text-align: left;
+    }
+
+    .box-profile .list-group-item p {
+        margin: 0;
+        flex: 1;
+        text-align: right;
+        font-weight: 400;
+    }
+
+    /* Update profile form styling */
+    .profile-edit {
+        background-color: white;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .profile-edit h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        color: #5F47FF;
+        position: relative;
+        padding-bottom: 0.5rem;
+    }
+
+    .profile-edit h2::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 50px;
+        height: 3px;
+        background-color: #5F47FF;
+    }
+
+    .profile-edit .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .profile-edit .form-group label {
+        font-size: 0.95rem;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        color: #555;
+    }
+
+    .profile-edit .form-control {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+        transition: all 0.3s;
+    }
+
+    .profile-edit .form-control:focus {
+        border-color: #5F47FF;
+        box-shadow: 0 0 0 0.2rem rgba(95, 71, 255, 0.25);
+    }
+
+    /* Input group styling */
+    .input-group {
+        position: relative;
+    }
+
+    .input-group .btn-outline-secondary {
+        border-color: #e0e0e0;
+        background-color: #f8f9fa;
+        color: #555;
+        transition: all 0.3s;
+    }
+
+    .input-group .btn-outline-secondary:hover {
+        background-color: #5F47FF;
+        color: white;
+        border-color: #5F47FF;
+    }
+
+    /* Button styling */
+    .btn-primary {
+        background-color: #5F47FF;
+        border-color: #5F47FF;
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 500;
+        border-radius: 8px;
+        transition: all 0.3s;
+    }
+
+    .btn-primary:hover {
+        background-color: #4a36d4;
+        border-color: #4a36d4;
+        transform: translateY(-2px);
+    }
+
+    .btn-primary:disabled {
+        background-color: #a99eff;
+        border-color: #a99eff;
+        opacity: 0.7;
+    }
+
+    .btn-secondary {
+        background-color: white;
+        color: #5F47FF;
+        border: 1px solid #5F47FF;
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 500;
+        border-radius: 8px;
+        transition: all 0.3s;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5F47FF;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Error message styling */
+    small[style*="color: red"] {
+        display: block;
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+        font-weight: 400;
+    }
+
+    #passwordP {
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    /* Status message */
+    #statusMessage {
+        margin-top: 1rem;
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+
+    /* Back to Dashboard button container */
+    .back-to-dashboard {
+        margin-top: 2rem;
+        text-align: center;
+    }
+
+    /* Responsive design */
+    @media (max-width: 992px) {
+        .content {
+            padding: 20px;
+        }
+
+        .box-profile {
+            margin-bottom: 2rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .card-header {
+            font-size: 1.25rem;
+            padding: 1rem;
+        }
+
+        .profile-edit {
+            padding: 1.5rem;
+        }
+
+        .profile-edit h2 {
+            font-size: 1.25rem;
+        }
+
+        .btn-primary, .btn-secondary {
+            padding: 0.6rem 1.2rem;
+            font-size: 0.9rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .content {
+            padding: 15px;
+        }
+
+        .profile-edit {
+            padding: 1rem;
+        }
+
+        .box-profile .list-group-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .box-profile .list-group-item p {
+            text-align: left;
+            margin-top: 0.5rem;
+        }
+    }
+</style>
+<title>Profile</title>
+<section class="content">
+    <div class="container-fluid">
+        <div class="row pb-2 pr-2 pl-2">
+            <div class="col-md-12">
+                <div class="card card-primary card-outline mt-3">
+                    <div class="card-header">
+                        <h4><b>ADMIN PROFILE</b></h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-primary card-outline">
+                    <div class="card-body box-profile">
+                        <br>
+                        <div class="text-center">
+                            <i class="fas fa-user-shield" style="font-size: 100px;"></i>
+                        </div>
+                        <ul class="list-group list-group-unbordered mb-3">
+                            <li class="list-group-item">
+                                <b>Full Name</b>
+                                <p class="float-right">{{admin.name}}</p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Email</b>
+                                <p class="float-right">{{admin.email}}</p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Phone Number</b>
+                                <p class="float-right">{{admin.mobile}}</p>
+                            </li>
+                        </ul>
+                   
+                    </div>
+                </div>
+            </div>
+           
+            <div class="col-md-8">
+                <div class="profile-edit">
+                    <h2>Update Profile</h2>
+                    <form id="updateProfileForm" action="/admin/updateProfile/{{admin._id}}" method="POST">
+                        <div class="row">
+
+                            <!-- Full Name -->
+                            <!-- Full Name -->
+                        <div class="form-group col-md-6">
+                            <label for="fullName">Full Name</label>
+                            <input type="text" id="fullName" name="fullName" min="0" maxlength="30" class="form-control" value="{{admin.name}}"
+                                oninput="validateNameInput(this)" required>
+                            <small id="fullNameError" style="color: red; display: none;">Invalid Name. Only letters, spaces, one apostrophe, and one hyphen allowed. Name cannot end with a hyphen or apostrophe</small>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="form-group col-md-6">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" value="{{admin.email}}" class="form-control"
+                                oninput="validateEmail(this)" required>
+                            <small id="emailError" style="color: red; display: none;">Invalid email format.</small>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="form-group col-md-6">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" value="{{admin.mobile}}" name="phone" class="form-control"
+                                oninput="validatePhone(this)" required>
+                            <small id="phoneError" style="color: red; display: none;">Phone number must start with 6-9 and contain 10 digits.</small>
+                        </div>
+
+                        <!-- Password -->
+                      <div class="col-md-6">
+                        <label>Change Password</label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password"
+                                name="password" placeholder="Enter Password" oninput="validatePassword()">
+                            <button type="button" class="btn btn-outline-secondary"
+                                onclick="togglePassword()">
+                                <i class="fa fa-eye" id="toggleEye"></i>
+                            </button>
+                        </div>
+                        <p id="passwordP" style="color:red !important; display:none"></p>
+                    </div>
+
+
+
+                        <!-- Update Button -->
+                        <button id="updateButton" type="submit" class="btn btn-primary" disabled>Update Profile</button>
+
+                        <p id="statusMessage" style="color: green; display: none;">Updating profile...</p>
+                    </form>
+                </div>
+
+                <!-- Back to Dashboard -->
+                <div class="back-to-dashboard">
+                    <a href="/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+                </div>
+            </div>
+{{> footer}}
+<script>
+    // Show/Hide Password Function
+    function togglePassword() {
+        const passwordField = document.getElementById('password');
+        const toggleEye = document.getElementById('toggleEye');
+        if (passwordField.type === 'password') {
+            passwordField.type = 'text';
+            toggleEye.classList.add('fa-eye-slash');
+        } else {
+            passwordField.type = 'password';
+            toggleEye.classList.remove('fa-eye-slash');
+        }
+    }
+
+    // Validate Name Input
+    function validateNameInput(input) {
+        let value = input.value;
+
+        // Allow only letters, spaces, hyphens, apostrophes
+        value = value.replace(/[^a-zA-Z\s'-]/g, '');
+
+        // Replace multiple spaces or dashes/apostrophes with single ones
+        value = value.replace(/\s{2,}/g, ' ')
+                     .replace(/-{2,}/g, '-')
+                     .replace(/'{2,}/g, "'");
+
+        // Prevent starting with space, hyphen, or apostrophe
+        value = value.replace(/^[\s'-]+/, '');
+
+        input.value = value;
+
+        const errorElement = document.getElementById('fullNameError');
+        const parts = value.split(/[\s]/).filter(Boolean);
+        let valid = true;
+
+        for (let part of parts) {
+            if (/[-']$/.test(part)) {
+                valid = false;
+                break;
+            }
+        }
+
+        if (!value.trim() || !/^[A-Za-z]+([ '-][A-Za-z]+)*$/.test(value.trim()) || !valid) {
+            errorElement.style.display = 'block';
+        } else {
+            errorElement.style.display = 'none';
+        }
+
+        toggleUpdateButton();
+    }
+
+    // Validate Email
+    function validateEmail(input) {
+        input.value = input.value.toLowerCase().replace(/\s/g, '');
+        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        const emailError = document.getElementById('emailError');
+
+        if (
+            !emailRegex.test(input.value) ||
+            input.value.includes('..') ||
+            input.value.startsWith('.') ||
+            input.value.endsWith('.') ||
+            input.value.includes('.@')
+        ) {
+            emailError.style.display = 'block';
+        } else {
+            emailError.style.display = 'none';
+        }
+
+        toggleUpdateButton();
+    }
+
+    // Validate Phone
+    function validatePhone(input) {
+        let value = input.value.replace(/\s/g, '');
+        input.value = value;
+
+        const phoneRegex = /^[6-9][0-9]{9}$/;
+        const phoneError = document.getElementById('phoneError');
+
+        if (!phoneRegex.test(input.value)) {
+            phoneError.style.display = 'block';
+        } else {
+            phoneError.style.display = 'none';
+        }
+
+        toggleUpdateButton();
+    }
+
+    // Validate Password
+    function validatePassword() {
+        const passwordField = document.getElementById('password');
+        const passwordErrorMessage = document.getElementById('passwordP');
+
+        const password = passwordField.value;
+        const minLength = 8;
+        const hasUpperCase = /[A-Z]/.test(password);
+        const hasLowerCase = /[a-z]/.test(password);
+        const hasNumber = /\d/.test(password);
+        const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+
+        const isValid = password.length >= minLength && hasUpperCase && hasLowerCase && hasNumber && hasSpecialChar;
+
+        if (password && !isValid) {
+            passwordErrorMessage.style.display = 'block';
+            passwordErrorMessage.innerHTML = 'Password must be at least 8 characters long, contain an uppercase letter, a number, and a special character.';
+        } else {
+            passwordErrorMessage.style.display = 'none';
+        }
+
+        toggleUpdateButton();
+    }
+
+    // Toggle Update Button
+    function toggleUpdateButton() {
+        const fullName = document.getElementById('fullName').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const password = document.getElementById('password').value.trim();
+
+        const fullNameError = document.getElementById('fullNameError').style.display !== 'none';
+        const emailError = document.getElementById('emailError').style.display !== 'none';
+        const phoneError = document.getElementById('phoneError').style.display !== 'none';
+        const passwordError = document.getElementById('passwordP').style.display !== 'none';
+
+        const isNameValid = /^[A-Za-z]+([ '-][A-Za-z]+)*$/.test(fullName);
+        const isEmailValid = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email) &&
+                            !email.includes('..') && !email.endsWith('.') && !email.includes('.@');
+        const isPhoneValid = /^[6-9][0-9]{9}$/.test(phone);
+        const isPasswordValid = password === '' || (
+            password.length >= 8 &&
+            /[A-Z]/.test(password) &&
+            /[a-z]/.test(password) &&
+            /\d/.test(password) &&
+            /[!@#$%^&*(),.?":{}|<>]/.test(password)
+        );
+        console.log(isNameValid)
+        console.log(isEmailValid)
+        console.log(isPhoneValid)
+        console.log(password ? isPasswordValid : true)
+
+        const allValid = isNameValid && isEmailValid && isPhoneValid && password ? isPasswordValid : true;
+        const hasErrors = fullNameError || emailError || phoneError || passwordError;
+        if(isNameValid && isEmailValid && isPhoneValid && password ? isPasswordValid : true){}
+        document.getElementById('updateButton').disabled = !(allValid && !hasErrors);
+    }
+</script>
+
+
+
+
+
+
+
+<script>
+   function togglePassword() {
+    const passwordField = document.getElementById('password');
+    const toggleEye = document.getElementById('toggleEye');
+
+    if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        toggleEye.classList.remove('fa-eye');
+        toggleEye.classList.add('fa-eye-slash');
+    } else {
+        passwordField.type = 'password';
+        toggleEye.classList.remove('fa-eye-slash');
+        toggleEye.classList.add('fa-eye');
+    }
+}
+
+</script>

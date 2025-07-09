@@ -1,0 +1,23 @@
+const mongoose = require("mongoose");
+
+const nurseSchema = new mongoose.Schema({
+  phoneNumber: { type: String, unique: true, required: true },
+  otp: { type: String },
+  isVerified: { type: Boolean, default: false },
+  profile: {
+    image: { type: String },
+    fullName: { type: String },
+    email: { type: String },
+    aadhaarNumber: { type: String },
+    gender: { type: String, enum: ['Male', 'Female', 'Other'] },
+    dob: { type: Date },
+    qualification: { type: String },
+    specialization: { type: String },
+    experience: { type: String },
+    preferredWorkingHours: { type: String },
+    address: { type: String },
+    document: { type: String },
+  },
+}, { timestamps: true });
+
+module.exports = mongoose.model("Nurse", nurseSchema);

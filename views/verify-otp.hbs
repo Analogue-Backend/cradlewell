@@ -1,0 +1,272 @@
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/admin/images/cine.png" type="image/x-icon">
+    <title>Verify OTP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-image: url('/admin/images/bg.jpg');
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .login-container {
+        background-color: rgba(65, 64, 64, 0.7); /* Black background */
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        width: 520px;
+        box-sizing: border-box;
+        color: white; /* White text for the entire container */
+    }
+
+    .login-container h2 {
+        text-align: center;
+        color: white; /* White text for the heading */
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+        position: relative;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        color: white; /* White text for labels */
+    }
+
+    .form-group input {
+        width: 100%;
+        height: 50px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        outline: none;
+        box-sizing: border-box;
+        font-size: 16px;
+        /* color: white;  White text for inputs */
+    }
+        /* background-color: rgba(255, 255, 255, 0.1);  Slightly transparent white background for inputs */
+
+  
+ input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type=number] {
+    -moz-appearance: textfield;
+  }
+    .login-button {
+        width: 100%;
+        height: 50px;
+        background-color: #FFD700; /* Golden yellow background for the button */
+        color: white; /* White text for the button */
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        margin-bottom: 30px;
+    }
+
+    .login-button:hover {
+        background-color: #e6b800; /* Darker golden yellow on hover */
+    }
+
+    .logo-container {
+        text-align: center;
+        margin-bottom: 20px;
+    }  
+    .error-message {
+                color: red;
+                font-size: 14px;
+                margin-top: 5px;
+                display: none;
+            }
+    /* Toast Messages */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 14px;
+            border-radius: 5px;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .toast.success {
+            background-color: #28a745;
+        }
+
+        .toast.error {
+            background-color: #dc3545;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+</style>
+
+</head>
+
+<body>
+   <div class="login-container">
+    <div class="logo-container">
+        <img src="/admin/images/bg.png" alt="CinePass Logo" style="object-fit: contain;" class="cinepass-logo" width="150" height="100">
+    </div>
+    <form action="/admin/verifyotp" method="POST">
+        <div class="form-group">
+                <input type="number" id="otp" name="otp" required maxlength="4" pattern="\d{4}"
+                    oninput="this.value = this.value.slice(0, 4)" style="color: white:  !important;" placeholder="Enter OTP">
+                <p class="error-message" id="otp-error">Please enter a 4-digit OTP.</p>
+            </div>
+            <button type="submit" class="login-button">Verify</button>
+           <p style="text-align: center; margin-top: 10px;">
+                Didn't receive the code?
+                <button 
+                    type="button" 
+                    id="resend-btn"
+                    onclick="resendOtp()" 
+                    disabled
+                    style="background: none; border: none; color: #FFD700; cursor: pointer; text-decoration: underline;">
+                    Resend OTP in <span id="timer">60</span>s
+                </button>
+            </p>
+
+
+        </div>
+        
+    </form>
+</div>
+     <div id="toast-message" class="toast"></div>
+<script>
+    const email = "{{email}}"
+    function showToast(message, type) {
+            const toast = document.getElementById('toast-message');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Get flash messages from Express
+        const successMessage = "{{success}}";
+        const errorMessage = "{{error}}";
+
+        if (successMessage && successMessage !== "undefined") {
+            showToast(successMessage, 'success');
+        }
+        if (errorMessage && errorMessage !== "undefined") {
+            showToast(errorMessage, 'error');
+        }
+
+        // Function to validate OTP
+        function validateOtp() {
+            const otpInput = document.getElementById('otp');
+            const otpError = document.getElementById('otp-error');
+
+            if (otpInput.value.length !== 4) {
+                otpError.style.display = 'block';
+                return false;
+            } else {
+                otpError.style.display = 'none';
+                return true;
+            }
+        }
+
+        async function resendOtp() {
+        const button = document.getElementById('resend-btn');
+        button.disabled = true;
+        let seconds = 60;
+
+        // Start countdown
+        const originalText = button.textContent;
+        const countdown = setInterval(() => {
+            button.textContent = `Resend OTP in ${seconds--}s`;
+            if (seconds < 0) {
+                clearInterval(countdown);
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        }, 1000);
+
+        try {
+            const response = await fetch('/admin/resendOtp', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body:JSON.stringify({ email })
+            });
+
+            const result = await response.json();
+            console.log(response)
+            if (result.success) {
+                showToast(result.message || 'OTP resent successfully!', 'success');
+            } else {
+                showToast(result.message || 'Failed to resend OTP.', 'error');
+            }
+        } catch (err) {
+            showToast('Error occurred while resending OTP.', 'error');
+        }
+    }
+
+    let countdown = 60;
+let timerInterval;
+
+function startTimer() {
+    const resendBtn = document.getElementById("resend-btn");
+    const timerSpan = document.getElementById("timer");
+
+    resendBtn.disabled = true;
+    resendBtn.style.cursor = "not-allowed";
+
+    timerSpan.textContent = countdown;
+
+    timerInterval = setInterval(() => {
+        countdown--;
+        timerSpan.textContent = countdown;
+
+        if (countdown <= 0) {
+            clearInterval(timerInterval);
+            resendBtn.disabled = false;
+            resendBtn.innerHTML = 'Resend OTP';
+            resendBtn.style.cursor = "pointer";
+        }
+    }, 1000);
+}
+
+// Run timer when page loads
+window.onload = () => {
+    startTimer();
+};
+
+</script>
+
+
+</body>

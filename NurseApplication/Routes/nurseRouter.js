@@ -1,0 +1,20 @@
+const express = require("express");
+const nurseAuthController = require("../../NurseApplication/Controllers/nurseAuthController");
+const nurseController = require("../../NurseApplication/Controllers/nurseController")
+const { nurseAuthenticated } = require("../../middlewares/auth");
+
+const router = express.Router();
+
+// --- Nurse Login & OTP Routes ---
+router
+ .post("/login", nurseAuthController.login) 
+ .post("/verify-otp", nurseAuthenticated, nurseAuthController.otpVerification) 
+ .post("/resend-otp", nurseAuthenticated, nurseAuthController.resendOtp); 
+
+ router
+ .post("/create-nurse-profile",nurseAuthenticated,nurseController.createNurseProfile)
+ .post("/edit-nurse-profile",nurseAuthenticated,nurseController.editNurseProfile)
+ .post("/get-nurse",nurseAuthenticated,nurseController.getNurseProfile);
+
+ 
+module.exports = router;

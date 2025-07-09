@@ -1,0 +1,242 @@
+{{> header}}
+<title>User Baby Details</title>
+<style>
+  /* Main container styling */
+  .baby-container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 0 20px;
+  }
+  
+  /* Title styling */
+  .page-title {
+    color: #5F47FF;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 30px;
+    text-align: center;
+    position: relative;
+    padding-bottom: 15px;
+  }
+  
+  .page-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(to right, #5F47FF, #8A75FF);
+    border-radius: 2px;
+  }
+  
+  /* Baby card styling */
+  .baby-card {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 6px 18px rgba(95, 71, 255, 0.12);
+    border-left: 6px solid #5F47FF;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .baby-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(95, 71, 255, 0.15);
+  }
+  
+ 
+  .baby-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, rgba(95, 71, 255, 0.15), rgba(255, 105, 180, 0.15));
+    border-radius: 0 0 0 100%;
+    z-index: 0;
+  }
+
+  
+
+  /* Make sure content stays above the decorative element */
+  .card-header,
+  .card-body {
+    position: relative;
+    z-index: 1;
+  }
+  
+  /* Baby header */
+  .baby-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(95, 71, 255, 0.1);
+  }
+  
+  .baby-icon {
+    width: 40px;
+    height: 40px;
+    background-color: #5F47FF;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    color: white;
+    font-size: 18px;
+  }
+  
+  .baby-name {
+    font-size: 22px;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+  }
+  
+  /* Baby details grid */
+  .baby-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+  }
+  
+  .detail-item {
+    margin-bottom: 8px;
+  }
+  
+  .detail-label {
+    font-size: 13px;
+    color: #777;
+    font-weight: 500;
+    display: block;
+    margin-bottom: 2px;
+  }
+  
+  .detail-value {
+    font-size: 15px;
+    color: #333;
+    font-weight: 500;
+  }
+  
+  /* Special highlight for important info */
+  .health-status {
+    background-color: rgba(95, 71, 255, 0.08);
+    padding: 10px 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+  }
+  
+  /* No data message */
+  .no-data {
+    text-align: center;
+    padding: 40px;
+    color: #777;
+    font-size: 16px;
+    background-color: #f9f9ff;
+    border-radius: 12px;
+    border: 1px dashed #ddd;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .baby-details {
+      grid-template-columns: 1fr;
+    }
+    
+    .page-title {
+      font-size: 24px;
+    }
+  }
+</style>
+
+<div class="baby-container">
+  <h1 class="page-title">Baby Details</h1>
+  
+  {{#if babies.length}}
+    {{#each babies}}
+      <div class="baby-card">
+        <div class="baby-header">
+          <div class="baby-icon">
+            <i class="fas fa-baby"></i>
+          </div>
+          <h3 class="baby-name">{{this.name}}</h3>
+        </div>
+        
+        <div class="baby-details">
+          <div class="detail-item">
+            <span class="detail-label">Date of Birth</span>
+            <span class="detail-value">{{DateTime7 this.dob}}</span>
+          </div>
+          
+          <div class="detail-item">
+            <span class="detail-label">Age</span>
+            <span class="detail-value">{{this.age}}</span>
+          </div>
+          
+          <div class="detail-item">
+            <span class="detail-label">Gender</span>
+            <span class="detail-value">{{this.gender}}</span>
+          </div>
+          
+          <div class="detail-item">
+            <span class="detail-label">Birth Weight</span>
+            <span class="detail-value">{{this.birthWeight}}</span>
+          </div>
+          
+          <div class="detail-item">
+            <span class="detail-label">Height</span>
+            <span class="detail-value">{{this.height}}</span>
+          </div>
+          
+          <div class="detail-item">
+            <span class="detail-label">Head Circumference</span>
+            <span class="detail-value">{{this.headCircumference}}</span>
+          </div>
+          
+          <div class="detail-item">
+            <span class="detail-label">Feeding</span>
+            <span class="detail-value">{{this.feeding}}</span>
+          </div>
+          
+          <div class="detail-item">
+            <span class="detail-label">Vaccine Status</span>
+            <span class="detail-value">{{this.vaccine}}</span>
+          </div>
+        </div>
+        
+        <div class="health-status">
+          <div class="detail-item">
+            <span class="detail-label">Health Status</span>
+            <span class="detail-value">{{this.healthStatus}}</span>
+          </div>
+          
+          <div class="detail-item">
+            <span class="detail-label">Medical History</span>
+            <span class="detail-value">{{#if this.hasMedicalHistory}}Yes{{else}}No{{/if}}</span>
+          </div>
+          
+          {{#if this.note}}
+          <div class="detail-item">
+            <span class="detail-label">Notes</span>
+            <span class="detail-value">{{this.note}}</span>
+          </div>
+          {{/if}}
+        </div>
+      </div>
+    {{/each}}
+  {{else}}
+    <div class="no-data">
+      <i class="far fa-frown" style="font-size: 24px; margin-bottom: 10px;"></i>
+      <p>No baby records found for this user</p>
+    </div>
+  {{/if}}
+</div>
+
+{{> footer}}

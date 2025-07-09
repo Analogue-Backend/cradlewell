@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/admin/images/Group 1.png" type="image/x-icon">
+    <title>Verify OTP</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url('/admin/images/ignitebg.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Form Container */
+        .form-container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            width: 520px;
+            box-sizing: border-box;
+            position: relative;
+            /* Required for absolute positioning of resend-otp */
+        }
+
+        /* Form Group */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+            text-align: left;
+        }
+
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input[type="number"]:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.3);
+        }
+
+        /* Error Message */
+        .error-message {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* Resend OTP Link */
+        .resend-otp {
+            position: absolute;
+            right: 20px;
+            /* Align to the right */
+            bottom: -40px;
+            /* Position below the form */
+            margin-top: 10px;
+        }
+
+        .resend-otp a {
+            text-decoration: none;
+            color: black;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        .resend-otp a:hover {
+            color: #007bff;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            height: 50px;
+            padding: 10px;
+            background-color: black;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 30px;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #1a3a4d;
+        }
+
+        /* Resend OTP Button */
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        /* Toast Messages */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 14px;
+            border-radius: 5px;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .toast.success {
+            background-color: #28a745;
+        }
+
+        .toast.error {
+            background-color: #dc3545;
+        }
+
+        .a {
+            text-align: end;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 20px;
+                width: 90%;
+                /* Adjust width for smaller screens */
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .form-group input[type="number"],
+            .btn {
+                font-size: 14px;
+                padding: 10px;
+            }
+
+            .resend-otp {
+                bottom: -30px;
+                /* Adjust position for smaller screens */
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="form-container">
+        <h1>Verify OTP</h1>
+        <form action="/admin/verify-otp" method="POST" onsubmit="return validateOtp()">
+            <div class="form-group">
+                <label for="otp">Enter OTP:</label>
+                <input type="number" id="otp" name="otp" required maxlength="4" pattern="\d{4}"
+                    oninput="this.value = this.value.slice(0, 4)" placeholder="Enter OTP" style="color: white;">
+                <p class="error-message" id="otp-error">Please enter a 4-digit OTP.</p>
+            </div>
+            <button type="submit" class="btn">Verify</button>
+            <!-- Resend OTP link inside the form, aligned to the right -->
+
+            <a href="/admin/resend-otp" class="btn btn-secondary">Resend OTP</a>
+
+        </form>
+
+
+    </div>
+
+    <!-- Flash Message Display -->
+    <div id="toast-message" class="toast"></div>
+
+    <script>
+        // Function to display toast messages
+        function showToast(message, type) {
+            const toast = document.getElementById('toast-message');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Get flash messages from Express
+        const successMessage = "{{success}}";
+        const errorMessage = "{{error}}";
+
+        if (successMessage && successMessage !== "undefined") {
+            showToast(successMessage, 'success');
+        }
+        if (errorMessage && errorMessage !== "undefined") {
+            showToast(errorMessage, 'error');
+        }
+
+        // Function to validate OTP
+        function validateOtp() {
+            const otpInput = document.getElementById('otp');
+            const otpError = document.getElementById('otp-error');
+
+            if (otpInput.value.length !== 4) {
+                otpError.style.display = 'block';
+                return false;
+            } else {
+                otpError.style.display = 'none';
+                return true;
+            }
+        }
+    </script>
+
+</body>
+
+</html>
+
+
+
+
+{{!--
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/admin/images/Group 1.png" type="image/x-icon">
+    <title>Verify OTP</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url('/admin/images/ignitebg.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Form Container */
+        .form-container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            width: 520px;
+            box-sizing: border-box;
+        }
+
+        /* Form Group */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+            text-align: left;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.3);
+        }
+
+        /* Error Message */
+        .error-message {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            height: 50px;
+            padding: 10px;
+            background-color: black;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 15px;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #1a3a4d;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        /* Toast Messages */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 14px;
+            border-radius: 5px;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .toast.success {
+            background-color: #28a745;
+        }
+
+        .toast.error {
+            background-color: #dc3545;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .form-container {
+                width: 90%;
+            }
+
+            .form-group input,
+            .btn {
+                font-size: 14px;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="form-container">
+        <h1>Verify OTP</h1>
+        <form action="/admin/verify-otp" method="POST" onsubmit="return validateOtp()">
+            <div class="form-group">
+                <label for="otp">Enter OTP:</label>
+                <input type="number" id="otp" name="otp" required maxlength="4" pattern="\d{4}"
+                    oninput="this.value = this.value.slice(0, 4)" placeholder="Enter OTP">
+                <p class="error-message" id="otp-error">Please enter a 4-digit OTP.</p>
+            </div>
+            <button type="submit" class="btn">Verify</button>
+        </form>
+
+        <!-- Resend OTP Button -->
+        <button type="button" class="btn btn-secondary" onclick="resendOtp()">Resend OTP</button>
+    </div>
+
+    <!-- Toast Message -->
+    <div id="toast-message" class="toast"></div>
+
+    <script>
+        // Function to display toast messages
+        function showToast(message, type) {
+            const toast = document.getElementById('toast-message');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Handle flash messages from backend
+        const successMessage = "{{success}}";
+        const errorMessage = "{{error}}";
+
+        if (successMessage && successMessage !== "undefined") {
+            showToast(successMessage, 'success');
+        }
+        if (errorMessage && errorMessage !== "undefined") {
+            showToast(errorMessage, 'error');
+        }
+
+        // Function to validate OTP input
+        function validateOtp() {
+            const otpInput = document.getElementById('otp');
+            const otpError = document.getElementById('otp-error');
+
+            if (otpInput.value.length !== 4) {
+                otpError.style.display = 'block';
+                return false;
+            } else {
+                otpError.style.display = 'none';
+                return true;
+            }
+        }
+
+    </script>
+    <script>
+        // Function to resend OTP via AJAX (without refreshing page)
+        function resendOtp() {
+            fetch('/admin/resend-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+                .then(response => response.json()) // Expecting JSON response
+                .then(data => {
+                    if (data.success) {
+                        showToast(data.success, 'success'); // Show success toast
+                    } else if (data.error) {
+                        showToast(data.error, 'error'); // Show error toast
+                    }
+                })
+                .catch(error => console.error("Error:", error));
+        }
+    </script>
+
+</body>
+
+</html> --}}
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/admin/images/Group 1.png" type="image/x-icon">
+    <title>Verify OTP</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url('/admin/images/ignitebg.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Form Container */
+        .form-container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            width: 520px;
+            box-sizing: border-box;
+        }
+
+        /* Form Group */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+            text-align: left;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.3);
+        }
+
+        /* Error Message */
+        .error-message {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            height: 50px;
+            padding: 10px;
+            background-color: black;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 15px;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #1a3a4d;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        /* Toast Messages */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            color: white;
+            font-size: 14px;
+            border-radius: 5px;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .toast.success {
+            background-color: #28a745;
+        }
+
+        .toast.error {
+            background-color: #dc3545;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .form-container {
+                width: 90%;
+            }
+
+            .form-group input,
+            .btn {
+                font-size: 14px;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="form-container">
+        <h1>Verify OTP</h1>
+        <form action="/admin/verify-otp" method="POST" onsubmit="return validateOtp()">
+            <div class="form-group">
+                <label for="otp">Enter OTP:</label>
+                <input type="number" id="otp" name="otp" required maxlength="4" pattern="\d{4}"
+                    oninput="this.value = this.value.slice(0, 4)" placeholder="Enter OTP">
+                <p class="error-message" id="otp-error">Please enter a 4-digit OTP.</p>
+            </div>
+            <button type="submit" class="btn">Verify</button>
+            <!-- Resend OTP link inside the form, aligned to the right -->
+            <div class="a">
+                {{!-- <a href="#" id="resend-otp-link" class="btn btn-secondary">Resend OTP</a> --}}
+            </div>
+        </form>
+    </div>
+
+    <!-- Flash Message Display -->
+    <div id="toast-message" class="toast"></div>
+
+    <script>
+        // Function to display toast messages
+        function showToast(message, type) {
+            const toast = document.getElementById('toast-message');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Get flash messages from Express
+        const successMessage = "{{success}}";
+        const errorMessage = "{{error}}";
+
+        if (successMessage && successMessage !== "undefined") {
+            showToast(successMessage, 'success');
+        }
+        if (errorMessage && errorMessage !== "undefined") {
+            showToast(errorMessage, 'error');
+        }
+
+        // Function to validate OTP
+        function validateOtp() {
+            const otpInput = document.getElementById('otp');
+            const otpError = document.getElementById('otp-error');
+
+            if (otpInput.value.length !== 4) {
+                otpError.style.display = 'block';
+                return false;
+            } else {
+                otpError.style.display = 'none';
+                return true;
+            }
+        }
+
+        // Handle Resend OTP link click
+        document.getElementById('resend-otp-link').addEventListener('click', function (event) {
+            event.preventDefault(); // Prevent the default link behavior
+
+            fetch('/admin/resend-otp', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({}),
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast(data.message, 'success');
+                    } else {
+                        showToast(data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showToast('Otp is still valid', 'error');
+                });
+        });
+    </script>
+</body>
+
+</html>

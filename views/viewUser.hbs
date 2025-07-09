@@ -1,0 +1,603 @@
+{{> header}}
+
+<style>
+    .freeze-form {
+        margin-top: 15px;
+    }
+
+    .freeze-form .btn {
+        width: 100%;
+        font-size: 14px;
+        padding: 8px 12px;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+    }
+
+    .freeze-form .btn-success {
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+
+    .freeze-form .btn-danger {
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+
+    .freeze-form .btn:hover {
+        opacity: 0.9;
+    }
+
+    .profile-pic {
+        width: 300px;
+        height: 300px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid #ddd; 
+    }
+
+    <style>.profile-card {
+        background: #2a2a2a;
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .profile-img {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 3px solid #FFD700;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-activate,
+    .btn-deactivate {
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-activate {
+        background-color: #28a745;
+        color: white;
+        border: 1px solid #28a745;
+    }
+
+    .btn-deactivate {
+        background-color: #ffc107;
+        color: #212529;
+        border: 1px solid #ffc107;
+    }
+
+    .btn-activate:hover {
+        background-color: #218838;
+        transform: translateY(-1px);
+    }
+
+    .btn-deactivate:hover {
+        background-color: #e0a800;
+        transform: translateY(-1px);
+    }
+
+    .wallet-section {
+        background: rgba(255, 215, 0, 0.1);
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 15px;
+    }
+
+    .wallet-title {
+        color: #FFD700;
+        font-size: 16px;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+
+    .wallet-input-group {
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .wallet-input {
+        background-color: #333;
+        color: white;
+        border: 1px solid #444;
+        text-align: center;
+        font-weight: 500;
+        height: 38px;
+    }
+
+    .wallet-input:focus {
+        background-color: #333;
+        color: white;
+        border-color: #FFD700;
+        box-shadow: 0 0 0 0.2rem rgba(255, 215, 0, 0.25);
+    }
+
+    .btn-update {
+        background-color: #FFD700;
+        color: #212529;
+        border: none;
+        width: 40px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-update:hover {
+        background-color: #e6c200;
+    }
+
+    /* Wallet Freeze Button Styles */
+    .btn-freeze {
+        width: 100%;
+        padding: 8px 12px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    /* Default (Freeze) state */
+    .btn-freeze {
+        background-color: #ffc107;
+        /* Yellow warning color */
+        color: #212529;
+        /* Dark text */
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Active (Unfreeze) state */
+    .btn-freeze.frozen {
+        background-color: #28a745;
+        /* Green success color */
+        color: white;
+    }
+
+    /* Hover effects */
+    .btn-freeze:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-freeze.frozen:hover {
+        background-color: #218838;
+        /* Darker green */
+    }
+
+    /* Focus state */
+    .btn-freeze:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.5);
+    }
+
+    .btn-freeze.frozen:focus {
+        box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.5);
+    }
+
+    /* Icon styles */
+    .btn-freeze i {
+        font-size: 13px;
+    }
+</style>
+</style>
+
+<title>User Profile</title>
+<section class="content">
+    <div class="col-md-12">
+        <div class="card card-primary card-outline mt-3">
+            <div class="card-header" style="background-color:black; color:white;">
+                <h4><b>User Profile</b></h4>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid mt-3">
+        <div class="row">
+            <!-- Profile Picture Section -->
+            <div class="col-md-3">
+                <div class="card profile-card">
+                    <div class="card-body p-3">
+                        <div class="text-center mb-3">
+                            <img class="profile-img" src="{{user.profile.image}}" alt="Profile picture"
+                                onerror="this.onerror=null;this.src='/admin/images/dummy.png'">
+                        </div>
+
+                        <div class="text-center mb-3">
+                            <form id="freezeForm" action="/admin/freeze/{{user._id}}" method="POST">
+                                {{#if (eq user.activeStatus "freeze")}}
+                                <button type="submit" class="btn btn-activate" title="Unfreeze User">
+                                    <i class="fas fa-unlock me-1"></i> Activate
+                                </button>
+                                {{else}}
+                                <button type="submit" class="btn btn-deactivate" title="Freeze User">
+                                    <i class="fas fa-lock me-1"></i> Deactivate
+                                </button>
+                                {{/if}}
+                            </form>
+                        </div>
+
+                        {{#if useWalletExists}}
+                        <div class="wallet-section">
+                            <h5 class="wallet-title">Wallet Balance</h5>
+                            <form action="/admin/addwallet/{{useWalletExists._id}}/update" method="POST">
+                                <div class="input-group wallet-input-group">
+                                    <input class="form-control wallet-input" type="number" max="99999" step="any"
+                                        id="pointsInput" name="points" value="{{useWalletExists.points}}">
+                                    <button type="submit" class="btn btn-update">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Tabs Section -->
+            <div class="col-md-9">
+                <!-- Tabs -->
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab1">User
+                            Details</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab2">Booking</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab3">Wallet History</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab4">Quizzes Played</button>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content mt-3">
+
+                    <!-- Tab 1 -->
+                    <div id="tab1" class="tab-pane fade show active">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <tbody>
+                                    <tr>
+                                        <th>First Name</th>
+                                        <td>{{user.profile.firstName}}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Last Name</th>
+                                        <td>{{user.profile.lastName}}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Gender</th>
+                                        <td>{{user.profile.gender}}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Phone</th>
+                                        <td>{{user.phoneNumber}}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Email</th>
+                                        <td>{{user.profile.email}}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Date of Birth</th>
+                                        <td>{{user.profile.dob}}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Genres</th>
+                                        <td>{{user.profile.genre}}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Instagram</th>
+                                        <td>{{user.profile.instagramId}}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Address</th>
+                                        <td>{{user.profile.address}}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2 -->
+                    <div id="tab2" class="tab-pane fade">
+                        <div class="table-responsive">
+                            <table id="example22" class="table table-sm table-hover" style="font-size: 13px;">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Theatre</th>
+                                        <th>Screen</th>
+                                        <th>Movie</th>
+                                        <th>Teatre Address</th>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Tickets</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each bookingHistory}}
+                                    <tr>
+                                        <td>{{inc @index}}</td>
+                                        <td>{{this.movieTheaterName}}</td>
+                                        <td>{{this.screenName}}</td>
+                                        <td>{{this.movieName}}</td>
+                                        <td
+                                            style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                            {{this.movieTheaterAddress}}
+                                        </td>
+                                        <td>{{DateTime4 this.bookingDate}}</td>
+                                        <td>{{this.showTime}}</td>
+                                        <td>
+                                            {{#each this.seats}}
+                                            <span class="badge bg-secondary" style="font-size: 10px;">
+                                                {{this.seatId}}-{{this.seatType}}
+                                            </span>
+                                            {{/each}}
+                                        </td>
+                                        <td>₹{{this.amount}}</td>
+                                        <td>
+                                            <span class="badge 
+                            {{#ifEquals this.status 'confirmed'}}bg-success
+                            {{else ifEquals this.status 'cancelled'}}bg-danger
+                            {{else}}bg-warning{{/ifEquals}}" style="font-size: 11px;">
+                                                {{this.status}}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+
+                    <div id="tab3" class="tab-pane fade">
+                        <div class="d-flex justify-content-between mb-3">
+                            <div class="freeze-form">
+                                <form id="freezeWalletForm"
+                                    action="/admin/wallet/{{user._id}}/freeze/{{useWalletExists._id}}" method="POST">
+                                    {{#if (eq useWalletExists.walletStatus "freeze")}}
+                                    <button type="submit" id="freezeBtn" class="btn btn-freeze frozen"
+                                        title="Unfreeze Wallet">
+                                        <i class="fa-solid fa-unlock"></i> Activate Wallet
+                                    </button>
+                                    {{else}}
+                                    <button type="submit" id="freezeBtn" class="btn btn-freeze" title="Freeze Wallet">
+                                        <i class="fa-solid fa-lock"></i> Freeze Wallet
+                                    </button>
+                                    {{/if}}
+                                </form>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="example21" class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Amount</th>
+                                        <th>Description</th>
+                                        <th>Type</th>
+                                        <th>UPI ID</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each sortedTransactions}}
+                                    <tr>
+                                        <td>{{inc @index}}</td>
+                                        <td>₹{{this.amount}}</td>
+                                        <td>{{this.description}}</td>
+                                        <td>
+                                            <span class="badge 
+                                                    {{#ifEquals this.type 'credit'}}bg-success
+                                                    {{else}}bg-danger{{/ifEquals}}">
+                                                {{this.type}}
+                                            </span>
+                                        </td>
+                                        <td>{{#if upiId}}{{this.upiId}}{{else}}N/A{{/if}}</td>
+                                        <td>
+                                            <span class="badge 
+                                                    {{#ifEquals this.status 'success'}}bg-success
+                                                    {{else ifEquals this.status 'failed'}}bg-danger
+                                                    {{else}}bg-warning{{/ifEquals}}">
+                                                {{this.status}}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+
+
+                    <!-- Quizzes Tab -->
+                    <div id="tab4" class="tab-pane fade">
+                        <div class="table-responsive">
+                            <table id="example23" class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Quiz Title</th>
+                                        <th>Type</th>
+                                        <th>Action</th>
+                                        <th>Reward</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each combinedQuizHistory}}
+                                    <tr>
+                                        <td>{{inc @index}}</td>
+                                        <td>{{this.quiz.title}}</td>
+                                        <td>{{this.questionType}}</td>
+                                        <td>
+                                            <span class="badge 
+                                                    {{#ifEquals this.type 'attempt'}}bg-primary
+                                                    {{else}}bg-info{{/ifEquals}}">
+                                                {{#ifEquals this.type "attempt"}}Attempted{{else}}Uploaded{{/ifEquals}}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {{#if this.question.reward}}
+                                            Coupon: {{this.question.reward.code}}
+                                            {{else if this.totalRewards}}
+                                            Coupon: {{this.totalRewards.code}}
+                                            {{else if this.question.points}}
+                                            Points: {{this.question.points}}
+                                            {{else}}
+                                            N/A
+                                            {{/if}}
+                                        </td>
+                                        <td>{{formatDate this.date}}</td>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- /.col-md-9 -->
+
+        </div> <!-- /.row -->
+    </div>
+
+    <div class="modal " id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addModalLabel">Add Wallet</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><i
+                            class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form action="/admin/addwallet/{{user._id}}/add" id="createWalletForm" method="POST"
+                        enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Wallet</label>
+                            <input type="text" class="form-control" maxlength="5" placeholder="points" id="points"
+                                name="points" required>
+                        </div>
+                        <button type="submit" id="createWalletFormBtn" class="btn btn-primary text-dark">Add</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Wallet Modal -->
+    <div class="modal text-dark" id="editWalletModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Wallet</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    {{!-- <form id="walletFreeze" method="POST">
+                        <div class="mb-3">
+                            <label for="points" class="form-label">Wallet</label>
+                            <input type="text" class="form-control" maxlength="5" id="pointsInput" name="points"
+                                required>
+                        </div>
+                        <button type="submit" id="walletFreezeBtn" class="btn btn-primary text-dark">Done</button>
+                    </form> --}}
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</section>
+
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable with Buttons for the first table
+        if (!$.fn.DataTable.isDataTable('#example22')) {
+            $('#example22').DataTable({
+                "paging": true,
+                "responsive": true,
+                "ordering": true,
+                "lengthChange": false,
+                "autoWidth": false,
+                "bPaginate": true,
+                "bInfo": false,
+                "searching": true,
+                "pageLength": 10,
+                dom: 'lfrtip'
+            });
+        }
+        if (!$.fn.DataTable.isDataTable('#example21')) {
+            $('#example21').DataTable({
+                "paging": true,
+                "responsive": true,
+                "ordering": true,
+                "lengthChange": false,
+                "autoWidth": false,
+                "bPaginate": true,
+                "bInfo": false,
+                "searching": true,
+                "pageLength": 10,
+                dom: 'lfrtip'
+            });
+        }
+        if (!$.fn.DataTable.isDataTable('#example23')) {
+            $('#example23').DataTable({
+                "paging": true,
+                "responsive": true,
+                "ordering": true,
+                "lengthChange": false,
+                "autoWidth": false,
+                "bPaginate": true,
+                "bInfo": false,
+                "searching": true,
+                "pageLength": 10,
+                dom: 'lfrtip'
+            });
+        }
+    });
+</script>
+
+<script>
+
+    const freezeForm = document.getElementById('freezeForm')
+    freezeForm.addEventListener('submit', () => {
+        freezeForm.elements[0].disabled = true
+    })
+    const freezeWalletForm = document.getElementById('freezeWalletForm')
+    freezeWalletForm.addEventListener('submit', () => {
+        freezeWalletForm.elements[0].disabled = true
+    })
+    const walletFreeze = document.getElementById('walletFreeze')
+    walletFreeze.addEventListener('submit', () => {
+        walletFreeze.elements.walletFreezeBtn.disabled = true
+    })
+    const createWalletForm = document.getElementById('createWalletForm')
+    console.log(createWalletForm.elements.createWalletFormBtn)
+    createWalletForm.addEventListener('submit', () => {
+        createWalletForm.elements.createWalletFormBtn.disabled = true
+    })
+</script>
+
+{{> footer}}

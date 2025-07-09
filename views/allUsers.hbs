@@ -1,0 +1,185 @@
+{{>header}}
+<style>
+  div.dt-buttons {
+    margin-bottom: 10px;
+  }
+
+
+  /* Freeze/Unfreeze button styling */
+  .toggle-button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    outline: none;
+  }
+
+  .toggle-button.freeze {
+    background-color: #dc3545;
+    /* Red for freeze */
+    color: white;
+  }
+
+  .toggle-button.freeze:hover {
+    background-color: #c82333;
+    /* Darker red on hover */
+  }
+
+  .toggle-button.unfreeze {
+    background-color: #28a745;
+    /* Green for unfreeze */
+    color: white;
+  }
+
+  .toggle-button.unfreeze:hover {
+    background-color: #218838;
+    /* Darker green on hover */
+  }
+</style>
+
+<title>Users</title>
+<div class="row p-2" style="margin: 0px !important;">
+  <div class="col-md-12">
+    <div class="card mt-2" style="border-left: 2px solid black;">
+      <div class="card-header" style="background-color:white; color:black;">
+        <h4><b>Users</b></h4>
+      </div>
+
+      <div class="card-body p-2">
+        <div id="example1_wrapper">
+          <div class="row">
+            <div class="col-sm-12">
+              <ol class="float-sm-right"></ol>
+            </div>
+            <div class="col-sm-12" style="overflow-x: auto;">
+              <table id="example22" class="table table-bordered" style="width: 100%;">
+                <thead>
+                  <tr>
+                    <th>S.No</th>
+                    <th>Name</th>
+                    <th>Phone Number</th>
+                    <th>Emergency Phone Number</th>
+                    <th>Email</th>
+                    <th>AadharCard/PanCard</th>
+                    <th>KYC Verification Status</th>
+                    <th style="width: 80px;">Address</th>
+                    <th class="no-export">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {{#each users}}
+                  <tr class="odd">
+                    <td>{{inc @index}}</td>
+
+                    <td>{{this.profile.fullName}}</td>
+                    <td>{{this.phoneNumber}}</td>
+                    <td>{{this.profile.emergencyContactNumber}}</td>
+                    <td>{{#if this.profile.email}}{{this.profile.email}}{{else}}N/A{{/if}}</td>
+                    <td>{{this.profile.aadharCardPanCard}}</td>
+                    <td>{{this.profile.isKycVerified}}</td>
+                    <td>{{this.profile.address}}</td>
+
+                    <td>
+                      <div class="eye d-flex justify-content-center">
+
+                        <a href="/admin/User/{{this._id}}" class="btn btn-md btn-info m-1">
+                          <i class="fa-solid fa-eye"></i>
+                        </a>
+
+                      </div>
+                    </td>
+                  </tr>
+                  {{/each}}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{{!--
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script> --}}
+<!-- DataTables Buttons CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+
+<!-- DataTables Buttons JS and dependencies -->
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+
+<script>
+  $(document).ready(function () {
+    // Initialize DataTable with Buttons for the first table
+    if (!$.fn.DataTable.isDataTable('#example22')) {
+      $('#example22').DataTable({
+        scrollX: true,
+        responsive: false,
+        paging: true,
+        searching: true,
+        ordering: true,
+        lengthChange: true, // ✅ Allow users to choose number of rows
+        autoWidth: false,
+        pageLength: 10,
+        buttons: [
+          {
+            extend: 'pdfHtml5',
+            text: 'Download PDF',
+            orientation: 'landscape',  // 👈 wider layout
+            pageSize: 'A3',            // 👈 larger page to fit more columns
+            exportOptions: {
+              columns: ':visible',     // or ':not(.no-export)' if excluding some
+              modifier: {
+                page: 'all'            // ✅ all rows, not just current page
+              }
+            }
+          },
+          {
+            extend: 'excelHtml5',
+            text: 'Download Excel',
+            exportOptions: {
+              columns: ':visible',
+              modifier: {
+                page: 'all'
+              }
+            }
+          }
+        ],
+        dom: "<'row'<'col-sm-12'B>>" +
+          "<'row'<'col-sm-6'l><'col-sm-6'f>>" +
+          "<'row'<'col-sm-12'tr>>" +
+          "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+
+
+      });
+
+
+
+    }
+  });
+</script>
+
+<script>
+  $('#updateModal').on('show.bs.modal', function (event) {
+    const button = $(event.relatedTarget);
+    const modal = $(this);
+    const userId = button.data('id');
+    const status = button.data('status');
+
+    modal.find('form').attr('action', '/admin/update-user/' + userId);
+    modal.find('.statuss').val(status);
+  });
+</script>
+
+
+
+</html>
+{{>footer}}

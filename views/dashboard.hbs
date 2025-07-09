@@ -1,0 +1,458 @@
+{{> header}}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/admin/images/medical-icon.png" type="image/x-icon" />
+    <title>Medical Dashboard</title>
+
+    <!-- Bootstrap & FontAwesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.0/css/all.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --info-color: #0dcaf0;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --medical-blue: #5F47FF;
+            --medical-green: #28a745;
+            --medical-teal: #20c997;
+            --medical-red: #e63946;
+            --medical-light: #f1faee;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #f8fafc;
+            color: #333;
+        }
+
+        .medical-card {
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: none;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .medical-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .medical-card .card-body {
+            padding: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .medical-card .card-icon {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 2.5rem;
+            opacity: 0.2;
+            color: white;
+        }
+
+        .medical-card .card-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        .medical-card .card-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+
+        .medical-card .card-footer {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-top: none;
+            padding: 0.75rem 1.5rem;
+            color: white;
+            font-weight: 600;
+        }
+
+        .medical-card.patients {
+            background: linear-gradient(135deg, #5F47FF, #0066cc);
+        }
+
+        .medical-card.appointments {
+            background: linear-gradient(135deg, #28a745, #1e7e34);
+        }
+
+        .medical-card.prescriptions {
+            background: linear-gradient(135deg, #6f42c1, #563d7c);
+        }
+
+        .medical-card.lab-reports {
+            background: linear-gradient(135deg, #e63946, #c1121f);
+        }
+
+        .dashboard-header {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+
+
+        .dashboard-header h1 {
+            font-weight: 700;
+            color: var(--medical-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-header p {
+            color: var(--secondary-color);
+            margin-bottom: 0;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-container h4 {
+            font-weight: 600;
+            color: var(--medical-blue);
+            margin-bottom: 1.5rem;
+        }
+
+        .recent-activity {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .recent-activity h4 {
+            font-weight: 600;
+            color: var(--medical-blue);
+            margin-bottom: 1.5rem;
+        }
+
+        .activity-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+        }
+
+        .badge-medical {
+            padding: 0.35em 0.65em;
+            font-weight: 600;
+            border-radius: 50px;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #5F47FF, #0066cc);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+        }
+
+        .nav-link {
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <div class="container-fluid py-4">
+        <div class="dashboard-header">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1>Cradlewell Dashboard</h1>
+                    <p>Welcome back, Dr. {{name}}</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <span class="badge bg-light text-dark me-2" id="current-date">
+                        <i class="fas fa-calendar-alt me-1"></i>
+                        <span id="date-display"></span>
+                    </span>
+                    <span class="badge bg-light text-dark" id="current-time">
+                        <i class="fas fa-clock me-1"></i>
+                        <span id="time-display"></span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Patients Card -->
+            <div class="col-xl-3 col-md-6">
+                <div class="medical-card patients">
+                    <div class="card-body">
+                        <i class="fas fa-user-injured card-icon"></i>
+                        <h5 class="card-title">All Users</h5>
+                        <p class="card-value">{{patientCount}}</p>
+                        <p class="card-text">Total registered users</p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="/doctor/patients" class="text-white">View Details <i
+                                class="fas fa-arrow-circle-right ms-1"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointments Card -->
+            <div class="col-xl-3 col-md-6">
+                <div class="medical-card appointments">
+                    <div class="card-body">
+                        <i class="fas fa-calendar-check card-icon"></i>
+                        <h5 class="card-title">Subscribed Users</h5>
+                        <p class="card-value">{{appointmentCount}}</p>
+                        <p class="card-text">Scheduled today</p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="/doctor/appointments" class="text-white">View Details <i
+                                class="fas fa-arrow-circle-right ms-1"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prescriptions Card -->
+            <div class="col-xl-3 col-md-6">
+                <div class="medical-card prescriptions">
+                    <div class="card-body">
+                        <i class="fas fa-prescription-bottle-alt card-icon"></i>
+                        <h5 class="card-title">Nurses</h5>
+                        <p class="card-value">{{prescriptionCount}}</p>
+                        <p class="card-text">Issued this month</p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="/doctor/prescriptions" class="text-white">View Details <i
+                                class="fas fa-arrow-circle-right ms-1"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lab Reports Card -->
+            <div class="col-xl-3 col-md-6">
+                <div class="medical-card lab-reports">
+                    <div class="card-body">
+                        <i class="fas fa-microscope card-icon"></i>
+                        <h5 class="card-title">Lab Reports</h5>
+                        <p class="card-value">{{labReportCount}}</p>
+                        <p class="card-text">Pending review</p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="/doctor/lab-reports" class="text-white">View Details <i
+                                class="fas fa-arrow-circle-right ms-1"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-lg-8">
+                <div class="chart-container">
+                    <h4>Patient Visits This Month</h4>
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-container">
+                    <h4>Appointment Types</h4>
+                    <canvas id="doughnutChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h4>Patient Age Distribution</h4>
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="recent-activity">
+                    <h4>Recent Activity</h4>
+                    <div class="activity-item">
+                        <div class="d-flex justify-content-between">
+                            <span><i class="fas fa-user-plus text-success me-2"></i> New patient registered</span>
+                            <span class="activity-time">10 mins ago</span>
+                        </div>
+                        <p class="mb-0 mt-1">John Doe (ID: PT-2023-001)</p>
+                    </div>
+                    <div class="activity-item">
+                        <div class="d-flex justify-content-between">
+                            <span><i class="fas fa-prescription-bottle-alt text-primary me-2"></i> Prescription
+                                issued</span>
+                            <span class="activity-time">25 mins ago</span>
+                        </div>
+                        <p class="mb-0 mt-1">For Sarah Johnson (Amoxicillin 500mg)</p>
+                    </div>
+                    <div class="activity-item">
+                        <div class="d-flex justify-content-between">
+                            <span><i class="fas fa-calendar-check text-info me-2"></i> Appointment scheduled</span>
+                            <span class="activity-time">1 hour ago</span>
+                        </div>
+                        <p class="mb-0 mt-1">Robert Wilson - Tomorrow 10:30 AM</p>
+                    </div>
+                    <div class="activity-item">
+                        <div class="d-flex justify-content-between">
+                            <span><i class="fas fa-microscope text-danger me-2"></i> Lab report uploaded</span>
+                            <span class="activity-time">2 hours ago</span>
+                        </div>
+                        <p class="mb-0 mt-1">Blood test results for Emily Davis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{> footer}}
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Line Chart - Patient Visits
+        new Chart(document.getElementById('lineChart'), {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                datasets: [{
+                    label: 'Patient Visits',
+                    data: [12, 19, 15, 8],
+                    backgroundColor: 'rgba(26, 140, 255, 0.2)',
+                    borderColor: 'rgba(26, 140, 255, 1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 5
+                        }
+                    }
+                }
+            }
+        });
+
+        // Doughnut Chart - Appointment Types
+        new Chart(document.getElementById('doughnutChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Routine Checkup', 'Follow-up', 'Emergency', 'Consultation'],
+                datasets: [{
+                    data: [35, 25, 15, 25],
+                    backgroundColor: [
+                        '#5F47FF',
+                        '#28a745',
+                        '#e63946',
+                        '#6f42c1'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // Bar Chart - Patient Age Distribution
+        new Chart(document.getElementById('barChart'), {
+            type: 'bar',
+            data: {
+                labels: ['0-18', '19-30', '31-45', '46-60', '61+'],
+                datasets: [{
+                    label: 'Patients',
+                    data: [15, 35, 28, 18, 12],
+                    backgroundColor: 'rgba(40, 167, 69, 0.7)',
+                    borderColor: 'rgba(40, 167, 69, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+
+    <script>
+        // Update date and time in real-time
+        function updateDateTime() {
+            const now = new Date();
+
+            // Format date
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date-display').textContent = now.toLocaleDateString('en-US', options);
+
+            // Format time
+            document.getElementById('time-display').textContent = now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Update immediately and then every minute
+        updateDateTime();
+        setInterval(updateDateTime, 60000);
+    </script>
+
+</body>
+
+</html>

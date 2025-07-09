@@ -1,0 +1,35 @@
+const express = require('express');
+const userAuthController = require("../../UserApplication/Controllers/userAuthController");
+const userController = require('../../UserApplication/Controllers/userController');
+const babyController = require("../../UserApplication/Controllers/babyController");
+const paymentController = require("../../UserApplication/Controllers/paymentController");
+const { authenticated } = require('../../middlewares/auth');
+
+const router = express.Router();
+
+// --- Auth ---
+router
+  .post("/login", userAuthController.login)
+  .post("/verify-otp", authenticated, userAuthController.otpVerification)
+  .post("/resend-otp", authenticated, userAuthController.resendOtp)
+  .post("/logout", authenticated, userAuthController.logout);
+
+// --- User Profile ---
+router
+  .post("/create-profile", authenticated, userController.createProfile)
+  .get("/get-profile", authenticated, userController.getUserProfile)
+  .get("/kyc-status", authenticated, userController.checkKycVerificationStatus)
+  .get("/all-packages", authenticated, userController.getAllCarePackages);
+
+// --- Baby ---
+router
+  .post("/add-baby", authenticated, babyController.addBaby)
+  .get("/user-babies", authenticated, babyController.getUserBabies)
+  .get("/baby/:id", authenticated, babyController.getBabyById);
+
+// --- Payment ---
+router
+  .post("/subscribe-to-package", authenticated, paymentController.subscribeToPackage)
+  .post("/verify-payment", authenticated, paymentController.verifySubscriptionPayment);
+
+module.exports = router;

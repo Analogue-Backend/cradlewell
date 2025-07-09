@@ -1,0 +1,66 @@
+const Admin = require("../../Models/AdminModel");
+const User = require("../../Models/UserModel")
+const Baby = require("../../Models/BabyModel")
+
+exports.dashboard = async function (req, res) {
+    const userCount = await Admin.countDocuments();
+    const { name } = req.session.admin;
+    try {
+        return res.render('dashboard', {
+            userCount,
+            name,
+          
+            success: req.flash('success'),
+            error: req.flash('error'),
+        });
+    } catch (error) {
+        console.error('Error rendering dashboard:', error.message, error.stack);
+        req.flash('error', 'An unexpected error occurred. Please try again.');
+        res.redirect('/admin/login');
+    }
+};
+
+ exports. adminProfile = async (req, res) => {
+    try {
+      const admin = await Admin.findById(req.session.admin.id);
+      return res.render("admin", {
+        admin,
+        success: req.flash("success"),
+        error: req.flash("error"),
+      });
+    } catch (error) {
+      console.error("Error loading dashboard:", error);
+      req.flash("error", "Something went wrong!");
+      return res.redirect("/admin/login");
+    }
+  };
+
+  exports.getUser = async (req,res) => {
+    try {
+      const users = await User.find();
+      return res.render("allUsers",{
+        users,
+        success: req.flash("success"),
+        error: req.flash("error"),
+      });
+    }catch(error) {
+      req.flash("error","Internl server error");
+      return res.redirect("/admin/dashboard");
+    }
+  };
+
+
+  exports.viewUserBabies = async (req, res) => {
+  try {
+    const userId = req.params.userId;
+
+    const user = await User.findById(userId);
+    if (!user) return res.status(404).render("404", { message: "User not found" });
+
+    const babies = await Baby.find({ userId });
+
+    res.render("userBabies", { user, babies });
+  } catch (error) {
+    res.status(500).render("500", { message: "Server error", error: error.message });
+  }
+};

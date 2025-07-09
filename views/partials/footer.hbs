@@ -1,0 +1,240 @@
+</div>
+<!-- /.content-wrapper -->
+
+<footer class="main-footer">
+    <div class="float-right d-none d-sm-block">
+        {{!-- <b>Version</b> 1.0 --}}
+    </div>
+    <strong>Copyright &copy; <span id="currentYear"></span> <a href="https://cinepass.in/" target="_blank">Cinepass</a>.</strong> All rights reserved.
+</footer>
+
+<!-- Control Sidebar -->
+<aside class="control-sidebar control-sidebar-dark">
+    <!-- Control sidebar content goes here -->
+</aside>
+<!-- /.control-sidebar -->
+</div>
+<!-- ./wrapper -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Show loader until the page is fully loaded
+        document.onreadystatechange = function () {
+            const body = document.querySelector("body");
+            const loader = document.querySelector("#loader");
+            if (body && loader) {
+                if (document.readyState !== "complete") {
+                    body.style.visibility = "hidden";
+                    loader.style.visibility = "visible";
+                } else {
+                    loader.style.display = "none";
+                    body.style.visibility = "visible";
+                }
+            } else {
+                console.error("Required elements (#loader or body) are missing.");
+            }
+        };
+    });
+</script>
+
+
+<!-- jQuery -->
+<script src="/admin/js/jquery.min.js"></script>
+<!-- Bootstrap 4 -->
+<script src="/admin/js/bootstrap.bundle.min.js"></script>
+<!-- DataTables  & Plugins -->
+<script src="/admin/js/jquery.dataTables.min.js"></script>
+<script src="/admin/js/dataTables.bootstrap4.min.js"></script>
+<script src="/admin/js/dataTables.responsive.min.js"></script>
+<script src="/admin/js/responsive.bootstrap4.min.js"></script>
+<script src="/admin/js/dataTables.buttons.min.js"></script>
+<script src="/admin/js/buttons.bootstrap4.min.js"></script>
+<script src="/admin/js/jszip.min.js"></script>
+<script src="/admin/js/pdfmake.min.js"></script>
+<script src="/admin/js/vfs_fonts.js"></script>
+<script src="/admin/js/buttons.html5.min.js"></script>
+<script src="/admin/js/buttons.print.min.js"></script>
+<script src="/admin/js/buttons.colVis.min.js"></script>
+<script src="/admin/js/inputmask.min.js"></script>
+<!-- AdminLTE App -->
+<script src="/admin/js/adminlte.min.js"></script>
+<!-- AdminLTE for demo purposes -->
+<script src="/admin/js/demo.js"></script>
+
+<!-- Select2 -->
+<!--<script src="/admin/plugins/select2/js/select2.full.min.js"></script>-->
+
+<!-- Bootstrap Switch -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-switch/3.3.4/js/bootstrap-switch.min.js"></script>
+<script src="/admin/js/bootstrap-switch.min.js"></script>
+<script src="/admin/js/style.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.3.2/firebase.js"></script>
+
+<script>
+    document.getElementById('currentYear').innerHTML = new Date().getFullYear()
+    $("input[data-bootstrap-switch]").each(function () {
+        $(this).bootstrapSwitch('state', $(this).prop('checked'));
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        if (!$.fn.DataTable.isDataTable('#example2')) {
+            $('#example2').addClass('table table-bordered table-striped').DataTable({
+                "paging": true,
+            });
+        }
+        if (!$.fn.DataTable.isDataTable('#example22')) {
+            $('#example22').addClass('table table-bordered table-striped').DataTable({
+                "paging": true,
+            });
+        }
+
+
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        var table = $("#example1").DataTable({
+            "responsive": true, "ordering": true, "lengthChange": false, "autoWidth": false, "bPaginate": true, "bInfo": false, "searching": true, "pageLength": 10,
+            order: [[0, 'asc']],
+            buttons: [
+                {
+                    extend: 'csvHtml5',
+                    exportOptions: {
+                        columns: ':visible'
+                    }
+                },
+                {
+                    extend: 'excelHtml5',
+                    exportOptions: {
+                        columns: ':visible'
+                    }
+                },
+                {
+                    extend: 'pdfHtml5',
+                    exportOptions: {
+                        columns: ':visible'
+                    }
+                },
+                'colvis'
+            ]
+        }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+
+
+    });
+</script>
+<script>
+    function validateInput(input) {
+        input.value = input.value.replace(/\D/g, '');
+    }
+</script>
+<script>
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+            window.location.reload();
+        }
+    });
+</script>
+
+<script>
+   
+     
+ $(document).ready(function () {
+    const successMsg = '{{ success }}';
+    const errorMsg = '{{ error }}';
+
+    if (successMsg) {
+        showToast('success', successMsg);
+    }
+    if (errorMsg) {
+        showToast('error', errorMsg);
+    }
+});
+
+function showToast(type, message) {
+    const toast = document.querySelector(`.toast.${type}`);
+    const toastMessage = toast.querySelector('.toast-message');
+    toastMessage.textContent = message;
+
+    let bgColor;
+    switch (type) {
+        case 'success':
+            bgColor = '#4CAF50';
+            break;
+        case 'error':
+            bgColor = '#f44336';
+            break;
+        case 'warning':
+            bgColor = '#ff9800';
+            break;
+        case 'info':
+            bgColor = '#2196F3';
+            break;
+        default:
+            bgColor = '#323232';
+    }
+    toast.style.backgroundColor = bgColor;
+
+    toast.style.display = 'flex';
+    toast.style.opacity = '1';
+
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 300);
+    }, 3000);
+}
+
+function closeToast(element) {
+    const toast = element.closest('.toast');
+    toast.style.opacity = "0";
+    setTimeout(() => {
+        toast.style.display = "none";
+    }, 300);
+}
+
+</script>
+<script>
+ document.addEventListener("DOMContentLoaded", function () {
+  const activeId = localStorage.getItem("activeNavItemId");
+
+  if (activeId) {
+    const activeLink = document.getElementById(activeId);
+    if (activeLink) {
+      // Only remove 'active' from links inside the sidebar
+      document.querySelectorAll(".sidebar .nav-link").forEach(link =>
+        link.classList.remove("active")
+      );
+
+      // Add 'active' to stored nav item
+      activeLink.classList.add("active");
+
+      // Scroll the item into view smoothly
+      setTimeout(() => {
+        activeLink.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+      }, 100);
+    }
+
+    // Optional: clear storage after using
+    setTimeout(() => localStorage.removeItem("activeNavItemId"), 1000);
+  }
+});
+
+function setActiveNavItem(el) {
+  // Remove 'active' only from sidebar nav links
+  document.querySelectorAll(".sidebar .nav-link").forEach(link =>
+    link.classList.remove("active")
+  );
+
+  // Add 'active' to the clicked element
+  el.classList.add("active");
+
+  // Store the active element's ID
+  localStorage.setItem("activeNavItemId", el.id);
+}
+
+</script>

@@ -1,0 +1,36 @@
+const router = require("express").Router();
+const adminAuthController = require("../../AdminPanel/Controllers/adminAuthController");
+const adminController = require("../../AdminPanel/Controllers/adminController");
+const carePackageController = require('../../AdminPanel/Controllers/carePackageController');
+const homeBannersControllers = require('../../AdminPanel/Controllers/homeBannersController');
+
+// --- Auth ---
+router
+  .post("/register-admin", adminAuthController.registerAdmin)
+  .get("/login", adminAuthController.index)
+  .post("/loginpost", adminAuthController.loginAdmin)
+  .get("/logout", adminAuthController.logout)
+  .get("/forgot-password", adminAuthController.forgotPasswordPage);
+
+// --- Admin ---
+router
+  .get("/dashboard", adminController.dashboard)
+  .get("/adminprofile", adminController.adminProfile)
+  .get("/allUsers", adminController.getUser)
+  .get("/user/:userId", adminController.viewUserBabies);
+
+// --- Care Packages ---
+router
+  .get("/care-packages", carePackageController.getAllCarePackages)
+  .get("/care-packages/add", carePackageController.getAddCarePackage)
+  .post("/care-packages/save", carePackageController.saveCarePackage)
+  .get("/care-packages/edit/:id", carePackageController.getEditCarePackage)
+  .get("/care-packages/delete/:id", carePackageController.deleteCarePackage);
+
+// --- Home Banners ---
+router
+  .get("/homeBanners", homeBannersControllers.getAllHomeBanners)
+  .post("/homeBanners/add", homeBannersControllers.addHomeBanner)
+  .get("/homeBanners/delete/:bannerId", homeBannersControllers.deleteHomeBanners);
+
+module.exports = router;
