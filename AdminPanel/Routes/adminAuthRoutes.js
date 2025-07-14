@@ -3,6 +3,7 @@ const adminAuthController = require("../../AdminPanel/Controllers/adminAuthContr
 const adminController = require("../../AdminPanel/Controllers/adminController");
 const carePackageController = require('../../AdminPanel/Controllers/carePackageController');
 const homeBannersControllers = require('../../AdminPanel/Controllers/homeBannersController');
+const yogaController = require("../../AdminPanel/Controllers/yogaController")
 
 // --- Auth ---
 router
@@ -33,4 +34,9 @@ router
   .post("/homeBanners/add", homeBannersControllers.addHomeBanner)
   .get("/homeBanners/delete/:bannerId", homeBannersControllers.deleteHomeBanners);
 
+
+router.get('/yoga-sessions', yogaController.getAllSessions)
+  .post('/yoga-sessions/add', yogaController.addSession)
+  .post('/yoga-sessions/update', yogaController.updateSession)
+  .get('/yoga-sessions/delete/:id', yogaController.deleteSession)
 module.exports = router;
