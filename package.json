@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "jest",
     "start": "nodemon server.js"
   },
   "keywords": [],
@@ -30,10 +29,5 @@
     "nodemon": "^3.1.10",
     "npm": "^11.4.2",
     "razorpay": "^2.9.6"
-  },
-  "devDependencies": {
-    "jest": "^29.7.0",
-    "mongodb-memory-server": "^10.1.4",
-    "supertest": "^7.1.3"
   }
 }

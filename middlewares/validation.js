@@ -249,23 +249,28 @@ module.exports = {
         return null;
     },
     
-    validateName: (name) => {
-        const nameRegex = /^[A-Za-z'-]+$/;
-        const minLength = 3;
-        const maxLength = 30;
-        if (!name || name.trim().length === 0) {
-            return "Name cannot be empty.";
-        }
-        if (name.length < minLength || name.length > maxLength) {
-            return `Name should be between ${minLength} and ${maxLength} characters.`;
-        }
+  validateName: (name) => {
+    const nameRegex = /^[A-Za-z'-]+(?: [A-Za-z'-]+)*$/; // Allows spaces between name parts
+    const minLength = 3;
+    const maxLength = 30;
 
-        if (!nameRegex.test(name)) {
-            return "Name should only contain letters, hyphens, and apostrophes.";
-        }
-        return null;
+    if (!name || name.trim().length === 0) {
+        return "Name cannot be empty.";
+    }
 
-    },
+    const trimmedName = name.trim();
+
+    if (trimmedName.length < minLength || trimmedName.length > maxLength) {
+        return `Name should be between ${minLength} and ${maxLength} characters.`;
+    }
+
+    if (!nameRegex.test(trimmedName)) {
+        return "Name should only contain letters, spaces, hyphens, and apostrophes.";
+    }
+
+    return null;
+},
+
     validateGender: (gender) => {
         const validGenderOptions = ["male", "female", "non-binary", "others", "prefer not to say"];
         gender = gender.trim().toLowerCase();

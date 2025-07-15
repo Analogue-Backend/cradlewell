@@ -53,7 +53,7 @@ otpVerification: async (req, res) => {
     }
 
     if (String(user.otp) !== String(otp)) {
-      return res.status(400).json({ message: "Invalid OTP" });
+      return res.status(400).json({ message: "Please Enter valid OTP" });
     }
 
     user.isVerified = true;
@@ -83,14 +83,14 @@ otpVerification: async (req, res) => {
       }
 
       let otp = generateOtp();
-      if (user.phoneNumber === "6303755548") {
-        otp = "1234"; // swarna mobile number 
-      }
+      // if (user.phoneNumber === "6303755548") {
+      //   otp = "1234"; // swarna mobile number 
+      // }
 
       user.otp = otp;
       await user.save();
 
-    return res.status(200).json({message : "OTP resent successfully"});
+    return res.status(200).json({message : "OTP resent successfully",otp});
     } catch (error) {
       return res.status(500).json({
         message: "Internal Server Error",

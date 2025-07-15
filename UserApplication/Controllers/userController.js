@@ -17,6 +17,7 @@ exports.createProfile = async (req, res) => {
         const user = await User.findById(userId);
         if (!user)
             return res.status(404).json({ message: "User not found" });
+       
         const validations = [
             validation.requiredFeilds({ fullName, emergencyContactNumber, aadharCardPanCard, address, email }),
             validation.isValidPhoneNumber(emergencyContactNumber),
@@ -34,6 +35,8 @@ exports.createProfile = async (req, res) => {
             phoneNumber,
             emergencyContactNumber,
             aadharCardPanCard,
+            isKycVerified : false,
+            isProfileSubmitted :true,
             address,
             email,
         };
@@ -66,7 +69,7 @@ exports.checkKycVerificationStatus = async (req, res) => {
         if (!user)
             return res.status(404).json({ message: "User not found" });
         if (!user.profile.isKycVerified)
-            return res.status(200).json({ message: "Your kyc is not verified yet." });
+            return res.status(200).json({ message: "Your KYC Under Verification" });
     } catch (error) {
         res.status(500).json({ message: "Error fetching profile" });
 

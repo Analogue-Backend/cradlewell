@@ -39,4 +39,5 @@ router.get('/yoga-sessions', yogaController.getAllSessions)
   .post('/yoga-sessions/add', yogaController.addSession)
   .post('/yoga-sessions/update', yogaController.updateSession)
   .get('/yoga-sessions/delete/:id', yogaController.deleteSession)
+  
 module.exports = router;

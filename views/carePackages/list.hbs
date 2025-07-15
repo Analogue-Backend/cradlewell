@@ -87,49 +87,52 @@
     </div>
 
     {{#if packages.length}}
-        <div class="row">
-            {{#each packages}}
-                <div class="col-md-4 d-flex">
-                    <div class="package-card w-100">
-                        <div class="card-actions">
-                            <a href="/admin/care-packages/edit/{{this._id}}" class="btn btn-sm btn-outline-primary">Edit</a>
-                            <a href="/admin/care-packages/delete/{{this._id}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this package?')">Delete</a>
-                        </div>
-
-                        <div class="text-center mb-3">
-               <img src="{{this.pic}}" alt="heart icon" style="height: 32px; background: white; border-radius: 50%; padding: 4px;">
-
-
-                            <h5><strong>{{this.name}}</strong></h5>
-                            <div>
-                                <span class="package-price">₹{{this.price}}</span>
-                                <span class="original-price">₹{{this.originalPrice}}</span>
-                            </div>
-                            <div class="duration-badge">{{this.duration}} Hours Daily</div>
-                        </div>
-
-                        <p class="text-center">{{this.description}}</p>
-
-                        <div>
-                            <h6><strong>Available Time slots</strong></h6>
-                            {{#each this.timeSlots}}
-                                <div class="time-slot">{{this}}</div>
-                            {{/each}}
-                        </div>
-
-                        <div class="key-features mt-3">
-                            <h6><strong>Key features</strong></h6>
-                            <ul>
-                                {{#each this.features}}
-                                    <li>{{this}}</li>
-                                {{/each}}
-                            </ul>
-                        </div>
-                    </div>
+    <div class="row">
+        {{#each packages}}
+        <div class="col-md-4 d-flex">
+            <div class="package-card w-100">
+                <div class="card-actions">
+                    <a href="/admin/care-packages/edit/{{this._id}}" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <a href="/admin/care-packages/delete/{{this._id}}" class="btn btn-sm btn-outline-danger"
+                        onclick="return confirm('Delete this package?')">Delete</a>
                 </div>
-            {{/each}}
+
+                <div class="text-center mb-3">
+                    <img src="{{this.pic}}" alt="heart icon"
+                        style="height: 32px; background: white; border-radius: 50%; padding: 4px;">
+
+
+                    <h5><strong>{{this.name}}</strong></h5>
+                    <div>
+                        <span class="package-price">₹{{this.price}}</span>
+                        <span class="original-price">₹{{this.originalPrice}}</span>
+                    </div>
+                    <div class="text-center">Per Month</div>
+                    <div class="duration-badge">{{this.duration}} Hours Daily</div>
+                </div>
+
+                <p class="text-center">{{this.description}}</p>
+
+                <div>
+                    <h6><strong>Available Time slots</strong></h6>
+                    {{#each this.timeSlots}}
+                    <div class="time-slot">{{this}}</div>
+                    {{/each}}
+                </div>
+
+                <div class="key-features mt-3">
+                    <h6><strong>Key features</strong></h6>
+                    <ul>
+                        {{#each this.features}}
+                        <li>{{this}}</li>
+                        {{/each}}
+                    </ul>
+                </div>
+            </div>
         </div>
+        {{/each}}
+    </div>
     {{else}}
-        <p>No packages available.</p>
+    <p>No packages available.</p>
     {{/if}}
 </div>
