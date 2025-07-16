@@ -108,8 +108,6 @@ exports.subscribeToPackage = async (req, res) => {
   }
 };
 
-
-
 exports.verifySubscriptionPayment = async (req, res) => {
   try {
     const {
@@ -153,3 +151,43 @@ exports.verifySubscriptionPayment = async (req, res) => {
     return res.status(500).json({ message: "Payment verification failed", error: error.message });
   }
 };
+
+
+
+exports.getSubscriptionStatus = async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    const subscription = await UserSubscription.findOne({
+      userId,
+      paymentStatus: "paid",
+    })
+
+      .populate("carePackageId") 
+      .populate("babyId");        
+
+    if (!subscription) {
+      return res.status(404).json({ message: "No active subscription found" });
+    }
+
+    const today = new Date();
+    const endDate = new Date(subscription.endDate);
+    const timeDiff = endDate.getTime() - today.getTime();
+    const daysLeft = Math.max(Math.ceil(timeDiff / (1000 * 60 * 60 * 24)), 0);
+
+    return res.status(200).json({
+      carePackage: subscription.carePackageId.name,
+      hours:subscription.carePackageId.duration,
+      timeSlot: subscription.selectedTimeSlot,
+      babyName: subscription.babyId?.name || "Unnamed",
+      daysLeft,
+      startDate: subscription.startDate,
+      endDate: subscription.endDate,
+    });
+  } catch (error) {
+    console.error("Subscription status error:", error.message);
+    return res.status(500).json({ message: "Failed to fetch subscription status", error: error.message });
+  }
+};
+
+

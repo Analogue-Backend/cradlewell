@@ -30,6 +30,7 @@ router
 // --- Payment ---
 router
   .post("/subscribe-to-package", authenticated, paymentController.subscribeToPackage)
-  .post("/verify-payment", authenticated, paymentController.verifySubscriptionPayment);
+  .post("/verify-payment", authenticated, paymentController.verifySubscriptionPayment)
+  .get("/user-subscription-status",authenticated,paymentController.getSubscriptionStatus);
 
 module.exports = router;

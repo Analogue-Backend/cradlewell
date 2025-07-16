@@ -22,7 +22,7 @@ exports.createNurseProfile = async (req, res) => {
         const nurse = await NurseModel.findById(nurseId);
         if (!nurse) return res.status(404).json({ message: "Nurse not found" })
         const validations = [
-            validation.requiredFeilds({ fullName, aadhaarNumber, gender, dob, qualification, specialization, experience, preferredWorkingHours, address, document }),
+            validation.requiredFeilds({ fullName, aadhaarNumber, gender, dob, qualification, specialization, experience, preferredWorkingHours, address }),
             validation.validEmail(email),
             validation.validateName(fullName),
             validation.validateDOB(dob),

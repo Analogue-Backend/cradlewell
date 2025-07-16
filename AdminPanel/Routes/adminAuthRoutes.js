@@ -4,7 +4,7 @@ const adminController = require("../../AdminPanel/Controllers/adminController");
 const carePackageController = require('../../AdminPanel/Controllers/carePackageController');
 const homeBannersControllers = require('../../AdminPanel/Controllers/homeBannersController');
 const yogaController = require("../../AdminPanel/Controllers/yogaController")
-
+const nurseController = require("../../AdminPanel/Controllers/nurseController")
 // --- Auth ---
 router
   .post("/register-admin", adminAuthController.registerAdmin)
@@ -40,4 +40,6 @@ router.get('/yoga-sessions', yogaController.getAllSessions)
   .post('/yoga-sessions/update', yogaController.updateSession)
   .get('/yoga-sessions/delete/:id', yogaController.deleteSession)
   
+
+  router.get('/allNurse',nurseController.getNurse)
 module.exports = router;

@@ -36,57 +36,65 @@
             font-family: 'Montserrat', sans-serif;
             background-color: #f8fafc;
             color: #333;
+            font-size: 0.9rem;
         }
 
         .medical-card {
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
             border: none;
             overflow: hidden;
             transition: all 0.3s ease;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             position: relative;
         }
 
         .medical-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 8px rgba(0, 0, 0, 0.1);
         }
 
         .medical-card .card-body {
-            padding: 1.5rem;
+            padding: 1rem;
             position: relative;
             z-index: 1;
         }
 
         .medical-card .card-icon {
             position: absolute;
-            right: 20px;
-            top: 20px;
-            font-size: 2.5rem;
+            right: 15px;
+            top: 15px;
+            font-size: 1.8rem;
             opacity: 0.2;
             color: white;
         }
 
         .medical-card .card-title {
             font-weight: 600;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.3rem;
             color: white;
+            font-size: 0.9rem;
         }
 
         .medical-card .card-value {
-            font-size: 2rem;
+            font-size: 1.5rem;
             font-weight: 700;
             color: white;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .medical-card .card-text {
+            font-size: 0.8rem;
+            opacity: 0.9;
         }
 
         .medical-card .card-footer {
             background-color: rgba(255, 255, 255, 0.1);
             border-top: none;
-            padding: 0.75rem 1.5rem;
+            padding: 0.5rem 1rem;
             color: white;
             font-weight: 600;
+            font-size: 0.8rem;
         }
 
         .medical-card.patients {
@@ -107,55 +115,60 @@
 
         .dashboard-header {
             background: white;
-            padding: 1.5rem;
-            border-radius: 12px;
-            margin-bottom: 2rem;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
         }
-
-
 
         .dashboard-header h1 {
             font-weight: 700;
             color: var(--medical-blue);
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.3rem;
+            font-size: 1.5rem;
         }
 
         .dashboard-header p {
             color: var(--secondary-color);
             margin-bottom: 0;
+            font-size: 0.9rem;
         }
 
         .chart-container {
             background: white;
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            height: 100%;
         }
 
         .chart-container h4 {
             font-weight: 600;
             color: var(--medical-blue);
-            margin-bottom: 1.5rem;
+            margin-bottom: 1rem;
+            font-size: 1rem;
         }
 
         .recent-activity {
             background: white;
-            border-radius: 12px;
-            padding: 1.5rem;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            height: 100%;
         }
 
         .recent-activity h4 {
             font-weight: 600;
             color: var(--medical-blue);
-            margin-bottom: 1.5rem;
+            margin-bottom: 1rem;
+            font-size: 1rem;
         }
 
         .activity-item {
-            padding: 0.75rem 0;
+            padding: 0.5rem 0;
             border-bottom: 1px solid #eee;
+            font-size: 0.85rem;
         }
 
         .activity-item:last-child {
@@ -163,35 +176,38 @@
         }
 
         .activity-time {
-            font-size: 0.8rem;
+            font-size: 0.7rem;
             color: var(--secondary-color);
         }
 
         .badge-medical {
-            padding: 0.35em 0.65em;
+            padding: 0.25em 0.5em;
             font-weight: 600;
             border-radius: 50px;
+            font-size: 0.8rem;
         }
 
-        .navbar {
-            background: linear-gradient(135deg, #5F47FF, #0066cc);
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        .chart-wrapper {
+            position: relative;
+            height: 200px; /* Reduced chart height */
+            margin: 0 auto;
         }
 
-        .navbar-brand {
-            font-weight: 700;
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
         }
 
-        .nav-link {
-            font-weight: 600;
+        @media (max-width: 768px) {
+            .chart-wrapper {
+                height: 180px;
+            }
         }
     </style>
 </head>
 
 <body>
-
-
-    <div class="container-fluid py-4">
+    <div class="container-fluid py-3">
         <div class="dashboard-header">
             <div class="row align-items-center">
                 <div class="col-md-6">
@@ -277,26 +293,32 @@
             </div>
         </div>
 
-        <div class="row mt-4">
+        <div class="row mt-3">
             <div class="col-lg-8">
                 <div class="chart-container">
                     <h4>Patient Visits This Month</h4>
-                    <canvas id="lineChart"></canvas>
+                    <div class="chart-wrapper">
+                        <canvas id="lineChart"></canvas>
+                    </div>
                 </div>
             </div>
             <div class="col-lg-4">
                 <div class="chart-container">
                     <h4>Appointment Types</h4>
-                    <canvas id="doughnutChart"></canvas>
+                    <div class="chart-wrapper">
+                        <canvas id="doughnutChart"></canvas>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="row mt-4">
+        <div class="row mt-3">
             <div class="col-lg-6">
                 <div class="chart-container">
                     <h4>Patient Age Distribution</h4>
-                    <canvas id="barChart"></canvas>
+                    <div class="chart-wrapper">
+                        <canvas id="barChart"></canvas>
+                    </div>
                 </div>
             </div>
             <div class="col-lg-6">
@@ -311,8 +333,7 @@
                     </div>
                     <div class="activity-item">
                         <div class="d-flex justify-content-between">
-                            <span><i class="fas fa-prescription-bottle-alt text-primary me-2"></i> Prescription
-                                issued</span>
+                            <span><i class="fas fa-prescription-bottle-alt text-primary me-2"></i> Prescription issued</span>
                             <span class="activity-time">25 mins ago</span>
                         </div>
                         <p class="mb-0 mt-1">For Sarah Johnson (Amoxicillin 500mg)</p>
@@ -360,6 +381,7 @@
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
                 plugins: {
                     legend: {
                         display: false
@@ -394,12 +416,19 @@
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
                 plugins: {
                     legend: {
-                        position: 'bottom'
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 10,
+                            font: {
+                                size: 9
+                            }
+                        }
                     }
                 },
-                cutout: '70%'
+                cutout: '65%'
             }
         });
 
@@ -418,6 +447,7 @@
             },
             options: {
                 responsive: true,
+                maintainAspectRatio: false,
                 plugins: {
                     legend: {
                         display: false
@@ -430,9 +460,7 @@
                 }
             }
         });
-    </script>
 
-    <script>
         // Update date and time in real-time
         function updateDateTime() {
             const now = new Date();
@@ -452,7 +480,5 @@
         updateDateTime();
         setInterval(updateDateTime, 60000);
     </script>
-
 </body>
-
 </html>
