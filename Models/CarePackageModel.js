@@ -6,6 +6,7 @@ const carePackageSchema = new mongoose.Schema({
   price: Number,
   originalPrice: Number,
   duration: String,
+  days:Number,
   description: String,
   timeSlots: [String],
   features: [String],

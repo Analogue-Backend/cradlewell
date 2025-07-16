@@ -27,7 +27,7 @@ exports.getAddCarePackage = (req, res) => {
 };
 
 exports.saveCarePackage = async (req, res) => {
-    const { id, name, price, originalPrice, duration, description } = req.body;
+    const { id, name, price, originalPrice, duration,days, description } = req.body;
 
     const features = Array.isArray(req.body.features)
         ? req.body.features
@@ -82,6 +82,7 @@ exports.saveCarePackage = async (req, res) => {
             duration,
             description,
             timeSlots,
+            days,
             features,
         };
 
@@ -89,8 +90,10 @@ exports.saveCarePackage = async (req, res) => {
 
         if (id) {
             await CarePackage.findByIdAndUpdate(id, carePackageData);
+            req.flash('success','CarePackage updated successfully');
         } else {
             await CarePackage.create(carePackageData);
+            req.flash('success','CarePackage added successfully');
         }
 
         res.redirect('/admin/care-packages');
@@ -135,6 +138,7 @@ exports.getEditCarePackage = async (req, res) => {
 exports.deleteCarePackage = async (req, res) => {
     try {
         await CarePackage.findByIdAndDelete(req.params.id);
+        req.flash('success','CarePackage Deleted Successfully')
         res.redirect('/admin/care-packages');
     } catch (err) {
         console.error(err);
