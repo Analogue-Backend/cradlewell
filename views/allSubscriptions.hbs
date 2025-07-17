@@ -1,0 +1,260 @@
+{{>header}}
+<style>
+    div.dt-buttons {
+        margin-bottom: 10px;
+    }
+
+    .toggle-button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        outline: none;
+    }
+
+    .toggle-button.freeze {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .toggle-button.freeze:hover {
+        background-color: #c82333;
+    }
+
+    .toggle-button.unfreeze {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .toggle-button.unfreeze:hover {
+        background-color: #218838;
+    }
+
+    .status-badge {
+        padding: 2px 4px;
+        border-radius: 3px;
+        font-weight: bold;
+        display: inline-block;
+    }
+
+    .status-paid {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .status-pending {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    .status-default {
+        background-color: #e4e5e2;
+        color: #383d41;
+        border: 1px solid #d6d8db;
+    }
+
+    .status-badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-weight: bold;
+        font-size: 12px;
+        display: inline-block;
+        text-align: center;
+        min-width: 60px;
+        text-transform: capitalize;
+    }
+
+
+    .status-trial {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .status-no-trial {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+</style>
+
+<title>Subscriptions</title>
+<div class="row p-2" style="margin: 0px !important;">
+    <div class="col-md-12">
+        <div class="card mt-2" style="border-left: 2px solid black;">
+            <div class="card-header" style="background-color:white; color:black;">
+                <h4><b>Subscriptions</b></h4>
+            </div>
+
+            <div class="card-body p-2">
+                <div id="example1_wrapper">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <ol class="float-sm-right"></ol>
+                        </div>
+                        <div class="col-sm-12" style="overflow-x: auto;">
+                            <table id="subscriptionsTable" class="table table-bordered" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>User Name</th>
+                                        <th>phoneNumber</th>
+                                        <th>Baby Name</th>
+                                        <th>Package Name</th>
+                                        <th>Trial</th>
+                                        <th>Slot Timing</th>
+                                        <th>Duration</th>
+                                        <th>Order ID</th>
+                                        <th>Amount Paid (₹)</th>
+                                        <th>Start Date</th>
+                                        <th>Days Left</th>
+                                        <th>Status</th>
+                                        <th class="no-export">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each subscriptions}}
+                                    <tr class="odd">
+                                        <td>{{inc @index}}</td>
+                                        <td>{{this.userId.profile.fullName}}</td>
+                                        <td>{{this.userId.phoneNumber}}</td>
+                                        <td>{{this.babyId.name}}</td>
+                                        <td>{{this.carePackageId.name}}</td>
+                                        <td>
+                                            <span
+                                                class="status-badge {{#if this.isTrial}}status-trial{{else}}status-no-trial{{/if}}">
+                                                {{#if this.isTrial}}Yes{{else}}No{{/if}}
+                                            </span>
+                                        </td>
+                                        <td>{{this.selectedTimeSlot}}</td>
+                                        <td>{{this.duration}} Days</td>
+                                        <td>{{this.razorpayOrderId}}</td>
+                                        <td>
+                                            {{#if this.amountInRupees}}
+                                            ₹{{this.amountInRupees}}
+                                            {{else}}
+                                            N/A
+                                            {{/if}}
+                                        </td>
+                                        <td>{{formatDate11 this.startDate}}</td>
+                                        <td>{{this.daysLeft}}</td>
+                                       <td>
+                                            <span class="status-badge 
+  {{#if (eq (lowercase this.paymentStatus) " paid")}}status-paid {{else if (eq (lowercase this.paymentStatus) "pending"
+                                                )}}status-pending {{else}}status-default{{/if}}">
+                                                {{capitalize this.paymentStatus}}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="eye d-flex justify-content-center">
+                                                <a href="/admin/subscription/{{this._id}}"
+                                                    class="btn btn-md btn-info m-1">
+                                                    <i class="fa-solid fa-eye"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<!-- DataTables Buttons JS and dependencies -->
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable with Buttons
+        if (!$.fn.DataTable.isDataTable('#subscriptionsTable')) {
+            $('#subscriptionsTable').DataTable({
+                scrollX: true,
+                responsive: false,
+                paging: true,
+                searching: true,
+                ordering: true,
+                lengthChange: true,
+                autoWidth: false,
+                pageLength: 10,
+                buttons: [
+                    {
+                        extend: 'pdfHtml5',
+                        text: '<i class="fas fa-file-pdf"></i> PDF',
+                        orientation: 'landscape',
+                        pageSize: 'A3',
+                        exportOptions: {
+                            columns: ':not(.no-export)',
+                            modifier: {
+                                page: 'all'
+                            }
+                        },
+                        className: 'btn btn-danger'
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="fas fa-file-excel"></i> Excel',
+                        exportOptions: {
+                            columns: ':not(.no-export)',
+                            modifier: {
+                                page: 'all'
+                            }
+                        },
+                        className: 'btn btn-success'
+                    },
+                    {
+                        extend: 'print',
+                        text: '<i class="fas fa-print"></i> Print',
+                        exportOptions: {
+                            columns: ':not(.no-export)',
+                            modifier: {
+                                page: 'all'
+                            }
+                        },
+                        className: 'btn btn-info'
+                    }
+                ],
+                dom: "<'row'<'col-sm-12 col-md-6'B><'col-sm-12 col-md-6'f>>" +
+                    "<'row'<'col-sm-12'tr>>" +
+                    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+                language: {
+                    search: "_INPUT_",
+                    searchPlaceholder: "Search...",
+                    lengthMenu: "Show _MENU_ entries",
+                    info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                    infoEmpty: "Showing 0 to 0 of 0 entries",
+                    infoFiltered: "(filtered from _MAX_ total entries)",
+                    paginate: {
+                        first: "First",
+                        last: "Last",
+                        next: "Next",
+                        previous: "Previous"
+                    }
+                },
+                initComplete: function () {
+                    // Apply Bootstrap styling to buttons
+                    $('.dt-buttons button').removeClass('dt-button');
+                }
+            });
+        }
+    });
+</script>
+
+{{>footer}}

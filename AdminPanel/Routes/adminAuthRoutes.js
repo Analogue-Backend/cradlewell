@@ -5,6 +5,7 @@ const carePackageController = require('../../AdminPanel/Controllers/carePackageC
 const homeBannersControllers = require('../../AdminPanel/Controllers/homeBannersController');
 const yogaController = require("../../AdminPanel/Controllers/yogaController")
 const nurseController = require("../../AdminPanel/Controllers/nurseController")
+const subscriptionsController = require("../../AdminPanel/Controllers/subscriptionsController")
 // --- Auth ---
 router
   .post("/register-admin", adminAuthController.registerAdmin)
@@ -19,6 +20,9 @@ router
   .get("/adminprofile", adminController.adminProfile)
   .get("/allUsers", adminController.getUser)
   .get("/user/:userId", adminController.viewUserBabies);
+  // routes/adminRoutes.js
+router.post("/verify-kyc", adminController.updateKycStatus);
+
 
 // --- Care Packages ---
 router
@@ -42,4 +46,5 @@ router.get('/yoga-sessions', yogaController.getAllSessions)
   
 
   router.get('/allNurse',nurseController.getNurse)
+  router.get('/allSubscriptions',subscriptionsController.getAllSubscriptions)
 module.exports = router;

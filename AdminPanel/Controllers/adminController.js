@@ -64,3 +64,32 @@ exports.dashboard = async function (req, res) {
     res.status(500).render("500", { message: "Server error", error: error.message });
   }
 };
+
+
+exports.updateKycStatus = async (req, res) => {
+  try {
+    const { userId, action } = req.body;
+    const user = await User.findById(userId);
+
+    if (!user) {
+      req.flash("error", "User not found");
+      return res.redirect("/admin/kyc-verification");
+    }
+
+    if (action === "accept") {
+      user.profile.isKycVerified = true;
+    } else if (action === "reject") {
+      user.profile.isKycVerified = false;
+    }
+
+    await user.save();
+
+    req.flash("success", `KYC ${action}ed successfully for ${user.profile.fullName}`);
+    res.redirect("/admin/allUsers");
+  } catch (err) {
+    console.error(err);
+    req.flash("error", "Something went wrong");
+    res.redirect("/admin/allUsers");
+  }
+};
+

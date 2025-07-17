@@ -69,6 +69,7 @@ app.use(express.urlencoded({ extended: false }));
 hbs.registerHelper("DateTime", function (value) {
   return value.toLocaleString();
 });
+
 hbs.registerHelper("DateTime2", function (value) {
   if (!value) return "";
   let year = value.getFullYear().toString();
@@ -80,9 +81,9 @@ hbs.registerHelper("DateTime2", function (value) {
   let formattedDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
   return formattedDateTime;
 });
+
 hbs.registerHelper('formatDate11', function (date) {
   if (!date) return '';
-  // Convert the ISO date string into a Date object, then format it as YYYY-MM-DD
   return new Date(date).toISOString().split('T')[0]; // '2025-04-28'
 });
 
@@ -113,7 +114,6 @@ hbs.registerHelper("DateTime3", function (value) {
   if (isNaN(date.getTime())) {
     return "Invalid Date";
   }
-
   return `${day.toString().padStart(2, '0')}-${month.toString().padStart(2, '0')}-${year}`;
 });
 
@@ -128,6 +128,17 @@ hbs.registerHelper("DateTime7", function (value) {
   let day = date.getDate().toString().padStart(2, "0");
   let formattedDateTime = `${year}-${month}-${day}`;
   return formattedDateTime;
+});
+
+
+
+hbs.registerHelper('lowercase', function(str) {
+  return str ? str.toLowerCase() : '';
+});
+
+hbs.registerHelper('capitalize', function(str) {
+  if (!str) return '';
+  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 });
 
 hbs.registerHelper("DateTime4", function (value) {
@@ -158,7 +169,6 @@ hbs.registerHelper("arrayContains", function (array, value, options) {
 hbs.registerHelper("or", function (a, b) {
   return a || b;
 });
-
 
 hbs.registerPartials(path.join(process.cwd(), "views/partials"));
 hbs.registerPartials(path.join(__dirname, 'views/partials'));

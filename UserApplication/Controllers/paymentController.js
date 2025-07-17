@@ -13,14 +13,7 @@ const razorpay = new Razorpay({
 exports.subscribeToPackage = async (req, res) => {
   try {
     const userId = req.userId;
-    let {
-      carePackageId,
-      selectedTimeSlot,
-      startDate,
-      babyId,
-      isTrial,
-      duration,
-    } = req.body;
+    const { carePackageId, selectedTimeSlot, startDate, babyId, isTrial, duration } = req.body;
 
     if (!carePackageId || !selectedTimeSlot || !babyId || !startDate) {
       return res.status(400).json({ message: "Missing required fields" });
@@ -32,27 +25,29 @@ exports.subscribeToPackage = async (req, res) => {
     const carePackage = await CarePackages.findById(carePackageId);
     if (!carePackage) return res.status(404).json({ message: "Care Package not found" });
 
-    // Check if user already took trial
     if (isTrial) {
       const existingTrial = await UserSubscription.findOne({ userId, isTrial: true });
       if (existingTrial) {
-        return res.status(400).json({ message: "Trial already used. Only one free trial allowed." });
+        return res.status(400).json({ message: "Trial already used" });
       }
     }
 
     const parsedStartDate = new Date(startDate);
     let endDate = null;
+    let price = 0;
 
     if (!isTrial) {
       if (![15, 30].includes(Number(duration))) {
         return res.status(400).json({ message: "Invalid duration. Must be 15 or 30 days" });
       }
 
+      price = Number(duration) === 15 ? Math.floor(carePackage.price / 2) : carePackage.price;
       endDate = new Date(parsedStartDate);
-      endDate.setDate(endDate.getDate() + Number(duration) - 1); 
+      endDate.setDate(endDate.getDate() + Number(duration) - 1);
     }
 
-    // Save subscription first
+    const amountInPaise = price * 100;
+
     const newSubscription = new UserSubscription({
       userId,
       carePackageId,
@@ -63,27 +58,17 @@ exports.subscribeToPackage = async (req, res) => {
       endDate,
       duration: isTrial ? 1 : Number(duration),
       paymentStatus: isTrial ? "paid" : "pending",
+      amountPaid: isTrial ? 0 : amountInPaise,
     });
 
     await newSubscription.save();
 
     if (isTrial) {
-      return res.status(200).json({
-        message: "Trial Subscription Activated",
-        subscription: newSubscription,
-      });
+      return res.status(200).json({ message: "Trial Activated", subscription: newSubscription });
     }
-
-    let price = carePackage.price;
-    if (Number(duration) === 15) {
-      price = Math.floor(price / 2); 
-    }
-    const amountInPaise = price * 100;
 
     if (amountInPaise > 5000000) {
-      return res.status(400).json({
-        message: "Amount exceeds Razorpay limit of ₹5,00,000",
-      });
+      return res.status(400).json({ message: "Amount exceeds Razorpay limit of ₹5,00,000" });
     }
 
     const razorpayOrder = await razorpay.orders.create({
@@ -92,19 +77,20 @@ exports.subscribeToPackage = async (req, res) => {
       receipt: `receipt_${Date.now()}`,
     });
 
+    // Update orderId in DB
+    newSubscription.razorpayOrderId = razorpayOrder.id;
+    await newSubscription.save();
+
     return res.status(200).json({
-      message: "Payment required",
+      message: "Payment Required",
       subscriptionId: newSubscription._id,
       orderId: razorpayOrder.id,
       amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
     });
   } catch (error) {
-    console.log("Subscription Error:", error);
-    return res.status(500).json({
-      message: "Subscription failed",
-      error: error.message,
-    });
+    console.error("Subscription Error:", error);
+    return res.status(500).json({ message: "Subscription failed", error: error.message });
   }
 };
 
@@ -117,29 +103,26 @@ exports.verifySubscriptionPayment = async (req, res) => {
       subscriptionId,
     } = req.body;
 
-    // Validate Razorpay Signature
-    const body = razorpay_order_id + "|" + razorpay_payment_id;
-    const expectedSignature = crypto
+    const generatedSignature = crypto
       .createHmac("sha256", razorpay.key_secret)
-      .update(body)
+      .update(razorpay_order_id + "|" + razorpay_payment_id)
       .digest("hex");
-  
 
-    if (expectedSignature !== razorpay_signature) {
+    if (generatedSignature !== razorpay_signature) {
       return res.status(400).json({ message: "Invalid signature" });
     }
 
-    console.log("signature",expectedSignature)
     const subscription = await UserSubscription.findById(subscriptionId);
     if (!subscription) return res.status(404).json({ message: "Subscription not found" });
 
     if (subscription.paymentStatus === "paid") {
-      return res.status(400).json({ message: "Payment already verified." });
+      return res.status(400).json({ message: "Payment already verified" });
     }
 
     subscription.paymentStatus = "paid";
+    subscription.razorpayPaymentId = razorpay_payment_id;
     subscription.subscribedAt = new Date();
-    subscription.expiresAt = subscription.endDate ? new Date(subscription.endDate) : null;
+    subscription.expiresAt = subscription.endDate || null;
 
     await subscription.save();
 
@@ -148,6 +131,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
       subscription,
     });
   } catch (error) {
+    console.error("Payment Verification Error:", error);
     return res.status(500).json({ message: "Payment verification failed", error: error.message });
   }
 };
