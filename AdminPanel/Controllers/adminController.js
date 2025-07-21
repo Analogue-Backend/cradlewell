@@ -38,14 +38,14 @@ exports.dashboard = async function (req, res) {
 
   exports.getUser = async (req,res) => {
     try {
-      const users = await User.find();
+     const users = await User.find({ "profile.isKycVerified": true });
       return res.render("allUsers",{
         users,
         success: req.flash("success"),
         error: req.flash("error"),
       });
     }catch(error) {
-      req.flash("error","Internl server error");
+      req.flash("error","Internal server error");
       return res.redirect("/admin/dashboard");
     }
   };
@@ -65,6 +65,28 @@ exports.dashboard = async function (req, res) {
     res.status(500).render("500", { message: "Server error", error: error.message });
   }
 };
+
+
+exports.getKycRequests = async (req, res) => {
+  try {
+    const users = await User.find({
+      "profile.isKycVerified": false,
+      // "profile.kycVerificationDate": { $exists: true },
+    });
+
+    res.render("kycRequests", {
+      users,
+      success: req.flash("success"),
+      error: req.flash("error"),
+    });
+  } catch (err) {
+    res.render("admin/kycRequests", {
+      users: [],
+      error: "Failed to fetch KYC requests",
+    });
+  }
+};
+
 
 
 exports.updateKycStatus = async (req, res) => {

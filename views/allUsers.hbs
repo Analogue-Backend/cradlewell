@@ -116,18 +116,7 @@
                     <td>{{this.profile.emergencyContactNumber}}</td>
                     <td>{{#if this.profile.email}}{{this.profile.email}}{{else}}N/A{{/if}}</td>
                     <td>{{this.profile.aadharCardPanCard}}</td>
-                    <td>
-                      <span class="kyc-status 
-                        {{#if this.profile.isKycVerified}}kyc-verified
-                        {{else}}kyc-not-verified{{/if}}">
-                        {{#if this.profile.isKycVerified}}Verified
-                        {{else}}
-                          <span class="verify-btn" data-toggle="modal" data-target="#kycModal" data-userid="{{this._id}}">
-                            Verify Now
-                          </span>
-                        {{/if}}
-                      </span>
-                    </td>
+                    <td>{{this.profile.isKycVerified}}                    </td>
                     <td>{{this.profile.address}}</td>
                     <td>
                       <div class="eye d-flex justify-content-center">
@@ -148,44 +137,7 @@
   </div>
 </div>
 
-<!-- KYC Verification Modal -->
-<div class="modal fade" id="kycModal" tabindex="-1" role="dialog" aria-labelledby="kycModalLabel" aria-hidden="true">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="kycModalLabel">KYC Verification</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <form id="kycForm" action="/admin/verify-kyc" method="POST">
-        <input type="hidden" name="userId" id="modalUserId" value="">
-        <div class="modal-body">
-          <p>Please review the user's KYC documents and choose an action:</p>
-          <div class="form-group">
-            <label>Verification Status:</label>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="action" id="acceptKyc" value="accept" checked>
-              <label class="form-check-label" for="acceptKyc">
-                Accept KYC
-              </label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="radio" name="action" id="rejectKyc" value="reject">
-              <label class="form-check-label" for="rejectKyc">
-                Reject KYC
-              </label>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Submit</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+
 
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -270,13 +222,6 @@
       }
     });
 
-    // KYC Modal handling
-    $('#kycModal').on('show.bs.modal', function (event) {
-      const button = $(event.relatedTarget);
-      const userId = button.data('userid');
-      const modal = $(this);
-      modal.find('#modalUserId').val(userId);
-    });
 
     // Form submission handling
     $('#kycForm').on('submit', function(e) {

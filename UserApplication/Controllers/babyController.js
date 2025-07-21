@@ -1,14 +1,16 @@
-
+const { handleFileUpload, updateFileUpload } = require("../../middlewares/auth");
 const Baby = require("../../Models/BabyModel");
 const User = require("../../Models/UserModel")
+const validation = require("../../middlewares/validation");
 
 exports.addBaby = async (req, res) => {
   try {
-    const  userId = req.userId;
+    const userId = req.userId;
     const {
       name,
       dob,
       age,
+      aadharNumber,
       gender,
       birthWeight,
       height,
@@ -17,18 +19,58 @@ exports.addBaby = async (req, res) => {
       vaccine,
       healthStatus,
       hasMedicalHistory,
-      medicalHistoryFiles,
       note,
     } = req.body;
-       const user = await User.findById(userId);
-        if (!user)
-            return res.status(404).json({ message: "User not found" });
+
+    const user = await User.findById(userId);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    const validations = [
+      validation.requiredFeilds({
+        name,
+        dob,
+        age,
+        gender,
+        birthWeight,
+        height,
+        headCircumference,
+        feeding,
+        vaccine,
+        healthStatus,
+        hasMedicalHistory,
+      }),
+      validation.validateFirstName(name),
+      // validation.validateDOB(dob),
+    ];
+
+    for (const error of validations) {
+      if (error) {
+        return res.status(400).json({ message: error });
+      }
+    }
+
+    let medicalHistoryFilePaths = [];
+
+    if (hasMedicalHistory === 'true' || hasMedicalHistory === true) {
+      const files = req.files?.medicalHistoryFiles;
+
+      if (!files) {
+        return res.status(400).json({ message: "Medical history files are required" });
+      }
+      const fileArray = Array.isArray(files) ? files : [files];
+
+      for (const file of fileArray) {
+        const savedPath = await handleFileUpload(file, "medical-history");
+        if (savedPath) medicalHistoryFilePaths.push(savedPath);
+      }
+    }
 
     const newBaby = new Baby({
-      userId: req.userId,
+      userId,
       name,
       dob,
       age,
+      aadharNumber,
       gender,
       birthWeight,
       height,
@@ -37,20 +79,32 @@ exports.addBaby = async (req, res) => {
       vaccine,
       healthStatus,
       hasMedicalHistory,
-      medicalHistoryFiles,
+      medicalHistoryFiles: medicalHistoryFilePaths,
       note,
     });
 
     await newBaby.save();
-    res.status(200).json({ message: "Baby added successfully", baby: newBaby });
+
+    res.status(200).json({
+      message: "Baby added successfully",
+      baby: newBaby,
+    });
   } catch (error) {
+    console.error(error);
     res.status(500).json({ message: "Failed to add baby", error: error.message });
   }
 };
 
+
 exports.getUserBabies = async (req, res) => {
   try {
     const babies = await Baby.find({ userId: req.userId });
+
+    if (!babies || babies.length === 0) {
+      return res.status(404).json({
+        message: "No baby found",
+      });
+    }
 
     res.status(200).json({ babies });
   } catch (error) {
@@ -60,6 +114,7 @@ exports.getUserBabies = async (req, res) => {
     });
   }
 };
+
 
 
 exports.getBabyById = async (req, res) => {

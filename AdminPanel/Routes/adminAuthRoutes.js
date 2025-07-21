@@ -18,6 +18,7 @@ router
 router
   .get("/dashboard", adminController.dashboard)
   .get("/adminprofile", adminController.adminProfile)
+  .get("/kycRequests",adminController.getKycRequests)
   .get("/allUsers", adminController.getUser)
   .get("/user/:userId", adminController.viewUserBabies);
 
