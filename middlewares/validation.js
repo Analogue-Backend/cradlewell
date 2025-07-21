@@ -40,12 +40,19 @@ module.exports = {
         return null;
     },
 
-    isValidAadhaarOrPanCard: (input) => {
-     input = input.trim().toUpperCase();
+isValidAadhaarOrPanCard: (input) => {
+    input = input.trim().toUpperCase();
 
+    const alphanumericRegex = /^[A-Z0-9]{3,12}$/;
     const aadhaarRegex = /^[2-9]{1}[0-9]{11}$/;
     const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
 
+    // Step 1: Basic alphanumeric and length check
+    if (!alphanumericRegex.test(input)) {
+        return 'Enter 3-12 characters using only letters and numbers';
+    }
+
+    // Step 2: Optional: Specific Aadhaar or PAN format
     if (aadhaarRegex.test(input)) {
         return null; // valid Aadhaar
     }
@@ -54,8 +61,10 @@ module.exports = {
         return null; // valid PAN
     }
 
-    return 'Enter a valid Aadhaar (12-digit) or PAN card number (e.g., ABCDE1234F)';
+    // Step 3: Valid general input, but not a recognized Aadhaar/PAN format
+    return null;
 },
+
 
 
     validateInstagramId: (instagramId) => {

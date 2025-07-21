@@ -4,6 +4,67 @@
     margin-bottom: 10px;
   }
 
+  /* Document links styling */
+  .document-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .document-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    color: #007bff;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border: 1px solid #dee2e6;
+    font-size: 10px;
+  }
+
+  .document-link:hover {
+    background-color: #e9ecef;
+    color: #0056b3;
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .document-link i {
+    margin-right: 4px;
+    font-size: 10px;
+  }
+
+  .no-documents {
+    color: #6c757d;
+    font-style: italic;
+    font-size: 14px;
+  }
+
+  /* Document preview modal styling */
+  .document-modal .modal-dialog {
+    max-width: 90%;
+    max-height: 90vh;
+  }
+
+  .document-modal .modal-body {
+    padding: 0;
+    text-align: center;
+    background-color: #f5f5f5;
+  }
+
+  .document-modal img {
+    max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+  }
+
+  /* Table cell styling for documents column */
+  #example22 td {
+    vertical-align: middle;
+  }
 
   /* Freeze/Unfreeze button styling */
   .toggle-button {
@@ -19,24 +80,20 @@
 
   .toggle-button.freeze {
     background-color: #dc3545;
-    /* Red for freeze */
     color: white;
   }
 
   .toggle-button.freeze:hover {
     background-color: #c82333;
-    /* Darker red on hover */
   }
 
   .toggle-button.unfreeze {
     background-color: #28a745;
-    /* Green for unfreeze */
     color: white;
   }
 
   .toggle-button.unfreeze:hover {
     background-color: #218838;
-    /* Darker green on hover */
   }
 </style>
 
@@ -60,6 +117,7 @@
                   <tr>
                     <th>S.No</th>
                     <th>Name</th>
+                    <th>Profile Pic</th>
                     <th>Phone Number</th>
                     <th>Email</th>
                     <th>AadharCard/PanCard</th>
@@ -68,6 +126,7 @@
                     <th>Experience</th>
                     <th>Specilization</th>
                     <th style="width: 80px;">Address</th>
+                    <th>Documents</th>
                     <th class="no-export">Action</th>
                   </tr>
                 </thead>
@@ -75,8 +134,15 @@
                   {{#each nurse}}
                   <tr class="odd">
                     <td>{{inc @index}}</td>
-
                     <td>{{this.profile.fullName}}</td>
+                    <td>
+                      {{#if this.profile.image}}
+                      <img src="{{this.profile.image}}" alt="Profile Image" width="50" height="50"
+                        style="border-radius: 50%; object-fit: cover;" />
+                      {{else}}
+                      <span class="no-image">No Image</span>
+                      {{/if}}
+                    </td>
                     <td>{{this.phoneNumber}}</td>
                     <td>{{#if this.profile.email}}{{this.profile.email}}{{else}}N/A{{/if}}</td>
                     <td>{{this.profile.aadhaarNumber}}</td>
@@ -85,14 +151,25 @@
                     <td>{{this.profile.experience}}</td>
                     <td>{{this.profile.specialization}}</td>
                     <td>{{this.profile.address}}</td>
-
+                    <td>
+                      {{#if this.profile.document.length}}
+                      <div class="document-links">
+                        {{#each this.profile.document}}
+                        <a href="/{{this}}" target="_blank" class="document-link" data-toggle="modal" data-target="#documentModal" data-document="/{{this}}">
+                          <i class="fas fa-file-alt"></i>
+                          Document {{inc @index}}
+                        </a>
+                        {{/each}}
+                      </div>
+                      {{else}}
+                      <span class="no-documents">No Documents</span>
+                      {{/if}}
+                    </td>
                     <td>
                       <div class="eye d-flex justify-content-center">
-
                         <a href="/admin/User/{{this._id}}" class="btn btn-md btn-info m-1">
                           <i class="fa-solid fa-eye"></i>
                         </a>
-
                       </div>
                     </td>
                   </tr>
@@ -106,8 +183,33 @@
     </div>
   </div>
 </div>
+
+<!-- Document Preview Modal -->
+<div class="modal fade document-modal" id="documentModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Document Preview</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <img id="documentPreview" src="" alt="Document Preview" class="img-fluid">
+      </div>
+      <div class="modal-footer">
+        <a href="#" id="downloadDocument" class="btn btn-primary">
+          <i class="fas fa-download"></i> Download
+        </a>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- DataTables Buttons CSS -->
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
 <!-- DataTables Buttons JS and dependencies -->
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
@@ -124,19 +226,19 @@
         paging: true,
         searching: true,
         ordering: true,
-        lengthChange: true, // ✅ Allow users to choose number of rows
+        lengthChange: true,
         autoWidth: false,
         pageLength: 10,
         buttons: [
           {
             extend: 'pdfHtml5',
             text: 'Download PDF',
-            orientation: 'landscape',  // 👈 wider layout
-            pageSize: 'A3',            // 👈 larger page to fit more columns
+            orientation: 'landscape',
+            pageSize: 'A3',
             exportOptions: {
-              columns: ':visible',     // or ':not(.no-export)' if excluding some
+              columns: ':visible',
               modifier: {
-                page: 'all'            // ✅ all rows, not just current page
+                page: 'all'
               }
             }
           },
@@ -155,29 +257,17 @@
           "<'row'<'col-sm-6'l><'col-sm-6'f>>" +
           "<'row'<'col-sm-12'tr>>" +
           "<'row'<'col-sm-5'i><'col-sm-7'p>>",
-
-
       });
-
-
-
     }
+
+    // Document preview modal handling
+    $('#documentModal').on('show.bs.modal', function (event) {
+      const button = $(event.relatedTarget);
+      const documentUrl = button.data('document');
+      $('#documentPreview').attr('src', documentUrl);
+      $('#downloadDocument').attr('href', documentUrl);
+    });
   });
 </script>
 
-<script>
-  $('#updateModal').on('show.bs.modal', function (event) {
-    const button = $(event.relatedTarget);
-    const modal = $(this);
-    const userId = button.data('id');
-    const status = button.data('status');
-
-    modal.find('form').attr('action', '/admin/update-user/' + userId);
-    modal.find('.statuss').val(status);
-  });
-</script>
-
-
-
-</html>
 {{>footer}}

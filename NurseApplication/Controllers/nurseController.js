@@ -16,7 +16,7 @@ exports.createNurseProfile = async (req, res) => {
             experience,
             preferredWorkingHours,
             address,
-            document,
+            
         } = req.body;
 
         const nurse = await NurseModel.findById(nurseId);
@@ -40,6 +40,17 @@ exports.createNurseProfile = async (req, res) => {
             return res.status(500).json({message : "Error uploading image"})
            }
         }
+
+         let documentPaths = [];
+    const documents = req?.files?.document;
+    if (documents) {
+      const documentArray = Array.isArray(documents) ? documents : [documents];
+      for (const doc of documentArray) {
+        const path = await handleFileUpload(doc, "nurseDocuments");
+        if (!path) return res.status(500).json({ message: "Error uploading document" });
+        documentPaths.push(path);
+      }
+    }
     nurse.profile = {
             image:imagePath,
             fullName,
@@ -52,7 +63,7 @@ exports.createNurseProfile = async (req, res) => {
             experience,
             preferredWorkingHours,
             address,
-            document
+            document:documentPaths
         };
       await nurse.save();
         res.json({ message: "Your Deatils are Submitted" })

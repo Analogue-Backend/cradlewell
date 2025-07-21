@@ -33,8 +33,8 @@
     background-color: white;
 }
 .card-body{
-  color:white;
-  background-color: #5F47FF;
+  color:black;
+  background-color: white;
 
   /* background-image: linear-gradient(to bottom, #5b368b, #4d43bd, #3a89f8, #D8AF3C); */
   box-shadow: 0 5px 5px 0 rgb(0, 0, 0);

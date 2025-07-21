@@ -21,7 +21,7 @@ exports.createProfile = async (req, res) => {
         const validations = [
             validation.requiredFeilds({ fullName, emergencyContactNumber, aadharCardPanCard, address, email }),
             validation.isValidPhoneNumber(emergencyContactNumber),
-            // validation.isValidAadhaarOrPanCard(aadharCardPanCard),
+            validation.isValidAadhaarOrPanCard(aadharCardPanCard),
             validation.validEmail(email),
             validation.validateName(fullName),
             validation.validateAddress(address),
@@ -70,6 +70,8 @@ exports.checkKycVerificationStatus = async (req, res) => {
             return res.status(404).json({ message: "User not found" });
         if (!user.profile.isKycVerified)
             return res.status(200).json({ message: "Your KYC Under Verification" });
+        else
+            return res.status(200).json({ message: "Your KYC Is Verified" });
     } catch (error) {
         res.status(500).json({ message: "Error fetching profile" });
 
