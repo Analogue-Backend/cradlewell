@@ -20,9 +20,10 @@ exports.dashboard = async function (req, res) {
     }
 };
 
- exports. adminProfile = async (req, res) => {
+ exports.adminProfile = async (req, res) => {
     try {
-      const admin = await Admin.findById(req.session.admin.id);
+      const admin = await Admin.findById(req.session.admin._id);
+
       return res.render("admin", {
         admin,
         success: req.flash("success"),

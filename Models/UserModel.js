@@ -12,6 +12,8 @@ const userSchema = new mongoose.Schema({
     email: String,
     isKycVerified: { type: Boolean, default: false },
     isProfileSubmitted : {type :Boolean , default:false},
+    kycVerificationDate: Date,
+    kycTimeSlot: {type: String},
   },
   isVerified: { type: Boolean, default: false },
  

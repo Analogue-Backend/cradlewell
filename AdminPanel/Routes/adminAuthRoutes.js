@@ -20,7 +20,9 @@ router
   .get("/adminprofile", adminController.adminProfile)
   .get("/allUsers", adminController.getUser)
   .get("/user/:userId", adminController.viewUserBabies);
-  // routes/adminRoutes.js
+
+
+
 router.post("/verify-kyc", adminController.updateKycStatus);
 
 
@@ -38,7 +40,7 @@ router
   .post("/homeBanners/add", homeBannersControllers.addHomeBanner)
   .get("/homeBanners/delete/:bannerId", homeBannersControllers.deleteHomeBanners);
 
-
+// --- Yoga Sessions ---
 router.get('/yoga-sessions', yogaController.getAllSessions)
   .post('/yoga-sessions/add', yogaController.addSession)
   .post('/yoga-sessions/update', yogaController.updateSession)

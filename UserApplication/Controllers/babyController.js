@@ -82,4 +82,59 @@ exports.getBabyById = async (req, res) => {
   }
 };
 
+exports.editBaby = async (req, res) => {
+  try {
+    const babyId = req.params.id;
+     const  userId = req.userId;
+
+    const baby = await Baby.findById(babyId);
+
+    if (!baby || baby.userId.toString() !== req.userId.toString()) {
+      return res.status(403).json({ message: "Unauthorized or Baby not found" });
+    }
+
+    // Step 2: Update fields
+    const updatedData = {
+      name: req.body.name,
+      dob: req.body.dob,
+      age: req.body.age,
+      gender: req.body.gender,
+      birthWeight: req.body.birthWeight,
+      height: req.body.height,
+      headCircumference: req.body.headCircumference,
+      feeding: req.body.feeding,
+      vaccine: req.body.vaccine,
+      healthStatus: req.body.healthStatus,
+      hasMedicalHistory: req.body.hasMedicalHistory,
+      medicalHistoryFiles: req.body.medicalHistoryFiles,
+      note: req.body.note
+    };
+
+    const updatedBaby = await Baby.findByIdAndUpdate(babyId, { $set: updatedData }, { new: true });
+
+    res.status(200).json({ message: "Baby updated successfully", baby: updatedBaby });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to update baby", error: error.message });
+  }
+};
+
+
+
+exports.deleteBaby = async (req, res) => {
+  try {
+    const babyId = req.params.id;
+
+    const baby = await Baby.findOneAndDelete({ _id: babyId, userId: req.userId });
+
+    if (!baby) {
+      return res.status(404).json({ message: "Baby not found or unauthorized" });
+    }
+
+    res.status(200).json({ message: "Baby deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to delete baby", error: error.message });
+  }
+};
+
+
 

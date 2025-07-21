@@ -19,13 +19,17 @@ router
   .post("/create-profile", authenticated, userController.createProfile)
   .get("/get-profile", authenticated, userController.getUserProfile)
   .get("/kyc-status", authenticated, userController.checkKycVerificationStatus)
+  .post("/set-kyc-slot",authenticated,userController.setKycSlot)
   .get("/all-packages", authenticated, userController.getAllCarePackages);
 
 // --- Baby ---
 router
   .post("/add-baby", authenticated, babyController.addBaby)
   .get("/user-babies", authenticated, babyController.getUserBabies)
-  .get("/baby/:id", authenticated, babyController.getBabyById);
+  .get("/baby/:id", authenticated, babyController.getBabyById)
+  .put('/baby/edit/:id', authenticated, babyController.editBaby)
+  .delete('/baby/delete/:id', authenticated, babyController.deleteBaby);
+
 
 // --- Payment ---
 router

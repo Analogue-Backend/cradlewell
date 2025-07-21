@@ -94,6 +94,32 @@ exports.getAllCarePackages = async (req, res) => {
 };
 
 
+exports.setKycSlot = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const { kycVerificationDate, kycTimeSlot } = req.body;
+  
+    if (!kycVerificationDate || !kycTimeSlot) {
+      return res.status(400).json({ success: false, message: "Date and slot required" });
+    }
+   const user = await User.findById(userId);
+    if (!user) return res.status(404).json({ success: false, message: "User not found" });
+      if (user.profile.isKycVerified){
+        return res.status(400).json({ message: "KYC is already verified" });
+    }
+    user.profile.kycVerificationDate = new Date(kycVerificationDate);
+    user.profile.kycTimeSlot = kycTimeSlot;
+    await user.save();
+
+    res.status(200).json({ success: true, message: "KYC slot set successfully", data: user.profile });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+
+
 
 
 
