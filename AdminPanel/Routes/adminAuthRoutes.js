@@ -50,5 +50,12 @@ router.get('/yoga-sessions', yogaController.getAllSessions)
   
 
   router.get('/allNurse',nurseController.getNurse)
+
   router.get('/allSubscriptions',subscriptionsController.getAllSubscriptions)
+
+  router.get("/subscription/:id", subscriptionsController.viewSubscriptionAndAssignNurse);
+  router.post("/subscription/assign-nurse/:id", subscriptionsController.assignNurseToSlot);
+  router.get("/available-nurses", subscriptionsController.getAvailableNurses);
+  router.get("/Nurse/:id",nurseController.viewNurseDetails)
+
 module.exports = router;

@@ -17,13 +17,14 @@ exports.createNurseProfile = async (req, res) => {
             experience,
             preferredWorkingHours,
             address,
+            time,
   
         } = req.body;
 
         const nurse = await NurseModel.findById(nurseId);
         if (!nurse) return res.status(404).json({ message: "Nurse not found" })
         const validations = [
-            validation.requiredFeilds({ fullName, aadhaarNumber, gender, dob, qualification, specialization, experience, preferredWorkingHours, address }),
+            validation.requiredFeilds({ fullName, aadhaarNumber, gender, dob, qualification, specialization, experience, preferredWorkingHours, address,time }),
             validation.validEmail(email),
             validation.validateName(fullName),
             validation.validateDOB(dob),
@@ -64,6 +65,7 @@ exports.createNurseProfile = async (req, res) => {
             experience,
             preferredWorkingHours,
             address,
+            time,
             document:documentPaths
         };
       await nurse.save();
@@ -121,6 +123,7 @@ exports.editNurseProfile = async (req, res) => {
       experience,
       preferredWorkingHours,
       address,
+      time,
     } = req.body;
 
     const file = req.files ? req.files.image : null;
@@ -130,7 +133,7 @@ exports.editNurseProfile = async (req, res) => {
     if (!nurse) return res.status(404).json({ message: "Nurse not found" });
 
     const validations = [
-      validation.requiredFeilds({ fullName, aadhaarNumber, gender, dob, qualification, specialization, experience, preferredWorkingHours, address, document }),
+      validation.requiredFeilds({ fullName, aadhaarNumber, gender, dob, qualification, specialization, experience, preferredWorkingHours, address, document ,time }),
       validation.validEmail(email),
       validation.validateName(fullName),
       validation.validateDOB(dob),
@@ -161,6 +164,7 @@ exports.editNurseProfile = async (req, res) => {
       experience,
       preferredWorkingHours,
       address,
+      time,
       document:documentPaths,
     };
 

@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const userSubscriptionSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   carePackageId: { type: mongoose.Schema.Types.ObjectId, ref: "CarePackage", required: true },
+   packageName: String,
   babyId: { type: mongoose.Schema.Types.ObjectId, ref: "Baby", required: true },
   selectedTimeSlot: { type: String, required: true },
 

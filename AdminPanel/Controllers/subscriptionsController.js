@@ -1,4 +1,10 @@
 const CarePackageSubscription = require("../../Models/UserSubscriptionModel");
+const Nurse = require("../../Models/NurseModel")
+const  SlotAssignment = require("../../Models/SlotAssignmentModel")
+const User = require("../../Models/UserModel");
+const Baby = require("../../Models/BabyModel");
+const CarePackage = require("../../Models/CarePackageModel");
+
 
 exports.getAllSubscriptions = async (req, res) => {
   try {
@@ -36,3 +42,91 @@ exports.getAllSubscriptions = async (req, res) => {
     res.status(500).send("Internal Server Error");
   }
 };
+
+exports.viewSubscriptionAndAssignNurse = async (req, res) => {
+  const subscriptionId = req.params.id;
+  const subscription = await CarePackageSubscription.findById(subscriptionId)
+    .populate("userId babyId carePackageId");
+
+  if (!subscription) {
+    req.flash("error", "Subscription not found");
+    return res.redirect("/admin/allSubscriptions");
+  }
+
+  res.render("assignNurse", { subscription });
+};
+
+exports.assignNurseToSlot = async (req, res) => {
+  try {
+    const { primaryNurse, backupNurse, startDate, endDate } = req.body;
+    const subscriptionId = req.params.id;
+
+    const subscription = await CarePackageSubscription.findById(subscriptionId);
+    if (!subscription) return res.status(404).send("Subscription not found");
+
+    const user = await User.findById(subscription.userId);
+    const baby = await Baby.findById(subscription.babyId);
+    const carePackage = await CarePackage.findById(subscription.packageId);
+    console.log(subscription.packageId)
+
+    const primaryNurseData = await Nurse.findById(primaryNurse);
+    const backupNurseData = backupNurse ? await Nurse.findById(backupNurse) : null;
+
+    await SlotAssignment.create({
+      subscriptionId,
+      userId: subscription.userId,
+      userName: user?.profile?.fullName || "N/A",
+      babyId: subscription.babyId,
+      babyName: baby?.name || "N/A",
+      packageName: carePackage?.name || "N/A",
+      timeSlot: subscription.selectedTimeSlot,
+      dateRange: {
+        start: new Date(startDate),
+        end: new Date(endDate)
+      },
+      primaryNurse,
+      primaryNurseName: primaryNurseData?.profile?.fullName || "N/A",
+      backupNurse: backupNurse || null,
+      backupNurseName: backupNurseData?.profile?.fullName || null
+    });
+
+    req.flash("success", "Nurse assigned successfully!");
+    res.redirect("/admin/allSubscriptions");
+  } catch (err) {
+    console.error("Assignment error:", err);
+    req.flash("error", "Something went wrong during assignment.");
+    res.redirect("/admin/allSubscriptions");
+  }
+};
+
+
+exports.getAvailableNurses = async (req, res) => {
+  try {
+    const { timeSlot, startDate, endDate } = req.query;
+    console.log("Requested Time Slot:", timeSlot);
+
+    // Find slot assignments that overlap the given date range and time
+    const overlappingAssignments = await SlotAssignment.find({
+      timeSlot,
+      "dateRange.start": { $lte: new Date(endDate) },
+      "dateRange.end": { $gte: new Date(startDate) }
+    });
+
+    const busyNurseIds = overlappingAssignments.flatMap(a => [
+      a.primaryNurse?.toString(),
+      a.backupNurse?.toString()
+    ]).filter(Boolean);
+
+    // Fetch nurses not in busy list and match the time slot
+    const availableNurses = await Nurse.find({
+      _id: { $nin: busyNurseIds },
+      "profile.time": timeSlot // ✅ updated field
+    });
+
+    res.json(availableNurses);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error fetching nurses" });
+  }
+};
+
