@@ -1,4 +1,5 @@
 const YogaSessions = require('../../Models/YogaSessions');
+const CarePackage = require('../../Models/CarePackageModel')
 
 // List all sessions
 exports.getAllSessions = async (req, res) => {
@@ -69,3 +70,26 @@ exports.deleteSession = async (req, res) => {
     res.redirect('/admin/yoga-sessions');
   }
 };
+
+// controller: carePackageController.js
+exports.toggleYogaSession = async (req, res) => {
+  try {
+    const packageId = req.params.packageId;
+
+    const pkg = await CarePackage.findById(packageId);
+    if (!pkg) return res.status(404).json({ success: false, message: "Package not found" });
+
+    pkg.yogaEnabled = !pkg.yogaEnabled;
+    await pkg.save();
+
+    res.status(200).json({
+      success: true,
+      message: `Yoga sessions ${pkg.yogaEnabled ? "enabled" : "disabled"} for package.`,
+      yogaEnabled: pkg.yogaEnabled
+    });
+  } catch (err) {
+    console.error("Toggle yoga error:", err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+

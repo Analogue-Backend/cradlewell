@@ -1,6 +1,7 @@
 const { handleFileUpload, updateFileUpload } = require("../../middlewares/auth");
 const validation = require("../../middlewares/validation");
 const NurseModel = require("../../Models/NurseModel");
+const CarePackage = require("../../Models/CarePackageModel")
 
 exports.createNurseProfile = async (req, res) => {
     try {
@@ -72,6 +73,27 @@ exports.createNurseProfile = async (req, res) => {
         res.status(500).json({ message: "Error creating Profile" });
 
     }
+};
+
+
+exports.getTimeSlotsByDuration = async (req, res) => {
+  try {
+    const preferredWorkingHours = req.params.preferredWorkingHours; 
+    const durationValue = preferredWorkingHours;
+    const packages = await CarePackage.find({ duration: durationValue });
+    const timeSlots = packages.flatMap(pkg => pkg.timeSlots || []);
+
+    res.status(200).json({
+      success: true,
+      timeSlots: [...new Set(timeSlots)],
+    });
+  } catch (error) {
+    console.error("Error fetching time slots:", error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
 };
 
 exports.getNurseProfile = async (req,res)=>{

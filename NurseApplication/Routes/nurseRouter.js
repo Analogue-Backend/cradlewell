@@ -13,6 +13,7 @@ router
 
  router
  .post("/create-nurse-profile",nurseAuthenticated,nurseController.createNurseProfile)
+ .get("/get-time-slots/:preferredWorkingHours",nurseAuthenticated,nurseController.getTimeSlotsByDuration)
  .post("/edit-nurse-profile",nurseAuthenticated,nurseController.editNurseProfile)
  .post("/get-nurse",nurseAuthenticated,nurseController.getNurseProfile);
 

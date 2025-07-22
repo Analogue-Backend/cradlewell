@@ -66,10 +66,13 @@
         position: absolute;
         top: 20px;
         right: 20px;
+        text-align: right;
     }
 
-    .card-actions a {
-        margin-left: 8px;
+    .card-actions a,
+    .card-actions button {
+        display: block;
+        margin-top: 5px;
     }
 
     @media (max-width: 768px) {
@@ -92,15 +95,30 @@
         <div class="col-md-4 d-flex">
             <div class="package-card w-100">
                 <div class="card-actions">
-                    <a href="/admin/care-packages/edit/{{this._id}}" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <!-- Toggle Yoga Button -->
+                    {{#if this.yogaEnabled}}
+                    <button class="btn btn-danger btn-sm" onclick="toggleYoga('{{this._id}}')">
+                        <i class="fa-brands fa-yoast">On</i>
+                    </button>
+                    {{else}}
+                    <button class="btn btn-success btn-sm" onclick="toggleYoga('{{this._id}}')">
+                        <i class="fa-brands fa-yoast">Off</i>
+                    </button>
+                    {{/if}}
+
+                    <!-- Edit & Delete -->
+                    <a href="/admin/care-packages/edit/{{this._id}}" class="btn btn-sm btn-outline-primary">
+                        <i class="fa fa-edit"></i>
+                    </a>
                     <a href="/admin/care-packages/delete/{{this._id}}" class="btn btn-sm btn-outline-danger"
-                        onclick="return confirm('Delete this package?')">Delete</a>
+                        onclick="return confirm('Delete this package?')">
+                        <i class="fa fa-trash"></i>
+                    </a>
                 </div>
 
                 <div class="text-center mb-3">
-                    <img src="{{this.pic}}" alt="heart icon"
+                    <img src="{{this.pic}}" alt="Package Icon"
                         style="height: 32px; background: white; border-radius: 50%; padding: 4px;">
-
 
                     <h5><strong>{{this.name}}</strong></h5>
                     <div>
@@ -114,14 +132,14 @@
                 <p class="text-center">{{this.description}}</p>
 
                 <div>
-                    <h6><strong>Available Time slots</strong></h6>
+                    <h6><strong>Available Time Slots</strong></h6>
                     {{#each this.timeSlots}}
                     <div class="time-slot">{{this}}</div>
                     {{/each}}
                 </div>
 
                 <div class="key-features mt-3">
-                    <h6><strong>Key features</strong></h6>
+                    <h6><strong>Key Features</strong></h6>
                     <ul>
                         {{#each this.features}}
                         <li>{{this}}</li>
@@ -136,5 +154,27 @@
     <p>No packages available.</p>
     {{/if}}
 </div>
+
+<!-- Yoga Toggle Script -->
+<script>
+    async function toggleYoga(packageId) {
+        try {
+            const response = await fetch(`/admin/care-packages/${packageId}/toggle-yoga`, {
+                method: 'PATCH', // Use PATCH instead of POST (more semantically correct)
+            });
+
+            const data = await response.json();
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert("Failed: " + data.message);
+            }
+        } catch (error) {
+            console.error("Toggle Yoga Error:", error);
+            alert("Something went wrong!");
+        }
+    }
+</script>
 
 {{> footer}}

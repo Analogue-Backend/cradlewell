@@ -10,6 +10,10 @@ const carePackageSchema = new mongoose.Schema({
   description: String,
   timeSlots: [String],
   features: [String],
+    yogaEnabled: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 module.exports = mongoose.model('CarePackage', carePackageSchema);
