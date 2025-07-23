@@ -182,7 +182,7 @@ exports.deleteBaby = async (req, res) => {
     const baby = await Baby.findOneAndDelete({ _id: babyId, userId: req.userId });
 
     if (!baby) {
-      return res.status(404).json({ message: "Baby not found or unauthorized" });
+      return res.status(404).json({ message: "Baby not found" });
     }
 
     res.status(200).json({ message: "Baby deleted successfully" });
