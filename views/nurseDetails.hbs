@@ -1,46 +1,51 @@
 {{>header}}
-<title>All Users Assignment</title>
-<div class="row p-2" style="margin: 0px !important;">
-    <div class="col-md-12">
-        <div class="card mt-2" style="border-left: 2px solid black;">
-            <div class="card-header" style="background-color:white; color:black;">
-                <h4><b>{{nurseName}}</b></h4>
+<title>Nurse Assignment Details</title>
 
-            </div>
+<div class="container-fluid">
+    <!-- Only the All Users Assignment Section -->
+    <div class="row p-2" style="margin: 0px !important;">
+        <div class="col-md-12">
+            <div class="card mt-2" style="border-left: 2px solid black;">
+                <div class="card-header" style="background-color:white; color:black;">
+                    <h4><b>{{nurseName}}</b></h4>
+                </div>
 
-            <div class="card-body p-2">
-                <div id="example1_wrapper">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <ol class="float-sm-right"></ol>
-                        </div>
-                        <div class="col-sm-12" style="overflow-x: auto;">
-                            <table id="example22" class="table table-bordered" style="width: 100%;">
-                                <thead>
-                                    <tr>
-                                        <th>User Name</th>
-                                        <th>Baby Name</th>
-                                        <th>Subscription</th>
-                                        <th>Time Slot</th>
-                                        <th>Date Range</th>
-                                        <th>Primary Nurse</th>
-                                        <th>Backup Nurse</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {{#each assignments}}
-                                    <tr>
-                                        <td>{{this.userName}}</td>
-                                        <td>{{this.babyName}}</td>
-                                        <td>{{this.subscriptionName}}</td>
-                                        <td>{{this.timeSlot}}</td>
-                                        <td>{{DateTime4 this.dateRange.start}} - {{ DateTime4 this.dateRange.end}}</td>
-                                        <td>{{this.primaryNurseName}}</td>
-                                        <td>{{this.backupNurseName}}</td>
-                                    </tr>
-                                    {{/each}}
-                                </tbody>
-                            </table>
+                <div class="card-body p-2">
+                    <div id="example1_wrapper">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <ol class="float-sm-right"></ol>
+                            </div>
+                            <div class="col-sm-12" style="overflow-x: auto;">
+                                <table id="example22" class="table table-bordered" style="width: 100%;">
+                                    <thead>
+                                        <tr>
+                                            <th>User Name</th>
+                                            <th>Baby Name</th>
+                                            <th>Subscription</th>
+                                            <th>Time Slot</th>
+                                            <th>Date Range</th>
+                                           
+                                            <th>Backup Nurse</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{#each assignments}}
+                                        <tr>
+                                            <td>{{this.userName}}</td>
+                                            <td>{{this.babyName}}</td>
+                                            <td>{{this.subscriptionId.carePackageId.name}}</td>
+                                            <td>{{this.timeSlot}}</td>
+                                            <td>{{DateTime4 this.dateRange.start}} - {{ DateTime4 this.dateRange.end}}
+                                            </td>
+                                            
+                                            <td>{{#if this.backupNurseName}}{{this.backupNurseName}}{{else}}No Backup Assigned{{/if}}</td>
+
+                                        </tr>
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -48,4 +53,9 @@
         </div>
     </div>
 </div>
+
 {{>footer}}
+
+<!-- Optional JS & CSS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">

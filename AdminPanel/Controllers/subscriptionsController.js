@@ -13,8 +13,6 @@ exports.getAllSubscriptions = async (req, res) => {
       .populate("babyId", "name")
       .populate("carePackageId", "name price");
 
-    const now = new Date();
-
     // Filter out subscriptions whose user is deleted (userId will be null)
     const validSubs = subscriptions.filter(sub => sub.userId);
 
@@ -66,11 +64,13 @@ exports.assignNurseToSlot = async (req, res) => {
 
     const user = await User.findById(subscription.userId);
     const baby = await Baby.findById(subscription.babyId);
-    const carePackage = await CarePackage.findById(subscription.packageId);
-    console.log(subscription.packageId)
+    const carePackage = await CarePackage.findById(subscription.carePackageId);
+    console.log(subscription.carePackageId)
 
     const primaryNurseData = await Nurse.findById(primaryNurse);
     const backupNurseData = backupNurse ? await Nurse.findById(backupNurse) : null;
+    console.log("Care Package:", carePackage?.name);
+
 
     await SlotAssignment.create({
       subscriptionId,
@@ -89,6 +89,10 @@ exports.assignNurseToSlot = async (req, res) => {
       backupNurse: backupNurse || null,
       backupNurseName: backupNurseData?.profile?.fullName || null
     });
+
+   await CarePackageSubscription.findByIdAndUpdate(subscriptionId, {
+      isNurseAssigned: true,
+   });
 
     req.flash("success", "Nurse assigned successfully!");
     res.redirect("/admin/allSubscriptions");

@@ -1,6 +1,5 @@
 const NurseModel = require("../../Models/NurseModel");
 const SlotAssignment = require("../../Models/SlotAssignmentModel")
-const SubscriptionModel = require("../../Models/UserSubscriptionModel"); // Update path if needed
 
 exports.getNurse = async (req, res) => {
     try {
@@ -16,10 +15,10 @@ exports.getNurse = async (req, res) => {
     }
 };
 
+
 exports.viewNurseDetails = async (req, res) => {
     try {
         const nurseId = req.params.id;
-
         const nurse = await NurseModel.findById(nurseId);
 
         const assignments = await SlotAssignment.find({
@@ -29,18 +28,26 @@ exports.viewNurseDetails = async (req, res) => {
             .populate("babyId", "name")
             .populate({
                 path: "subscriptionId",
-                model: "UserSubscription", // or "Subscription" depending on your model registration
-                select: "packageName"
+                model: "UserSubscription",
+                populate: {
+                    path: "carePackageId",
+                    model: "CarePackage",
+                    select: "name"
+                }
             })
+
 
         res.render("nurseDetails", {
             nurse,
             assignments,
-            nurseName: nurse?.name || "Nurse Name",
+            nurseName: nurse?.profile?.fullName || "Nurse Name",
+            success: req.flash("success"),
+            error: req.flash("error"),
         });
-    
+
     } catch (err) {
         console.error(err);
         res.status(500).send("Error loading nurse details");
     }
 };
+

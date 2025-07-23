@@ -95,6 +95,31 @@ hbs.registerHelper('eq', function (a, b) {
   return a === b;
 });
 
+hbs.registerHelper("parseStartTime", function(timeSlot) {
+  if (!timeSlot) return "08:00:00";
+  const start = timeSlot.split("-")[0].trim(); // "7:00 AM"
+  return moment(start, ["h:mm A"]).format("HH:mm:ss");
+});
+
+hbs.registerHelper("parseEndTime", function(timeSlot) {
+  if (!timeSlot) return "12:00:00";
+  const end = timeSlot.split("-")[1].trim(); // "11:00 AM"
+  return moment(end, ["h:mm A"]).format("HH:mm:ss");
+});
+
+hbs.registerHelper("getSlotColor", function(timeSlot) {
+  const start = moment(timeSlot.split("-")[0].trim(), "h:mm A");
+  const end = moment(timeSlot.split("-")[1].trim(), "h:mm A");
+  const duration = moment.duration(end.diff(start)).asHours();
+  if (duration <= 4) return "#28a745";     // green
+  if (duration <= 8) return "#ffc107";     // yellow
+  return "#dc3545";                        // red
+});
+
+hbs.registerHelper('json', function(context) {
+    return JSON.stringify(context);
+});
+
 hbs.registerHelper("DateTime3", function (value) {
   if (!value) return "N/A";
 

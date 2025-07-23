@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const slotAssignmentSchema = new mongoose.Schema({
   subscriptionId: { type: mongoose.Schema.Types.ObjectId, ref: "Subscription" },
-   subscriptionName: String,
+  packageName: String,
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   userName:{type: String},
   babyId: { type: mongoose.Schema.Types.ObjectId, ref: "Baby" },

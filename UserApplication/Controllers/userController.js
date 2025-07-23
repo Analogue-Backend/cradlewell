@@ -69,7 +69,7 @@ exports.checkKycVerificationStatus = async (req, res) => {
         if (!user)
             return res.status(404).json({ message: "User not found" });
         if (!user.profile.isKycVerified)
-            return res.status(200).json({ message: "Your KYC Under Verification" });
+            return res.status(200).json({ message: "Your KYC is not verified yet!" });
         else
             return res.status(200).json({ message: "Your KYC Is Verified" });
     } catch (error) {
@@ -111,7 +111,7 @@ exports.setKycSlot = async (req, res) => {
     user.profile.kycTimeSlot = kycTimeSlot;
     await user.save();
 
-    res.status(200).json({ success: true, message: "KYC slot set successfully", data: user.profile });
+    res.status(200).json({ success: true, message: "Your KYC Under Verification ", data: user.profile });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: "Server error" });

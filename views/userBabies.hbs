@@ -143,6 +143,24 @@
     border-radius: 12px;
     border: 1px dashed #ddd;
   }
+
+  .open-doc-btn {
+  display: inline-block;
+  padding: 4px 10px;
+  background-color: #5F47FF; /* Bootstrap blue */
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: 500;
+  transition: background-color 0.3s ease;
+}
+
+.open-doc-btn:hover {
+  background-color: #5F47FF;
+  text-decoration: none;
+  color: #fff;
+}
+
   
   /* Responsive adjustments */
   @media (max-width: 768px) {
@@ -221,6 +239,15 @@
             <span class="detail-label">Medical History</span>
             <span class="detail-value">{{#if this.hasMedicalHistory}}Yes{{else}}No{{/if}}</span>
           </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Medical Files</span>
+           <a href="{{this.medicalHistoryFiles}}" target="_blank" class="open-doc-btn">Open Document</a>
+
+
+          </div>
+
+
           
           {{#if this.note}}
           <div class="detail-item">

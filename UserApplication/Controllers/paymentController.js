@@ -142,36 +142,47 @@ exports.getSubscriptionStatus = async (req, res) => {
   try {
     const userId = req.userId;
 
-    const subscription = await UserSubscription.findOne({
+    const subscriptions = await UserSubscription.find({
       userId,
       paymentStatus: "paid",
     })
+      .populate("carePackageId")
+      .populate("babyId");
 
-      .populate("carePackageId") 
-      .populate("babyId");        
-
-    if (!subscription) {
-      return res.status(404).json({ message: "No active subscription found" });
+    if (!subscriptions || subscriptions.length === 0) {
+      return res.status(404).json({ message: "No active subscriptions found" });
     }
 
-    const today = new Date();
-    const endDate = new Date(subscription.endDate);
-    const timeDiff = endDate.getTime() - today.getTime();
-    const daysLeft = Math.max(Math.ceil(timeDiff / (1000 * 60 * 60 * 24)), 0);
+    const result = subscriptions.map((subscription) => {
+      const startDate = new Date(subscription.startDate);
+      const endDate = new Date(subscription.endDate);
 
-    return res.status(200).json({
-      carePackage: subscription.carePackageId.name,
-      hours:subscription.carePackageId.duration,
-      timeSlot: subscription.selectedTimeSlot,
-      babyName: subscription.babyId?.name || "Unnamed",
-      daysLeft,
-      startDate: subscription.startDate,
-      endDate: subscription.endDate,
+      startDate.setHours(0, 0, 0, 0);
+      endDate.setHours(0, 0, 0, 0);
+
+      const timeDiff = endDate.getTime() - startDate.getTime();
+      const daysLeft = Math.max(Math.floor(timeDiff / (1000 * 60 * 60 * 24)) + 1, 0);
+
+      return {
+        carePackage: subscription.carePackageId.name,
+        hours: subscription.carePackageId.duration,
+        timeSlot: subscription.selectedTimeSlot,
+        babyName: subscription.babyId?.name || "Unnamed",
+        daysLeft,
+        startDate: subscription.startDate,
+        endDate: subscription.endDate,
+      };
     });
+
+    return res.status(200).json({ subscriptions: result });
   } catch (error) {
     console.error("Subscription status error:", error.message);
-    return res.status(500).json({ message: "Failed to fetch subscription status", error: error.message });
+    return res.status(500).json({
+      message: "Failed to fetch subscription status",
+      error: error.message,
+    });
   }
 };
+
 
 
