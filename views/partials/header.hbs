@@ -49,6 +49,16 @@
         }
       });
     });
+     $(document).ready(function () {
+      // Example: Set Movie Theaters as active
+      const currentPath = window.location.pathname;
+      $('.nav-link').each(function () {
+        if ($(this).attr('href') === currentPath) {
+          $(this).addClass('active'); // Highlight the current menu item
+          $(this).closest('.nav-item.has-treeview').addClass('menu-open'); // Expand the parent menu
+        }
+      });
+    });
   </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
@@ -142,6 +152,49 @@
 
       color: #fff !important;
     }
+
+     #adminManagement .nav-treeview .nav-item:hover>.nav-link {
+      background-image: linear-gradient(to right, #d7dde0, #5F47FF, #5F47FF, #d0dce4);
+    }
+     #adminManagement .nav-treeview .nav-item>.nav-link {
+      color: #fff !important;
+    }
+     #adminManagement .nav-treeview .nav-item>.nav-link.active {
+      background-color: white;
+      color: black !important;
+    }
+
+     #userManagement .nav-treeview .nav-item:hover>.nav-link {
+      background-image: linear-gradient(to right, #d7dde0, #5F47FF, #5F47FF, #d0dce4);
+
+      color: #fff !important;
+    }
+     #userManagement .nav-treeview .nav-item>.nav-link {
+      color: #fff !important;
+      background: none;
+    }
+    #userManagement .nav-treeview .nav-item > .nav-link.active {
+    background-color: white !important;
+    color: black !important;
+  }
+
+    /* Default link style (inactive) */
+#nurseManagement .nav-treeview .nav-item > .nav-link {
+  color: white !important;
+  background: none;
+}
+
+/* Hover effect: gradient background and white text */
+#nurseManagement .nav-treeview .nav-item:hover > .nav-link {
+  background-image: linear-gradient(to right, #d7dde0, #5F47FF, #5F47FF, #d0dce4);
+  color: white !important;
+}
+
+/* Active link: white background and black text */
+#nurseManagement .nav-treeview .nav-item > .nav-link.active {
+  background-color: white !important;
+  color: black !important;
+}
 
     .sidebar {
       padding-top: 2px;
@@ -431,40 +484,71 @@
               </a>
             </li>
 
-            <li class="nav-item">
-              <a class="nav-link" href="/admin/adminprofile">
-                <i class="nav-icon fa-solid fa-user"></i>
-                <p>Profile</p>
-              </a>
-            </li>
+           <li class="nav-item has-treeview" id="adminManagement">
+            <a href="#" class="nav-link">
+                <i class="nav-icon fas fa-user-shield"></i>
+                <p style="color: white; !important">
+                  Admin Management
+                  <i class="right fas fa-angle-left"></i>
+                </p>
+            </a>
+              <ul class="nav nav-treeview">
+                <li class="nav-item">
+                  <a class="nav-link" href="/admin/adminprofile">
+                    <i class="nav-icon fa-solid fa-user"></i>
+                    <p>Profile</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/admin/care-packages" class="nav-link">
+                    <i class="nav-icon fa-solid fa-hand-holding-heart"></i>
+                    <p>Care-Packages</p>
+                  </a>
+                </li>
+              </ul>
+           </li>
 
-            <li class="nav-item">
-              <a href="/admin/care-packages" class="nav-link">
-                <i class="nav-icon fa-solid fa-hand-holding-heart"></i>
-                <p>Care-Packages</p>
+           <li class="nav-item has-treeview" id="userManagement">
+            <a href="#" class="nav-link">
+                <i class="nav-icon fas fa-user-gear"></i>
+                <p>
+                  User Management
+                  <i class="right fas fa-angle-left"></i>
+                </p>
               </a>
-            </li>
-
-            
-            <li class="nav-item">
+            <ul class="nav nav-treeview">
+               <li class="nav-item">
               <a href="/admin/kycRequests" class="nav-link">
                 <i class="nav-icon fa-solid fa-user-clock"></i>
                 <p>Kyc-Requests</p>
               </a>
             </li>
-
             <li class="nav-item">
               <a href="/admin/allUsers" class="nav-link">
                 <i class="nav-icon fa-solid fa-users"></i>
                 <p>Kyc-Verified-Users</p>
               </a>
             </li>
-             <li class="nav-item">
+            </ul>
+           </li>
+
+             <li class="nav-item has-treeview" id="nurseManagement">
+              <a href="#" class="nav-link">
+                <i class="nav-icon fas fa-user-nurse"></i>
+                <p>
+                  Nurse Management
+                  <i class="right fas fa-angle-left"></i>
+                </p>
+              </a>
+              <ul class="nav nav-treeview">
+                <li class="nav-item">
               <a href="/admin/allNurse" class="nav-link">
                 <i class="nav-icon fa-solid fa-user-nurse"></i>
                 <p>Nurse</p>
               </a>
             </li>
+              </ul>
+             </li>
 
                 <li class="nav-item">
               <a href="/admin/allSubscriptions" class="nav-link">
