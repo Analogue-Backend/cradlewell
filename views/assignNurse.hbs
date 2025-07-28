@@ -11,11 +11,23 @@
       </div>
       <div class="col-md-4">
         <label>Start Date</label>
-        <input type="date" class="form-control" name="startDate" required>
+        <input 
+          type="date" 
+          class="form-control" 
+          name="startDate" 
+          value="{{formatDate subscription.startDate}}" 
+          readonly
+        >
       </div>
       <div class="col-md-4">
         <label>End Date</label>
-        <input type="date" class="form-control" name="endDate" required>
+        <input 
+          type="date" 
+          class="form-control" 
+          name="endDate" 
+          value="{{formatDate subscription.endDate}}" 
+          readonly
+        >
       </div>
     </div>
 
@@ -39,32 +51,31 @@
   </form>
 </div>
 
+
 <script>
   const primary = document.getElementById("primaryNurse");
   const backup = document.getElementById("backupNurse");
   const timeSlot = "{{subscription.selectedTimeSlot}}";
 
+  const startDate = "{{formatDate subscription.startDate}}";
+  const endDate = "{{formatDate subscription.endDate}}";
+
   const fetchNurses = async () => {
-    const startDate = document.querySelector('[name="startDate"]').value;
-    const endDate = document.querySelector('[name="endDate"]').value;
+    const res = await fetch(`/admin/available-nurses?timeSlot=${encodeURIComponent(timeSlot)}&startDate=${startDate}&endDate=${endDate}`);
+    const nurses = await res.json();
 
-    if (startDate && endDate) {
-      const res = await fetch(`/admin/available-nurses?timeSlot=${timeSlot}&startDate=${startDate}&endDate=${endDate}`);
-      const nurses = await res.json();
+    primary.innerHTML = "<option value=''>Select Primary Nurse</option>";
+    backup.innerHTML = "<option value=''>Select Backup Nurse</option>";
 
-      primary.innerHTML = "<option value=''>Select Primary Nurse</option>";
-      backup.innerHTML = "<option value=''>Select Backup Nurse</option>";
-
-      nurses.forEach(n => {
-        const option = `<option value="${n._id}">${n.profile.fullName} (${n.profile.specialization})</option>`;
-        primary.innerHTML += option;
-        backup.innerHTML += option;
-      });
-    }
+    nurses.forEach(n => {
+      const option = `<option value="${n._id}">${n.profile.fullName} (${n.profile.specialization})</option>`;
+      primary.innerHTML += option;
+      backup.innerHTML += option;
+    });
   };
 
-  document.querySelector('[name="startDate"]').addEventListener("change", fetchNurses);
-  document.querySelector('[name="endDate"]').addEventListener("change", fetchNurses);
+  window.addEventListener("DOMContentLoaded", fetchNurses);
 </script>
+
 
 {{>footer}}

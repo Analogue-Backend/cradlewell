@@ -81,6 +81,11 @@ hbs.registerHelper("DateTime2", function (value) {
   let formattedDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
   return formattedDateTime;
 });
+hbs.registerHelper('formatDate', function (date) {
+  const d = new Date(date);
+  return d.toISOString().split('T')[0]; // formats as yyyy-mm-dd
+});
+
 
 hbs.registerHelper('formatDate11', function (date) {
   if (!date) return '';

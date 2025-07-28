@@ -34,6 +34,8 @@ exports.getAllSubscriptions = async (req, res) => {
 
     res.render("allSubscriptions", {
       subscriptions: enhancedSubs,
+      success: req.flash('success'),
+      error: req.flash('error')
     });
   } catch (error) {
     console.error("Error fetching subscriptions:", error);
@@ -51,7 +53,11 @@ exports.viewSubscriptionAndAssignNurse = async (req, res) => {
     return res.redirect("/admin/allSubscriptions");
   }
 
-  res.render("assignNurse", { subscription });
+  res.render("assignNurse", { 
+    subscription,
+    success: req.flash('success'),
+    error: req.flash('error')
+  });
 };
 
 exports.assignNurseToSlot = async (req, res) => {
@@ -60,7 +66,14 @@ exports.assignNurseToSlot = async (req, res) => {
     const subscriptionId = req.params.id;
 
     const subscription = await CarePackageSubscription.findById(subscriptionId);
-    if (!subscription) return res.status(404).send("Subscription not found");
+    if (!subscription) {
+       req.flash("error", "Subscription not found.");
+       return res.redirect("/admin/allSubscriptions");
+    }
+    if (subscription.isNurseAssigned) {
+      req.flash("error", "Nurse already assigned to this user.");
+      return res.redirect("/admin/allSubscriptions");
+    }
 
     const user = await User.findById(subscription.userId);
     const baby = await Baby.findById(subscription.babyId);
@@ -104,33 +117,68 @@ exports.assignNurseToSlot = async (req, res) => {
 };
 
 
+// Convert "1:00 PM - 5:00 PM" → [780, 1020] (minutes)
+const parseTimeRange = (rangeStr) => {
+  const [start, end] = rangeStr.split(" - ").map(t => t.trim());
+  return [timeToMinutes(start), timeToMinutes(end)];
+};
+
+// Convert "9:00 AM" or "5:00 PM" → minutes since midnight
+const timeToMinutes = (timeStr) => {
+  const [time, modifier] = timeStr.split(" ");
+  let [hours, minutes] = time.split(":").map(Number);
+  if (modifier === "PM" && hours !== 12) hours += 12;
+  if (modifier === "AM" && hours === 12) hours = 0;
+  return hours * 60 + (minutes || 0);
+};
+
 exports.getAvailableNurses = async (req, res) => {
   try {
     const { timeSlot, startDate, endDate } = req.query;
-    console.log("Requested Time Slot:", timeSlot);
 
-    // Find slot assignments that overlap the given date range and time
+    if (!timeSlot || !startDate || !endDate) {
+      return res.status(400).json({ error: "Missing required fields" });
+    }
+
+    const [requestedStartMin, requestedEndMin] = parseTimeRange(timeSlot);
+
+    // Step 1: Find overlapping slot assignments
     const overlappingAssignments = await SlotAssignment.find({
-      timeSlot,
       "dateRange.start": { $lte: new Date(endDate) },
-      "dateRange.end": { $gte: new Date(startDate) }
+      "dateRange.end": { $gte: new Date(startDate) },
     });
 
-    const busyNurseIds = overlappingAssignments.flatMap(a => [
-      a.primaryNurse?.toString(),
-      a.backupNurse?.toString()
+    const busyNurseIds = overlappingAssignments.filter(assign => {
+      const [assignStart, assignEnd] = parseTimeRange(assign.timeSlot);
+      return requestedStartMin < assignEnd && requestedEndMin > assignStart;
+    }).flatMap(assign => [
+      assign.primaryNurse?.toString(),
+      assign.backupNurse?.toString()
     ]).filter(Boolean);
 
-    // Fetch nurses not in busy list and match the time slot
-    const availableNurses = await Nurse.find({
-      _id: { $nin: busyNurseIds },
-      "profile.time": timeSlot // ✅ updated field
+    // Step 2: Get all nurses not in busy list
+    const nurses = await Nurse.find({ _id: { $nin: busyNurseIds } }).lean();
+
+    // Step 3: Check availability time (AM/PM strings)
+    const availableNurses = nurses.filter(nurse => {
+      const from = nurse?.profile?.availableTime?.from;
+      const to = nurse?.profile?.availableTime?.to;
+
+      if (!from || !to) return true; // allow if no availability set
+
+      const availableStartMin = timeToMinutes(from);
+      const availableEndMin = timeToMinutes(to);
+
+      return availableStartMin <= requestedStartMin && availableEndMin >= requestedEndMin;
     });
 
-    res.json(availableNurses);
+    res.status(200).json(availableNurses);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Error fetching nurses" });
+    console.error("Error in getAvailableNurses:", err);
+    res.status(500).json({ error: "Internal Server Error" });
   }
 };
+
+
+
 
