@@ -3,6 +3,7 @@ const userAuthController = require("../../UserApplication/Controllers/userAuthCo
 const userController = require('../../UserApplication/Controllers/userController');
 const babyController = require("../../UserApplication/Controllers/babyController");
 const paymentController = require("../../UserApplication/Controllers/paymentController");
+const nurseController = require("../../UserApplication/Controllers/nurseController")
 const { authenticated } = require('../../middlewares/auth');
 
 const router = express.Router();
@@ -36,5 +37,8 @@ router
   .post("/subscribe-to-package", authenticated, paymentController.subscribeToPackage)
   .post("/verify-payment", authenticated, paymentController.verifySubscriptionPayment)
   .get("/user-subscription-status",authenticated,paymentController.getSubscriptionStatus);
+
+  router
+    .get("/get-nurse-slots",authenticated,nurseController.getAllUserSlots)
 
 module.exports = router;
