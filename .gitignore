@@ -9,9 +9,9 @@ yarn-debug.log*
 yarn-error.log*
 
 # Environment variables
-.env
-.env.test
-.env.local
+# .env
+# .env.test
+# .env.local
 
 # Runtime data
 pids
