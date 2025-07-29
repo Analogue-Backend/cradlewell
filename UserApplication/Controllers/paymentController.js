@@ -185,6 +185,59 @@ exports.getSubscriptionStatus = async (req, res) => {
 };
 
 
+exports.pauseSubscription = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const { subscriptionId, pauseDates, reason } = req.body;
+
+    if (!subscriptionId || !Array.isArray(pauseDates) || pauseDates.length === 0 || pauseDates.length > 3) {
+      return res.status(400).json({ message: "Invalid pause request. Select up to 3 dates." });
+    }
+
+    // Parse dates to ensure they're Date objects
+    const parsedDates = pauseDates.map(date => new Date(date));
+
+    const subscription = await UserSubscription.findOne({
+      _id: subscriptionId,
+      userId,
+      paymentStatus: "paid",
+    });
+
+    if (!subscription) {
+      return res.status(404).json({ message: "Subscription not found" });
+    }
+
+    // Filter out duplicates
+    const newPauseDates = parsedDates.filter(date =>
+      !subscription.pauseDates?.some(d => new Date(d).toDateString() === date.toDateString())
+    );
+
+    // Append new pause dates and reasons
+    subscription.pauseDates = [...(subscription.pauseDates || []), ...newPauseDates];
+
+    if (!subscription.pauseReasons) subscription.pauseReasons = [];
+    newPauseDates.forEach(date => {
+      subscription.pauseReasons.push({ date, reason });
+    });
+
+    // Extend subscription end date
+    if (subscription.endDate) {
+      subscription.endDate = new Date(subscription.endDate.getTime() + newPauseDates.length * 24 * 60 * 60 * 1000);
+    }
+
+    await subscription.save();
+
+    return res.status(200).json({
+      message: "Pause request submitted successfully",
+      addedPauseDates: newPauseDates,
+      extendedEndDate: subscription.endDate,
+    });
+
+  } catch (error) {
+    console.error("Error in pauseSubscription:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
 
 
 
