@@ -1,6 +1,7 @@
 const express = require("express");
 const nurseAuthController = require("../../NurseApplication/Controllers/nurseAuthController");
 const nurseController = require("../../NurseApplication/Controllers/nurseController")
+const nurseSlotsController = require("../../NurseApplication/Controllers/nurseSlotsController")
 const { nurseAuthenticated } = require("../../middlewares/auth");
 
 const router = express.Router();
@@ -15,7 +16,10 @@ router
  .post("/create-nurse-profile",nurseAuthenticated,nurseController.createNurseProfile)
  .get("/get-time-slots/:preferredWorkingHours",nurseAuthenticated,nurseController.getTimeSlotsByDuration)
  .post("/edit-nurse-profile",nurseAuthenticated,nurseController.editNurseProfile)
- .post("/get-nurse",nurseAuthenticated,nurseController.getNurseProfile);
+ .post("/get-nurse",nurseAuthenticated,nurseController.getNurseProfile)
+ .get("/summery-card",nurseAuthenticated,nurseSlotsController.getSummaryCard)
+ .get("/get-today-slots",nurseAuthenticated,nurseSlotsController.getTodaysSlots)
+ .get("/get-tommorow-slots",nurseAuthenticated,nurseSlotsController.getTomorrowSlots);
 
  
 module.exports = router;

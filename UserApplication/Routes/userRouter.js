@@ -39,6 +39,7 @@ router
   .get("/user-subscription-status",authenticated,paymentController.getSubscriptionStatus);
 
   router
-    .get("/get-nurse-slots",authenticated,nurseController.getAllUserSlots)
+    .get("/get-nurse-slots",authenticated,nurseController.getAllUserSlots)// not for integration
+    .get("/your-today-bookings",authenticated,nurseController.getTodayAllocatedNurseForUser);
 
 module.exports = router;

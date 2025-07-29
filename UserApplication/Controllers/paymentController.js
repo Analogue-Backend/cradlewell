@@ -185,4 +185,22 @@ exports.getSubscriptionStatus = async (req, res) => {
 };
 
 
+// exports.pauseSubscription = async (req , res) => {
+//   try{
+//      const userId = req.userId;
+//       const subscriptions = await UserSubscription.find({
+//       userId,
+//       paymentStatus: "paid",
+//     })
+//       .populate("carePackageId")
+//       .populate("babyId");
+
+//     if (!subscriptions || subscriptions.length === 0) {
+//       return res.status(404).json({ message: "No active subscriptions found" });
+//     }
+
+//   }
+// }
+
+
 
