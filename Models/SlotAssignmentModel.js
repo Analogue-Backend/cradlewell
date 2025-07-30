@@ -8,10 +8,14 @@ const slotAssignmentSchema = new mongoose.Schema({
   babyId: { type: mongoose.Schema.Types.ObjectId, ref: "Baby" },
   babyName:{type: String},
   timeSlot: { type: String },
-  dateRange: {
-    start: { type: Date },
-    end: { type: Date }
-  },
+   dates: [{
+    date: { type: Date, required: true },
+    timeSlot: { type: String },
+    isCheckInCompleted: { type: Boolean, default: false },
+    isCheckoutCompleted: { type: Boolean, default: false },
+    checkInOtp: { type: String },
+    checkOutOtp: { type: String }
+  }],
   primaryNurse: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse", required: true },
   primaryNurseName:{type:String},
 

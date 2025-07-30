@@ -92,6 +92,16 @@ hbs.registerHelper('formatDate11', function (date) {
   return new Date(date).toISOString().split('T')[0]; // '2025-04-28'
 });
 
+hbs.registerHelper('formatDateForInput', function (date) {
+  if (!date) return '';
+  const d = new Date(date);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`; // This is required for input[type=date]
+});
+
+
 hbs.registerHelper('inc', function (value) {
   return parseInt(value) + 1;
 });

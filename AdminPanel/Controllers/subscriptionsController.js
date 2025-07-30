@@ -1,11 +1,47 @@
 const CarePackageSubscription = require("../../Models/UserSubscriptionModel");
-const Nurse = require("../../Models/NurseModel")
-const  SlotAssignment = require("../../Models/SlotAssignmentModel")
+const Nurse = require("../../Models/NurseModel");
+const SlotAssignment = require("../../Models/SlotAssignmentModel");
 const User = require("../../Models/UserModel");
 const Baby = require("../../Models/BabyModel");
 const CarePackage = require("../../Models/CarePackageModel");
+const { generateOtp } = require("../../middlewares/handlers");
+
+const getDateArray = (start, end) => {
+  const dateArray = [];
+
+  let currentDate = new Date(start);
+  let finalDate = new Date(end);
+
+  // Set to start of day in UTC (so no timezone offset issues)
+  currentDate.setUTCHours(0, 0, 0, 0);
+  finalDate.setUTCHours(0, 0, 0, 0);
+
+  while (currentDate <= finalDate) {
+    dateArray.push(new Date(currentDate)); // this will now be UTC midnight
+    currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+  }
+
+  return dateArray;
+};
 
 
+
+// Utility: Convert time to minutes from midnight
+const timeToMinutes = (timeStr) => {
+  const [time, modifier] = timeStr.split(" ");
+  let [hours, minutes] = time.split(":").map(Number);
+  if (modifier === "PM" && hours !== 12) hours += 12;
+  if (modifier === "AM" && hours === 12) hours = 0;
+  return hours * 60 + (minutes || 0);
+};
+
+// Utility: Parse "9:00 AM - 12:00 PM" to [540, 720]
+const parseTimeRange = (rangeStr) => {
+  const [start, end] = rangeStr.split(" - ").map(t => t.trim());
+  return [timeToMinutes(start), timeToMinutes(end)];
+};
+
+// ✅ GET all subscriptions
 exports.getAllSubscriptions = async (req, res) => {
   try {
     const subscriptions = await CarePackageSubscription.find()
@@ -13,14 +49,14 @@ exports.getAllSubscriptions = async (req, res) => {
       .populate("babyId", "name")
       .populate("carePackageId", "name price");
 
-    // Filter out subscriptions whose user is deleted (userId will be null)
-    const validSubs = subscriptions.filter(sub => sub.userId);
+    const validSubs = subscriptions.filter(sub => sub.userId); // Remove deleted users
 
     const enhancedSubs = validSubs.map((sub) => {
       const endDate = new Date(sub.startDate);
       endDate.setDate(endDate.getDate() + sub.duration);
+      const today = new Date();
 
-      const timeDiff = endDate - sub.startDate ;
+      const timeDiff = endDate - today;
       const daysLeft = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
       const hoursLeft = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
 
@@ -43,6 +79,7 @@ exports.getAllSubscriptions = async (req, res) => {
   }
 };
 
+// ✅ View subscription and render nurse assignment page
 exports.viewSubscriptionAndAssignNurse = async (req, res) => {
   const subscriptionId = req.params.id;
   const subscription = await CarePackageSubscription.findById(subscriptionId)
@@ -53,13 +90,14 @@ exports.viewSubscriptionAndAssignNurse = async (req, res) => {
     return res.redirect("/admin/allSubscriptions");
   }
 
-  res.render("assignNurse", { 
+  res.render("assignNurse", {
     subscription,
     success: req.flash('success'),
     error: req.flash('error')
   });
 };
 
+// ✅ Assign nurse to individual dates (no date range object)
 exports.assignNurseToSlot = async (req, res) => {
   try {
     const { primaryNurse, backupNurse, startDate, endDate } = req.body;
@@ -67,9 +105,10 @@ exports.assignNurseToSlot = async (req, res) => {
 
     const subscription = await CarePackageSubscription.findById(subscriptionId);
     if (!subscription) {
-       req.flash("error", "Subscription not found.");
-       return res.redirect("/admin/allSubscriptions");
+      req.flash("error", "Subscription not found.");
+      return res.redirect("/admin/allSubscriptions");
     }
+
     if (subscription.isNurseAssigned) {
       req.flash("error", "Nurse already assigned to this user.");
       return res.redirect("/admin/allSubscriptions");
@@ -78,11 +117,21 @@ exports.assignNurseToSlot = async (req, res) => {
     const user = await User.findById(subscription.userId);
     const baby = await Baby.findById(subscription.babyId);
     const carePackage = await CarePackage.findById(subscription.carePackageId);
-    console.log(subscription.carePackageId)
-
     const primaryNurseData = await Nurse.findById(primaryNurse);
     const backupNurseData = backupNurse ? await Nurse.findById(backupNurse) : null;
-    console.log("Care Package:", carePackage?.name);
+
+   
+
+  
+
+    const dateList = getDateArray(startDate, endDate).map(date => ({
+      date,
+      timeSlot: subscription.selectedTimeSlot,
+      isCheckInCompleted: false,
+      isCheckoutCompleted: false,
+      checkInOtp:generateOtp(),
+      checkOutOtp: null
+    }));
 
 
     await SlotAssignment.create({
@@ -93,19 +142,16 @@ exports.assignNurseToSlot = async (req, res) => {
       babyName: baby?.name || "N/A",
       packageName: carePackage?.name || "N/A",
       timeSlot: subscription.selectedTimeSlot,
-      dateRange: {
-        start: new Date(startDate),
-        end: new Date(endDate)
-      },
+      dates: dateList,
       primaryNurse,
       primaryNurseName: primaryNurseData?.profile?.fullName || "N/A",
       backupNurse: backupNurse || null,
       backupNurseName: backupNurseData?.profile?.fullName || null
     });
 
-   await CarePackageSubscription.findByIdAndUpdate(subscriptionId, {
+    await CarePackageSubscription.findByIdAndUpdate(subscriptionId, {
       isNurseAssigned: true,
-   });
+    });
 
     req.flash("success", "Nurse assigned successfully!");
     res.redirect("/admin/allSubscriptions");
@@ -116,22 +162,7 @@ exports.assignNurseToSlot = async (req, res) => {
   }
 };
 
-
-// Convert "1:00 PM - 5:00 PM" → [780, 1020] (minutes)
-const parseTimeRange = (rangeStr) => {
-  const [start, end] = rangeStr.split(" - ").map(t => t.trim());
-  return [timeToMinutes(start), timeToMinutes(end)];
-};
-
-// Convert "9:00 AM" or "5:00 PM" → minutes since midnight
-const timeToMinutes = (timeStr) => {
-  const [time, modifier] = timeStr.split(" ");
-  let [hours, minutes] = time.split(":").map(Number);
-  if (modifier === "PM" && hours !== 12) hours += 12;
-  if (modifier === "AM" && hours === 12) hours = 0;
-  return hours * 60 + (minutes || 0);
-};
-
+// ✅ Check available nurses for date range and timeslot
 exports.getAvailableNurses = async (req, res) => {
   try {
     const { timeSlot, startDate, endDate } = req.query;
@@ -141,30 +172,28 @@ exports.getAvailableNurses = async (req, res) => {
     }
 
     const [requestedStartMin, requestedEndMin] = parseTimeRange(timeSlot);
+    const dateList = getDateArray(startDate, endDate);
 
-    // Step 1: Find overlapping slot assignments
     const overlappingAssignments = await SlotAssignment.find({
-      "dateRange.start": { $lte: new Date(endDate) },
-      "dateRange.end": { $gte: new Date(startDate) },
+      dates: {
+        $elemMatch: {
+          date: { $in: dateList },
+          timeSlot: timeSlot
+        }
+      }
     });
 
-    const busyNurseIds = overlappingAssignments.filter(assign => {
-      const [assignStart, assignEnd] = parseTimeRange(assign.timeSlot);
-      return requestedStartMin < assignEnd && requestedEndMin > assignStart;
-    }).flatMap(assign => [
+    const busyNurseIds = overlappingAssignments.flatMap(assign => [
       assign.primaryNurse?.toString(),
       assign.backupNurse?.toString()
     ]).filter(Boolean);
 
-    // Step 2: Get all nurses not in busy list
     const nurses = await Nurse.find({ _id: { $nin: busyNurseIds } }).lean();
 
-    // Step 3: Check availability time (AM/PM strings)
     const availableNurses = nurses.filter(nurse => {
       const from = nurse?.profile?.availableTime?.from;
       const to = nurse?.profile?.availableTime?.to;
-
-      if (!from || !to) return true; // allow if no availability set
+      if (!from || !to) return true;
 
       const availableStartMin = timeToMinutes(from);
       const availableEndMin = timeToMinutes(to);
@@ -178,7 +207,3 @@ exports.getAvailableNurses = async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 };
-
-
-
-

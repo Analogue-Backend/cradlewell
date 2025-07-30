@@ -19,7 +19,8 @@ router
  .post("/get-nurse",nurseAuthenticated,nurseController.getNurseProfile)
  .get("/summery-card",nurseAuthenticated,nurseSlotsController.getSummaryCard)
  .get("/get-today-slots",nurseAuthenticated,nurseSlotsController.getTodaysSlots)
- .get("/get-tommorow-slots",nurseAuthenticated,nurseSlotsController.getTomorrowSlots);
+ .get("/get-tommorow-slots",nurseAuthenticated,nurseSlotsController.getTomorrowSlots)
+ .post("/check-in",nurseAuthenticated,nurseSlotsController.validateCheckInOtp);
 
  
 module.exports = router;

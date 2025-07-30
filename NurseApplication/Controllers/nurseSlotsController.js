@@ -5,6 +5,7 @@ const moment = require('moment');
 exports.getSummaryCard = async (req, res) => {
   const nurseId = req.nurseId;
 
+
   const today = moment().startOf('day');
   const weekStart = moment().startOf('isoWeek');
   const weekEnd = moment().endOf('isoWeek');
@@ -46,17 +47,21 @@ exports.getSummaryCard = async (req, res) => {
 exports.getTodaysSlots = async (req, res) => {
   try {
     const nurseId = req.nurseId;
+      console.log(nurseId);
 
-    const startOfToday = moment().startOf('day').toDate();
-    const endOfToday = moment().endOf('day').toDate();
+    const today = moment().format("YYYY-MM-DD");
 
     const slots = await SlotAssignment.find({
       $or: [
         { primaryNurse: nurseId },
         { backupNurse: nurseId }
       ],
-      "dateRange.start": { $lte: endOfToday },
-      "dateRange.end": { $gte: startOfToday }
+      $expr: {
+        $and: [
+          { $lte: [ { $dateToString: { format: "%Y-%m-%d", date: "$dateRange.start" } }, today ] },
+          { $gte: [ { $dateToString: { format: "%Y-%m-%d", date: "$dateRange.end" } }, today ] }
+        ]
+      }
     });
 
     return res.status(200).json({ success: true, slots });
@@ -65,6 +70,7 @@ exports.getTodaysSlots = async (req, res) => {
     return res.status(500).json({ success: false, message: "Something went wrong", error });
   }
 };
+
 
 // GET /api/nurse/tomorrow-slots
 exports.getTomorrowSlots = async (req, res) => {
@@ -89,3 +95,52 @@ exports.getTomorrowSlots = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+
+exports.validateCheckInOtp = async (req, res) => {
+  try {
+    const { subscriptionId, date, otp } = req.body;
+
+    if (!subscriptionId || !date || !otp) {
+      return res.status(400).json({ message: "Missing parameters." });
+    }
+
+    const slot = await SlotAssignment.findOne({
+      subscriptionId,
+      "dates.date": new Date(date), // ensure same format/timezone
+    });
+
+    if (!slot) {
+      return res.status(404).json({ message: "Slot not found for this date." });
+    }
+
+    const dateEntry = slot.dates.find(d =>
+      new Date(d.date).toDateString() === new Date(date).toDateString()
+    );
+
+    if (!dateEntry) {
+      return res.status(404).json({ message: "Date not part of slot assignment." });
+    }
+
+    if (dateEntry.isCheckInCompleted) {
+      return res.status(409).json({ message: "Already checked in." });
+    }
+
+    if (dateEntry.checkInOtp !== otp) {
+      return res.status(401).json({ message: "Invalid OTP." });
+    }
+
+    // Mark check-in as complete
+    dateEntry.isCheckInCompleted = true;
+    dateEntry.checkInTime = new Date();
+
+    await SlotAssignment.save();
+
+    return res.status(200).json({ message: "Check-in successful." });
+
+  } catch (error) {
+    console.error("OTP validation failed:", error);
+    res.status(500).json({ message: "Internal server error." });
+  }
+};
+

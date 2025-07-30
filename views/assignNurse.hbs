@@ -10,22 +10,22 @@
         <input type="text" class="form-control" value="{{subscription.selectedTimeSlot}}" readonly>
       </div>
       <div class="col-md-4">
-        <label>Start Date</label>
+        <label>Start Date [mm-dd-yyyy]</label>
         <input 
           type="date" 
           class="form-control" 
           name="startDate" 
-          value="{{formatDate subscription.startDate}}" 
+          value="{{formatDateForInput subscription.startDate}}" 
           readonly
         >
       </div>
       <div class="col-md-4">
-        <label>End Date</label>
+        <label>End Date [mm-dd-yyyy]</label>
         <input 
           type="date" 
           class="form-control" 
           name="endDate" 
-          value="{{formatDate subscription.endDate}}" 
+          value="{{formatDateForInput subscription.endDate}}" 
           readonly
         >
       </div>
