@@ -132,6 +132,8 @@
                                 <th>Date</th>
                                 <th>Day</th>
                                 <th>Time Slot</th>
+                                <th>User Name</th>
+                                <th>Subscription</th>
                                 <th>Status</th>
                                 </tr>
                             </thead>
@@ -146,10 +148,10 @@
                                         style="background-color: {{this.color}}; color: white;">
                                     {{this.status}}
                                     </span>
-                                </td>
+                                </td> 
                                 </tr>
                                 {{/each}} --}}
-                                <tr><td colspan="4">Click a date on the calendar to see the schedule.</td></tr>
+                                <tr><td colspan="6">Click a date on the calendar to see the schedule.</td></tr>
                             </tbody>
                             </table>
                         </div>
@@ -224,6 +226,8 @@
         <td>${dateStr}</td>
         <td>${dayName}</td>
         <td>${item.timeSlot}</td>
+        <td>${item.userName}</td>
+        <td>${item.subscriptionId.carePackageId.name}</td>
         <td>
           <span class="badge bg-primary">Assigned</span>
         </td>
