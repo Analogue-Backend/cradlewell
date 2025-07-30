@@ -1,5 +1,6 @@
 const SlotAssignment = require('../../Models/SlotAssignmentModel');
 const moment = require('moment');
+const UserSubscription = require("../../Models/UserSubscriptionModel")
 
 // GET /api/nurse/:nurseId/summary
 exports.getSummaryCard = async (req, res) => {
@@ -43,58 +44,114 @@ exports.getSummaryCard = async (req, res) => {
   }
 };
 
-// GET /api/nurse/today-slots
 exports.getTodaysSlots = async (req, res) => {
   try {
     const nurseId = req.nurseId;
-      console.log(nurseId);
+    const today = moment().startOf('day');
 
-    const today = moment().format("YYYY-MM-DD");
+    // Get slots where the nurse is primary
+    const nurseSlots = await SlotAssignment.find({
+      $or: [{ primaryNurse: nurseId }]
+    })
+    .populate('userId', 'profile phoneNumber')  // Get profile and phone number
+    .lean();
 
-    const slots = await SlotAssignment.find({
-      $or: [
-        { primaryNurse: nurseId },
-        { backupNurse: nurseId }
-      ],
-      $expr: {
-        $and: [
-          { $lte: [ { $dateToString: { format: "%Y-%m-%d", date: "$dateRange.start" } }, today ] },
-          { $gte: [ { $dateToString: { format: "%Y-%m-%d", date: "$dateRange.end" } }, today ] }
-        ]
-      }
+    const userIds = nurseSlots.map(slot => slot.userId?._id).filter(Boolean);
+
+    // Fetch subscriptions for these users
+    const subscriptions = await UserSubscription.find({
+      userId: { $in: userIds },
+      paymentStatus: "paid"
+    }).select('_id userId').lean();
+
+    const subscriptionMap = {};
+    subscriptions.forEach(sub => {
+      subscriptionMap[sub.userId.toString()] = sub._id;
     });
 
-    return res.status(200).json({ success: true, slots });
+    const todaySlots = nurseSlots.map(slot => {
+      const todaysDates = slot.dates?.filter(dateObj => {
+        const slotDate = moment(dateObj.date).startOf('day');
+        return slotDate.isSame(today);
+      });
+
+      if (!todaysDates || todaysDates.length === 0) return null;
+
+      const userIdStr = slot.userId?._id?.toString();
+      return {
+        userName: slot.userId?.profile?.fullName || "N/A",
+        packageName: slot.packageName,
+        timeSlot: todaysDates[0].timeSlot,
+        date: todaysDates[0].date,
+        address: slot.userId?.profile?.address || "Address not available",
+        phoneNumber: slot.userId?.phoneNumber || null,
+        subscriptionId: subscriptionMap[userIdStr] || null
+      };
+    }).filter(slot => slot !== null);
+
+    return res.status(200).json({ 
+      success: true, 
+      todaySlots,
+      count: todaySlots.length
+    });
   } catch (error) {
-    console.error('Error fetching today\'s slots:', error);
-    return res.status(500).json({ success: false, message: "Something went wrong", error });
+    console.error("Error fetching today's slots:", error);
+    return res.status(500).json({ 
+      success: false, 
+      message: "Failed to fetch today's slots",
+      error: error.message 
+    });
   }
 };
 
 
-// GET /api/nurse/tomorrow-slots
+
+
 exports.getTomorrowSlots = async (req, res) => {
   try {
     const nurseId = req.nurseId;
+    const startOfTomorrow = moment().add(1, 'day').startOf('day');
+    const endOfTomorrow = moment().add(1, 'day').endOf('day');
 
-    const startOfTomorrow = moment().add(1, 'day').startOf('day').toDate();
-    const endOfTomorrow = moment().add(1, 'day').endOf('day').toDate();
-
-    const slots = await SlotAssignment.find({
+    const nurseSlots = await SlotAssignment.find({
       $or: [
         { primaryNurse: nurseId },
         { backupNurse: nurseId }
-      ],
-      "dateRange.start": { $lte: endOfTomorrow },
-      "dateRange.end": { $gte: startOfTomorrow }
+      ]
+    })
+    .populate('userId', 'profile phoneNumber')
+    .lean();
+
+    const tomorrowSlots = nurseSlots.map(slot => {
+      const matchingDates = slot.dates.filter(dateObj => {
+        const slotDate = moment(dateObj.date);
+        return slotDate.isBetween(startOfTomorrow, endOfTomorrow, null, '[]');
+      });
+
+      if (matchingDates.length === 0) return null;
+
+      return {
+        userName: slot.userId?.profile?.fullName || "N/A",
+        packageName: slot.packageName,
+        timeSlot: matchingDates[0].timeSlot,
+        date: matchingDates[0].date,
+        address: slot.userId?.profile?.address || "Address not available",
+        phoneNumber: slot.userId?.phoneNumber || null,
+      };
+    }).filter(slot => slot !== null);
+
+    return res.status(200).json({
+      success: true,
+      tomorrowSlots,
+      count: tomorrowSlots.length
     });
 
-    res.status(200).json({ success: true, slots });
   } catch (error) {
-    console.error('Error fetching tomorrow\'s slots:', error);
-    res.status(500).json({ success: false, message: error.message });
+    console.error("Error fetching tomorrow's slots:", error);
+    res.status(500).json({ success: false, message: "Something went wrong", error: error.message });
   }
 };
+
 
 
 exports.validateCheckInOtp = async (req, res) => {
@@ -134,7 +191,7 @@ exports.validateCheckInOtp = async (req, res) => {
     dateEntry.isCheckInCompleted = true;
     dateEntry.checkInTime = new Date();
 
-    await SlotAssignment.save();
+    await slot.save();
 
     return res.status(200).json({ message: "Check-in successful." });
 

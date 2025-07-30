@@ -14,7 +14,9 @@ const slotAssignmentSchema = new mongoose.Schema({
     isCheckInCompleted: { type: Boolean, default: false },
     isCheckoutCompleted: { type: Boolean, default: false },
     checkInOtp: { type: String },
-    checkOutOtp: { type: String }
+    checkOutOtp: { type: String },
+    rating: { type: Number, required: true, min: 1, max: 5 },
+    reviewText: { type: String, required: true },
   }],
   primaryNurse: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse", required: true },
   primaryNurseName:{type:String},
