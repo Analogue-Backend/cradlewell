@@ -67,8 +67,8 @@ exports.getTodaysSlots = async (req, res) => {
     const nurseSlots = await SlotAssignment.find({
       $or: [{ primaryNurse: nurseId }]
     })
-    .populate('userId', 'profile phoneNumber')  // Get profile and phone number
-    .lean();
+      .populate('userId', 'profile phoneNumber')  // Get profile and phone number
+      .lean();
 
     const userIds = nurseSlots.map(slot => slot.userId?._id).filter(Boolean);
 
@@ -103,17 +103,17 @@ exports.getTodaysSlots = async (req, res) => {
       };
     }).filter(slot => slot !== null);
 
-    return res.status(200).json({ 
-      success: true, 
+    return res.status(200).json({
+      success: true,
       todaySlots,
       count: todaySlots.length
     });
   } catch (error) {
     console.error("Error fetching today's slots:", error);
-    return res.status(500).json({ 
-      success: false, 
+    return res.status(500).json({
+      success: false,
       message: "Failed to fetch today's slots",
-      error: error.message 
+      error: error.message
     });
   }
 };
@@ -130,8 +130,8 @@ exports.getTomorrowSlots = async (req, res) => {
         { backupNurse: nurseId }
       ]
     })
-    .populate('userId', 'profile phoneNumber')
-    .lean();
+      .populate('userId', 'profile phoneNumber')
+      .lean();
 
     const tomorrowSlots = nurseSlots.map(slot => {
       const matchingDates = slot.dates.filter(dateObj => {
@@ -163,23 +163,20 @@ exports.getTomorrowSlots = async (req, res) => {
   }
 };
 
-
 exports.validateCheckInOtp = async (req, res) => {
   try {
-    const { subscriptionId, dateId, otp } = req.body;
+    const { subscriptionId, dateId, otp, earlyReason } = req.body;
 
     if (!subscriptionId || !dateId || !otp) {
       return res.status(400).json({ message: "Missing parameters." });
     }
 
     const slot = await SlotAssignment.findOne({ subscriptionId });
-
     if (!slot) {
       return res.status(404).json({ message: "Slot not found." });
     }
 
     const dateEntry = slot.dates.id(dateId);
-
     if (!dateEntry) {
       return res.status(404).json({ message: "Date entry not found." });
     }
@@ -188,13 +185,45 @@ exports.validateCheckInOtp = async (req, res) => {
       return res.status(409).json({ message: "Already checked in." });
     }
 
+    // Step 1: Determine if it's an early check-in
+    const slotStartStr = dateEntry.timeSlot.split(" - ")[0]; // "7:00 AM"
+    const slotStartTime = new Date(dateEntry.date);
+    const [startHour, startMinute, meridian] = slotStartStr.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
+    slotStartTime.setHours(
+      meridian.toUpperCase() === "PM" && startHour !== "12" ? parseInt(startHour) + 12 : parseInt(startHour),
+      parseInt(startMinute),
+      0,
+      0
+    );
+
+    const now = new Date();
+    const minutesDiff = (slotStartTime.getTime() - now.getTime()) / (60 * 1000); // in minutes
+
+    if (minutesDiff > 10) {
+      // Early check-in detected
+      if (!earlyReason) {
+        return res.status(403).json({
+          message: "Early check-in detected. Please provide a reason before proceeding with OTP.",
+          earlyCheckIn: true
+        });
+      } else {
+        dateEntry.earlyCheckInReason = earlyReason;
+        dateEntry.isEarlyCheckIn = true;
+      }
+    }
+
+    // Validate OTP
     if (dateEntry.checkInOtp !== otp) {
       return res.status(401).json({ message: "Invalid OTP." });
     }
 
     // Mark check-in as complete
     dateEntry.isCheckInCompleted = true;
-    dateEntry.checkInTime = new Date();
+    dateEntry.checkInTime = new Date().toLocaleTimeString("en-IN", {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
 
     await slot.save();
 
@@ -207,14 +236,15 @@ exports.validateCheckInOtp = async (req, res) => {
 };
 
 
+
 exports.validateCheckoutOtp = async (req, res) => {
   try {
     const { subscriptionId, dateId, otp } = req.body;
-   if (!subscriptionId || !dateId || !otp) {
+    if (!subscriptionId || !dateId || !otp) {
       return res.status(400).json({ message: "Missing parameters." });
     }
-   const slot = await SlotAssignment.findOne({ subscriptionId });
-   if (!slot) {
+    const slot = await SlotAssignment.findOne({ subscriptionId });
+    if (!slot) {
       return res.status(404).json({ message: "Slot not found." });
     }
 
@@ -234,7 +264,11 @@ exports.validateCheckoutOtp = async (req, res) => {
 
     // Mark checkout as complete
     dateEntry.isCheckoutCompleted = true;
-    dateEntry.checkOutTime = new Date();
+    dateEntry.checkOutTime = new Date().toLocaleTimeString("en-IN", {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
 
     await slot.save();
 
@@ -250,20 +284,20 @@ exports.validateCheckoutOtp = async (req, res) => {
 exports.generateCheckoutOtp = async (req, res) => {
   try {
     const { dateId } = req.body;
-   if (!dateId) {
+    if (!dateId) {
       return res.status(400).json({ message: "Missing dateId." });
     }
-   // Find the slot assignment that contains the date subdocument with this ID
+    // Find the slot assignment that contains the date subdocument with this ID
     const slot = await SlotAssignment.findOne({ "dates._id": dateId });
     if (!slot) {
       return res.status(404).json({ message: "Slot or date entry not found." });
     }
-   // Find the specific date entry
+    // Find the specific date entry
     const dateEntry = slot.dates.id(dateId);
     if (!dateEntry) {
       return res.status(404).json({ message: "Date entry not found in slot." });
     }
-  // Generate OTP
+    // Generate OTP
     const otp = generateOtp();
     console.log("Generated OTP:", otp);
     dateEntry.checkOutOtp = otp;

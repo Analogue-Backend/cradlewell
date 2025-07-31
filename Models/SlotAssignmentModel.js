@@ -15,6 +15,8 @@ const slotAssignmentSchema = new mongoose.Schema({
     isCheckoutCompleted: { type: Boolean, default: false },
     checkInOtp: { type: String },
     checkOutOtp: { type: String },
+    isEarlyCheckIn: { type: Boolean, default: false },
+    earlyCheckInReason: { type: String, default: null },
     checkOutTime:{ type: Date },
     checkInTime: { type: Date },
     rating: { type: Number, min: 1, max: 5 },
