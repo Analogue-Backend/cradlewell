@@ -2,45 +2,59 @@ const SlotAssignment = require('../../Models/SlotAssignmentModel');
 const moment = require('moment');
 const UserSubscription = require("../../Models/UserSubscriptionModel")
 const { generateOtp } = require("../../middlewares/handlers");
-// GET /api/nurse/:nurseId/summary
+
+
 exports.getSummaryCard = async (req, res) => {
   const nurseId = req.nurseId;
-
-
   const today = moment().startOf('day');
-  const weekStart = moment().startOf('isoWeek');
-  const weekEnd = moment().endOf('isoWeek');
+  const tomorrow = moment(today).add(1, 'day');
 
   try {
-    // Weekly completed slots
-    const completedWeeklySlots = await SlotAssignment.find({
-      primaryNurse: nurseId,
-      isCompleted: true,
-      'dateRange.start': { $lte: weekEnd.toDate() },
-      'dateRange.end': { $gte: weekStart.toDate() }
+    // Fetch all slots for this nurse
+    const slots = await SlotAssignment.find({
+      primaryNurse: nurseId
     });
 
-    const totalMinutes = completedWeeklySlots.reduce((sum, slot) => {
-      const [start, end] = slot.timeSlot.split(' - ');
-      return sum + moment(end, 'h:mm A').diff(moment(start, 'h:mm A'), 'minutes');
-    }, 0);
+    let todayAppointments = 0;
+    let todayAttendanceMinutes = 0;
+    let weeklyAttendanceMinutes = 0;
 
-    const totalHours = (totalMinutes / 60).toFixed(1); // Hours with 1 decimal
+    const weekStart = moment().startOf('isoWeek');
+    const weekEnd = moment().endOf('isoWeek');
 
-    // Today's Slot Count
-    const todaySlotCount = await SlotAssignment.countDocuments({
-      primaryNurse: nurseId,
-      'dateRange.start': { $lte: today.toDate() },
-      'dateRange.end': { $gte: today.toDate() }
+    slots.forEach(slot => {
+      slot.dates.forEach(dateEntry => {
+        const date = moment(dateEntry.date);
+
+        // Only count slots that have both checkin and checkout done
+        const isCompleted = dateEntry.isCheckInCompleted && dateEntry.isCheckoutCompleted;
+
+        // Parse duration from timeSlot (e.g., "7:00 AM - 11:00 AM")
+        const [startStr, endStr] = dateEntry.timeSlot?.split(" - ") || [];
+        const start = moment(startStr, "h:mm A");
+        const end = moment(endStr, "h:mm A");
+        const duration = end.diff(start, "minutes");
+
+        if (date.isSame(today, "day")) {
+          todayAppointments++;
+          if (isCompleted) todayAttendanceMinutes += duration;
+        }
+
+        if (isCompleted && date.isBetween(weekStart, weekEnd, null, '[]')) {
+          weeklyAttendanceMinutes += duration;
+        }
+      });
     });
 
-    res.status(200).json({
-      attendanceHoursThisWeek: `${totalHours} hrs`,
-      todaySlotCount
+    return res.status(200).json({
+      todaySlotCount: todayAppointments,
+      attendanceHoursToday: `${(todayAttendanceMinutes / 60).toFixed(1)} hrs`,
+      attendanceHoursThisWeek: `${(weeklyAttendanceMinutes / 60).toFixed(1)} hrs`
     });
+
   } catch (err) {
-    console.error('Error in getSummaryCard:', err);
-    res.status(500).json({ error: 'Internal server error' });
+    console.error("Error in getSummaryCard:", err);
+    return res.status(500).json({ error: "Internal server error" });
   }
 };
 
@@ -196,14 +210,11 @@ exports.validateCheckInOtp = async (req, res) => {
 exports.validateCheckoutOtp = async (req, res) => {
   try {
     const { subscriptionId, dateId, otp } = req.body;
-
-    if (!subscriptionId || !dateId || !otp) {
+   if (!subscriptionId || !dateId || !otp) {
       return res.status(400).json({ message: "Missing parameters." });
     }
-
-    const slot = await SlotAssignment.findOne({ subscriptionId });
-
-    if (!slot) {
+   const slot = await SlotAssignment.findOne({ subscriptionId });
+   if (!slot) {
       return res.status(404).json({ message: "Slot not found." });
     }
 
@@ -239,27 +250,20 @@ exports.validateCheckoutOtp = async (req, res) => {
 exports.generateCheckoutOtp = async (req, res) => {
   try {
     const { dateId } = req.body;
-
-    if (!dateId) {
+   if (!dateId) {
       return res.status(400).json({ message: "Missing dateId." });
     }
-
-    // Find the slot assignment that contains the date subdocument with this ID
+   // Find the slot assignment that contains the date subdocument with this ID
     const slot = await SlotAssignment.findOne({ "dates._id": dateId });
-
     if (!slot) {
       return res.status(404).json({ message: "Slot or date entry not found." });
     }
-
-    // Find the specific date entry
+   // Find the specific date entry
     const dateEntry = slot.dates.id(dateId);
-  
-
     if (!dateEntry) {
       return res.status(404).json({ message: "Date entry not found in slot." });
     }
-
-    // Generate OTP
+  // Generate OTP
     const otp = generateOtp();
     console.log("Generated OTP:", otp);
     dateEntry.checkOutOtp = otp;
