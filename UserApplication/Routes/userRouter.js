@@ -42,8 +42,7 @@ router
     .get("/get-nurse-slots",authenticated,nurseController.getAllUserSlots)// not for integration
     .get("/your-today-bookings",authenticated,nurseController.getTodaysUserNurseBooking)
     .post("/generate-checkout-otp",authenticated,nurseController.generateCheckoutOtp)
-    .get("/get-checkout-otp/:dateId",authenticated,nurseController.getCheckOutOtp)
-    .post("/add-review",authenticated,nurseController.addReview);
+    .get("/get-checkout-otp/:dateId",authenticated,nurseController.getCheckOutOtp);
 
 
 module.exports = router;

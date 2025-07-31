@@ -104,9 +104,6 @@ exports.getTodaysSlots = async (req, res) => {
   }
 };
 
-
-
-
 exports.getTomorrowSlots = async (req, res) => {
   try {
     const nurseId = req.nurseId;

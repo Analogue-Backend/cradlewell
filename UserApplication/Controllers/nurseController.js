@@ -146,32 +146,7 @@ exports.getCheckOutOtp = async (req, res) => {
   }
 };
 
-exports.addReview = async (req, res) => {
-  try {
-    const { dateId, rating, reviewText } = req.body;
 
-    if (!dateId || !rating || !reviewText) {
-      return res.status(400).json({ message: "slotId, rating, and reviewText are required." });
-    }
-
-    const review = new SlotAssignment({
-      dateId,
-      rating,
-      reviewText
-    });
-
-    await review.save();
-
-    res.status(201).json({
-      success: true,
-      message: "Review added successfully.",
-      data: review
-    });
-  } catch (error) {
-    console.error("Error adding review:", error);
-    res.status(500).json({ message: "Internal server error." });
-  }
-};
 
 
 
