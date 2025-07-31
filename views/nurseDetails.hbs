@@ -6,7 +6,7 @@
 
   #calendarGrid {
     display: grid;
-    grid-template-columns: repeat(7, 1fr); /* 7 equal columns */
+    grid-template-columns: repeat(7, 1fr);
     gap: 2px;
   }
 
@@ -27,161 +27,184 @@
   }
 
   #calendarGrid div:hover {
-  transform: scale(1.05);
-  transition: 0.2s ease-in-out;
-}
-</style>
+    transform: scale(1.05);
+    transition: 0.2s ease-in-out;
+  }
 
+  .badge {
+    font-size: 0.9rem;
+    padding: 0.5em 0.75em;
+  }
+
+  .slot-1 {
+    background-color: #28a745 !important;
+    color: white !important;
+  }
+
+  .slot-2 {
+    background-color: #fd7e14 !important;
+    color: white !important;
+  }
+
+  .slot-3 {
+    background-color: #dc3545 !important;
+    color: white !important;
+  }
+</style>
 
 <title>Nurse Assignment Details</title>
 
 <div class="container-fluid">
-    <ul class="nav nav-tabs" id="nurseTab" role="tablist">
-        <li class="nav-item">
-            <a class="nav-link active" id="assignments-tab" data-bs-toggle="tab" href="#assignments" role="tab"
-                aria-controls="assignments" aria-selected="true">Assigned Users</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" id="calendar-tab" data-bs-toggle="tab" href="#calendar" role="tab"
-                aria-controls="calendar" aria-selected="false">Nurse Calendar</a>
-        </li>
-    </ul>
+  <ul class="nav nav-tabs" id="nurseTab" role="tablist">
+    <li class="nav-item">
+      <a class="nav-link active" id="assignments-tab" data-bs-toggle="tab" href="#assignments" role="tab"
+        aria-controls="assignments" aria-selected="true">Assigned Users</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" id="calendar-tab" data-bs-toggle="tab" href="#calendar" role="tab" aria-controls="calendar"
+        aria-selected="false">Nurse Calendar</a>
+    </li>
+  </ul>
 
-    <div class="tab-content" id="nurseTabContent">
-        <!-- TAB 1: Nurse Assignment Table -->
-        <div class="tab-pane fade show active" id="assignments" role="tabpanel" aria-labelledby="assignments-tab">
-            <div class="row p-2">
-                <div class="col-md-12">
-                    <div class="card mt-2" style="border-left: 2px solid black;">
-                        <div class="card-header bg-white text-black">
-                            <h4><b>{{nurseName}}</b></h4>
-                        </div>
-                        <div class="card-body p-2">
-                            <div style="overflow-x: auto;">
-                                <table class="table table-bordered" style="width: 100%;">
-                                    <thead>
-                                        <tr>
-                                            <th>User Name</th>
-                                            <th>Baby Name</th>
-                                            <th>Subscription</th>
-                                            <th>Time Slot</th>
-                                            <th>Date Range</th>
-                                            <th>Backup Nurse</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {{#each assignments}}
-                                        <tr>
-                                            <td>{{this.userName}}</td>
-                                            <td>{{this.babyName}}</td>
-                                            <td>{{this.subscriptionId.carePackageId.name}}</td>
-                                            <td>{{this.timeSlot}}</td>
-                                            <td>{{DateTime4 this.dateRange.start}} - {{DateTime4 this.dateRange.end}}</td>
-                                            <td>
-                                                {{#if this.backupNurseName}}
-                                                    {{this.backupNurseName}}
-                                                {{else}}
-                                                    No Backup Assigned
-                                                {{/if}}
-                                            </td>
-                                        </tr>
-                                        {{/each}}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+  <div class="tab-content" id="nurseTabContent">
+    <!-- TAB 1: Nurse Assignment Table -->
+    <div class="tab-pane fade show active" id="assignments" role="tabpanel" aria-labelledby="assignments-tab">
+      <div class="row p-2">
+        <div class="col-md-12">
+          <div class="card mt-2" style="border-left: 2px solid black;">
+            <div class="card-header bg-white text-black">
+              <h4><b>{{nurseName}}</b></h4>
             </div>
+            <div class="card-body p-2">
+              <div style="overflow-x: auto;">
+                <table class="table table-bordered" style="width: 100%;">
+                  <thead>
+                    <tr>
+                      <th>User Name</th>
+                      <th>Baby Name</th>
+                      <th>Package</th>
+                      <th>Time Slot</th>
+                      <th>Assigned Dates</th>
+                      <th>Backup Nurse</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {{#each assignments}}
+                    <tr>
+                      <td>{{this.userName}}</td>
+                      <td>{{this.babyName}}</td>
+                      <td>{{this.subscriptionId.carePackageId.name}}</td>
+                      <td>{{this.timeSlot}}</td>
+                      <td>
+                        {{#each this.dates}}
+                        {{DateTime4 this.date}}<br>
+                        {{/each}}
+                      </td>
+                      <td>
+                        {{#if this.backupNurseName}}
+                        {{this.backupNurseName}}
+                        {{else}}
+                        No Backup
+                        {{/if}}
+                      </td>
+                    </tr>
+                    {{/each}}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
+    </div>
 
-        <!-- TAB 2: Nurse Calendar -->
-            <div class="tab-pane fade" id="calendar" role="tabpanel" aria-labelledby="calendar-tab">
-                <div class="row p-3">
-                    <!-- Left Side: Calendar (col-4) -->
-                    <div class="col-md-4 p-2" id="calendarContainer">
-                    <div class="card shadow p-3">
-                    <h5 class="text-center mb-3">Calendar </h5>
-                    <!-- Month Selector -->
-                    <div class="d-flex flex-wrap justify-content-center gap-2 mb-3" id="monthSelector">
-                      <!-- JS will render months here -->
-                    </div>
-                    <!-- Calendar -->
-                    <div id="calendarHeader" class="text-center fw-bold mb-2"></div>
-                    <div id="calendarGrid" class="row row-cols-7 text-center"></div>
-                    <!-- Legend -->
-                    <div class="mt-3 text-center">
-                      <strong>Legend:</strong><br>
-                      <span class="badge bg-success">1 Slot</span>
-                      <span class="badge bg-warning text-dark">2 Slots</span>
-                      <span class="badge bg-danger">3 Slots</span>
-                    </div>
-                   </div>
-                    </div>
-                    <!-- Right Side: Weekly Table (col-8) -->
-                    <div class="col-md-8">
-                    <div class="card border-0 shadow">
-                        <div class="card-header bg-white">
-                        <h5 class="mb-0"><b>{{nurseName}}'s Daily Schedule</b></h5>
-                        </div>
-                        <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table table-bordered text-center align-middle">
-                            <thead>
-                                <tr>
-                                <th>Date</th>
-                                <th>Day</th>
-                                <th>Time Slot</th>
-                                <th>User Name</th>
-                                <th>Subscription</th>
-                                <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="scheduleTableBody">
-                                {{!-- {{#each nurseSchedule}}
-                                <tr>
-                                <td>{{this.date}}</td>
-                                <td>{{this.day}}</td>
-                                <td>{{this.time}}</td>
-                                <td>
-                                    <span class="badge px-3 py-2"
-                                        style="background-color: {{this.color}}; color: white;">
-                                    {{this.status}}
-                                    </span>
-                                </td> 
-                                </tr>
-                                {{/each}} --}}
-                                <tr><td colspan="6">Click a date on the calendar to see the schedule.</td></tr>
-                            </tbody>
-                            </table>
-                        </div>
-                        </div>
-                    </div>
-                    </div>
-                </div>
+    <!-- TAB 2: Nurse Calendar -->
+    <div class="tab-pane fade" id="calendar" role="tabpanel" aria-labelledby="calendar-tab">
+      <div class="row p-3">
+        <!-- Left Side: Calendar (col-4) -->
+        <div class="col-md-4 p-2" id="calendarContainer">
+          <div class="card shadow p-3">
+            <h5 class="text-center mb-3">Calendar </h5>
+            <!-- Month Selector -->
+            <div class="d-flex flex-wrap justify-content-center gap-2 mb-3" id="monthSelector">
+              <!-- JS will render months here -->
             </div>
-    </div>  
+            <!-- Calendar -->
+            <div id="calendarHeader" class="text-center fw-bold mb-2"></div>
+            <div id="calendarGrid" class="row row-cols-7 text-center"></div>
+            <!-- Legend -->
+            <div class="mt-3 text-center">
+              <strong>Legend:</strong><br>
+              <span class="badge bg-success">1 Slot</span>
+              <span class="badge bg-warning text-dark">2 Slots</span>
+              <span class="badge bg-danger">3+ Slots</span>
+            </div>
+          </div>
+        </div>
+        <!-- Right Side: Daily Schedule Table (col-8) -->
+        <div class="col-md-8">
+          <div class="card border-0 shadow">
+            <div class="card-header bg-white">
+              <h5 class="mb-0"><b>{{nurseName}}'s Daily Schedule</b></h5>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-bordered text-center align-middle">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Day</th>
+                      <th>Time Slot</th>
+                      <th>User Name</th>
+                      <th>Check-In Status</th>
+                      <th>Check-Out Status</th>
+
+                      <th>Package</th>
+                    </tr>
+                  </thead>
+                  <tbody id="scheduleTableBody">
+                    <tr>
+                      <td colspan="6">Select a date to view schedule</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 {{>footer}}
 <script>
-  const assignments = {{{json assignments}}}; // inject from backend
-
+  const assignments = {{{ json assignments }}};
   const today = new Date();
   let selectedMonth = today.getMonth();
   let selectedYear = today.getFullYear();
-
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  // Count how many times a day appears in assignments
-  const dayCountMap = {};
-  assignments.forEach(item => {
-    const start = new Date(item.dateRange.start);
-    const end = new Date(item.dateRange.end);
-    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      const key = d.toISOString().split('T')[0];
-      dayCountMap[key] = (dayCountMap[key] || 0) + 1;
-    }
+  // Create a map of dates to assignments with time slots
+  const dateSlotMap = {};
+  assignments.forEach(assignment => {
+    assignment.dates.forEach(dateItem => {
+      const dateStr = new Date(dateItem.date).toISOString().split('T')[0];
+      if (!dateSlotMap[dateStr]) {
+        dateSlotMap[dateStr] = {
+          count: 0,
+          slots: []
+        };
+      }
+      dateSlotMap[dateStr].count++;
+      dateSlotMap[dateStr].slots.push({
+        timeSlot: assignment.timeSlot,
+        userName: assignment.userName,
+        isCheckInCompleted: dateItem.isCheckInCompleted,
+        isCheckoutCompleted: dateItem.isCheckoutCompleted,
+        packageName: assignment.subscriptionId.carePackageId.name
+      });
+    });
   });
 
   function renderMonthSelector() {
@@ -201,42 +224,38 @@
   }
 
   function updateScheduleTable(dateStr) {
-  const tableBody = document.getElementById("scheduleTableBody");
-  tableBody.innerHTML = ""; // Clear existing rows
+    const tableBody = document.getElementById("scheduleTableBody");
+    tableBody.innerHTML = "";
 
-  const matchingRows = assignments.filter(item => {
-    const start = new Date(item.dateRange.start);
-    const end = new Date(item.dateRange.end);
-    const date = new Date(dateStr);
-    return date >= start && date <= end;
-  });
+    const dateData = dateSlotMap[dateStr];
+    if (!dateData || dateData.count === 0) {
+      tableBody.innerHTML = `<tr><td colspan="6">No assignments on ${dateStr}</td></tr>`;
+      return;
+    }
 
-  if (matchingRows.length === 0) {
-    tableBody.innerHTML = `<tr><td colspan="4">No assignments on ${dateStr}</td></tr>`;
-    return;
-  }
-
-  matchingRows.forEach(item => {
     const dateObj = new Date(dateStr);
-    const options = { weekday: 'long' }; // For day of week
-    const dayName = dateObj.toLocaleDateString('en-US', options);
+    const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
 
-    const row = `
-      <tr>
-        <td>${dateStr}</td>
-        <td>${dayName}</td>
-        <td>${item.timeSlot}</td>
-        <td>${item.userName}</td>
-        <td>${item.subscriptionId.carePackageId.name}</td>
-        <td>
-          <span class="badge bg-primary">Assigned</span>
+    dateData.slots.forEach(slot => {
+      const row = `
+                <tr>
+                    <td>${dateStr}</td>
+                    <td>${dayName}</td>
+                    <td>${slot.timeSlot}</td>
+                    <td>${slot.userName}</td>
+                            <td>
+            ${slot.isCheckInCompleted ? '<span class="text-success">✔ Completed</span>' : '<span class="text-danger">✘ Pending</span>'}
         </td>
-      </tr>
-    `;
-    tableBody.innerHTML += row;
-  });
-}
+        <td>
+            ${slot.isCheckoutCompleted ? '<span class="text-success">✔ Completed</span>' : '<span class="text-danger">✘ Pending</span>'}
+        </td>
 
+                    <td>${slot.packageName}</td>
+                </tr>
+            `;
+      tableBody.innerHTML += row;
+    });
+  }
 
   function renderCalendar() {
     const year = selectedYear;
@@ -249,27 +268,35 @@
     const grid = document.getElementById("calendarGrid");
     grid.innerHTML = "";
 
+    // Empty cells for days before the first of the month
     for (let i = 0; i < firstDay; i++) {
       const div = document.createElement("div");
       div.className = "calendar-day-empty";
       grid.appendChild(div);
     }
 
+    // Days of the month
     for (let day = 1; day <= daysInMonth; day++) {
       const fullDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const count = dayCountMap[fullDate] || 0;
+      const dateData = dateSlotMap[fullDate];
+      const slotCount = dateData ? dateData.count : 0;
 
       const div = document.createElement("div");
       div.textContent = day;
       div.style.cursor = "pointer";
 
-      if (count === 1) div.style.backgroundColor = "green", div.style.color = "white";
-      else if (count === 2) div.style.backgroundColor = "orange", div.style.color = "white";
-      else if (count >= 3) div.style.backgroundColor = "red", div.style.color = "white";
+      // Apply color coding based on slot count
+      if (slotCount === 1) {
+        div.classList.add('slot-1');
+      } else if (slotCount === 2) {
+        div.classList.add('slot-2');
+      } else if (slotCount >= 3) {
+        div.classList.add('slot-3');
+      }
 
       div.onclick = () => {
-          updateScheduleTable(fullDate);
-        };
+        updateScheduleTable(fullDate);
+      };
       grid.appendChild(div);
     }
   }
@@ -278,8 +305,3 @@
   renderMonthSelector();
   renderCalendar();
 </script>
-
-
-
-<!-- Bootstrap 5 JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>

@@ -3,6 +3,7 @@ const SlotBooking = require("../../Models/SlotAssignmentModel");
 const SlotAssignment = require("../../Models/SlotAssignmentModel") 
 const { generateOtp } = require("../../middlewares/handlers");
 const mongoose = require("mongoose");
+const moment = require('moment');
 
 // GET /api/user/all-slots
 exports.getAllUserSlots = async (req, res) => {
@@ -22,7 +23,6 @@ exports.getAllUserSlots = async (req, res) => {
   }
 };
 
-const moment = require('moment');
 
 
 exports.getTodaysUserNurseBooking = async (req, res) => {
@@ -73,45 +73,45 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
   }
 };
 
-exports.generateCheckoutOtp = async (req, res) => {
-  try {
-    const { dateId } = req.body;
+// exports.generateCheckoutOtp = async (req, res) => {
+//   try {
+//     const { dateId } = req.body;
 
-    if (!dateId) {
-      return res.status(400).json({ message: "Missing dateId." });
-    }
+//     if (!dateId) {
+//       return res.status(400).json({ message: "Missing dateId." });
+//     }
 
-    // Find the slot assignment that contains the date subdocument with this ID
-    const slot = await SlotAssignment.findOne({ "dates._id": dateId });
+//     // Find the slot assignment that contains the date subdocument with this ID
+//     const slot = await SlotAssignment.findOne({ "dates._id": dateId });
 
-    if (!slot) {
-      return res.status(404).json({ message: "Slot or date entry not found." });
-    }
+//     if (!slot) {
+//       return res.status(404).json({ message: "Slot or date entry not found." });
+//     }
 
-    // Find the specific date entry
-    const dateEntry = slot.dates.id(dateId);
+//     // Find the specific date entry
+//     const dateEntry = slot.dates.id(dateId);
 
-    if (!dateEntry) {
-      return res.status(404).json({ message: "Date entry not found in slot." });
-    }
+//     if (!dateEntry) {
+//       return res.status(404).json({ message: "Date entry not found in slot." });
+//     }
 
-    // Generate OTP
-    const otp = generateOtp();
-    dateEntry.checkOutOtp = otp;
+//     // Generate OTP
+//     const otp = generateOtp();
+//     dateEntry.checkOutOtp = otp;
 
-    // Save the updated document
-    await slot.save();
+//     // Save the updated document
+//     await slot.save();
 
-    return res.status(200).json({
-      success: true,
-      message: "Checkout OTP generated.",
-      otp,
-    });
-  } catch (error) {
-    console.error("Error generating checkout OTP:", error);
-    res.status(500).json({ message: "Internal server error." });
-  }
-};
+//     return res.status(200).json({
+//       success: true,
+//       message: "Checkout OTP generated.",
+//       otp,
+//     });
+//   } catch (error) {
+//     console.error("Error generating checkout OTP:", error);
+//     res.status(500).json({ message: "Internal server error." });
+//   }
+// };
 
 exports.getCheckOutOtp = async (req, res) => {
   try {
@@ -142,6 +142,41 @@ exports.getCheckOutOtp = async (req, res) => {
     });
   } catch (error) {
     console.error("Error fetching checkout OTP:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+
+exports.giveReview = async (req, res) => {
+  try {
+    const { slotAssignmentId, dateId } = req.params;
+    const { rating, reviewText } = req.body;
+
+    // Validate input
+    if (!rating || !reviewText) {
+      return res.status(400).json({ message: "Rating and reviewText are required." });
+    }
+
+    // Fetch slot assignment
+    const slotAssignment = await SlotAssignment.findById(slotAssignmentId);
+    if (!slotAssignment) {
+      return res.status(404).json({ message: "SlotAssignment not found." });
+    }
+
+    // Find the date object by dateId
+    const dateItem = slotAssignment.dates.id(dateId);
+    if (!dateItem) {
+      return res.status(404).json({ message: "Date not found." });
+    }
+
+    // Set rating and review
+    dateItem.rating = rating;
+    dateItem.reviewText = reviewText;
+
+    await slotAssignment.save();
+    return res.status(200).json({ message: "Review submitted successfully." });
+  } catch (error) {
+    console.error("Review submission error:", error);
     return res.status(500).json({ message: "Internal server error." });
   }
 };

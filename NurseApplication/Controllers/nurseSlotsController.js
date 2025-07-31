@@ -1,7 +1,7 @@
 const SlotAssignment = require('../../Models/SlotAssignmentModel');
 const moment = require('moment');
 const UserSubscription = require("../../Models/UserSubscriptionModel")
-
+const { generateOtp } = require("../../middlewares/handlers");
 // GET /api/nurse/:nurseId/summary
 exports.getSummaryCard = async (req, res) => {
   const nurseId = req.nurseId;
@@ -150,30 +150,24 @@ exports.getTomorrowSlots = async (req, res) => {
 };
 
 
-
 exports.validateCheckInOtp = async (req, res) => {
   try {
-    const { subscriptionId, date, otp } = req.body;
+    const { subscriptionId, dateId, otp } = req.body;
 
-    if (!subscriptionId || !date || !otp) {
+    if (!subscriptionId || !dateId || !otp) {
       return res.status(400).json({ message: "Missing parameters." });
     }
 
-    const slot = await SlotAssignment.findOne({
-      subscriptionId,
-      "dates.date": new Date(date), // ensure same format/timezone
-    });
+    const slot = await SlotAssignment.findOne({ subscriptionId });
 
     if (!slot) {
-      return res.status(404).json({ message: "Slot not found for this date." });
+      return res.status(404).json({ message: "Slot not found." });
     }
 
-    const dateEntry = slot.dates.find(d =>
-      new Date(d.date).toDateString() === new Date(date).toDateString()
-    );
+    const dateEntry = slot.dates.id(dateId);
 
     if (!dateEntry) {
-      return res.status(404).json({ message: "Date not part of slot assignment." });
+      return res.status(404).json({ message: "Date entry not found." });
     }
 
     if (dateEntry.isCheckInCompleted) {
@@ -193,8 +187,98 @@ exports.validateCheckInOtp = async (req, res) => {
     return res.status(200).json({ message: "Check-in successful." });
 
   } catch (error) {
-    console.error("OTP validation failed:", error);
+    console.error("Check-in OTP validation failed:", error);
     res.status(500).json({ message: "Internal server error." });
   }
 };
+
+
+exports.validateCheckoutOtp = async (req, res) => {
+  try {
+    const { subscriptionId, dateId, otp } = req.body;
+
+    if (!subscriptionId || !dateId || !otp) {
+      return res.status(400).json({ message: "Missing parameters." });
+    }
+
+    const slot = await SlotAssignment.findOne({ subscriptionId });
+
+    if (!slot) {
+      return res.status(404).json({ message: "Slot not found." });
+    }
+
+    const dateEntry = slot.dates.id(dateId);
+
+    if (!dateEntry) {
+      return res.status(404).json({ message: "Date entry not found." });
+    }
+
+    if (dateEntry.isCheckoutCompleted) {
+      return res.status(409).json({ message: "Already checked out." });
+    }
+
+    if (dateEntry.checkOutOtp !== otp) {
+      return res.status(401).json({ message: "Invalid OTP." });
+    }
+
+    // Mark checkout as complete
+    dateEntry.isCheckoutCompleted = true;
+    dateEntry.checkOutTime = new Date();
+
+    await slot.save();
+
+    return res.status(200).json({ message: "Checkout successful." });
+
+  } catch (error) {
+    console.error("Checkout OTP validation failed:", error);
+    res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+
+exports.generateCheckoutOtp = async (req, res) => {
+  try {
+    const { dateId } = req.body;
+
+    if (!dateId) {
+      return res.status(400).json({ message: "Missing dateId." });
+    }
+
+    // Find the slot assignment that contains the date subdocument with this ID
+    const slot = await SlotAssignment.findOne({ "dates._id": dateId });
+
+    if (!slot) {
+      return res.status(404).json({ message: "Slot or date entry not found." });
+    }
+
+    // Find the specific date entry
+    const dateEntry = slot.dates.id(dateId);
+  
+
+    if (!dateEntry) {
+      return res.status(404).json({ message: "Date entry not found in slot." });
+    }
+
+    // Generate OTP
+    const otp = generateOtp();
+    console.log("Generated OTP:", otp);
+    dateEntry.checkOutOtp = otp;
+
+    // Save the updated document
+    await slot.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Checkout OTP generated.",
+      otp,
+    });
+  } catch (error) {
+    console.error("Error generating checkout OTP:", error);
+    res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+
+
+
 
