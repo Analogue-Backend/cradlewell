@@ -12,10 +12,9 @@ jest.mock("../../../middlewares/auth");
 const app = createTestApp();
 app.post("/createNurseProfile", nurseController.createNurseProfile);
 
-// Mocking the NurseModel and validation methods    
+
 
 describe("POST /createNurseProfile", () => {
-//   let token = "mocked-jwt-token";
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -26,7 +25,6 @@ describe("POST /createNurseProfile", () => {
 
     const res = await request(app)
       .post("/createNurseProfile")
-    //   .set("Authorization", `Bearer ${token}`)
       .send({
         fullName: "Test Nurse",
         aadhaarNumber: "123456789012",

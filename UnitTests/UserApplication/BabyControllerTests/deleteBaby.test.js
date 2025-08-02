@@ -4,7 +4,6 @@ const babyController = require('../../../UserApplication/Controllers/babyControl
 const Baby = require('../../../Models/BabyModel'); 
 jest.mock('../../../Models/BabyModel');
 
-
 const app = createTestApp();
 app.use((req, res, next) => {
   req.userId = 'mockUserId';

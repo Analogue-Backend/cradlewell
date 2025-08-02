@@ -11,7 +11,7 @@ jest.mock("../../../middlewares/auth");
 
 const app=createTestApp();
 app.post("/add-baby",babyController.addBaby);
-const mockUserId = "64a5b7695fcd9b00125d64d8"; // Example user ID
+const mockUserId = "64a5b7695fcd9b00125d64d8"; 
 jest.mock('../../../middlewares/auth', () => ({
   protect: (req, res, next) => {
     req.userId = 'mockUserId';

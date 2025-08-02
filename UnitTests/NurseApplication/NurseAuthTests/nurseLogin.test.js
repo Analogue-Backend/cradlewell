@@ -27,10 +27,10 @@ describe("Nurse Login API", () => {
   });
 
   test("should return 400 for invalid phone number", async () => {
-    validation.isValidPhoneNumber.mockReturnValue("Invalid number");
+    validation.isValidPhoneNumber.mockReturnValue("Invalid Phone number");
     const res = await request(app).post('/login').send({ phoneNumber: "123" });
     expect(res.statusCode).toBe(400);
-    expect(res.body.message).toBe("Invalid number");
+    expect(res.body.message).toBe("Invalid Phone number");
   });
 
   test("should return 400 if phone number already exists in user collection", async () => {
