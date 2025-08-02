@@ -8,7 +8,6 @@ exports.createProfile = async (req, res) => {
         const userId = req.userId;
         const {
             fullName,
-            phoneNumber,
             emergencyContactNumber,
             aadharCardPanCard,
             address,
@@ -32,7 +31,6 @@ exports.createProfile = async (req, res) => {
 
         user.profile = {
             fullName,
-            phoneNumber,
             emergencyContactNumber,
             aadharCardPanCard,
             isKycVerified : false,
