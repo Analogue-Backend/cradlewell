@@ -45,6 +45,7 @@ exports.addBaby = async (req, res) => {
 
     for (const error of validations) {
       if (error) {
+        console.log('Validation error:', error);
         return res.status(400).json({ message: error });
       }
     }
@@ -145,6 +146,7 @@ exports.editBaby = async (req, res) => {
     const baby = await Baby.findById(babyId);
 
     if (!baby || baby.userId.toString() !== req.userId.toString()) {
+      
       return res.status(403).json({ message: "Unauthorized or Baby not found" });
     }
 
