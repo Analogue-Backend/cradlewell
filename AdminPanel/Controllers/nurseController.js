@@ -34,12 +34,17 @@ exports.viewNurseDetails = async (req, res) => {
                     model: "CarePackage",
                     select: "name"
                 }
-            })
+            });
+            
+           const slotsWithStartDate = assignments.map(slot => ({
+      ...slot._doc,
+      startDate: slot.subscriptionId?.startDate?.toISOString().split("T")[0] || "N/A",
+    }));
 
 
         res.render("nurseDetails", {
             nurse,
-            assignments,
+            assignments:slotsWithStartDate,
             nurseName: nurse?.profile?.fullName || "Nurse Name",
             success: req.flash("success"),
             error: req.flash("error"),

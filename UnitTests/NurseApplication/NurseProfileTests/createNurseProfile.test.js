@@ -12,8 +12,6 @@ jest.mock("../../../middlewares/auth");
 const app = createTestApp();
 app.post("/createNurseProfile", nurseController.createNurseProfile);
 
-
-
 describe("POST /createNurseProfile", () => {
 
   beforeEach(() => {

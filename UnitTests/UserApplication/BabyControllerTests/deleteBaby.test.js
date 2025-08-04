@@ -18,7 +18,7 @@ describe('DELETE /delete-baby/:id', () => {
     jest.clearAllMocks();
   });
 
-  it('should delete baby successfully (200)', async () => {
+  test('should delete baby successfully (200)', async () => {
     const mockBaby = {
       _id: 'baby123',
       userId: 'mockUserId',
@@ -33,7 +33,7 @@ describe('DELETE /delete-baby/:id', () => {
     expect(Baby.findOneAndDelete).toHaveBeenCalledWith({ _id: 'baby123', userId: 'mockUserId' });
   });
 
-  it('should return 404 if baby not found', async () => {
+  test('should return 404 if baby not found', async () => {
     Baby.findOneAndDelete.mockResolvedValue(null);
 
     const res = await request(app).delete('/delete-baby/baby123');
@@ -42,7 +42,7 @@ describe('DELETE /delete-baby/:id', () => {
     expect(res.body.message).toBe('Baby not found');
   });
 
-  it('should return 500 on internal error', async () => {
+  test('should return 500 on internal error', async () => {
     Baby.findOneAndDelete.mockRejectedValue(new Error('Database error'));
 
     const res = await request(app).delete('/delete-baby/baby123');
