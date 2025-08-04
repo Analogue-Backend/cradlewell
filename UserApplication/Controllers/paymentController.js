@@ -33,7 +33,7 @@ exports.subscribeToPackage = async (req, res) => {
     }
 
     const parsedStartDate = new Date(startDate);
-    const endDate = new Date(parsedStartDate);
+    let endDate = new Date(parsedStartDate);
     endDate.setDate(endDate.getDate() + 1);
     let price = 0;
 

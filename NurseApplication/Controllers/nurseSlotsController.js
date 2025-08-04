@@ -162,10 +162,54 @@ exports.getTomorrowSlots = async (req, res) => {
     res.status(500).json({ success: false, message: "Something went wrong", error: error.message });
   }
 };
+exports.getUpcomingSlots = async (req, res) => {
+  try {
+    const nurseId = req.nurseId;
+    const tomorrow = moment().add(1, 'day').startOf('day');
+
+    // Get all slots where nurse is either primary or backup
+    const nurseSlots = await SlotAssignment.find({
+      $or: [
+        { primaryNurse: nurseId },
+        { backupNurse: nurseId }
+      ]
+    })
+      .populate('userId', 'profile phoneNumber')
+      .lean();
+
+    const upcomingSlots = nurseSlots.flatMap(slot => {
+      return (slot.dates || [])
+        .filter(dateObj => moment(dateObj.date).isSameOrAfter(tomorrow, 'day'))
+        .map(dateObj => ({
+          userName: slot.userId?.profile?.fullName || "N/A",
+          packageName: slot.packageName,
+          timeSlot: dateObj.timeSlot,
+          date: dateObj.date,
+          address: slot.userId?.profile?.address || "Address not available",
+          phoneNumber: slot.userId?.phoneNumber || null,
+        }));
+    });
+
+    return res.status(200).json({
+      success: true,
+      upcomingSlots,
+      count: upcomingSlots.length
+    });
+
+  } catch (error) {
+    console.error("Error fetching upcoming slots:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch upcoming slots",
+      error: error.message
+    });
+  }
+};
+
 
 exports.validateCheckInOtp = async (req, res) => {
   try {
-    const { subscriptionId, dateId, otp, earlyReason } = req.body;
+    const { subscriptionId, dateId, otp, earlyReason, lateReason } = req.body;
 
     if (!subscriptionId || !dateId || !otp) {
       return res.status(400).json({ message: "Missing parameters." });
@@ -185,10 +229,12 @@ exports.validateCheckInOtp = async (req, res) => {
       return res.status(409).json({ message: "Already checked in." });
     }
 
-    // Step 1: Determine if it's an early check-in
-    const slotStartStr = dateEntry.timeSlot.split(" - ")[0]; // "7:00 AM"
+    // Step 1: Parse slot start time
+    const slotStartStr = dateEntry.timeSlot.split(" - ")[0]; // e.g., "12:05AM"
     const slotStartTime = new Date(dateEntry.date);
+
     const [startHour, startMinute, meridian] = slotStartStr.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
+
     slotStartTime.setHours(
       meridian.toUpperCase() === "PM" && startHour !== "12" ? parseInt(startHour) + 12 : parseInt(startHour),
       parseInt(startMinute),
@@ -197,37 +243,55 @@ exports.validateCheckInOtp = async (req, res) => {
     );
 
     const now = new Date();
-    const minutesDiff = (slotStartTime.getTime() - now.getTime()) / (60 * 1000); // in minutes
+    const diffInMinutes = (now - slotStartTime) / 60000; // current - slot start in minutes
 
-    if (minutesDiff > 10) {
-      // Early check-in detected
+    // Step 2: Early or late check-in detection
+    if (diffInMinutes < -10) {
+      // More than 10 min early
       if (!earlyReason) {
         return res.status(403).json({
-          message: "Early check-in detected. Please provide a reason before proceeding with OTP.",
-          earlyCheckIn: true
+          message: "Early check-in detected. Please provide a reason.",
+          earlyCheckIn: true,
         });
-      } else {
-        dateEntry.earlyCheckInReason = earlyReason;
-        dateEntry.isEarlyCheckIn = true;
       }
+      dateEntry.isEarlyCheckIn = true;
+      dateEntry.earlyCheckInReason = earlyReason;
+
+    } else if (diffInMinutes > 10) {
+      // More than 10 min late
+      if (!lateReason) {
+        return res.status(403).json({
+          message: "Late check-in detected. Please provide a reason.",
+          lateCheckIn: true,
+        });
+      }
+      dateEntry.isLateCheckIn = true;
+      dateEntry.lateCheckInReason = lateReason;
     }
 
-    // Validate OTP
+    // Step 3: Validate OTP
     if (dateEntry.checkInOtp !== otp) {
       return res.status(401).json({ message: "Invalid OTP." });
     }
 
-    // Mark check-in as complete
-    dateEntry.isCheckInCompleted = true;
-    dateEntry.checkInTime = new Date().toLocaleTimeString("en-IN", {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true
+  const checkInDate = new Date();
+    const checkInTimeString = checkInDate.toLocaleTimeString("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
     });
+    dateEntry.checkInTime = checkInTimeString;
+    dateEntry.isCheckInCompleted = true;
 
     await slot.save();
 
-    return res.status(200).json({ message: "Check-in successful." });
+    // Step 5: Response
+    return res.status(200).json({
+      message: "Check-in successful.",
+      checkInTime: checkInTimeString,
+      earlyCheckIn: !!dateEntry.isEarlyCheckIn,
+      lateCheckIn: !!dateEntry.isLateCheckIn,
+    });
 
   } catch (error) {
     console.error("Check-in OTP validation failed:", error);
@@ -235,21 +299,20 @@ exports.validateCheckInOtp = async (req, res) => {
   }
 };
 
-
-
 exports.validateCheckoutOtp = async (req, res) => {
   try {
-    const { subscriptionId, dateId, otp } = req.body;
+    const { subscriptionId, dateId, otp, earlyReason, lateReason } = req.body;
+
     if (!subscriptionId || !dateId || !otp) {
       return res.status(400).json({ message: "Missing parameters." });
     }
+
     const slot = await SlotAssignment.findOne({ subscriptionId });
     if (!slot) {
       return res.status(404).json({ message: "Slot not found." });
     }
 
     const dateEntry = slot.dates.id(dateId);
-
     if (!dateEntry) {
       return res.status(404).json({ message: "Date entry not found." });
     }
@@ -262,23 +325,69 @@ exports.validateCheckoutOtp = async (req, res) => {
       return res.status(401).json({ message: "Invalid OTP." });
     }
 
-    // Mark checkout as complete
-    dateEntry.isCheckoutCompleted = true;
-    dateEntry.checkOutTime = new Date().toLocaleTimeString("en-IN", {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true
-    });
+    // Step 1: Parse slot end time from timeSlot string
+    const slotEndStr = dateEntry.timeSlot.split(" - ")[1]; // e.g., "1:00PM"
+    const slotEndTime = new Date(dateEntry.date); // Clone base date
+
+    const [endHour, endMinute, meridian] = slotEndStr.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
+
+    slotEndTime.setHours(
+      meridian.toUpperCase() === "PM" && endHour !== "12" ? parseInt(endHour) + 12 : parseInt(endHour),
+      parseInt(endMinute),
+      0,
+      0
+    );
+
+    const now = new Date();
+    const diffInMinutes = (now - slotEndTime) / 60000; // Difference in minutes
+
+    // Step 2: Detect early/late checkout
+    if (diffInMinutes < -10) {
+      // More than 10 min early
+      if (!earlyReason) {
+        return res.status(403).json({
+          message: "Early checkout detected. Please provide a reason.",
+          earlyCheckOut: true
+        });
+      }
+      dateEntry.isEarlyCheckOut = true;
+      dateEntry.earlyCheckOutReason = earlyReason;
+    } else if (diffInMinutes > 10) {
+      // More than 10 min late
+      if (!lateReason) {
+        return res.status(403).json({
+          message: "Late checkout detected. Please provide a reason.",
+          lateCheckOut: true
+        });
+      }
+      dateEntry.isLateCheckOut = true;
+      dateEntry.lateCheckOutReason = lateReason;
+    }
+const checkOutDate = new Date();
+const checkOutTimeString = checkOutDate.toLocaleTimeString("en-IN",{
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12:true,
+});
+dateEntry.checkOutTime = checkOutTimeString;
+dateEntry.isCheckoutCompleted = true;
 
     await slot.save();
 
-    return res.status(200).json({ message: "Checkout successful." });
+    // Step 4: Response
+    return res.status(200).json({
+      message: "Checkout successful.",
+      checkOutTime:checkOutTimeString,
+      earlyCheckOut: !!dateEntry.isEarlyCheckOut,
+      lateCheckOut: !!dateEntry.isLateCheckOut
+    });
 
   } catch (error) {
     console.error("Checkout OTP validation failed:", error);
-    res.status(500).json({ message: "Internal server error." });
+    return res.status(500).json({ message: "Internal server error." });
   }
 };
+
 
 
 exports.generateCheckoutOtp = async (req, res) => {

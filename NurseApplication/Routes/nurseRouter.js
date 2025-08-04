@@ -3,6 +3,7 @@ const nurseAuthController = require("../../NurseApplication/Controllers/nurseAut
 const nurseController = require("../../NurseApplication/Controllers/nurseController")
 const nurseSlotsController = require("../../NurseApplication/Controllers/nurseSlotsController")
 const { nurseAuthenticated } = require("../../middlewares/auth");
+const forceCheckinsController = require("../../NurseApplication/Controllers/forceCheckinsController")
 
 const router = express.Router();
 
@@ -20,9 +21,11 @@ router
  .get("/summery-card",nurseAuthenticated,nurseSlotsController.getSummaryCard)
  .get("/get-today-slots",nurseAuthenticated,nurseSlotsController.getTodaysSlots)
  .get("/get-tommorow-slots",nurseAuthenticated,nurseSlotsController.getTomorrowSlots)
+ .get("/get-upcomming-slots",nurseAuthenticated,nurseSlotsController.getUpcomingSlots)
  .post("/check-in",nurseAuthenticated,nurseSlotsController.validateCheckInOtp)
  .post("/check-out",nurseAuthenticated,nurseSlotsController.validateCheckoutOtp)
- .post("/generate-checkout-otp",nurseAuthenticated,nurseSlotsController.generateCheckoutOtp);
+ .post("/generate-checkout-otp",nurseAuthenticated,nurseSlotsController.generateCheckoutOtp)
+ .post("/force-checkin",nurseAuthenticated,forceCheckinsController.forceCheckin)
 
  
 module.exports = router;
