@@ -1,13 +1,21 @@
 const Admin = require("../../Models/AdminModel");
-const User = require("../../Models/UserModel")
-const Baby = require("../../Models/BabyModel")
+const User = require("../../Models/UserModel");
+const Baby = require("../../Models/BabyModel");
+const Nurse = require('../../Models/NurseModel');
+const userSubscription = require('../../Models/UserSubscriptionModel')
+
 
 exports.dashboard = async function (req, res) {
     const userCount = await Admin.countDocuments();
+    const nurseCount = await Nurse.countDocuments();
+    const userSubscriptionsCount = await userSubscription.countDocuments();
+   
     const { name } = req.session.admin;
     try {
         return res.render('dashboard', {
             userCount,
+            nurseCount,
+            userSubscriptionsCount,
             name,
           
             success: req.flash('success'),
