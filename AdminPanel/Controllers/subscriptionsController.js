@@ -120,16 +120,17 @@ exports.assignNurseToSlot = async (req, res) => {
     const primaryNurseData = await Nurse.findById(primaryNurse);
     const backupNurseData = backupNurse ? await Nurse.findById(backupNurse) : null;
 
-   
 
-  
-
-    const dateList = getDateArray(startDate, endDate).map(date => ({
+  const dateList = getDateArray(startDate, endDate).map(date => ({
       date,
       timeSlot: subscription.selectedTimeSlot,
+      primaryNurse,
+      primaryNurseName: primaryNurseData?.profile?.fullName || "N/A",
+      backupNurse: backupNurse || null,
+      backupNurseName: backupNurseData?.profile?.fullName || null,
       isCheckInCompleted: false,
       isCheckoutCompleted: false,
-      checkInOtp:generateOtp(),
+      checkInOtp: generateOtp(),
       checkOutOtp: null
     }));
 
@@ -143,10 +144,6 @@ exports.assignNurseToSlot = async (req, res) => {
       packageName: carePackage?.name || "N/A",
       timeSlot: subscription.selectedTimeSlot,
       dates: dateList,
-      primaryNurse,
-      primaryNurseName: primaryNurseData?.profile?.fullName || "N/A",
-      backupNurse: backupNurse || null,
-      backupNurseName: backupNurseData?.profile?.fullName || null
     });
 
     await CarePackageSubscription.findByIdAndUpdate(subscriptionId, {

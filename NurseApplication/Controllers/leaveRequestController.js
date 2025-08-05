@@ -66,8 +66,18 @@ exports.applySickLeave = async (req, res) => {
                 message: "Sick leave can only be applied at least 2 hours before the slot starts."
             });
         }
+    dateEntry.isNurseLeave = true;
+   if (dateEntry.backupNurse) {
+            dateEntry.primaryNurse = dateEntry.backupNurse;
+            dateEntry.primaryNurseName = dateEntry.backupNurseName;
 
-        dateEntry.isNurseLeave = true;
+            dateEntry.backupNurse = null;
+            dateEntry.backupNurseName = null;
+        } else {
+            return res.status(400).json({
+                message: "No backup nurse available to assign for this slot."
+            });
+        }
         await slot.save();
 
         res.status(200).json({ message: "Sick leave applied successfully." });
