@@ -53,7 +53,7 @@ describe('PUT /editBaby/:id', () => {
     const res = await request(app)
       .put(`/editBaby/${BabyId}`)
       .set('Authorization', `Bearer Token`)
-      .set('userId', UserId) // simulate req.userId middleware
+      .set('userId', UserId) 
       .send(updatedBabyData)
       .expect(200);
 console.log(res.body)

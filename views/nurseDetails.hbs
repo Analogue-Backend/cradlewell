@@ -95,11 +95,12 @@
                       <td>{{this.babyName}}</td>
                       <td>{{this.subscriptionId.carePackageId.name}}</td>
                       <td>{{this.timeSlot}}</td>
-                      <td>
+                      {{!-- <td>
                         {{#each this.dates}}
-                        {{DateTime4 this.date}}<br>
+                        {{DateTime4 this.startDate}}<br>
                         {{/each}}
-                      </td>
+                      </td> --}}
+                      <td>{{DateTime4 this.startDate}}</td>
                       <td>
                         {{#if this.backupNurseName}}
                         {{this.backupNurseName}}
@@ -166,7 +167,7 @@
                   </thead>
                   <tbody id="scheduleTableBody">
                     <tr>
-                      <td colspan="6">Select a date to view schedule</td>
+                      <td colspan="7">Select a date to view schedule</td>
                     </tr>
                   </tbody>
                 </table>
@@ -188,7 +189,7 @@
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   // Create a map of dates to assignments with time slots
-  const dateSlotMap = {};
+  {{!-- const dateSlotMap = {};
   assignments.forEach(assignment => {
     assignment.dates.forEach(dateItem => {
       const dateStr = new Date(dateItem.date).toISOString().split('T')[0];
@@ -209,7 +210,29 @@
         packageName: assignment.subscriptionId.carePackageId.name
       });
     });
+  }); --}}
+
+  const dateSlotMap = {};
+assignments.forEach(assignment => {
+  const startDate = assignment.startDate; // Make sure this is precomputed and present
+  if (!startDate) return;
+
+  if (!dateSlotMap[startDate]) {
+    dateSlotMap[startDate] = {
+      count: 0,
+      slots: []
+    };
+  }
+  dateSlotMap[startDate].count++;
+  dateSlotMap[startDate].slots.push({
+    timeSlot: assignment.timeSlot,
+    userName: assignment.userName,
+    isCheckInCompleted: false, // if no real value for startDate, mark false or handle properly
+    isCheckoutCompleted: false,
+    packageName: assignment.subscriptionId?.carePackageId?.name || "N/A"
   });
+});
+
 
   function renderMonthSelector() {
     const monthSelector = document.getElementById("monthSelector");

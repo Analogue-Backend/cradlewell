@@ -26,11 +26,13 @@ exports.subscribeToPackage = async (req, res) => {
     if (!carePackage) return res.status(404).json({ message: "Care Package not found" });
 
     if (isTrial) {
-      const existingTrial = await UserSubscription.findOne({ userId, isTrial: true });
-      if (existingTrial) {
-        return res.status(400).json({ message: "Trial already used" });
-      }
-    }
+  const existingTrial = await UserSubscription.findOne({ userId, isTrial: true });
+  if (existingTrial) {
+    return res.status(400).json({ message: "Trial already used" });
+  }
+  endDate = new Date(parsedStartDate.getTime() + 24 * 60 * 60 * 1000); 
+}
+
 
     const parsedStartDate = new Date(startDate);
     let endDate = new Date(parsedStartDate);

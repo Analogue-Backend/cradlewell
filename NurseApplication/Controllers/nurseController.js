@@ -4,46 +4,46 @@ const NurseModel = require("../../Models/NurseModel");
 const CarePackage = require("../../Models/CarePackageModel")
 
 exports.createNurseProfile = async (req, res) => {
-    try {
-        const nurseId = req.nurseId;
-        const {
-            fullName,
-            email,
-            aadhaarNumber,
-            gender,
-            dob,
-            qualification,
-            specialization,
-            experience,
-            preferredWorkingHours,
-            address,
-            time,
-  
-        } = req.body;
+  try {
+    const nurseId = req.nurseId;
+    const {
+      fullName,
+      email,
+      aadhaarNumber,
+      gender,
+      dob,
+      qualification,
+      specialization,
+      experience,
+      preferredWorkingHours,
+      address,
+      time,
 
-        const nurse = await NurseModel.findById(nurseId);
-        if (!nurse) return res.status(404).json({ message: "Nurse not found" })
-        const validations = [
-            validation.requiredFeilds({ fullName, aadhaarNumber, gender, dob, qualification, specialization, experience, preferredWorkingHours, address,time }),
-            validation.validEmail(email),
-            validation.validateName(fullName),
-            validation.validateDOB(dob),
-            validation.validateAddress(address),
-        ];
-        for (const error of validations) {
-            if (error) return res.status(400).json({ message: error });
-        }
+    } = req.body;
 
-        let imagePath;
-        const image = req?.files?.image;
-        if(image){
-           imagePath = await handleFileUpload(image , "nurseProfiles");
-           if(!imagePath){
-            return res.status(500).json({message : "Error uploading image"})
-           }
-        }
+    const nurse = await NurseModel.findById(nurseId);
+    if (!nurse) return res.status(404).json({ message: "Nurse not found" })
+    const validations = [
+      validation.requiredFeilds({ fullName, aadhaarNumber, gender, dob, qualification, specialization, experience, preferredWorkingHours, address, time }),
+      validation.validEmail(email),
+      validation.validateName(fullName),
+      validation.validateDOB(dob),
+      validation.validateAddress(address),
+    ];
+    for (const error of validations) {
+      if (error) return res.status(400).json({ message: error });
+    }
 
-         let documentPaths = [];
+    let imagePath;
+    const image = req?.files?.image;
+    if (image) {
+      imagePath = await handleFileUpload(image, "nurseProfiles");
+      if (!imagePath) {
+        return res.status(500).json({ message: "Error uploading image" })
+      }
+    }
+
+    let documentPaths = [];
     const documents = req?.files?.document;
     if (documents) {
       const documentArray = Array.isArray(documents) ? documents : [documents];
@@ -54,33 +54,33 @@ exports.createNurseProfile = async (req, res) => {
       }
     }
     nurse.profile = {
-            image:imagePath,
-            fullName,
-            email,
-            aadhaarNumber,
-            gender,
-            dob,
-            qualification,
-            specialization,
-            experience,
-            preferredWorkingHours,
-            address,
-            time,
-            document:documentPaths
-        };
-      await nurse.save();
-        res.json({ message: "Your Deatils are Submitted" })
-    } catch (error) {
-        console.log("Error creating nurseProfile", error);
-        res.status(500).json({ message: "Error creating Profile" });
+      image: imagePath,
+      fullName,
+      email,
+      aadhaarNumber,
+      gender,
+      dob,
+      qualification,
+      specialization,
+      experience,
+      preferredWorkingHours,
+      address,
+      time,
+      document: documentPaths
+    };
+    await nurse.save();
+    res.json({ message: "Your Deatils are Submitted" })
+  } catch (error) {
+    console.log("Error creating nurseProfile", error);
+    res.status(500).json({ message: "Error creating Profile" });
 
-    }
+  }
 };
 
 
 exports.getTimeSlotsByDuration = async (req, res) => {
   try {
-    const preferredWorkingHours = req.params.preferredWorkingHours; 
+    const preferredWorkingHours = req.params.preferredWorkingHours;
     const durationValue = preferredWorkingHours;
     const packages = await CarePackage.find({ duration: durationValue });
     const timeSlots = packages.flatMap(pkg => pkg.timeSlots || []);
@@ -98,15 +98,15 @@ exports.getTimeSlotsByDuration = async (req, res) => {
   }
 };
 
-exports.getNurseProfile = async (req,res)=>{
-    try{
-       const nurseId = req.nurseId;
-       const nurse = await NurseModel.findById(nurseId);
-       if(!nurse) return res.status(404).json({message:"Nurse not found"}) 
-        return res.status(200).json({ profile: nurse.profile});
-    } catch (error){
-    res.status(500).json({message: 'Error fetching NurseProfile'})
-}
+exports.getNurseProfile = async (req, res) => {
+  try {
+    const nurseId = req.nurseId;
+    const nurse = await NurseModel.findById(nurseId);
+    if (!nurse) return res.status(404).json({ message: "Nurse not found" })
+    return res.status(200).json({ profile: nurse.profile });
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching NurseProfile' })
+  }
 };
 
 exports.editNurseProfile = async (req, res) => {
@@ -133,7 +133,7 @@ exports.editNurseProfile = async (req, res) => {
     if (!nurse) return res.status(404).json({ message: "Nurse not found" });
 
     const validations = [
-      validation.requiredFeilds({ fullName, aadhaarNumber, gender, dob, qualification, specialization, experience, preferredWorkingHours, address, document ,time }),
+      validation.requiredFeilds({ fullName, aadhaarNumber, gender, dob, qualification, specialization, experience, preferredWorkingHours, address, document, time }),
       validation.validEmail(email),
       validation.validateName(fullName),
       validation.validateDOB(dob),
@@ -165,7 +165,7 @@ exports.editNurseProfile = async (req, res) => {
       preferredWorkingHours,
       address,
       time,
-      document:documentPaths,
+      document: documentPaths,
     };
 
     await nurse.save();
