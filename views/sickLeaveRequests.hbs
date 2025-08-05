@@ -1,0 +1,53 @@
+{{> header}}
+<head>
+  <meta charset="UTF-8">
+  <title>{{title}}</title>
+  <style>
+    .success { color: green; }
+    .error { color: red; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #aaa; padding: 8px; text-align: left; }
+  </style>
+</head>
+<body>
+
+  <h1>{{title}}</h1>
+
+
+  {{#if leaveRequests.length}}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>User</th>
+          <th>Nurse</th>
+          <th>Baby</th>
+          <th>Package</th>
+          <th>Phone</th>
+          <th>Date</th>
+          <th>Time Slot</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each leaveRequests}}
+          <tr>
+            <td>{{@index}}</td>
+            <td>{{userName}}</td>
+            <td>{{nurseName}}</td>
+            <td>{{babyName}}</td>
+            <td>{{packageName}}</td>
+            <td>{{phoneNumber}}</td>
+            <td>{{date}}</td>
+            <td>{{timeSlot}}</td>
+            <td>{{reason}}</td>
+          </tr>
+        {{/each}}
+      </tbody>
+    </table>
+  {{else}}
+    <p>No sick leave requests available.</p>
+  {{/if}}
+
+</body>
+{{> footer}}

@@ -5,7 +5,8 @@ const carePackageController = require('../../AdminPanel/Controllers/carePackageC
 const homeBannersControllers = require('../../AdminPanel/Controllers/homeBannersController');
 const yogaController = require("../../AdminPanel/Controllers/yogaController")
 const nurseController = require("../../AdminPanel/Controllers/nurseController")
-const subscriptionsController = require("../../AdminPanel/Controllers/subscriptionsController")
+const subscriptionsController = require("../../AdminPanel/Controllers/subscriptionsController");
+const SickLeaveRequestsController = require("../Controllers/LeaveRequestsController");
 // --- Auth ---
 router
   .post("/register-admin", adminAuthController.registerAdmin)
@@ -57,5 +58,6 @@ router.get('/yoga-sessions', yogaController.getAllSessions)
   router.post("/subscription/assign-nurse/:id", subscriptionsController.assignNurseToSlot);
   router.get("/available-nurses", subscriptionsController.getAvailableNurses);
   router.get("/Nurse/:id",nurseController.viewNurseDetails)
+  router.get("/sick-leave", SickLeaveRequestsController.getSickLeaveRequests);
 
 module.exports = router;

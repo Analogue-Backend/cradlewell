@@ -4,6 +4,7 @@ const nurseController = require("../../NurseApplication/Controllers/nurseControl
 const nurseSlotsController = require("../../NurseApplication/Controllers/nurseSlotsController")
 const { nurseAuthenticated } = require("../../middlewares/auth");
 const forceCheckinsController = require("../../NurseApplication/Controllers/forceCheckinsController")
+const leaveRequestController = require("../../NurseApplication/Controllers/leaveRequestController");
 
 const router = express.Router();
 
@@ -22,10 +23,12 @@ router
  .get("/get-today-slots",nurseAuthenticated,nurseSlotsController.getTodaysSlots)
  .get("/get-tommorow-slots",nurseAuthenticated,nurseSlotsController.getTomorrowSlots)
  .get("/get-upcomming-slots",nurseAuthenticated,nurseSlotsController.getUpcomingSlots)
+ .get("/get-past-slots",nurseAuthenticated,nurseSlotsController.getPreviousSlots)
  .post("/check-in",nurseAuthenticated,nurseSlotsController.validateCheckInOtp)
  .post("/check-out",nurseAuthenticated,nurseSlotsController.validateCheckoutOtp)
  .post("/generate-checkout-otp",nurseAuthenticated,nurseSlotsController.generateCheckoutOtp)
  .post("/force-checkin",nurseAuthenticated,forceCheckinsController.forceCheckin)
+ .post("/apply-sick-leave",nurseAuthenticated,leaveRequestController.applySickLeave);
 
  
 module.exports = router;
