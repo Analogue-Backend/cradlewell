@@ -50,21 +50,20 @@
             font-family: 'Montserrat', sans-serif;
             background-color: #f8fafc;
             color: #333;
-            font-size: 0.9rem;
-            line-height: 1.6;
+            font-size: 0.85rem;
+            line-height: 1.5;
         }
 
         /* ======================
-   MEDICAL CARDS 
-   ====================== */
+       COMPACT MEDICAL CARDS 
+       ====================== */
         .medical-card {
-          
-            border-radius: 12px;
+            border-radius: 10px;
             box-shadow: var(--shadow-md);
             border: none;
             overflow: hidden;
             transition: var(--transition-bounce);
-            margin-bottom: 20px;
+            margin-bottom: 15px;
             position: relative;
             color: white;
             background: linear-gradient(135deg, var(--card-color), var(--card-color-dark));
@@ -72,12 +71,12 @@
         }
 
         .medical-card:hover {
-            transform: translateY(-5px);
+            transform: translateY(-3px);
             box-shadow: var(--shadow-lg);
         }
 
         .card-body1 {
-            padding: 1.75rem;
+            padding: 1.25rem;
             position: relative;
             z-index: 2;
             background: linear-gradient(135deg,
@@ -86,7 +85,7 @@
             border-radius: 10px 10px 0 0;
             backdrop-filter: blur(4px);
             transition: var(--transition-base);
-            min-height: 180px;
+            min-height: 140px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -101,9 +100,9 @@
         /* Card Icon */
         .medical-card .card-icon {
             position: absolute;
-            right: 20px;
-            top: 20px;
-            font-size: 2.8rem;
+            right: 15px;
+            top: 15px;
+            font-size: 2.2rem;
             opacity: 0.2;
             color: white;
             transition: var(--transition-slow);
@@ -112,32 +111,32 @@
 
         .medical-card:hover .card-icon {
             opacity: 0.3;
-            transform: scale(1.15) rotate(5deg);
+            transform: scale(1.1) rotate(5deg);
         }
 
         /* Card Content */
         .medical-card .card-title {
             font-weight: 600;
-            margin-bottom: 0.75rem;
+            margin-bottom: 0.5rem;
             color: rgba(255, 255, 255, 0.95);
-            font-size: 1rem;
-            letter-spacing: 0.8px;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
             text-transform: uppercase;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
         }
 
         .medical-card .card-value {
-            font-size: 2.4rem;
-            font-weight: 800;
+            font-size: 1.8rem;
+            font-weight: 700;
             color: white;
-            margin: 0.5rem 0;
-            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            margin: 0.25rem 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
             line-height: 1;
-            letter-spacing: -1px;
+            letter-spacing: -0.5px;
         }
 
         .medical-card .card-text {
-            font-size: 0.9rem;
+            font-size: 0.8rem;
             opacity: 0.9;
             margin-bottom: 0;
             color: rgba(255, 255, 255, 0.8);
@@ -148,10 +147,10 @@
         .medical-card .card-footer {
             background-color: rgba(255, 255, 255, 0.12);
             border-top: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 1rem 1.75rem;
+            padding: 0.75rem 1.25rem;
             color: white;
             font-weight: 500;
-            font-size: 0.85rem;
+            font-size: 0.75rem;
             transition: var(--transition-base);
             display: flex;
             align-items: center;
@@ -160,7 +159,7 @@
 
         .medical-card .card-footer i {
             transition: transform 0.3s ease;
-            font-size: 1.1rem;
+            font-size: 0.9rem;
         }
 
         .medical-card:hover .card-footer {
@@ -168,7 +167,7 @@
         }
 
         .medical-card:hover .card-footer i {
-            transform: translateX(4px);
+            transform: translateX(3px);
         }
 
         /* Shine Effect */
@@ -229,13 +228,13 @@
         }
 
         /* ======================
-   DASHBOARD COMPONENTS 
-   ====================== */
+       DASHBOARD COMPONENTS 
+       ====================== */
         .dashboard-header {
             background: white;
-            padding: 1.5rem;
-            border-radius: 10px;
-            margin-bottom: 1.5rem;
+            padding: 1.25rem;
+            border-radius: 8px;
+            margin-bottom: 1.25rem;
             box-shadow: var(--shadow-sm);
             border-left: 4px solid var(--medical-blue);
         }
@@ -243,22 +242,22 @@
         .dashboard-header h1 {
             font-weight: 700;
             color: var(--medical-blue);
-            margin-bottom: 0.3rem;
-            font-size: 1.75rem;
+            margin-bottom: 0.25rem;
+            font-size: 1.5rem;
         }
 
         .dashboard-header p {
             color: var(--secondary-color);
             margin-bottom: 0;
-            font-size: 0.95rem;
+            font-size: 0.85rem;
         }
 
         .chart-container,
         .recent-activity {
             background: white;
-            border-radius: 10px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
             box-shadow: var(--shadow-sm);
             height: 100%;
             transition: var(--transition-base);
@@ -273,8 +272,8 @@
         .recent-activity h4 {
             font-weight: 600;
             color: var(--medical-blue);
-            margin-bottom: 1.5rem;
-            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            font-size: 1rem;
             position: relative;
             padding-bottom: 0.5rem;
         }
@@ -285,17 +284,17 @@
             position: absolute;
             left: 0;
             bottom: 0;
-            width: 40px;
-            height: 3px;
+            width: 35px;
+            height: 2px;
             background: var(--medical-blue);
-            border-radius: 3px;
+            border-radius: 2px;
         }
 
         /* Activity Feed */
         .activity-item {
-            padding: 0.75rem 0;
+            padding: 0.6rem 0;
             border-bottom: 1px solid #eee;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             display: flex;
             align-items: flex-start;
         }
@@ -305,9 +304,9 @@
         }
 
         .activity-icon {
-            margin-right: 0.75rem;
+            margin-right: 0.6rem;
             color: var(--medical-blue);
-            font-size: 1rem;
+            font-size: 0.9rem;
         }
 
         .activity-content {
@@ -315,17 +314,17 @@
         }
 
         .activity-time {
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             color: var(--secondary-color);
-            margin-top: 0.25rem;
+            margin-top: 0.2rem;
         }
 
         /* Badges */
         .badge-medical {
-            padding: 0.35em 0.65em;
+            padding: 0.3em 0.6em;
             font-weight: 600;
             border-radius: 50px;
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             letter-spacing: 0.5px;
         }
 
@@ -337,51 +336,52 @@
         /* Charts */
         .chart-wrapper {
             position: relative;
-            height: 250px;
+            height: 220px;
             margin: 0 auto;
         }
 
         /* Responsive Adjustments */
         @media (max-width: 992px) {
             .card-body1 {
-                padding: 1.25rem;
+                padding: 1rem;
+                min-height: 120px;
             }
 
             .medical-card .card-value {
-                font-size: 2rem;
+                font-size: 1.6rem;
             }
         }
 
         @media (max-width: 768px) {
             .dashboard-header {
-                padding: 1.25rem;
+                padding: 1rem;
             }
 
             .dashboard-header h1 {
-                font-size: 1.5rem;
+                font-size: 1.3rem;
             }
 
             .chart-wrapper {
-                height: 200px;
+                height: 180px;
             }
 
             .chart-container,
             .recent-activity {
-                padding: 1.25rem;
+                padding: 1rem;
             }
         }
 
         @media (max-width: 576px) {
             .card-body1 {
-                min-height: 160px;
+                min-height: 110px;
             }
 
             .medical-card .card-value {
-                font-size: 1.8rem;
+                font-size: 1.5rem;
             }
 
             .chart-wrapper {
-                height: 180px;
+                height: 160px;
             }
         }
     </style>
@@ -417,7 +417,6 @@
                             <i class="fas fa-user-injured card-icon"></i>
                             <p class="card-value">{{userCount}}</p>
                             <h5 class="card-title">kyc-Requests</h5>
-
                             <p class="card-text">Total registered users</p>
                         </div>
                         <div class="card-footer">
@@ -452,7 +451,6 @@
                             <i class="fas fa-prescription-bottle-alt card-icon"></i>
                             <p class="card-value">{{nurseCount}}</p>
                             <h5 class="card-title">Nurses</h5>
-
                             <p class="card-text">Issued this month</p>
                         </div>
                         <div class="card-footer">
@@ -470,15 +468,14 @@
                             <i class="fas fa-microscope card-icon"></i>
                             <p class="card-value">{{userSubscriptionsCount}}</p>
                             <h5 class="card-title">User Subscriptions</h5>
-
                             <p class="card-text">Pending review</p>
                         </div>
                         <div class="card-footer">
                             View Details <i class="fas fa-arrow-circle-right ms-1"></i>
                         </div>
                     </div>
+                </a>
             </div>
-            </a>
         </div>
 
         <div class="row mt-3">

@@ -47,6 +47,7 @@ exports.dashboard = async function (req, res) {
   exports.getUser = async (req,res) => {
     try {
      const users = await User.find({ "profile.isKycVerified": true });
+  
       return res.render("allUsers",{
         users,
         success: req.flash("success"),

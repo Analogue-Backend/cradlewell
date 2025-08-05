@@ -22,31 +22,33 @@ exports.subscribeToPackage = async (req, res) => {
     const user = await UserModel.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
 
+    if (user.profile.isKycVerified !== true) {
+      return res.status(403).json({ message: "KYC verification is required to subscribe" });
+    }
+
     const carePackage = await CarePackages.findById(carePackageId);
     if (!carePackage) return res.status(404).json({ message: "Care Package not found" });
 
-    if (isTrial) {
-  const existingTrial = await UserSubscription.findOne({ userId, isTrial: true });
-  if (existingTrial) {
-    return res.status(400).json({ message: "Trial already used" });
-  }
-  endDate = new Date(parsedStartDate.getTime() + 24 * 60 * 60 * 1000); 
-}
-
-
     const parsedStartDate = new Date(startDate);
-    let endDate = new Date(parsedStartDate);
-    endDate.setDate(endDate.getDate() + 1);
+    let endDate = new Date(parsedStartDate); // default to startDate
+
     let price = 0;
 
-    if (!isTrial) {
+    if (isTrial) {
+      const existingTrial = await UserSubscription.findOne({ userId, isTrial: true });
+      if (existingTrial) {
+        return res.status(400).json({ message: "Trial already used" });
+      }
+
+      // For trial: startDate = endDate (same day), duration = 1 day, amount = 0
+    } else {
       if (![15, 30].includes(Number(duration))) {
         return res.status(400).json({ message: "Invalid duration. Must be 15 or 30 days" });
       }
 
       price = Number(duration) === 15 ? Math.floor(carePackage.price / 2) : carePackage.price;
-      endDate = new Date(parsedStartDate);
-      endDate.setDate(endDate.getDate() + Number(duration) - 1);
+
+      endDate.setDate(parsedStartDate.getDate() + Number(duration) - 1); // Calculate end date
     }
 
     const amountInPaise = price * 100;
@@ -80,7 +82,6 @@ exports.subscribeToPackage = async (req, res) => {
       receipt: `receipt_${Date.now()}`,
     });
 
-    // Update orderId in DB
     newSubscription.razorpayOrderId = razorpayOrder.id;
     await newSubscription.save();
 
@@ -96,6 +97,7 @@ exports.subscribeToPackage = async (req, res) => {
     return res.status(500).json({ message: "Subscription failed", error: error.message });
   }
 };
+
 
 exports.verifySubscriptionPayment = async (req, res) => {
   try {
