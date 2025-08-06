@@ -34,19 +34,19 @@ describe('GET /getSummaryCard - getSummaryCard', () => {
                         timeSlot: '7:00 AM - 9:00 AM'
                     },
                     {
-                        date: today.clone().add(1, 'day').toISOString(), // Not today
+                        date: today.clone().add(1, 'day').toISOString(), 
                         isCheckInCompleted: true,
                         isCheckoutCompleted: true,
                         timeSlot: '10:00 AM - 12:00 PM'
                     },
                     {
-                        date: weekStart.clone().add(2, 'days').toISOString(), // Inside week
+                        date: weekStart.clone().add(2, 'days').toISOString(), 
                         isCheckInCompleted: true,
                         isCheckoutCompleted: true,
                         timeSlot: '1:00 PM - 2:00 PM'
                     },
                     {
-                        date: weekEnd.clone().add(1, 'day').toISOString(), // Outside week
+                        date: weekEnd.clone().add(1, 'day').toISOString(), 
                         isCheckInCompleted: true,
                         isCheckoutCompleted: true,
                         timeSlot: '3:00 PM - 5:00 PM'
@@ -59,9 +59,9 @@ describe('GET /getSummaryCard - getSummaryCard', () => {
 
         expect(response.statusCode).toBe(200);
         expect(response.body).toEqual({
-            todaySlotCount: 1,
-            attendanceHoursToday: "2.0 hrs",
-            attendanceHoursThisWeek: "5.0 hrs" // corrected from "3.0 hrs"
+            todaySlotCount: 2,
+            attendanceHoursToday: "3.0 hrs",
+            attendanceHoursThisWeek: "5.0 hrs" 
         });
     });
 

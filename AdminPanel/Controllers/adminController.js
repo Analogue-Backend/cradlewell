@@ -6,7 +6,7 @@ const userSubscription = require('../../Models/UserSubscriptionModel')
 
 
 exports.dashboard = async function (req, res) {
-    const userCount = await Admin.countDocuments();
+    const userCount = await User.countDocuments();
     const nurseCount = await Nurse.countDocuments();
     const userSubscriptionsCount = await userSubscription.countDocuments();
    

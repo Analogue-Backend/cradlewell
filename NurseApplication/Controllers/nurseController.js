@@ -175,3 +175,19 @@ exports.editNurseProfile = async (req, res) => {
     res.status(500).json({ message: "Error updating profile" });
   }
 };
+
+exports.getNurseDocuments = async (req,res) =>{
+  try{
+    const nurseId = req.nurseId;
+    const nurse = await NurseModel.findById(nurseId);
+    console.log(nurse)
+    if(!nurse){
+       return res.status(400).json({message:"Nurse Not Found"})
+    }
+    return res.status(200).json({document:nurse.profile.document})
+  }catch(error){
+    console.error(error)
+    res.status(500).json({message:"Internal Server error"})
+  }
+
+}

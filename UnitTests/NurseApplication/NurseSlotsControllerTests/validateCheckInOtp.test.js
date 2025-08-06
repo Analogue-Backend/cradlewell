@@ -2,7 +2,7 @@ const request = require('supertest');
 const mongoose = require('mongoose');
 const { createTestApp } = require('../../setUpTestApp');
 const SlotAssignment = require('../../../Models/SlotAssignmentModel');
-const nurseSlotsController = require('../../../NurseApplication/Controllers/nurseSlotsController'); 
+const nurseSlotsController = require('../../../NurseApplication/Controllers/nurseSlotsController');
 
 jest.mock('../../../Models/SlotAssignmentModel');
 
@@ -68,81 +68,22 @@ describe('POST /validateCheckInOtp', () => {
     expect(res.body.message).toBe("Already checked in.");
   });
 
-//   test('should return 403 for early check-in without reason', async () => {
-//     const now = new Date();
-//     const slotStart = new Date(now.getTime() + 15 * 60000); 
-
-//     const dateEntry = {
-//       isCheckInCompleted: false,
-//       timeSlot: "12:00 AM - 01:00 AM",
-//       date: slotStart.toISOString(),
-//       checkInOtp: '1234'
-//     };
-
-//     const mockSlot = {
-//       dates: {
-//         id: jest.fn().mockReturnValue(dateEntry),
-//       },
-//       save: jest.fn()
-//     };
-
-//     SlotAssignment.findOne.mockResolvedValue(mockSlot);
-
-//     const res = await request(app)
-//       .post('/validateCheckInOtp')
-//       .send({ subscriptionId: 'sub1', dateId: 'date1', otp: '1234' });
-
-//     expect(res.status).toBe(403);
-//     expect(res.body.message).toBe("Early check-in detected. Please provide a reason.");
-//     expect(res.body.earlyCheckIn).toBe(true);
-//   });
-
-test('should return 403 for early check-in without reason', async () => {
-  const now = new Date();
-  const futureTime = new Date(now.getTime() + 15 * 60000); 
-
-  const slotDate = futureTime.toISOString().split('T')[0]; 
-  const slotStartStr = futureTime.toLocaleTimeString('en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  });
-
-  const dateEntry = {
-    isCheckInCompleted: false,
-    timeSlot: `${slotStartStr} - 11:59 PM`,
-    date: slotDate,
-    checkInOtp: '1234',
-  };
-
-  const mockSlot = {
-    dates: {
-      id: jest.fn().mockReturnValue(dateEntry),
-    },
-    save: jest.fn()
-  };
-
-  SlotAssignment.findOne.mockResolvedValue(mockSlot);
-
-  const res = await request(app)
-    .post('/validateCheckInOtp')
-    .send({ subscriptionId: 'sub1', dateId: 'date1', otp: '1234' });
-
-  expect(res.status).toBe(403);
-  expect(res.body.message).toBe("Early check-in detected. Please provide a reason.");
-  expect(res.body.earlyCheckIn).toBe(true);
-});
-
-
-  test('should return 403 for late check-in without reason', async () => {
+  test('should return 403 for early check-in without reason', async () => {
     const now = new Date();
-    const slotStart = new Date(now.getTime() - 20 * 60000); // 20 min ago
+    const futureTime = new Date(now.getTime() + 15 * 60000);
+
+    const slotDate = futureTime.toISOString().split('T')[0];
+    const slotStartStr = futureTime.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    });
 
     const dateEntry = {
       isCheckInCompleted: false,
-      timeSlot: "12:00 AM - 01:00 AM",
-      date: slotStart.toISOString(),
-      checkInOtp: '1234'
+      timeSlot: `${slotStartStr} - 11:59 PM`,
+      date: slotDate,
+      checkInOtp: '1234',
     };
 
     const mockSlot = {
@@ -159,68 +100,38 @@ test('should return 403 for early check-in without reason', async () => {
       .send({ subscriptionId: 'sub1', dateId: 'date1', otp: '1234' });
 
     expect(res.status).toBe(403);
-    expect(res.body.message).toBe("Late check-in detected. Please provide a reason.");
-    expect(res.body.lateCheckIn).toBe(true);
+    expect(res.body.message).toBe("Early check-in detected. Please provide a reason.");
+    expect(res.body.earlyCheckIn).toBe(true);
   });
 
-  test('should return 401 if OTP is invalid', async () => {
+
+  test('should return 403 for late check-in without reason', async () => {
   const now = new Date();
-  
-  // Mock time to be in check-in window (adjusted for test logic)
-  const slotStartTime = new Date(now.getTime() - 10 * 60 * 1000); // 10 mins ago
-  const slotEndTime = new Date(now.getTime() + 50 * 60 * 1000);   // 50 mins later
-  const timeSlot = `${slotStartTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${slotEndTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  const slotStart = new Date(now.getTime() - 20 * 60000); // 20 minutes ago
+  const slotEnd = new Date(slotStart.getTime() + 60 * 60000); // 1-hour slot
+
+  const formatTime = (date) =>
+    date.toLocaleTimeString("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    }).replace(/\s/g, ''); // remove any spaces for uniformity
+
+  const slotStartStr = formatTime(slotStart); // e.g., "10:20AM"
+  const slotEndStr = formatTime(slotEnd);     // e.g., "11:20AM"
 
   const dateEntry = {
     isCheckInCompleted: false,
-    timeSlot: timeSlot,
-    date: now.toISOString(),
-    checkInOtp: '9999' // actual OTP
-  };
-
-  const mockSlot = {
-    dates: {
-      id: jest.fn().mockReturnValue(dateEntry),
-    },
-    save: jest.fn()
-  };
-
-  SlotAssignment.findOne.mockResolvedValue(mockSlot);
-
-  const res = await request(app)
-    .post('/validateCheckInOtp')
-    .send({ subscriptionId: 'sub1', dateId: 'date1', otp: 'wrongOtp' }); // incorrect OTP
-
-  expect(res.status).toBe(401);
-  expect(res.body.message).toBe("Invalid OTP.");
-});
-
-
- test('should return 200 on successful check-in', async () => {
-  const now = new Date();
-
-  const slotDate = now.toISOString().split('T')[0];
-  const slotStartStr = now.toLocaleTimeString('en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  });
-
-  const dateEntry = {
-    isCheckInCompleted: false,
-    timeSlot: `${slotStartStr} - 11:59 PM`,
-    date: slotDate,
+    timeSlot: `${slotStartStr} - ${slotEndStr}`,
+    date: slotStart.toISOString(),
     checkInOtp: '1234',
-    checkInTime: null,
-    isEarlyCheckIn: false,
-    isLateCheckIn: false,
   };
 
   const mockSlot = {
     dates: {
       id: jest.fn().mockReturnValue(dateEntry),
     },
-    save: jest.fn()
+    save: jest.fn(),
   };
 
   SlotAssignment.findOne.mockResolvedValue(mockSlot);
@@ -229,10 +140,80 @@ test('should return 403 for early check-in without reason', async () => {
     .post('/validateCheckInOtp')
     .send({ subscriptionId: 'sub1', dateId: 'date1', otp: '1234' });
 
-  expect(res.status).toBe(200);
-  expect(res.body.message).toBe("Check-in successful.");
-  expect(res.body.checkInTime).toBeDefined();
-  expect(res.body.earlyCheckIn).toBe(false);
-  expect(res.body.lateCheckIn).toBe(false);
+  expect(res.status).toBe(403);
+  expect(res.body.message).toBe("Late check-in detected. Please provide a reason.");
+  expect(res.body.lateCheckIn).toBe(true);
 });
+
+  test('should return 401 if OTP is invalid', async () => {
+    const now = new Date();
+
+    const slotStartTime = new Date(now.getTime() - 10 * 60 * 1000); 
+    const slotEndTime = new Date(now.getTime() + 50 * 60 * 1000);  
+    const timeSlot = `${slotStartTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${slotEndTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+    const dateEntry = {
+      isCheckInCompleted: false,
+      timeSlot: timeSlot,
+      date: now.toISOString(),
+      checkInOtp: '9999' 
+    };
+
+    const mockSlot = {
+      dates: {
+        id: jest.fn().mockReturnValue(dateEntry),
+      },
+      save: jest.fn()
+    };
+
+    SlotAssignment.findOne.mockResolvedValue(mockSlot);
+
+    const res = await request(app)
+      .post('/validateCheckInOtp')
+      .send({ subscriptionId: 'sub1', dateId: 'date1', otp: 'wrongOtp' }); 
+
+    expect(res.status).toBe(401);
+    expect(res.body.message).toBe("Invalid OTP.");
+  });
+
+
+  test('should return 200 on successful check-in', async () => {
+    const now = new Date();
+
+    const slotDate = now.toISOString().split('T')[0];
+    const slotStartStr = now.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    });
+
+    const dateEntry = {
+      isCheckInCompleted: false,
+      timeSlot: `${slotStartStr} - 11:59 PM`,
+      date: slotDate,
+      checkInOtp: '1234',
+      checkInTime: null,
+      isEarlyCheckIn: false,
+      isLateCheckIn: false,
+    };
+
+    const mockSlot = {
+      dates: {
+        id: jest.fn().mockReturnValue(dateEntry),
+      },
+      save: jest.fn()
+    };
+
+    SlotAssignment.findOne.mockResolvedValue(mockSlot);
+
+    const res = await request(app)
+      .post('/validateCheckInOtp')
+      .send({ subscriptionId: 'sub1', dateId: 'date1', otp: '1234' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.message).toBe("Check-in successful.");
+    expect(res.body.checkInTime).toBeDefined();
+    expect(res.body.earlyCheckIn).toBe(false);
+    expect(res.body.lateCheckIn).toBe(false);
+  });
 });
