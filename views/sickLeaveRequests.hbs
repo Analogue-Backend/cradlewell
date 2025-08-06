@@ -1,67 +1,68 @@
+{{> header}}
 
-  {{> header}}
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <title>Sick Leave Requests</title>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<title>Sick Leave Requests</title>
 
-  <div class="row p-2" style="margin: 0px !important;">
+<div class="row p-2" style="margin: 0px !important;">
     <div class="col-md-12">
-      <div class="card mt-2" style="border-left: 2px solid #5F47FF;">
-        <div class="card-header" style="background-color:#5F47FF; color:white;">
-          <h4><b>Sick Leave Requests</b></h4>
+        <div class="card mt-2" style="border-left: 2px solid #5F47FF;">
+            <div class="card-header" style="background-color:#5F47FF; color:white;">
+                <h4><b>Sick Leave Requests</b></h4>
+            </div>
+            <div class="card-body p-2">
+                <div id="example1_wrapper">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <ol class="float-sm-right">
+
+                            </ol>
+                        </div>
+                        <div class="col-sm-12 table-responsive">
+                            {{#if leaveRequests.length}}
+                            <table id="example2" aria-describedby="example1_info" class="table">
+                                <thead>
+                                    <tr>
+                                        <th>S.no</th>
+                                        <th>User</th>
+                                        <th>Nurse</th>
+                                        <th>Baby</th>
+                                        <th>package</th>
+                                        <th>Phone</th>
+                                        <th>Date</th>
+                                        <th>Time Slot</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each leaveRequests}}
+                                    <tr>
+                                        <td>{{@index}}</td>
+                                        <td>{{userName}}</td>
+                                        <td>{{nurseName}}</td>
+                                        <td>{{babyName}}</td>
+                                        <td>{{packageName}}</td>
+                                        <td>{{phoneNumber}}</td>
+                                        <td>{{date}}</td>
+                                        <td>{{timeSlot}}</td>
+                                        <td>
+                                            <form action="/admin/{{this._id}}" method="POST"
+                                                onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                            </form>
+                                        </td>    
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                            {{else}}
+                          <p>No sick leave requests available.</p>
+                {{/if}}   
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="card-body p-2">
-          <div id="example1_wrapper">
-            <div class="row">
-              <div class="col-sm-12">
-                <ol class="float-sm-right">
-                  {{!-- <button data-bs-toggle="modal" data-bs-target="#addModal"
-                    style="background-color: black; color:white; border:none; border-radius:5px; width: 180px; height: 40px;">
-                    <i class="fa-solid fa-plus"></i> delete
-                  </button> --}}
-                </ol>
-              </div>
-              <div class="col-sm-12 table-responsive">
-                {{#if leaveRequests.length}}
-                <table id="example2" aria-describedby="example1_info" class="table">
-                  <thead>
-                    <tr>
-                      <th>S.no</th>
-                      <th>User</th>
-                      <th>Nurse</th>
-                      <th>Baby</th>
-                      <th>Package</th>
-                      <th>Phone</th>
-                      <th>Date</th>
-                      <th>Time Slot</th>
-                      <th>Action</th>
+    </div>
+</div>
 
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {{#each leaveRequests}}
-                    <tr>
-                      <td>{{@index}}</td>
-                      <td>{{userName}}</td>
-                      <td>{{nurseName}}</td>
-                      <td>{{babyName}}</td>
-                      <td>{{packageName}}</td>
-                      <td>{{phoneNumber}}</td>
-                      <td>{{date}}</td>
-                      <td>{{timeSlot}}</td>
-                      <td>
-                        <form action="/admin/{{this._id}}" method="POST"
-                          onsubmit="return confirm('Are you sure you want to delete this user?');">
-                          <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                        </form>
-                      </td>
-
-                    </tr>
-                    {{/each}}
-                  </tbody>
-                </table>
-                {{else}}
-                <p>No sick leave requests available.</p>
-                {{/if}}
-
-
-                {{> footer}}
+{{> footer}}

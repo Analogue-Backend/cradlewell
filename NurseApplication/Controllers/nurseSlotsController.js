@@ -298,9 +298,6 @@ exports.getPreviousSlots = async (req, res) => {
     });
   }
 };
-
-
-
 exports.validateCheckInOtp = async (req, res) => {
   try {
     const { subscriptionId, dateId, otp, earlyReason, lateReason } = req.body;
@@ -321,6 +318,9 @@ exports.validateCheckInOtp = async (req, res) => {
 
     if (dateEntry.isCheckInCompleted) {
       return res.status(409).json({ message: "Already checked in." });
+    }
+      if (dateEntry.checkInOtp !== otp) {
+      return res.status(401).json({ message: "Invalid OTP." });
     }
 
     // Step 1: Parse slot start time
@@ -364,9 +364,9 @@ exports.validateCheckInOtp = async (req, res) => {
     }
 
     // Step 3: Validate OTP
-    if (dateEntry.checkInOtp !== otp) {
-      return res.status(401).json({ message: "Invalid OTP." });
-    }
+    // if (dateEntry.checkInOtp !== otp) {
+    //   return res.status(401).json({ message: "Invalid OTP." });
+    // }
 
   const checkInDate = new Date();
     const checkInTimeString = checkInDate.toLocaleTimeString("en-IN", {

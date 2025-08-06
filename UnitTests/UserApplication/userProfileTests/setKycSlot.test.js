@@ -85,7 +85,7 @@ describe("POST /set-kyc-slot", () => {
     expect(res.body.message).toBe("Your KYC Under Verification ");
   });
 
-  test("should return 500 on internal error", async () => {
+  test("should return 500 on internal server error", async () => {
     User.findById.mockRejectedValue(new Error("DB error"));
 
     const res = await request(app)

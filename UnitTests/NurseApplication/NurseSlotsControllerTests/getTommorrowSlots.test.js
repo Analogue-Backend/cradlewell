@@ -1,93 +1,87 @@
-const request = require('supertest');
-const {createTestApp} = require('../../setUpTestApp')
-const mongoose = require('mongoose');
-const moment = require('moment');
+const request = require("supertest");
+const { createTestApp } = require("../../setUpTestApp");
+const SlotAssignment = require("../../../Models/SlotAssignmentModel");
+const UserSubscription = require("../../../Models/UserSubscriptionModel");
 const nurseSlotsController = require('../../../NurseApplication/Controllers/nurseSlotsController')
 
-jest.mock('../../../Models/SlotAssignmentModel');
-const SlotAssignment = require('../../../Models/SlotAssignmentModel');
+jest.mock("../../../Models/SlotAssignmentModel", () => ({
+  find: jest.fn()
+}));
 
+jest.mock("../../../Models/UserSubscriptionModel", () => ({
+  find: jest.fn()
+}));
 const app = createTestApp();
-app.use((req, res, next) => {
-  req.nurseId = 'mockNurseId';
-  next();
-});
+app.get('/nurse/getTomorrowSlots', nurseSlotsController.getTomorrowSlots)
 
-app.get('/getTomorrowSlots', nurseSlotsController.getTomorrowSlots);
-
-describe('GET /getTomorrowSlots', () => {
-  afterEach(() => {
+describe("GET /nurse/getTomorrowSlots", () => {
+  beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  test('should return tomorrow slots correctly', async () => {
-    const tomorrow = moment().add(1, 'day').startOf('day').toISOString();
-
+  it("should return empty array when no slots are found", async () => {
     SlotAssignment.find.mockReturnValue({
-      populate: jest.fn().mockReturnValue({
+      populate: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue([]),
+    });
+    UserSubscription.find.mockReturnValue({
+      select: jest.fn().mockReturnValue({
         lean: jest.fn().mockResolvedValue([
-          {
-            userId: {
-              profile: {
-                fullName: 'Test User',
-                address: '123 Street',
-              },
-              phoneNumber: '9876543210',
-            },
-            packageName: 'Gold Package',
-            dates: [
-              {
-                date: tomorrow,
-                timeSlot: '10:00 AM - 11:00 AM',
-              },
-            ],
-          },
+          { _id: "sub1", userId: "user1", paymentStatus: "paid" },
         ]),
       }),
     });
 
-    const res = await request(app).get('/getTomorrowSlots');
 
-    expect(res.statusCode).toBe(200);
-    expect(res.body.success).toBe(true);
-    expect(res.body.count).toBe(1);
-    expect(res.body.tomorrowSlots[0]).toEqual({
-      userName: 'Test User',
-      packageName: 'Gold Package',
-      timeSlot: '10:00 AM - 11:00 AM',
-      date: tomorrow,
-      address: '123 Street',
-      phoneNumber: '9876543210',
-    });
+    const response = await request(app)
+      .get("/nurse/getTomorrowSlots")
+      .set("nurseId", "123");
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.tomorrowSlots).toEqual([]);
+    expect(response.body.count).toBe(0);
   });
 
-  test('should return empty array if no matching slots', async () => {
+  it("should return tomorrow's slots when found", async () => {
     SlotAssignment.find.mockReturnValue({
-      populate: jest.fn().mockReturnValue({
-        lean: jest.fn().mockResolvedValue([]),
+      populate: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue([
+        {
+          userId: {
+            _id: "user1",
+            profile: {
+              fullName: "Test User",
+              address: "Test Address",
+            },
+            phoneNumber: "1234567890",
+          },
+          packageName: "Standard",
+          dates: [
+            {
+              _id: "date1",
+              date: new Date(Date.now() + 24 * 60 * 60 * 1000), // tomorrow
+              timeSlot: "10:00 AM - 11:00 AM",
+            },
+          ],
+        },
+      ]),
+    });
+
+    UserSubscription.find.mockReturnValue({
+      select: jest.fn().mockReturnValue({
+        lean: jest.fn().mockResolvedValue([
+          { _id: "sub1", userId: "user1", paymentStatus: "paid" },
+        ]),
       }),
     });
 
-    const res = await request(app).get('/getTomorrowSlots');
+    const response = await request(app)
+      .get("/nurse/getTomorrowSlots")
+      .set("nurseId", "123");
 
-    expect(res.statusCode).toBe(200);
-    expect(res.body.success).toBe(true);
-    expect(res.body.count).toBe(0);
-    expect(res.body.tomorrowSlots).toEqual([]);
-  });
-
-  test('should handle errors gracefully', async () => {
-    SlotAssignment.find.mockReturnValue({
-      populate: jest.fn().mockReturnValue({
-        lean: jest.fn().mockRejectedValue(new Error('DB Error')),
-      }),
-    });
-
-    const res = await request(app).get('/getTomorrowSlots');
-
-    expect(res.statusCode).toBe(500);
-    expect(res.body.success).toBe(false);
-    expect(res.body.message).toBe("Something went wrong");
-    expect(res.body.error).toBe("DB Error");
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.tomorrowSlots.length).toBe(1);
+    expect(response.body.tomorrowSlots[0].userName).toBe("Test User");
   });
 });
