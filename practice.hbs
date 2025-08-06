@@ -1,40 +1,40 @@
 {{>header}}
 <style>
-  #monthSelector button {
-    min-width: 60px;
-  }
+    #monthSelector button {
+        min-width: 60px;
+    }
 
-  #calendarGrid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 2px;
-  }
+    #calendarGrid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 2px;
+    }
 
-  #calendarGrid div {
-    border: 1px solid #ddd;
-    padding: 10px;
-    min-height: 30px;
-    text-align: center;
-  }
+    #calendarGrid div {
+        border: 1px solid #ddd;
+        padding: 10px;
+        min-height: 30px;
+        text-align: center;
+    }
 
-  .calendar-day-empty {
-    background-color: #f9f9f9;
-  }
+    .calendar-day-empty {
+        background-color: #f9f9f9;
+    }
 
-  #calendarHeader {
-    font-weight: bold;
-    margin-bottom: 10px;
-  }
+    #calendarHeader {
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
 
-  #calendarGrid div:hover {
-    transform: scale(1.05);
-    transition: 0.2s ease-in-out;
-  }
-  
-  .badge {
-    font-size: 0.9rem;
-    padding: 0.5em 0.75em;
-  }
+    #calendarGrid div:hover {
+        transform: scale(1.05);
+        transition: 0.2s ease-in-out;
+    }
+
+    .badge {
+        font-size: 0.9rem;
+        padding: 0.5em 0.75em;
+    }
 </style>
 
 <title>Nurse Assignment Details</title>
@@ -83,21 +83,21 @@
                                             <td>{{this.timeSlot}}</td>
                                             <td>
                                                 {{#each this.dates}}
-                                                    {{DateTime4 this.date}}<br>
+                                                {{DateTime4 this.date}}<br>
                                                 {{/each}}
                                             </td>
                                             <td>
                                                 {{#if this.backupNurseName}}
-                                                    {{this.backupNurseName}}
+                                                {{this.backupNurseName}}
                                                 {{else}}
-                                                    No Backup
+                                                No Backup
                                                 {{/if}}
                                             </td>
                                             <td>
                                                 {{#if this.dates.0.isCheckInCompleted}}
-                                                    <span class="badge bg-success">Active</span>
+                                                <span class="badge bg-success">Active</span>
                                                 {{else}}
-                                                    <span class="badge bg-warning text-dark">Upcoming</span>
+                                                <span class="badge bg-warning text-dark">Upcoming</span>
                                                 {{/if}}
                                             </td>
                                         </tr>
@@ -164,12 +164,12 @@
                 </div>
             </div>
         </div>
-    </div>  
+    </div>
 </div>
 
 {{>footer}}
 <script>
-    const assignments = {{{json assignments}}};
+    const assignments = {{{ json assignments }}};
     const today = new Date();
     let selectedMonth = today.getMonth();
     let selectedYear = today.getFullYear();
@@ -275,7 +275,7 @@
             if (assignmentsForDay.length > 0) {
                 const hasCompleted = assignmentsForDay.some(a => a.isCheckInCompleted);
                 const allCompleted = assignmentsForDay.every(a => a.isCheckInCompleted && a.isCheckoutCompleted);
-                
+
                 if (allCompleted) {
                     div.style.backgroundColor = "#6c757d"; // gray for completed
                     div.style.color = "white";
@@ -299,3 +299,59 @@
     renderMonthSelector();
     renderCalendar();
 </script>
+
+
+
+
+
+
+{"_id":{"$oid":"6892e68a3dcba9469ab51f53"},"subscriptionId":{"$oid":"6892e5843dcba9469ab51efe"},"packageName":"Care
+Lite","userId":{"$oid":"6892dd02c78c34e4e27ee53c"},"userName":"Swarna","babyId":{"$oid":"6892e5563dcba9469ab51ef9"},"babyName":"Amukth","timeSlot":"11:00AM
+- 3:00PM","dates":[{"date":{"$date":{"$numberLong":"1754438400000"}},"timeSlot":"11:00AM -
+3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":true,"isCheckoutCompleted":true,"checkInOtp":"6134","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":"4618","isEarlyCheckOut":true,"isLateCheckOut":false,"earlyCheckOutReason":"Personal
+Isuuses","lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f54"},"checkInTime":"10:58
+am","checkOutTime":"11:42 am"},{"date":{"$date":{"$numberLong":"1754524800000"}},"timeSlot":"11:00AM -
+3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"9909","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f55"}},{"date":{"$date":{"$numberLong":"1754611200000"}},"timeSlot":"11:00AM
+- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"8143","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f56"}},{"date":{"$date":{"$numberLong":"1754697600000"}},"timeSlot":"11:00AM
+- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"3411","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f57"}},{"date":{"$date":{"$numberLong":"1754784000000"}},"timeSlot":"11:00AM
+- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"2984","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f58"}},{"date":{"$date":{"$numberLong":"1754870400000"}},"timeSlot":"11:00AM
+- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"4856","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f59"}},{"date":{"$date":{"$numberLong":"1754956800000"}},"timeSlot":"11:00AM
+- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"3280","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f5a"}},{"date":{"$date":{"$numberLong":"1755043200000"}},"timeSlot":"11:00AM
+- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"7546","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f5b"}},{"date":{"$date":{"$numberLong":"1755129600000"}},"timeSlot":"11:00AM
+- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"6930","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f5c"}},{"date":{"$date":{"$numberLong":"1755216000000"}},"timeSlot":"11:00AM
+- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"4859","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f5d"}},{"date":{"$date":{"$numberLong":"1755302400000"}},"timeSlot":"11:00AM
+- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"4172","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f5e"}},{"date":{"$date":{"$numberLong":"1755388800000"}},"timeSlot":"11:00AM
+- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"2310","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f5f"}},{"date":{"$date":{"$numberLong":"1755475200000"}},"timeSlot":"11:00AM
+- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"3004","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f60"}},{"date":{"$date":{"$numberLong":"1755561600000"}},"timeSlot":"11:00AM
+- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"9930","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f61"}},{"date":{"$date":{"$numberLong":"1755648000000"}},"timeSlot":"11:00AM
+- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
+K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
+J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"6906","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f62"}}],"createdAt":{"$date":{"$numberLong":"1754457738424"}},"updatedAt":{"$date":{"$numberLong":"1754460760355"}},"__v":{"$numberInt":"0"}}

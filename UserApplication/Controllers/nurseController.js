@@ -147,6 +147,42 @@ exports.getCheckOutOtp = async (req, res) => {
 };
 
 
+exports.getCheckInOtp = async (req, res) => {
+  try {
+    const { dateId } = req.params;
+
+    if (!dateId) {
+      return res.status(400).json({ message: "Missing dateId." });
+    }
+
+    // Find the slot assignment that contains the date entry with the given ID
+    const slot = await SlotAssignment.findOne({ "dates._id": dateId });
+
+    if (!slot) {
+      return res.status(404).json({ message: "Slot with the specified date not found." });
+    }
+
+    // Extract the correct date entry
+    const dateEntry = slot.dates.id(dateId);
+
+    if (!dateEntry) {
+      return res.status(404).json({ message: "Date entry not found in slot." });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Checkin OTP fetched successfully.",
+      checkInOtp: dateEntry.checkInOtp || null
+    });
+  } catch (error) {
+    console.error("Error fetching checkout OTP:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+
+
+
 exports.giveReview = async (req, res) => {
   try {
     const { slotAssignmentId, dateId } = req.params;

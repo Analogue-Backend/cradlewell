@@ -12,7 +12,9 @@ exports.getSummaryCard = async (req, res) => {
   try {
     // Fetch all slots for this nurse
     const slots = await SlotAssignment.find({
-      primaryNurse: nurseId
+       $or: [
+        { "dates.primaryNurse": nurseId }
+      ]
     });
 
     let todayAppointments = 0;
@@ -66,8 +68,7 @@ exports.getTodaysSlots = async (req, res) => {
     // Get slots where the nurse is primary
     const nurseSlots = await SlotAssignment.find({
       $or: [
-        { primaryNurse: nurseId },
-        { backupNurse: nurseId }
+        { "dates.primaryNurse": nurseId }
       ]
     })
       .populate('userId', 'profile phoneNumber')  // Get profile and phone number
@@ -101,7 +102,7 @@ exports.getTodaysSlots = async (req, res) => {
         packageName: slot.packageName,
         timeSlot: todaysDates[0].timeSlot,
         date: todaysDates[0].date,
-         dateId: dateEntry._id,
+        dateId: dateEntry._id,
         address: slot.userId?.profile?.address || "Address not available",
         phoneNumber: slot.userId?.phoneNumber || null,
         subscriptionId: subscriptionMap[userIdStr] || null
@@ -133,15 +134,14 @@ exports.getTomorrowSlots = async (req, res) => {
     // Fetch all slot assignments for the nurse
     const nurseSlots = await SlotAssignment.find({
       $or: [
-        { primaryNurse: nurseId },
-        { backupNurse: nurseId }
+        { "dates.primaryNurse": nurseId }
       ]
     })
       .populate('userId', 'profile phoneNumber')
       .lean();
-        const userIds = nurseSlots.map(slot => slot.userId?._id).filter(Boolean);
+    const userIds = nurseSlots.map(slot => slot.userId?._id).filter(Boolean);
 
- const subscriptions = await UserSubscription.find({
+    const subscriptions = await UserSubscription.find({
       userId: { $in: userIds },
       paymentStatus: "paid"
     }).select('_id userId').lean();
@@ -204,8 +204,7 @@ exports.getUpcomingSlots = async (req, res) => {
     // Get all slots where nurse is either primary or backup
     const nurseSlots = await SlotAssignment.find({
       $or: [
-        { primaryNurse: nurseId },
-        { backupNurse: nurseId }
+         { "dates.primaryNurse": nurseId }  
       ]
     })
       .populate('userId', 'profile phoneNumber')
@@ -263,8 +262,7 @@ exports.getPreviousSlots = async (req, res) => {
 
     const nurseSlots = await SlotAssignment.find({
       $or: [
-        { primaryNurse: nurseId },
-        { backupNurse: nurseId }
+         { "dates.primaryNurse": nurseId }
       ]
     })
       .populate('userId', 'profile phoneNumber')
@@ -368,7 +366,7 @@ exports.validateCheckInOtp = async (req, res) => {
       return res.status(401).json({ message: "Invalid OTP." });
     }
 
-  const checkInDate = new Date();
+    const checkInDate = new Date();
     const checkInTimeString = checkInDate.toLocaleTimeString("en-IN", {
       hour: "2-digit",
       minute: "2-digit",
@@ -440,7 +438,7 @@ exports.validateCheckoutOtp = async (req, res) => {
       // More than 10 min early
       if (!earlyReason) {
         return res.status(403).json({
-          message: "Early checkout detected. Please provide a reason.",
+          message: "Early checkout detected. Please provide a earlyReason.",
           earlyCheckOut: true
         });
       }
@@ -450,28 +448,28 @@ exports.validateCheckoutOtp = async (req, res) => {
       // More than 10 min late
       if (!lateReason) {
         return res.status(403).json({
-          message: "Late checkout detected. Please provide a reason.",
+          message: "Late checkout detected. Please provide a lateReason.",
           lateCheckOut: true
         });
       }
       dateEntry.isLateCheckOut = true;
       dateEntry.lateCheckOutReason = lateReason;
     }
-const checkOutDate = new Date();
-const checkOutTimeString = checkOutDate.toLocaleTimeString("en-IN",{
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12:true,
-});
-dateEntry.checkOutTime = checkOutTimeString;
-dateEntry.isCheckoutCompleted = true;
-
+    const checkOutDate = new Date();
+    const checkOutTimeString = checkOutDate.toLocaleTimeString("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+    dateEntry.checkOutTime = checkOutTimeString;
+    dateEntry.isCheckoutCompleted = true;
     await slot.save();
 
     // Step 4: Response
     return res.status(200).json({
       message: "Checkout successful.",
-      checkOutTime:checkOutTimeString,
+      checkOutTime: checkOutTimeString,
+
       earlyCheckOut: !!dateEntry.isEarlyCheckOut,
       lateCheckOut: !!dateEntry.isLateCheckOut
     });

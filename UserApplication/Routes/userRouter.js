@@ -43,6 +43,7 @@ router
     .get("/your-today-bookings",authenticated,nurseController.getTodaysUserNurseBooking)
    
     .get("/get-checkout-otp/:dateId",authenticated,nurseController.getCheckOutOtp)
+    .get("/get-checkin-otp/:dateId",authenticated,nurseController.getCheckInOtp)
     .post("/add-review/:slotAssignmentId/:dateId",authenticated,nurseController.giveReview);
 
 

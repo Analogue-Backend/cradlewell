@@ -29,6 +29,7 @@ const slotAssignmentSchema = new mongoose.Schema({
     lateCheckOutReason: { type: String, default: null },
     checkOutTime: { type: String },
     checkInTime: { type: String },
+    timeServed : {type : String, default: "0"},
     isForceCheckin: { type: Boolean },
     forceCheckinTime: { type: String },
     checkoutLocation: {
