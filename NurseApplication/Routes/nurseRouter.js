@@ -19,6 +19,7 @@ router
  .get("/get-time-slots/:preferredWorkingHours",nurseAuthenticated,nurseController.getTimeSlotsByDuration)
  .post("/edit-nurse-profile",nurseAuthenticated,nurseController.editNurseProfile)
  .post("/get-nurse",nurseAuthenticated,nurseController.getNurseProfile)
+ .get("/getNurseDocumnets",nurseAuthenticated,nurseController.getNurseDocuments)
  .get("/summery-card",nurseAuthenticated,nurseSlotsController.getSummaryCard)
  .get("/get-today-slots",nurseAuthenticated,nurseSlotsController.getTodaysSlots)
  .get("/get-tommorow-slots",nurseAuthenticated,nurseSlotsController.getTomorrowSlots)

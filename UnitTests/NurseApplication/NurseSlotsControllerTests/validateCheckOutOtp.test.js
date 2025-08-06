@@ -99,28 +99,47 @@ it("should return 403 if early checkout and no earlyReason provided", async () =
 });
 
 it("should return 403 if late checkout and no lateReason provided", async () => {
-  const past = new Date(Date.now() - 20 * 60000); 
+  const now = new Date();
+
+  // Slot ends 20 minutes before now (simulate late checkout)
+  const slotEnd = new Date(now.getTime() - 20 * 60000); // 20 mins ago
+  const slotStart = new Date(slotEnd.getTime() - 60 * 60000); // 1-hour slot
+
+  const formatTime = (date) =>
+    date.toLocaleTimeString("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    }).replace(/\s/g, ''); // removes space for consistent time format
+
+  const slotStartStr = formatTime(slotStart); // e.g., "10:00AM"
+  const slotEndStr = formatTime(slotEnd);     // e.g., "11:00AM"
 
   const mockDate = {
     isCheckoutCompleted: false,
     checkOutOtp: "123456",
-    timeSlot: "10:00AM - 12:00PM",
-    date: past.toISOString()
+    timeSlot: `${slotStartStr} - ${slotEndStr}`, // set end time to 20 mins before now
+    date: slotStart.toISOString() // base date
   };
+
   const mockSlot = {
-    dates: { id: jest.fn().mockReturnValue(mockDate) }
+    dates: { id: jest.fn().mockReturnValue(mockDate) },
+    save: jest.fn(),
   };
+
   SlotAssignment.findOne.mockResolvedValue(mockSlot);
 
   const res = await request(app).post("/validateCheckoutOtp").send({
     ...validPayload,
     otp: "123456"
+    // no lateReason passed → should trigger 403
   });
 
   expect(res.status).toBe(403);
   expect(res.body.message).toBe("Late checkout detected. Please provide a reason.");
   expect(res.body.lateCheckOut).toBe(true);
 });
+
 it("should complete checkout successfully", async () => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
