@@ -264,6 +264,7 @@ isValidAadhaarOrPanCard: (input) => {
         if (!name || name.trim().length === 0) {
             return "Name cannot be empty.";
         }
+        
 
         const trimmedName = name.trim();
 
@@ -277,6 +278,67 @@ isValidAadhaarOrPanCard: (input) => {
 
         return null;
     },
+
+    validateVaccine: (vaccine) => {
+    if (!vaccine || typeof vaccine !== 'string') {
+        return 'Vaccine field is required and must be a string';
+    }
+
+    // Check for special characters (only allow letters, numbers, spaces, commas, and hyphens if needed)
+    const regex = /^[A-Za-z0-9\s,-]+$/;
+
+    if (!regex.test(vaccine)) {
+        return 'Vaccine field must not contain special characters';
+    }
+
+    return null; // ✅ valid
+},
+
+  validateAge: (age) => {
+    if (age !== age.trim()) {
+      return "Age should not have leading or trailing spaces";
+    }
+    if (isNaN(age) || age <= 0 || age > 18) {
+      return "Age must be a number between 0 and 18";
+    }
+    return null;
+  },
+   validateBirthWeight: (weight) => {
+    if (weight !== weight.trim()) {
+      return "Birth weight should not have leading or trailing spaces";
+    }
+    if (!/^\d+(\.\d+)?$/.test(weight)) {
+      return "Birth weight must be a valid number";
+    }
+    
+    return null;
+  },
+  validateHeight: (height) => {
+    if (height !== height.trim()) {
+      return "Height should not have leading or trailing spaces";
+    }
+    if (!/^\d+(\.\d+)?$/.test(height)) {
+      return "Height must be a valid number";
+    }
+ 
+    return null;
+  },
+  validateHeadCircumference: (hc) => {
+    if (hc !== hc.trim()) {
+      return "Head circumference should not have leading or trailing spaces";
+    }
+    if (!/^\d+(\.\d+)?$/.test(hc)) {
+      return "Head circumference must be a valid number";
+    }
+    const val = parseFloat(hc);
+    if (val <= 0 || val > 50) {
+      return "Head circumference must be between 0 and 50 cm";
+    }
+    return null;
+  },
+
+
+
 
     validateGender: (gender) => {
         const validGenderOptions = ["male", "female", "non-binary", "others", "prefer not to say"];
