@@ -44,7 +44,7 @@ exports.addBaby = async (req, res) => {
       validation.validateAge(age),
       validation.validateBirthWeight(birthWeight),
       validation.validateHeight(height),
-      valiation.validateHeadCircumference(headCircumference),
+      validation.validateHeadCircumference(headCircumference),
       // validation.validateDOB(dob),
     ];
 

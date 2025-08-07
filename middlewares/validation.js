@@ -81,25 +81,31 @@ isValidAadhaarOrPanCard: (input) => {
         return null;
     },
 
-    validateAddress: (address) => {
-        if (!address || typeof address !== 'string' || address.trim() === "") {
-            return "Address is required.";
-        }
+   validateAddress: (address) => {
+    if (!address || typeof address !== 'string' || address.trim() === "") {
+        return "Address is required.";
+    }
 
-        const trimmedAddress = address.trim();
+    const trimmedAddress = address.trim();
 
-        if (trimmedAddress.length < 4) {
-            return "Address must be at least 4 characters long.";
-        }
+    if (trimmedAddress.length < 4) {
+        return "Address must be at least 4 characters long.";
+    }
 
-        // Allow letters, numbers, space, comma, dot, hyphen, and forward slash
-        // const invalidChars = /[^a-zA-Z0-9\s,.\-\/]/;
-        // if (invalidChars.test(trimmedAddress)) {
-        //     return "Address contains invalid characters.";
-        // }
+    // Word count validation (max 200 words)
+    const wordCount = trimmedAddress.split(/\s+/).length;
+    if (wordCount > 200) {
+        return "Address must not exceed 200 words.";
+    }
 
-        return null;
-    },
+    // Allow letters, numbers, space, comma, dot, hyphen, and forward slash
+    const invalidChars = /[^a-zA-Z0-9\s,.\-\/]/;
+    if (invalidChars.test(trimmedAddress)) {
+        return "Address contains invalid characters.";
+    }
+
+    return null;
+},
 
 
     validatePincode: (pincode) => {
