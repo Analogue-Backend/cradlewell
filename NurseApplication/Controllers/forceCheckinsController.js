@@ -1,5 +1,6 @@
 const { handleFileUpload } = require("../../middlewares/auth");
 const SlotAssignment = require("../../Models/SlotAssignmentModel"); // Assuming model name
+const User = require("../../Models/UserModel");
 
 exports.forceCheckin = async (req, res) => {
   try {
@@ -61,3 +62,54 @@ exports.forceCheckin = async (req, res) => {
     return res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
+
+
+exports.addNurseReviewToUser = async (req, res) => {
+  try {
+    const { subscriptionId, dateId, reviewText } = req.body;
+
+    if (!subscriptionId || !dateId) {
+      return res.status(400).json({ message: "Missing required fields." });
+    }
+
+    if (!reviewText || reviewText.trim() === "") {
+      return res.status(400).json({ message: "Review text cannot be empty." });
+    }
+
+    const slot = await SlotAssignment.findOne({ subscriptionId });
+    if (!slot) {
+      return res.status(404).json({ message: "Slot not found." });
+    }
+
+    const dateEntry = slot.dates.id(dateId);
+    if (!dateEntry) {
+      return res.status(404).json({ message: "Date not found." });
+    }
+
+    // Store in User model
+    const user = await User.findById(slot.userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    // Choose the correct nurse (assume nurse who completed slot is being reviewed)
+    const nurseId = dateEntry.primaryNurse;
+
+    user.nurseReviews.push({
+      nurseId,
+      reviewText,
+      reviewDate: new Date()
+    });
+
+    await user.save();
+
+    return res.status(200).json({ message: "Review added successfully." });
+
+  } catch (error) {
+    console.error("Error adding review:", error);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+

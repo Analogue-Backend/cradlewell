@@ -17,6 +17,12 @@ const userSchema = new mongoose.Schema({
     kycVerificationDate: Date,
     kycTimeSlot: {type: String},
   },
+  nurseReviews : [{
+    nurseId: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse" },
+    reviewText: { type: String },
+    reviewDate: { type: Date, default: Date.now }
+  }],
+
   isVerified: { type: Boolean, default: false },
  
   createdAt: { type: Date, default: Date.now },
