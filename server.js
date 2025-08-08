@@ -12,7 +12,7 @@ const adminAuthRoutes = require("./AdminPanel/Routes/adminAuthRoutes.js");
 const moment = require('moment');
 const userRouter = require("./UserApplication/Routes/userRouter.js");
 const nurseRouter = require("./NurseApplication/Routes/nurseRouter.js")
-
+const swaggerRouter=require("./Config/swagger.js")
 
 
 connectDatabase();
@@ -225,6 +225,8 @@ hbs.registerHelper('splitStartTime', function (timeSlot) {
 
 
 
+
+
 app.use((req, res, next) => {
   const user = req.session.admin;
   res.locals.isAdmin = user ? !user.isSubAdmin : false;
@@ -232,6 +234,8 @@ app.use((req, res, next) => {
   next();
 });
 
+//SwaggerRouter
+app.use('/',swaggerRouter);
 
 app.use("/user", userRouter)
 app.use("/admin", adminAuthRoutes);
