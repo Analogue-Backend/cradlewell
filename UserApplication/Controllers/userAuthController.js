@@ -7,6 +7,7 @@ module.exports = {
 login: async (req, res) => {
   try {
     const { phoneNumber } = req.body;
+    
     if (!phoneNumber) return res.status(400).json({ message: "Phone Number is required" });
 
     const phoneValidation = validation.isValidPhoneNumber(phoneNumber);

@@ -40,6 +40,11 @@ exports.addBaby = async (req, res) => {
         hasMedicalHistory,
       }),
       validation.validateFirstName(name),
+      validation.validateVaccine(vaccine),
+      validation.validateAge(age),
+      validation.validateBirthWeight(birthWeight),
+      validation.validateHeight(height),
+      validation.validateHeadCircumference(headCircumference),
       // validation.validateDOB(dob),
     ];
 
@@ -179,6 +184,7 @@ exports.editBaby = async (req, res) => {
 
 exports.deleteBaby = async (req, res) => {
   try {
+    
     const babyId = req.params.id;
 
     const baby = await Baby.findOneAndDelete({ _id: babyId, userId: req.userId });
