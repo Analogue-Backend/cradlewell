@@ -20,7 +20,7 @@ exports.createProfile = async (req, res) => {
         const validations = [
             validation.requiredFeilds({ fullName, emergencyContactNumber, aadharCardPanCard, address, email }),
             validation.isValidPhoneNumber(emergencyContactNumber),
-            validation.isValidAadhaarOrPanCard(aadharCardPanCard),
+            validation.isValidAadhaarCard(aadharCardPanCard),
             validation.validEmail(email),
             validation.validateName(fullName),
             validation.validateAddress(address),

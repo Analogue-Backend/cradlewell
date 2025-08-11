@@ -19,6 +19,7 @@ exports.createNurseProfile = async (req, res) => {
       address,
       time,
 
+
     } = req.body;
 
     const nurse = await NurseModel.findById(nurseId);
@@ -29,6 +30,8 @@ exports.createNurseProfile = async (req, res) => {
       validation.validateName(fullName),
       validation.validateDOB(dob),
       validation.validateAddress(address),
+      validation.isValidAadhaarCard(aadhaarNumber)
+
     ];
     for (const error of validations) {
       if (error) return res.status(400).json({ message: error });
@@ -36,23 +39,31 @@ exports.createNurseProfile = async (req, res) => {
 
     let imagePath;
     const image = req?.files?.image;
+
+    if (!image) {
+      return res.status(400).json({ message: "Image is required" });
+    }
     if (image) {
       imagePath = await handleFileUpload(image, "nurseProfiles");
       if (!imagePath) {
-        return res.status(500).json({ message: "Error uploading image" })
+        return res.status(400).json({ message: "Error uploading image" })
       }
     }
 
     let documentPaths = [];
     const documents = req?.files?.document;
-    if (documents) {
-      const documentArray = Array.isArray(documents) ? documents : [documents];
-      for (const doc of documentArray) {
-        const path = await handleFileUpload(doc, "nurseDocuments");
-        if (!path) return res.status(500).json({ message: "Error uploading document" });
-        documentPaths.push(path);
-      }
+    if (!documents || (Array.isArray(documents) && documents.length === 0)) {
+      return res.status(400).json({ message: "Document is required" });
     }
+    const documentArray = Array.isArray(documents) ? documents : [documents];
+    for (const doc of documentArray) {
+      const path = await handleFileUpload(doc, "nurseDocuments");
+      if (!path) {
+        return res.status(500).json({ message: "Error uploading document" });
+      }
+      documentPaths.push(path);
+    }
+
     nurse.profile = {
       image: imagePath,
       fullName,
@@ -147,6 +158,9 @@ exports.editNurseProfile = async (req, res) => {
     if (file) {
       imagePath = await updateFileUpload(file, "nurseProfiles");
     }
+     if (!file) {
+      return res.status(400).json({ message: "Image is required" });
+    }
     let documentPaths = nurse.profile.document;
     if (document) {
       documentPaths = await updateFileUpload(document, "nurseDocuments");
@@ -176,18 +190,18 @@ exports.editNurseProfile = async (req, res) => {
   }
 };
 
-exports.getNurseDocuments = async (req,res) =>{
-  try{
+exports.getNurseDocuments = async (req, res) => {
+  try {
     const nurseId = req.nurseId;
     const nurse = await NurseModel.findById(nurseId);
     console.log(nurse)
-    if(!nurse){
-       return res.status(400).json({message:"Nurse Not Found"})
+    if (!nurse) {
+      return res.status(400).json({ message: "Nurse Not Found" })
     }
-    return res.status(200).json({document:nurse.profile.document})
-  }catch(error){
+    return res.status(200).json({ document: nurse.profile.document })
+  } catch (error) {
     console.error(error)
-    res.status(500).json({message:"Internal Server error"})
+    res.status(500).json({ message: "Internal Server error" })
   }
 
 }
