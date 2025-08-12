@@ -1,6 +1,7 @@
 const { handleFileUpload, updateFileUpload } = require("../../middlewares/auth");
 const Baby = require("../../Models/BabyModel");
 const User = require("../../Models/UserModel")
+const ReviewTag = require("../../Models/reviewTag");
 const validation = require("../../middlewares/validation");
 
 exports.addBaby = async (req, res) => {
@@ -193,6 +194,34 @@ exports.deleteBaby = async (req, res) => {
     res.status(500).json({ message: "Failed to delete baby", error: error.message });
   }
 };
+
+exports.getAllReviewTags = async (req, res) => {
+  try {
+    const tags = await ReviewTag.find().sort({ createdAt: -1 });
+
+    if (tags.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: 'No review tags available',
+        data: []
+      });
+    }
+
+    return res.status(200).json({
+      message: 'Review tags fetched successfully',
+      data: tags
+    });
+  } catch (err) {
+    console.error('Error fetching review tags:', err);
+    return res.status(500).json({
+      success: false,
+      message: 'Internal server error'
+    });
+  }
+};
+
+
+
 
 
 

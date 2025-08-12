@@ -7,6 +7,7 @@ const yogaController = require("../../AdminPanel/Controllers/yogaController")
 const nurseController = require("../../AdminPanel/Controllers/nurseController")
 const subscriptionsController = require("../../AdminPanel/Controllers/subscriptionsController");
 const SickLeaveRequestsController = require("../Controllers/LeaveRequestsController");
+const reviewtagController = require("../../AdminPanel/Controllers/reviewTagsController")
 const {isAdmin} = require("../../middlewares/auth")
 // --- Auth ---
 router
@@ -51,6 +52,13 @@ router.get('/yoga-sessions', isAdmin, yogaController.getAllSessions)
   .get('/yoga-sessions/delete/:id', isAdmin, yogaController.deleteSession)
   .patch('/care-packages/:packageId/toggle-yoga', isAdmin,yogaController.toggleYogaSession)
   
+
+
+  router.get('/review-tags',isAdmin , reviewtagController.renderReviewTagsPage);
+router.post('/review-tags/add',isAdmin  , reviewtagController.addTag);
+router.post('/review-tags/edit/:id',isAdmin  , reviewtagController.editTag);
+router.get('/review-tags/delete/:id', isAdmin , reviewtagController.deleteTag);
+
 
   router.get('/allNurse', isAdmin,nurseController.getNurse)
 
