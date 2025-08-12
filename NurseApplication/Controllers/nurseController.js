@@ -1,4 +1,4 @@
-const { handleFileUpload, updateFileUpload } = require("../../middlewares/auth");
+const { handleFileUpload, updateFileUpload ,deleteFile} = require("../../middlewares/auth");
 const validation = require("../../middlewares/validation");
 const NurseModel = require("../../Models/NurseModel");
 const CarePackage = require("../../Models/CarePackageModel")
@@ -204,4 +204,52 @@ exports.getNurseDocuments = async (req, res) => {
     res.status(500).json({ message: "Internal Server error" })
   }
 
-}
+};
+
+exports.deleteNurseDocument = async (req, res) => {
+  try {
+    const nurseId = req.nurseId;
+    const { documentIndex } = req.body;
+
+    if (documentIndex === undefined || isNaN(documentIndex)) {
+      return res.status(400).json({ message: "Document index is required and must be a number" });
+    }
+
+    const nurse = await NurseModel.findById(nurseId);
+    if (!nurse) {
+      return res.status(404).json({ message: "Nurse not found" });
+    }
+
+    if (!nurse.profile?.document || nurse.profile.document.length === 0) {
+      return res.status(404).json({ message: "No documents found for this nurse" });
+    }
+
+    if (documentIndex < 0 || documentIndex >= nurse.profile.document.length) {
+      return res.status(400).json({ message: "Invalid document index" });
+    }
+
+    // Get the document path to delete
+    const documentPath = nurse.profile.document[documentIndex];
+
+    // Remove from array
+    nurse.profile.document.splice(documentIndex, 1);
+    await nurse.save();
+
+    // Delete the actual file (optional)
+    try {
+      await deleteFile(documentPath);
+    } catch (fileErr) {
+      console.warn("Document removed from DB but file not deleted:", fileErr);
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Document deleted successfully",
+      remainingDocuments: nurse.profile.document
+    });
+
+  } catch (error) {
+    console.error("Error deleting nurse document:", error);
+    res.status(500).json({ message: "Error deleting document" });
+  }
+};

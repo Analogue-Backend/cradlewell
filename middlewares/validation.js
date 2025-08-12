@@ -72,7 +72,7 @@ module.exports = {
         return 'Invalid AadhaarOrPanNumber. Aadhaar must be 12 digits starting with 2-9, PAN must be 5 letters, 4 digits, 1 letter.';
     },
 
-    validateInstagramId: (instagramId) => {
+validateInstagramId: (instagramId) => {
 
         if (!instagramId.startsWith('@')) {
             return "Instagram ID must start with '@'";
