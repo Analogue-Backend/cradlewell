@@ -21,8 +21,10 @@ const userSwaggerOptions = {
     ],
     tags: [
       { name: 'User-Auth', description: 'User authentication APIs' },
-      { name: 'User-Profile', description: 'User profile management' },
+      { name: 'User-Profile', description: 'User profile management APIs' },
       { name: 'User-Baby', description: 'Baby-related APIs' },
+      {name :'Payment',description: 'Payment-relatedf APIs' },
+      {name :'User-Checkout-Slots-Reviews',description: 'User-Checkout&Slots&Reviews related APIs' }
     ],
     components: {
       securitySchemes: {
@@ -54,7 +56,8 @@ const nurseSwaggerOptions = {
     ],
     tags: [
       { name: 'Nurse-Auth', description: 'Nurse login/OTP APIs' },
-      { name: 'Nurse-Profile', description: 'Nurse profile and slot management' },
+      { name: 'Nurse-Profile', description: 'Nurse profile and slot management APIs' },
+      { name:'Nurse-Checkout',description:'Nurse-Checkout,Sick and Leave related APIs'}
     ],
     components: {
       securitySchemes: {
@@ -81,7 +84,7 @@ router.use(
   swaggerUi.setup(userSwaggerSpec, {
     swaggerOptions: {
       tagsSorter: (a, b) => {
-        const order = ['User-Auth', 'User-Profile', 'User-Baby'];
+        const order = ['User-Auth', 'User-Profile', 'User-Baby','Payment','User-Checkout-Slots-Reviews'];
         return order.indexOf(a) - order.indexOf(b);
       },
     },
@@ -95,7 +98,7 @@ router.use(
   swaggerUi.setup(nurseSwaggerSpec, {
     swaggerOptions: {
       tagsSorter: (a, b) => {
-        const order = ['Nurse-Auth', 'Nurse-Profile'];
+        const order = ['Nurse-Auth', 'Nurse-Profile', 'Nurse-Checkout'];
         return order.indexOf(a) - order.indexOf(b);
       },
     },

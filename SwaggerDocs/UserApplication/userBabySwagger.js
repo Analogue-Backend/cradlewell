@@ -28,7 +28,7 @@
  *           example: "2021-04-15"
  *         age:
  *           type: string
- *           example: "3 months"
+ *           example: "3"
  *         aadharNumber:
  *           type: string
  *           example: "123412341234"
@@ -37,13 +37,13 @@
  *           example: "Female"
  *         birthWeight:
  *           type: string
- *           example: "3.2 kg"
+ *           example: "3.2"
  *         height:
  *           type: string
- *           example: "50 cm"
+ *           example: "50"
  *         headCircumference:
  *           type: string
- *           example: "34 cm"
+ *           example: "34"
  *         feeding:
  *           type: array
  *           items:
@@ -105,7 +105,7 @@
  *                 example: "2021-04-15"
  *               age:
  *                 type: string
- *                 example: "3 months"
+ *                 example: "3"
  *               aadharNumber:
  *                 type: string
  *                 example: "123412341234"
@@ -114,13 +114,13 @@
  *                 example: "Female"
  *               birthWeight:
  *                 type: string
- *                 example: "3.2 kg"
+ *                 example: "3.2"
  *               height:
  *                 type: string
- *                 example: "50 cm"
+ *                 example: "50"
  *               headCircumference:
  *                 type: string
- *                 example: "34 cm"
+ *                 example: "34"
  *               feeding:
  *                 type: string
  *                 description: Comma-separated values
@@ -242,7 +242,7 @@
  *                 example: "2021-04-15"
  *               age:
  *                 type: string
- *                 example: "4 months"
+ *                 example: "4"
  *               aadharNumber:
  *                 type: string
  *                 example: "567856785678"
@@ -251,13 +251,13 @@
  *                 example: "Female"
  *               birthWeight:
  *                 type: string
- *                 example: "3.5 kg"
+ *                 example: "3.5"
  *               height:
  *                 type: string
- *                 example: "52 cm"
+ *                 example: "52"
  *               headCircumference:
  *                 type: string
- *                 example: "35 cm"
+ *                 example: "35"
  *               feeding:
  *                 type: string
  *                 example: "Formula"
