@@ -7,13 +7,15 @@ module.exports = {
         if (typeof phone !== 'string') {
             return 'Phone number must be a string';
         }
-        if (phone !== phone.trim()) {
-            return 'Phone number must not have leading or trailing spaces';
+        if (/^\s|\s$/.test(phone)) {
+            return 'Phone number must not contain leading or trailing spaces';
         }
 
-        if (/\s/.test(phone)) {
-            return 'Phone number must not contain spaces';
-        }
+        phone = phone.trim();
+
+        // if (/\s/.test(phone)) {
+        //     return 'Phone number must not contain spaces';
+        // }
 
         if (/[a-zA-Z]/.test(phone)) {
             return 'Phone number must not contain alphabets';
@@ -40,27 +42,35 @@ module.exports = {
 
         return null;
     },
-isValidAadhaarOrPanCard: (input) => {
-    if (!input || typeof input !== 'string') {
-        return 'Enter 3-12 characters using only letters and numbers';
-    }
 
-    // ❌ Custom error for leading/trailing spaces
-    if (input !== input.trim()) {
-        return 'Aadhaar/PAN must not have leading or trailing spaces';
-    }
+    isValidAadhaarOrPanCard: (input) => {
+        if (!input) {
+            return 'Aadhaar/PAN number cannot be empty.';
+        }
 
-    input = input.toUpperCase(); // Only after space check
+        const originalInput = input;
+        const trimmedInput = input.trim().toUpperCase();
 
-    const alphanumericRegex = /^[A-Z0-9]{3,12}$/;
+        if (originalInput !== trimmedInput) {
+            return 'AdhaarOrPanNumber should not have leading or trailing spaces.';
+        }
 
-    if (!alphanumericRegex.test(input)) {
-        return ' Aadhaar/PAN must have 3-12 characters using only letters and numbers';
-    }
+        const aadhaarRegex = /^[2-9][0-9]{11}$/;
+        const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 
-    return null; // ✅ valid
-}
-,
+        if (aadhaarRegex.test(trimmedInput)) {
+            // Aadhaar is valid
+            return null;
+        }
+
+        if (panRegex.test(trimmedInput)) {
+            // PAN is valid
+            return null;
+        }
+
+        // If it doesn't match either pattern
+        return 'Invalid AadhaarOrPanNumber. Aadhaar must be 12 digits starting with 2-9, PAN must be 5 letters, 4 digits, 1 letter.';
+    },
 
 validateInstagramId: (instagramId) => {
 
@@ -78,31 +88,32 @@ validateInstagramId: (instagramId) => {
         return null;
     },
 
-   validateAddress: (address) => {
-    if (!address || typeof address !== 'string' || address.trim() === "") {
-        return "Address is required.";
-    }
+    validateAddress: (address) => {
+        if (!address || typeof address !== 'string' || address.trim() === "") {
+            return "Address is required.";
+        }
 
-    const trimmedAddress = address.trim();
+        const trimmedAddress = address.trim();
 
-    if (trimmedAddress.length < 4) {
-        return "Address must be at least 4 characters long.";
-    }
+        if (trimmedAddress.length < 4) {
+            return "Address must be at least 4 characters long.";
+        }
 
-    // Word count validation (max 200 words)
-    const wordCount = trimmedAddress.split(/\s+/).length;
-    if (wordCount > 200) {
-        return "Address must not exceed 200 words.";
-    }
+        if (/^\d+$/.test(address)) {
+            return 'Address cannot contain only numbers';
+        }
 
-    // Allow letters, numbers, space, comma, dot, hyphen, and forward slash
-    const invalidChars = /[^a-zA-Z0-9\s,.\-\/]/;
-    if (invalidChars.test(trimmedAddress)) {
-        return "Address contains invalid characters.";
-    }
+        if (/^[^a-zA-Z0-9]+$/.test(address)) {
+            return 'Address cannot contain only special characters';
+        }
+        // Allow letters, numbers, space, comma, dot, hyphen, and forward slash
+        // const invalidChars = /[^a-zA-Z0-9\s,.\-\/]/;
+        // if (invalidChars.test(trimmedAddress)) {
+        //     return "Address contains invalid characters.";
+        // }
 
-    return null;
-},
+        return null;
+    },
 
 
     validatePincode: (pincode) => {
@@ -267,7 +278,6 @@ validateInstagramId: (instagramId) => {
         if (!name || name.trim().length === 0) {
             return "Name cannot be empty.";
         }
-        
 
         const trimmedName = name.trim();
 
@@ -278,70 +288,12 @@ validateInstagramId: (instagramId) => {
         if (!nameRegex.test(trimmedName)) {
             return "Name should only contain letters, spaces, hyphens, and apostrophes.";
         }
+        if (name !== trimmedName) {
+            return "Name should not have leading or trailing spaces.";
+        }
 
         return null;
     },
-
-    validateVaccine: (vaccine) => {
-    if (!vaccine || typeof vaccine !== 'string') {
-        return 'Vaccine field is required and must be a string';
-    }
-
-    // Check for special characters (only allow letters, numbers, spaces, commas, and hyphens if needed)
-    const regex = /^[A-Za-z0-9\s,-]+$/;
-
-    if (!regex.test(vaccine)) {
-        return 'Vaccine field must not contain special characters';
-    }
-
-    return null; // ✅ valid
-},
-
-  validateAge: (age) => {
-    if (age !== age.trim()) {
-      return "Age should not have leading or trailing spaces";
-    }
-    if (isNaN(age) || age <= 0 || age > 18) {
-      return "Age must be a number between 0 and 18";
-    }
-    return null;
-  },
-   validateBirthWeight: (weight) => {
-    if (weight !== weight.trim()) {
-      return "Birth weight should not have leading or trailing spaces";
-    }
-    if (!/^\d+(\.\d+)?$/.test(weight)) {
-      return "Birth weight must be a valid number";
-    }
-    
-    return null;
-  },
-  validateHeight: (height) => {
-    if (height !== height.trim()) {
-      return "Height should not have leading or trailing spaces";
-    }
-    if (!/^\d+(\.\d+)?$/.test(height)) {
-      return "Height must be a valid number";
-    }
- 
-    return null;
-  },
-  validateHeadCircumference: (hc) => {
-    if (hc !== hc.trim()) {
-      return "Head circumference should not have leading or trailing spaces";
-    }
-    if (!/^\d+(\.\d+)?$/.test(hc)) {
-      return "Head circumference must be a valid number";
-    }
-    const val = parseFloat(hc);
-    if (val <= 0 || val > 50) {
-      return "Head circumference must be between 0 and 50 cm";
-    }
-    return null;
-  },
-
-
-
 
     validateGender: (gender) => {
         const validGenderOptions = ["male", "female", "non-binary", "others", "prefer not to say"];

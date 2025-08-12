@@ -39,12 +39,7 @@ exports.addBaby = async (req, res) => {
         healthStatus,
         hasMedicalHistory,
       }),
-      validation.validateFirstName(name),
-      validation.validateVaccine(vaccine),
-      validation.validateAge(age),
-      validation.validateBirthWeight(birthWeight),
-      validation.validateHeight(height),
-      validation.validateHeadCircumference(headCircumference),
+      validation.validateName(name),
       // validation.validateDOB(dob),
     ];
 
