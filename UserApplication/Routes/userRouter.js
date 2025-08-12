@@ -29,6 +29,7 @@ router
   .get("/user-babies", authenticated, babyController.getUserBabies)
   .get("/baby/:id", authenticated, babyController.getBabyById)
   .put('/baby/edit/:id', authenticated, babyController.editBaby)
+  .get('/health-tags',authenticated, babyController.getAllReviewTags)
   .delete('/baby/delete/:id', authenticated, babyController.deleteBaby);
 
 

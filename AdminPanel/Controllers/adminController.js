@@ -51,6 +51,7 @@ exports.updateProfile = async (req, res) => {
     const adminId = req.params.id;
     
     const { name, email, password,mobile } = req.body;
+    console.log("Updating admin profile with data:", { name, email, password, mobile });
     const adminExists = await Admin.findById(adminId);
     if (!adminExists) {
       req.flash("error", "Admin not found");
@@ -65,7 +66,8 @@ exports.updateProfile = async (req, res) => {
       adminExists.email = email || adminExists.email;
     }
     const trimmedPassword = password ? password.trim() : "";
-    console.log(trimmedPassword)
+    console.log("Trimmed password:", trimmedPassword);
+    console.log("Current password:", adminExists.password);
     if (trimmedPassword) {
       const hashedPassword = await bcrypt.hash(trimmedPassword, 10)
       adminExists.password = hashedPassword || adminExists.password;

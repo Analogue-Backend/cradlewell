@@ -7,6 +7,7 @@ const yogaController = require("../../AdminPanel/Controllers/yogaController")
 const nurseController = require("../../AdminPanel/Controllers/nurseController")
 const subscriptionsController = require("../../AdminPanel/Controllers/subscriptionsController");
 const SickLeaveRequestsController = require("../Controllers/LeaveRequestsController");
+const reviewtagController = require("../../AdminPanel/Controllers/reviewTagsController")
 const settingsController = require('../../AdminPanel/Controllers/settingsController')
 const { isAdmin } = require("../../middlewares/auth")
 // --- Auth ---
