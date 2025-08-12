@@ -463,13 +463,40 @@ exports.validateCheckoutOtp = async (req, res) => {
     });
     dateEntry.checkOutTime = checkOutTimeString;
     dateEntry.isCheckoutCompleted = true;
+
+
+    //  Calculate timeServed (minutes between check-in and checkout)
+    if (dateEntry.checkInTime) {
+      const [inHour, inMinute, inMeridian] = dateEntry.checkInTime.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
+      const [outHour, outMinute, outMeridian] = checkOutTimeString.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
+
+      const checkInDateObj = new Date(dateEntry.date);
+      checkInDateObj.setHours(
+        inMeridian.toUpperCase() === "PM" && inHour !== "12" ? parseInt(inHour) + 12 : parseInt(inHour),
+        parseInt(inMinute),
+        0,
+        0
+      );
+
+      const checkOutDateObj = new Date(dateEntry.date);
+      checkOutDateObj.setHours(
+        outMeridian.toUpperCase() === "PM" && outHour !== "12" ? parseInt(outHour) + 12 : parseInt(outHour),
+        parseInt(outMinute),
+        0,
+        0
+      );
+
+      const servedMinutes = Math.max(0, Math.floor((checkOutDateObj - checkInDateObj) / 60000));
+      dateEntry.timeServed = servedMinutes; // store as minutes
+    }
+
     await slot.save();
 
     // Step 4: Response
     return res.status(200).json({
       message: "Checkout successful.",
       checkOutTime: checkOutTimeString,
-
+      timeServed: dateEntry.timeServed,
       earlyCheckOut: !!dateEntry.isEarlyCheckOut,
       lateCheckOut: !!dateEntry.isLateCheckOut
     });

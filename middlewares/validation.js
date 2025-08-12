@@ -62,10 +62,7 @@ isValidAadhaarOrPanCard: (input) => {
 }
 ,
 
-
-
-
-    validateInstagramId: (instagramId) => {
+validateInstagramId: (instagramId) => {
 
         if (!instagramId.startsWith('@')) {
             return "Instagram ID must start with '@'";
