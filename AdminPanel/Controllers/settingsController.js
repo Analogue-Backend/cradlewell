@@ -1,0 +1,95 @@
+  const settings = require("../../Models/settingsModel")
+  
+  exports.allSettings = async (req, res) => {
+        try {
+            const allSettings = await settings.findOne().sort({ createdAt: -1 });
+            return res.render("policies", {
+                allSettings,
+                success: req.flash("success"),
+                error: req.flash("error"),
+            })
+        } catch (error) {
+            console.log(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    },
+        exports.supportDetails = async (req, res) => {
+        try {
+            const allSettings = await settings.findOne().sort({ createdAt: -1 });
+            return res.render("support", {
+                allSettings,
+                success: req.flash("success"),
+                error: req.flash("error"),
+            })
+        } catch (error) {
+            console.log(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    },
+     exports.fee = async (req, res) => {
+        try {
+            const allSettings = await settings.findOne().sort({ createdAt: -1 });
+            return res.render("fee", {
+                allSettings,
+                success: req.flash("success"),
+                error: req.flash("error"),
+            })
+        } catch (error) {
+            console.log(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    },
+    exports.updateSettings = async (req, res) => {
+        try {
+            const settingsId = req.params.id;
+            const { redirection, generalInfo, aboutUs, exchangePolicy, termsAndConditions, refundPolicy, cancellationPolicy, email, phone, whatsAppPhone, cgst, sgst, foodPlatformFee, groceryPlatformFee, ecommercePlatformFee, foodDeliveryCharge, groceryDeliveryCharge, ecommerceDeliveryCharge, rating } = req.body;
+            if (!settingsId) {
+                req.flash("error", "Invalid settings ID");
+                return res.redirect("/admin/dashboard")
+            }
+            const allSettings = await settings.findById(settingsId);
+            if (!allSettings) {
+                req.flash("error", "Invalid settings details");
+                return res.redirect("/admin/dashboard")
+            }
+            allSettings.generalInfo = generalInfo || allSettings.generalInfo;
+             allSettings.aboutUs = aboutUs || allSettings.aboutUs;
+            allSettings.exchangePolicy = exchangePolicy || allSettings.exchangePolicy;
+            allSettings.termsAndConditions = termsAndConditions || allSettings.termsAndConditions;
+            allSettings.refundPolicy = refundPolicy || allSettings.refundPolicy;
+            allSettings.cancellationPolicy = cancellationPolicy || allSettings.cancellationPolicy;
+            allSettings.email = email || allSettings.email;
+            allSettings.phone = phone || allSettings.phone;
+            allSettings.whatsAppPhone = whatsAppPhone || allSettings.whatsAppPhone;
+            allSettings.cgst = cgst || allSettings.cgst;
+            allSettings.sgst = sgst || allSettings.sgst;
+            allSettings.foodPlatformFee = foodPlatformFee || allSettings.foodPlatformFee;
+            allSettings.groceryPlatformFee = groceryPlatformFee || allSettings.groceryPlatformFee;
+            allSettings.ecommercePlatformFee = ecommercePlatformFee || allSettings.ecommercePlatformFee;
+            allSettings.foodDeliveryCharge = foodDeliveryCharge || allSettings.foodDeliveryCharge;
+            allSettings.groceryDeliveryCharge = groceryDeliveryCharge || allSettings.groceryDeliveryCharge;
+            allSettings.ecommerceDeliveryCharge = ecommerceDeliveryCharge || allSettings.ecommerceDeliveryCharge;
+            allSettings.rating = rating || allSettings.rating;
+            await allSettings.save();
+            if (redirection === "policies") {
+                req.flash("success", "Policies updated successfully");
+                return res.redirect("/admin/settings");
+            } else if (redirection === "support") {
+                req.flash("success", "Support details updated successfully");
+                return res.redirect("/admin/support");
+            } else if (redirection === "fee") {
+                req.flash("success", "Platform fee and Delivery charges updated successfully");
+                return res.redirect("/admin/fee");
+            } else {
+                req.flash("error", "Invalid settings");
+                return res.redirect("/admin/dashboard");
+            }
+        } catch (error) {
+            console.log(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    }

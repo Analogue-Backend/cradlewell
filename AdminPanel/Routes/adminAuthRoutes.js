@@ -7,7 +7,8 @@ const yogaController = require("../../AdminPanel/Controllers/yogaController")
 const nurseController = require("../../AdminPanel/Controllers/nurseController")
 const subscriptionsController = require("../../AdminPanel/Controllers/subscriptionsController");
 const SickLeaveRequestsController = require("../Controllers/LeaveRequestsController");
-const {isAdmin} = require("../../middlewares/auth")
+const settingsController = require('../../AdminPanel/Controllers/settingsController')
+const { isAdmin } = require("../../middlewares/auth")
 // --- Auth ---
 router
   .post("/register-admin", adminAuthController.registerAdmin)
@@ -18,10 +19,10 @@ router
 
 // --- Admin ---
 router
-  .get("/dashboard", isAdmin, adminController.dashboard)
-  .get("/adminprofile", isAdmin, adminController.adminProfile)
-  .post("/updateProfile/:id", isAdmin, adminController.updateProfile)
-  .get("/kycRequests", isAdmin,adminController.getKycRequests)
+  .get("/dashboard", adminController.dashboard)
+  .get("/adminprofile", adminController.adminProfile)
+  .post("/updateProfile/:id", adminController.updateProfile)
+  .get("/kycRequests", isAdmin, adminController.getKycRequests)
   .get("/allUsers", isAdmin, adminController.getUser)
   .get("/user/:userId", isAdmin, adminController.viewUserBabies);
 
@@ -42,24 +43,30 @@ router
 router
   .get("/homeBanners", isAdmin, homeBannersControllers.getAllHomeBanners)
   .post("/homeBanners/add", isAdmin, homeBannersControllers.addHomeBanner)
-  .get("/homeBanners/delete/:bannerId", isAdmin,homeBannersControllers.deleteHomeBanners);
+  .get("/homeBanners/delete/:bannerId", isAdmin, homeBannersControllers.deleteHomeBanners);
 
 // --- Yoga Sessions ---
 router.get('/yoga-sessions', isAdmin, yogaController.getAllSessions)
   .post('/yoga-sessions/add', isAdmin, yogaController.addSession)
   .post('/yoga-sessions/update', isAdmin, yogaController.updateSession)
   .get('/yoga-sessions/delete/:id', isAdmin, yogaController.deleteSession)
-  .patch('/care-packages/:packageId/toggle-yoga', isAdmin,yogaController.toggleYogaSession)
-  
+  .patch('/care-packages/:packageId/toggle-yoga', isAdmin, yogaController.toggleYogaSession)
 
-  router.get('/allNurse', isAdmin,nurseController.getNurse)
 
-  router.get('/allSubscriptions', isAdmin, subscriptionsController.getAllSubscriptions)
+router.get('/allNurse', isAdmin, nurseController.getNurse)
 
-  router.get("/subscription/:id", isAdmin, subscriptionsController.viewSubscriptionAndAssignNurse);
-  router.post("/subscription/assign-nurse/:id", isAdmin, subscriptionsController.assignNurseToSlot);
-  router.get("/available-nurses", isAdmin, subscriptionsController.getAvailableNurses);
-  router.get("/Nurse/:id", isAdmin, nurseController.viewNurseDetails)
-  router.get("/sick-leave", isAdmin, SickLeaveRequestsController.getSickLeaveRequests);
+router.get('/allSubscriptions', isAdmin, subscriptionsController.getAllSubscriptions)
+
+router.get("/subscription/:id", isAdmin, subscriptionsController.viewSubscriptionAndAssignNurse);
+router.post("/subscription/assign-nurse/:id", isAdmin, subscriptionsController.assignNurseToSlot);
+router.get("/available-nurses", isAdmin, subscriptionsController.getAvailableNurses);
+router.get("/Nurse/:id", isAdmin, nurseController.viewNurseDetails)
+router.get("/sick-leave", isAdmin, SickLeaveRequestsController.getSickLeaveRequests);
+
+//settings
+router.get('/settings', settingsController.allSettings)
+  .get("/support", settingsController.supportDetails)
+  .get("/fee", settingsController.fee)
+  .post("/updatesettings/:id", settingsController.updateSettings);
 
 module.exports = router;

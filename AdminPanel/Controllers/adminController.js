@@ -31,10 +31,11 @@ exports.dashboard = async function (req, res) {
 
 exports.adminProfile = async (req, res) => {
   try {
-    const admin = await Admin.findById(req.session.admin._id);
-
+    // const admin = await Admin.findById(req.session.admin._id);
+    const admin = await Admin.findOne();
+  
     return res.render("admin", {
-      adminExists: admin,
+      adminExists : admin,
       success: req.flash("success"),
       error: req.flash("error"),
     });
@@ -64,6 +65,7 @@ exports.updateProfile = async (req, res) => {
       adminExists.email = email || adminExists.email;
     }
     const trimmedPassword = password ? password.trim() : "";
+    console.log(trimmedPassword)
     if (trimmedPassword) {
       const hashedPassword = await bcrypt.hash(trimmedPassword, 10)
       adminExists.password = hashedPassword || adminExists.password;
