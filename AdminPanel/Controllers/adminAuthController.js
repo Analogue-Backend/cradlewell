@@ -37,7 +37,7 @@ const loginAdmin = async (req, res) => {
         const { email, password } = req.body;
         const admin = await Admin.findOne({ email });
         const isMatch = await bcrypt.compare(password, admin.password);
-        if (  !isMatch) {
+        if (!isMatch) {
             req.flash("error", "Invalid credentials");
             return res.redirect("/admin/login");
         }
