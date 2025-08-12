@@ -20,6 +20,7 @@ router
 router
   .get("/dashboard", isAdmin, adminController.dashboard)
   .get("/adminprofile", isAdmin, adminController.adminProfile)
+  .post("/updateProfile/:id", isAdmin, adminController.updateProfile)
   .get("/kycRequests", isAdmin,adminController.getKycRequests)
   .get("/allUsers", isAdmin, adminController.getUser)
   .get("/user/:userId", isAdmin, adminController.viewUserBabies);
