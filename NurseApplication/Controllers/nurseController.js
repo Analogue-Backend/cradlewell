@@ -30,7 +30,7 @@ exports.createNurseProfile = async (req, res) => {
       validation.validateName(fullName),
       validation.validateDOB(dob),
       validation.validateAddress(address),
-      validation.isValidAadhaarCard(aadhaarNumber)
+      validation.isValidAadhaarOrPanCard(aadhaarNumber)
 
     ];
     for (const error of validations) {

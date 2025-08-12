@@ -7,12 +7,15 @@ module.exports = {
         if (typeof phone !== 'string') {
             return 'Phone number must be a string';
         }
-
-        phone = phone.trim(); // Remove leading and trailing spaces
-
-        if (/\s/.test(phone)) {
-            return 'Phone number must not contain spaces';
+        if (/^\s|\s$/.test(phone)) {
+            return 'Phone number must not contain leading or trailing spaces';
         }
+
+        phone = phone.trim();
+
+        // if (/\s/.test(phone)) {
+        //     return 'Phone number must not contain spaces';
+        // }
 
         if (/[a-zA-Z]/.test(phone)) {
             return 'Phone number must not contain alphabets';
@@ -40,50 +43,34 @@ module.exports = {
         return null;
     },
 
-    isValidAadhaarCard : (input) => {
+    isValidAadhaarOrPanCard: (input) => {
         if (!input) {
-            return 'Aadhaar number cannot be empty.';
-        }
-
-        const originalInput = input;
-        const trimmedInput = input.trim();
-
-        if (originalInput !== trimmedInput) {
-            return 'Aadhaar number should not have leading or trailing spaces.';
-        }
-
-        const aadhaarRegex = /^[2-9][0-9]{11}$/;
-
-        if (!aadhaarRegex.test(trimmedInput)) {
-            return 'Aadhaar number must be a 12-digit number starting with 2-9.';
-        }
-
-        return null;
-    },
-    isValidPanCard : (input) => {
-        if (!input) {
-            return 'PAN number cannot be empty.';
+            return 'Aadhaar/PAN number cannot be empty.';
         }
 
         const originalInput = input;
         const trimmedInput = input.trim().toUpperCase();
 
         if (originalInput !== trimmedInput) {
-            return 'PAN number should not have leading or trailing spaces.';
+            return 'AdhaarOrPanNumber should not have leading or trailing spaces.';
         }
 
+        const aadhaarRegex = /^[2-9][0-9]{11}$/;
         const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 
-        if (!panRegex.test(trimmedInput)) {
-            return 'PAN number must be in the format: 5 letters, 4 digits, 1 letter (e.g., ABCDE1234F).';
+        if (aadhaarRegex.test(trimmedInput)) {
+            // Aadhaar is valid
+            return null;
         }
 
-        return null; // valid PAN
+        if (panRegex.test(trimmedInput)) {
+            // PAN is valid
+            return null;
+        }
+
+        // If it doesn't match either pattern
+        return 'Invalid AadhaarOrPanNumber. Aadhaar must be 12 digits starting with 2-9, PAN must be 5 letters, 4 digits, 1 letter.';
     },
-
-
-
-
 
     validateInstagramId: (instagramId) => {
 
@@ -112,6 +99,13 @@ module.exports = {
             return "Address must be at least 4 characters long.";
         }
 
+        if (/^\d+$/.test(address)) {
+            return 'Address cannot contain only numbers';
+        }
+
+        if (/^[^a-zA-Z0-9]+$/.test(address)) {
+            return 'Address cannot contain only special characters';
+        }
         // Allow letters, numbers, space, comma, dot, hyphen, and forward slash
         // const invalidChars = /[^a-zA-Z0-9\s,.\-\/]/;
         // if (invalidChars.test(trimmedAddress)) {
