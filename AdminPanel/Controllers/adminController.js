@@ -34,14 +34,14 @@ exports.adminProfile = async (req, res) => {
     const admin = await Admin.findById(req.session.admin._id);
 
     return res.render("admin", {
-      admin,
+      adminExists: admin,
       success: req.flash("success"),
       error: req.flash("error"),
     });
   } catch (error) {
     console.error("Error loading dashboard:", error);
     req.flash("error", "Something went wrong!");
-    return res.redirect("/admin/login");
+    return res.redirect("/admin/login"); 
   }
 };
 

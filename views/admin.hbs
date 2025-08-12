@@ -298,15 +298,15 @@
                         <ul class="list-group list-group-unbordered mb-3">
                             <li class="list-group-item">
                                 <b>Full Name</b>
-                                <p class="float-right">{{admin.name}}</p>
+                                <p class="float-right">{{adminExists.name}}</p>
                             </li>
                             <li class="list-group-item">
                                 <b>Email</b>
-                                <p class="float-right">{{admin.email}}</p>
+                                <p class="float-right">{{adminExists.email}}</p>
                             </li>
                             <li class="list-group-item">
                                 <b>Phone Number</b>
-                                <p class="float-right">{{admin.mobile}}</p>
+                                <p class="float-right">{{adminExists.mobile}}</p>
                             </li>
                         </ul>
                    
@@ -317,7 +317,7 @@
             <div class="col-md-8">
                 <div class="profile-edit">
                     <h2>Update Profile</h2>
-                    <form id="updateProfileForm" action="/admin/updateProfile/{{admin._id}}" method="POST">
+                    <form id="updateProfileForm" action="/admin/updateProfile/{{adminExists._id}}" method="POST">
                         <div class="row">
 
                             <!-- Full Name -->
