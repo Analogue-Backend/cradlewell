@@ -20,9 +20,9 @@ router
 
 // --- Admin ---
 router
-  .get("/dashboard", adminController.dashboard)
-  .get("/adminprofile", adminController.adminProfile)
-  .post("/updateProfile/:id", adminController.updateProfile)
+  .get("/dashboard", isAdmin ,adminController.dashboard)
+  .get("/adminprofile", isAdmin, adminController.adminProfile)
+  .post("/updateProfile/:id", isAdmin, adminController.updateProfile)
   .get("/kycRequests", isAdmin, adminController.getKycRequests)
   .get("/allUsers", isAdmin, adminController.getUser)
   .get("/user/:userId", isAdmin, adminController.viewUserBabies);
@@ -64,9 +64,9 @@ router.get("/available-nurses", isAdmin, subscriptionsController.getAvailableNur
 router.get("/Nurse/:id", isAdmin, nurseController.viewNurseDetails)
 router.get("/sick-leave", isAdmin, SickLeaveRequestsController.getSickLeaveRequests);
 
-router.get('/review-tags', isAdmin, reviewtagController.renderReviewTagsPage);
+router.get('/review-tags',isAdmin, reviewtagController.renderReviewTagsPage);
 router.post('/review-tags/add', isAdmin, reviewtagController.addTag);
-router.post('/review-tags/edit/:id',  isAdmin, reviewtagController.editTag);
+router.post('/review-tags/edit/:id', isAdmin, reviewtagController.editTag);
 router.get('/review-tags/delete/:id', isAdmin, reviewtagController.deleteTag);
 
 //settings

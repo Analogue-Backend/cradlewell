@@ -31,26 +31,31 @@ exports.dashboard = async function (req, res) {
 
 exports.adminProfile = async (req, res) => {
   try {
-    // const admin = await Admin.findById(req.session.admin._id);
-    const admin = await Admin.findOne();
-  
+    const adminId = req.session.admin._id;
+    const adminExists = await Admin.findById(adminId);
+
+    if (!adminExists) {
+      req.flash("error", "Admin not found");
+      return res.redirect("/admin/dashboard");
+    }
+
     return res.render("admin", {
-      adminExists : admin,
+      admin: adminExists,
       success: req.flash("success"),
       error: req.flash("error"),
     });
   } catch (error) {
     console.error("Error loading dashboard:", error);
     req.flash("error", "Something went wrong!");
-    return res.redirect("/admin/login"); 
+    return res.redirect("/admin/login");
   }
 };
 
 exports.updateProfile = async (req, res) => {
   try {
     const adminId = req.params.id;
-    
-    const { name, email, password,mobile } = req.body;
+
+    const { name, email, password, mobile } = req.body;
     console.log("Updating admin profile with data:", { name, email, password, mobile });
     const adminExists = await Admin.findById(adminId);
     if (!adminExists) {
@@ -65,13 +70,11 @@ exports.updateProfile = async (req, res) => {
       }
       adminExists.email = email || adminExists.email;
     }
-    const trimmedPassword = password ? password.trim() : "";
-    console.log("Trimmed password:", trimmedPassword);
-    console.log("Current password:", adminExists.password);
-    if (trimmedPassword) {
-      const hashedPassword = await bcrypt.hash(trimmedPassword, 10)
-      adminExists.password = hashedPassword || adminExists.password;
+    if (password && password.trim().length > 0) {
+      const hashedPassword = await bcrypt.hash(password.trim(), 10);
+      adminExists.password = hashedPassword;
     }
+
     adminExists.name = name || adminExists.name;
     adminExists.mobile = mobile || adminExists.mobile;
     console.log(adminExists.name)
@@ -85,8 +88,6 @@ exports.updateProfile = async (req, res) => {
     return res.redirect("/admin/dashboard");
   }
 }
-
-
 
 exports.getUser = async (req, res) => {
   try {
