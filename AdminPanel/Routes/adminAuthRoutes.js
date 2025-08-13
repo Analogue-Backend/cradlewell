@@ -64,6 +64,11 @@ router.get("/available-nurses", isAdmin, subscriptionsController.getAvailableNur
 router.get("/Nurse/:id", isAdmin, nurseController.viewNurseDetails)
 router.get("/sick-leave", isAdmin, SickLeaveRequestsController.getSickLeaveRequests);
 
+router.get('/review-tags', isAdmin, reviewtagController.renderReviewTagsPage);
+router.post('/review-tags/add', isAdmin, reviewtagController.addTag);
+router.post('/review-tags/edit/:id',  isAdmin, reviewtagController.editTag);
+router.get('/review-tags/delete/:id', isAdmin, reviewtagController.deleteTag);
+
 //settings
 router.get('/settings', settingsController.allSettings)
   .get("/support", settingsController.supportDetails)
