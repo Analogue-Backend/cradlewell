@@ -6,7 +6,10 @@ exports.getSickLeaveRequests = async (req, res) => {
       "dates.isNurseLeave": true
     })
       .populate("userId", "profile phoneNumber")
-      .populate("primaryNurse", "fullName")
+      .populate({
+        path: "dates.primaryNurse",
+        select: "fullName"
+      })
       .lean();
 
     const leaveRequests = [];
@@ -17,7 +20,7 @@ exports.getSickLeaveRequests = async (req, res) => {
           leaveRequests.push({
             slotAssignmentId: slot._id,
             userName: slot.userId?.profile?.fullName || "N/A",
-            nurseName: slot.primaryNurse?.fullName || "N/A",
+            nurseName: dateObj.primaryNurse?.fullName || "N/A",
             babyName: slot.babyName,
             packageName: slot.packageName,
             phoneNumber: slot.userId?.phoneNumber || "-",
