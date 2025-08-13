@@ -38,6 +38,7 @@ const slotAssignmentSchema = new mongoose.Schema({
     },
     selfie: { type: String },
     isNurseLeave: { type: Boolean, default: false },
+    isAnotherNurseAssigned: { type: Boolean, default: false },
 
     rating: { type: Number, min: 1, max: 5 },
     reviewText: { type: String },

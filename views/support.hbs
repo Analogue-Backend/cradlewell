@@ -26,10 +26,10 @@
                                 <div class="row">
                                     <div class="col-md-3">
                                         <div class="form-group">
-                                            <label class="col-form-label">Email</label>
+                                            <label class="col-form-label">Email Support</label>
                                             <input type="text" class="form-control" name="email" id="emailInput"
                                                 pattern="^[a-zA-Z0-9]+[a-zA-Z0-9._%+-]*@(?:(?!-)[a-zA-Z][a-zA-Z0-9-]*[a-zA-Z0-9](?<!-)\.)+[a-zA-Z]{2,}$"
-                                                value="{{allSettings.email}}" required>
+                                                value="{{allSettings.emailSupport}}" required>
                                             <small id="emailError" style="color: red; display: none;">
                                                 Please enter a valid email.
                                             </small>
@@ -37,29 +37,29 @@
                                     </div>
                                     <div class="col-md-3">
                                         <div class="form-group">
-                                            <label class="col-form-label">Phone</label>
+                                            <label class="col-form-label">Contact Support</label>
                                             <input type="text" class="form-control" name="phone" pattern="^[6-9]\d{9}$"
                                                 title="Phone number must be exactly 10 digits and start with 6, 7, 8, or 9.  oninput="
                                                 this.value=this.value.replace(/[^0-9]/g, '' ) minlength="10"
-                                                maxlength="10" value="{{allSettings.phone}}">
+                                                maxlength="10" value="{{allSettings.contactSupport}}">
                                         </div>
                                     </div>
                                     <div class="col-md-3">
                                         <div class="form-group">
-                                            <label for="tax" class="col-form-label">Whatsapp</label>
+                                            <label for="tax" class="col-form-label">Emergency Hotline</label>
                                             <input type="text" class="form-control" name="whatsAppPhone"
                                                 pattern="^[6-9]\d{9}$"
                                                 title="Phone number must be exactly 10 digits and start with 6, 7, 8, or 9."
                                                 oninput=this.value=this.value.replace(/[^0-9]/g, '' ) minlength="10"
-                                                maxlength="10" value="{{allSettings.whatsAppPhone}}">
+                                                maxlength="10" value="{{allSettings.emergencyHotline}}">
                                         </div>
                                     </div>
                                     <div class="col-md-3">
-                                        <div class="form-group">
+                                        {{!-- <div class="form-group">
                                             <label for="tax" class="col-form-label">Preferred Ratings</label>
                                             <input type="number" class="form-control" name="rating" min="1" max="5"
                                                 value="{{allSettings.rating}}">
-                                        </div>
+                                        </div> --}}
                                     </div>
                                 </div>
                                 <div class="form-group d-flex justify-content-center">

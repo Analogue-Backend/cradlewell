@@ -45,7 +45,7 @@
     exports.updateSettings = async (req, res) => {
         try {
             const settingsId = req.params.id;
-            const { redirection, generalInfo, aboutUs, exchangePolicy, termsAndConditions, refundPolicy, cancellationPolicy, email, phone, whatsAppPhone, cgst, sgst, foodPlatformFee, groceryPlatformFee, ecommercePlatformFee, foodDeliveryCharge, groceryDeliveryCharge, ecommerceDeliveryCharge, rating } = req.body;
+            const { redirection, generalInfo, aboutUs, exchangePolicy, termsAndConditions, refundPolicy, cancellationPolicy, emailSupport, contactSupport, emergencyHotline, cgst, sgst, foodPlatformFee, groceryPlatformFee, ecommercePlatformFee, foodDeliveryCharge, groceryDeliveryCharge, ecommerceDeliveryCharge, rating } = req.body;
             if (!settingsId) {
                 req.flash("error", "Invalid settings ID");
                 return res.redirect("/admin/dashboard")
@@ -56,14 +56,14 @@
                 return res.redirect("/admin/dashboard")
             }
             allSettings.generalInfo = generalInfo || allSettings.generalInfo;
-             allSettings.aboutUs = aboutUs || allSettings.aboutUs;
+            allSettings.aboutUs = aboutUs || allSettings.aboutUs;
             allSettings.exchangePolicy = exchangePolicy || allSettings.exchangePolicy;
             allSettings.termsAndConditions = termsAndConditions || allSettings.termsAndConditions;
             allSettings.refundPolicy = refundPolicy || allSettings.refundPolicy;
             allSettings.cancellationPolicy = cancellationPolicy || allSettings.cancellationPolicy;
-            allSettings.email = email || allSettings.email;
-            allSettings.phone = phone || allSettings.phone;
-            allSettings.whatsAppPhone = whatsAppPhone || allSettings.whatsAppPhone;
+            allSettings.emailSupport = emailSupport || allSettings.emailSupport;
+            allSettings.contactSupport = contactSupport || allSettings.contactSupport;
+            allSettings.emergencyHotline = emergencyHotline || allSettings.emergencyHotline;
             allSettings.cgst = cgst || allSettings.cgst;
             allSettings.sgst = sgst || allSettings.sgst;
             allSettings.foodPlatformFee = foodPlatformFee || allSettings.foodPlatformFee;
@@ -73,6 +73,7 @@
             allSettings.groceryDeliveryCharge = groceryDeliveryCharge || allSettings.groceryDeliveryCharge;
             allSettings.ecommerceDeliveryCharge = ecommerceDeliveryCharge || allSettings.ecommerceDeliveryCharge;
             allSettings.rating = rating || allSettings.rating;
+
             await allSettings.save();
             if (redirection === "policies") {
                 req.flash("success", "Policies updated successfully");

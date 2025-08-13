@@ -63,6 +63,8 @@ router.post("/subscription/assign-nurse/:id", isAdmin, subscriptionsController.a
 router.get("/available-nurses", isAdmin, subscriptionsController.getAvailableNurses);
 router.get("/Nurse/:id", isAdmin, nurseController.viewNurseDetails)
 router.get("/sick-leave", isAdmin, SickLeaveRequestsController.getSickLeaveRequests);
+router.post("/leave-requests/assign-nurse/:slotAssignmentId",SickLeaveRequestsController.assignReplacementNurse);
+
 
 router.get('/review-tags',isAdmin, reviewtagController.renderReviewTagsPage);
 router.post('/review-tags/add', isAdmin, reviewtagController.addTag);
@@ -74,5 +76,7 @@ router.get('/settings', settingsController.allSettings)
   .get("/support", settingsController.supportDetails)
   .get("/fee", settingsController.fee)
   .post("/updatesettings/:id", settingsController.updateSettings);
+
+
 
 module.exports = router;

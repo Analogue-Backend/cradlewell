@@ -4,6 +4,7 @@ const userController = require('../../UserApplication/Controllers/userController
 const babyController = require("../../UserApplication/Controllers/babyController");
 const paymentController = require("../../UserApplication/Controllers/paymentController");
 const nurseController = require("../../UserApplication/Controllers/nurseController")
+const settingsController = require("../../UserApplication/Controllers/settingsController");
 const { authenticated } = require('../../middlewares/auth');
 
 const router = express.Router();
@@ -46,6 +47,10 @@ router
     .get("/get-checkout-otp/:dateId",authenticated,nurseController.getCheckOutOtp)
     .get("/get-checkin-otp/:dateId",authenticated,nurseController.getCheckInOtp)
     .post("/add-review/:slotAssignmentId/:dateId",authenticated,nurseController.giveReview);
+
+    router
+    .get("/get-settings", authenticated, settingsController.getSettings)
+    .get("/get-needhelp", authenticated, settingsController.getNeedHelp);
 
 
 module.exports = router;

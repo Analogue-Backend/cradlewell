@@ -1,164 +1,78 @@
-{{>header}}
-<style>
-    #monthSelector button {
-        min-width: 60px;
-    }
+{{> header}}
 
-    #calendarGrid {
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 2px;
-    }
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<title>Sick Leave Requests</title>
 
-    #calendarGrid div {
-        border: 1px solid #ddd;
-        padding: 10px;
-        min-height: 30px;
-        text-align: center;
-    }
-
-    .calendar-day-empty {
-        background-color: #f9f9f9;
-    }
-
-    #calendarHeader {
-        font-weight: bold;
-        margin-bottom: 10px;
-    }
-
-    #calendarGrid div:hover {
-        transform: scale(1.05);
-        transition: 0.2s ease-in-out;
-    }
-
-    .badge {
-        font-size: 0.9rem;
-        padding: 0.5em 0.75em;
-    }
-</style>
-
-<title>Nurse Assignment Details</title>
-
-<div class="container-fluid">
-    <ul class="nav nav-tabs" id="nurseTab" role="tablist">
-        <li class="nav-item">
-            <a class="nav-link active" id="assignments-tab" data-bs-toggle="tab" href="#assignments" role="tab"
-                aria-controls="assignments" aria-selected="true">Assigned Users</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" id="calendar-tab" data-bs-toggle="tab" href="#calendar" role="tab"
-                aria-controls="calendar" aria-selected="false">Nurse Calendar</a>
-        </li>
-    </ul>
-
-    <div class="tab-content" id="nurseTabContent">
-        <!-- TAB 1: Nurse Assignment Table -->
-        <div class="tab-pane fade show active" id="assignments" role="tabpanel" aria-labelledby="assignments-tab">
-            <div class="row p-2">
-                <div class="col-md-12">
-                    <div class="card mt-2" style="border-left: 2px solid black;">
-                        <div class="card-header bg-white text-black">
-                            <h4><b>{{nurseName}}</b></h4>
-                        </div>
-                        <div class="card-body p-2">
-                            <div style="overflow-x: auto;">
-                                <table class="table table-bordered" style="width: 100%;">
-                                    <thead>
-                                        <tr>
-                                            <th>User Name</th>
-                                            <th>Baby Name</th>
-                                            <th>Package</th>
-                                            <th>Time Slot</th>
-                                            <th>Assigned Dates</th>
-                                            <th>Backup Nurse</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {{#each assignments}}
-                                        <tr>
-                                            <td>{{this.userName}}</td>
-                                            <td>{{this.babyName}}</td>
-                                            <td>{{this.packageName}}</td>
-                                            <td>{{this.timeSlot}}</td>
-                                            <td>
-                                                {{#each this.dates}}
-                                                {{DateTime4 this.date}}<br>
-                                                {{/each}}
-                                            </td>
-                                            <td>
-                                                {{#if this.backupNurseName}}
-                                                {{this.backupNurseName}}
-                                                {{else}}
-                                                No Backup
-                                                {{/if}}
-                                            </td>
-                                            <td>
-                                                {{#if this.dates.0.isCheckInCompleted}}
-                                                <span class="badge bg-success">Active</span>
-                                                {{else}}
-                                                <span class="badge bg-warning text-dark">Upcoming</span>
-                                                {{/if}}
-                                            </td>
-                                        </tr>
-                                        {{/each}}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<div class="row p-2" style="margin: 0px !important;">
+    <div class="col-md-12">
+        <div class="card mt-2" style="border-left: 2px solid #5F47FF;">
+            <div class="card-header" style="background-color:#5F47FF; color:white;">
+                <h4><b>Sick Leave Requests</b></h4>
             </div>
-        </div>
+            <div class="card-body p-2">
+                <div id="example1_wrapper">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <ol class="float-sm-right">
 
-        <!-- TAB 2: Nurse Calendar -->
-        <div class="tab-pane fade" id="calendar" role="tabpanel" aria-labelledby="calendar-tab">
-            <div class="row p-3">
-                <!-- Left Side: Calendar (col-4) -->
-                <div class="col-md-4 p-2" id="calendarContainer">
-                    <div class="card shadow p-3">
-                        <h5 class="text-center mb-3">Calendar </h5>
-                        <!-- Month Selector -->
-                        <div class="d-flex flex-wrap justify-content-center gap-2 mb-3" id="monthSelector">
-                            <!-- JS will render months here -->
+                            </ol>
                         </div>
-                        <!-- Calendar -->
-                        <div id="calendarHeader" class="text-center fw-bold mb-2"></div>
-                        <div id="calendarGrid" class="row row-cols-7 text-center"></div>
-                        <!-- Legend -->
-                        <div class="mt-3 text-center">
-                            <strong>Legend:</strong><br>
-                            <span class="badge bg-success">Assigned</span>
-                            <span class="badge bg-primary">Completed</span>
-                        </div>
-                    </div>
-                </div>
-                <!-- Right Side: Daily Schedule Table (col-8) -->
-                <div class="col-md-8">
-                    <div class="card border-0 shadow">
-                        <div class="card-header bg-white">
-                            <h5 class="mb-0"><b>{{nurseName}}'s Daily Schedule</b></h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-bordered text-center align-middle">
-                                    <thead>
-                                        <tr>
-                                            <th>Date</th>
-                                            <th>Time Slot</th>
-                                            <th>User Name</th>
-                                            <th>Baby Name</th>
-                                            <th>Package</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="scheduleTableBody">
-                                        <tr>
-                                            <td colspan="6">Select a date to view schedule</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
+                        <div class="col-sm-12 table-responsive">
+                            {{#if leaveRequests.length}}
+                            <table id="example2" aria-describedby="example1_info" class="table">
+                                <thead>
+                                    <tr>
+                                        <th>S.no</th>
+                                        <th>User</th>
+                                        <th>Nurse</th>
+                                        <th>Baby</th>
+                                        <th>package</th>
+                                        <th>Phone</th>
+                                        <th>Date</th>
+                                        <th>Time Slot</th>
+                                        <td>Assign Nurse</td>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each leaveRequests}}
+                                    <tr>
+                                        <td>{{@index}}</td>
+                                        <td>{{userName}}</td>
+                                        <td>{{nurseName}}</td>
+                                        <td>{{babyName}}</td>
+                                        <td>{{packageName}}</td>
+                                        <td>{{phoneNumber}}</td>
+                                        <td>{{date}}</td>
+                                        <td>{{timeSlot}}</td>
+                                        <td>
+                                           {{isAnotherNurseAssigned}}
+                                        <td>
+                                            <form action="/admin/leave-requests/assign-nurse/{{slotAssignmentId}}"
+                                                method="POST">
+                                                <select name="nurseId" class="form-select" required>
+                                                    <option value="">Select Nurse</option>
+                                                    {{#each ../nurses}}
+                                                    <option value="{{this._id}}">{{this.profile.fullName}}</option>
+                                                    {{/each}}
+                                                </select>
+                                                <button type="submit"
+                                                    class="btn btn-primary btn-sm mt-2">Assign</button>
+                                            </form>
+
+                                        <td>
+                                            <form action="/admin/{{this._id}}" method="POST"
+                                                onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                            {{else}}
+                            <p>No sick leave requests available.</p>
+                            {{/if}}
                         </div>
                     </div>
                 </div>
@@ -167,191 +81,4 @@
     </div>
 </div>
 
-{{>footer}}
-<script>
-    const assignments = {{{ json assignments }}};
-    const today = new Date();
-    let selectedMonth = today.getMonth();
-    let selectedYear = today.getFullYear();
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-    // Create a map of dates to assignment details
-    const dateAssignmentMap = {};
-    assignments.forEach(assignment => {
-        assignment.dates.forEach(dateItem => {
-            const dateStr = new Date(dateItem.date).toISOString().split('T')[0];
-            if (!dateAssignmentMap[dateStr]) {
-                dateAssignmentMap[dateStr] = [];
-            }
-            dateAssignmentMap[dateStr].push({
-                userName: assignment.userName,
-                babyName: assignment.babyName,
-                packageName: assignment.packageName,
-                timeSlot: assignment.timeSlot,
-                isCheckInCompleted: dateItem.isCheckInCompleted,
-                isCheckoutCompleted: dateItem.isCheckoutCompleted
-            });
-        });
-    });
-
-    function renderMonthSelector() {
-        const monthSelector = document.getElementById("monthSelector");
-        monthSelector.innerHTML = "";
-        monthNames.forEach((m, i) => {
-            const btn = document.createElement("button");
-            btn.textContent = m;
-            btn.className = "btn " + (i === selectedMonth ? "btn-success" : "btn-light");
-            btn.onclick = () => {
-                selectedMonth = i;
-                renderMonthSelector();
-                renderCalendar();
-            };
-            monthSelector.appendChild(btn);
-        });
-    }
-
-    function updateScheduleTable(dateStr) {
-        const tableBody = document.getElementById("scheduleTableBody");
-        tableBody.innerHTML = "";
-
-        const assignmentsForDate = dateAssignmentMap[dateStr] || [];
-
-        if (assignmentsForDate.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="6">No assignments on ${dateStr}</td></tr>`;
-            return;
-        }
-
-        assignmentsForDate.forEach(item => {
-            let statusBadge;
-            if (item.isCheckInCompleted && item.isCheckoutCompleted) {
-                statusBadge = '<span class="badge bg-secondary">Completed</span>';
-            } else if (item.isCheckInCompleted) {
-                statusBadge = '<span class="badge bg-primary">In Progress</span>';
-            } else {
-                statusBadge = '<span class="badge bg-success">Scheduled</span>';
-            }
-
-            const row = `
-                <tr>
-                    <td>${dateStr}</td>
-                    <td>${item.timeSlot}</td>
-                    <td>${item.userName}</td>
-                    <td>${item.babyName}</td>
-                    <td>${item.packageName}</td>
-                    <td>${statusBadge}</td>
-                </tr>
-            `;
-            tableBody.innerHTML += row;
-        });
-    }
-
-    function renderCalendar() {
-        const year = selectedYear;
-        const month = selectedMonth;
-        const firstDay = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-        document.getElementById("calendarHeader").textContent = `${monthNames[month]} ${year}`;
-
-        const grid = document.getElementById("calendarGrid");
-        grid.innerHTML = "";
-
-        // Empty cells for days before the first of the month
-        for (let i = 0; i < firstDay; i++) {
-            const div = document.createElement("div");
-            div.className = "calendar-day-empty";
-            grid.appendChild(div);
-        }
-
-        // Days of the month
-        for (let day = 1; day <= daysInMonth; day++) {
-            const fullDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            const assignmentsForDay = dateAssignmentMap[fullDate] || [];
-
-            const div = document.createElement("div");
-            div.textContent = day;
-            div.style.cursor = "pointer";
-
-            if (assignmentsForDay.length > 0) {
-                const hasCompleted = assignmentsForDay.some(a => a.isCheckInCompleted);
-                const allCompleted = assignmentsForDay.every(a => a.isCheckInCompleted && a.isCheckoutCompleted);
-
-                if (allCompleted) {
-                    div.style.backgroundColor = "#6c757d"; // gray for completed
-                    div.style.color = "white";
-                } else if (hasCompleted) {
-                    div.style.backgroundColor = "#0d6efd"; // blue for in progress
-                    div.style.color = "white";
-                } else {
-                    div.style.backgroundColor = "#198754"; // green for scheduled
-                    div.style.color = "white";
-                }
-            }
-
-            div.onclick = () => {
-                updateScheduleTable(fullDate);
-            };
-            grid.appendChild(div);
-        }
-    }
-
-    // Initial render
-    renderMonthSelector();
-    renderCalendar();
-</script>
-
-
-
-
-
-
-{"_id":{"$oid":"6892e68a3dcba9469ab51f53"},"subscriptionId":{"$oid":"6892e5843dcba9469ab51efe"},"packageName":"Care
-Lite","userId":{"$oid":"6892dd02c78c34e4e27ee53c"},"userName":"Swarna","babyId":{"$oid":"6892e5563dcba9469ab51ef9"},"babyName":"Amukth","timeSlot":"11:00AM
-- 3:00PM","dates":[{"date":{"$date":{"$numberLong":"1754438400000"}},"timeSlot":"11:00AM -
-3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":true,"isCheckoutCompleted":true,"checkInOtp":"6134","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":"4618","isEarlyCheckOut":true,"isLateCheckOut":false,"earlyCheckOutReason":"Personal
-Isuuses","lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f54"},"checkInTime":"10:58
-am","checkOutTime":"11:42 am"},{"date":{"$date":{"$numberLong":"1754524800000"}},"timeSlot":"11:00AM -
-3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"9909","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f55"}},{"date":{"$date":{"$numberLong":"1754611200000"}},"timeSlot":"11:00AM
-- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"8143","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f56"}},{"date":{"$date":{"$numberLong":"1754697600000"}},"timeSlot":"11:00AM
-- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"3411","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f57"}},{"date":{"$date":{"$numberLong":"1754784000000"}},"timeSlot":"11:00AM
-- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"2984","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f58"}},{"date":{"$date":{"$numberLong":"1754870400000"}},"timeSlot":"11:00AM
-- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"4856","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f59"}},{"date":{"$date":{"$numberLong":"1754956800000"}},"timeSlot":"11:00AM
-- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"3280","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f5a"}},{"date":{"$date":{"$numberLong":"1755043200000"}},"timeSlot":"11:00AM
-- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"7546","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f5b"}},{"date":{"$date":{"$numberLong":"1755129600000"}},"timeSlot":"11:00AM
-- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"6930","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f5c"}},{"date":{"$date":{"$numberLong":"1755216000000"}},"timeSlot":"11:00AM
-- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"4859","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f5d"}},{"date":{"$date":{"$numberLong":"1755302400000"}},"timeSlot":"11:00AM
-- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"4172","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f5e"}},{"date":{"$date":{"$numberLong":"1755388800000"}},"timeSlot":"11:00AM
-- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"2310","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f5f"}},{"date":{"$date":{"$numberLong":"1755475200000"}},"timeSlot":"11:00AM
-- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"3004","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f60"}},{"date":{"$date":{"$numberLong":"1755561600000"}},"timeSlot":"11:00AM
-- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"9930","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f61"}},{"date":{"$date":{"$numberLong":"1755648000000"}},"timeSlot":"11:00AM
-- 3:00PM","primaryNurse":{"$oid":"6892e5d73dcba9469ab51f13"},"primaryNurseName":"nurse
-K","backupNurse":{"$oid":"6891ca3ae1e47f2a982f4d5a"},"backupNurseName":"nurse
-J","isCheckInCompleted":false,"isCheckoutCompleted":false,"checkInOtp":"6906","isEarlyCheckIn":false,"isLateCheckIn":false,"earlyCheckInReason":null,"lateCheckInReason":null,"checkOutOtp":null,"isEarlyCheckOut":false,"isLateCheckOut":false,"earlyCheckOutReason":null,"lateCheckOutReason":null,"isNurseLeave":false,"_id":{"$oid":"6892e68a3dcba9469ab51f62"}}],"createdAt":{"$date":{"$numberLong":"1754457738424"}},"updatedAt":{"$date":{"$numberLong":"1754460760355"}},"__v":{"$numberInt":"0"}}
+{{> footer}}
