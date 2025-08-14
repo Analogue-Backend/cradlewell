@@ -18,7 +18,7 @@ router
  .post("/create-nurse-profile",nurseAuthenticated,nurseController.createNurseProfile)
  .get("/get-time-slots/:preferredWorkingHours",nurseAuthenticated,nurseController.getTimeSlotsByDuration)
  .post("/edit-nurse-profile",nurseAuthenticated,nurseController.editNurseProfile)
- .post("/get-nurse",nurseAuthenticated,nurseController.getNurseProfile)
+ .get("/get-nurse",nurseAuthenticated,nurseController.getNurseProfile)
  .get("/get-nurse-docs",nurseAuthenticated,nurseController.getNurseDocuments)
  .post("/delete-nurse-docs",nurseAuthenticated,nurseController.deleteNurseDocument)
  .get("/summery-card",nurseAuthenticated,nurseSlotsController.getSummaryCard)

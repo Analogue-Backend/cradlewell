@@ -50,7 +50,8 @@ router
 
     router
     .get("/get-settings", authenticated, settingsController.getSettings)
-    .get("/get-needhelp", authenticated, settingsController.getNeedHelp);
+    .get("/get-needhelp", authenticated, settingsController.getNeedHelp)
+    .get("/yoga-access", authenticated, settingsController.getYogaAccess);
 
 
 module.exports = router;

@@ -8,19 +8,23 @@
   .sick-leave-table {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   }
+
   .sick-leave-table .card {
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
+
   .sick-leave-table .card-header {
     border-radius: 8px 8px 0 0 !important;
     padding: 15px 20px;
   }
+
   .sick-leave-table .table {
     margin-bottom: 0;
     border-collapse: separate;
     border-spacing: 0;
   }
+
   .sick-leave-table thead th {
     background-color: #f8f9fa;
     color: #495057;
@@ -29,40 +33,50 @@
     padding: 12px 15px;
     vertical-align: middle;
   }
+
   .sick-leave-table tbody td {
     padding: 12px 15px;
     vertical-align: middle;
     border-top: 1px solid #f0f0f0;
   }
+
   .sick-leave-table tbody tr:hover {
     background-color: rgba(95, 71, 255, 0.03);
   }
+
   .sick-leave-table .form-select {
     transition: all 0.3s ease;
   }
+
   .sick-leave-table .form-select:focus {
     border-color: #5F47FF;
     box-shadow: 0 0 0 0.25rem rgba(95, 71, 255, 0.25);
   }
+
   .sick-leave-table .btn-success {
     background-color: #5F47FF;
     border-color: #5F47FF;
   }
+
   .sick-leave-table .btn-success:hover {
     background-color: #4d38d4;
     border-color: #4d38d4;
   }
+
   .sick-leave-table .badge {
     font-weight: 500;
     padding: 5px 10px;
     font-size: 0.8rem;
   }
+
   .sick-leave-table .action-form {
     min-width: 120px;
   }
+
   .sick-leave-table .assign-form {
     min-width: 200px;
   }
+
   .no-requests {
     padding: 30px;
     text-align: center;
@@ -75,16 +89,16 @@
   <div class="row p-3">
     <div class="col-md-12">
       <div class="card mt-2">
-      <div class="card-header" style="background-color:#5F47FF; color:white;">
-  <div class="d-flex justify-content-between align-items-center">
-    <h4 class="mb-0"><i class="fas fa-procedures me-10"></i><b>Sick Leave Requests</b></h4>
-    <div class="float-sm-right">
-      <button class="btn btn-light btn-sm">
-        <i class="fas fa-sync-alt me-1"></i> Refresh
-      </button>
-    </div>
-  </div>
-</div>
+        <div class="card-header" style="background-color:#5F47FF; color:white;">
+          <div class="d-flex justify-content-between align-items-center">
+            <h4 class="mb-0"><i class="fas fa-procedures me-10"></i><b>Sick Leave Requests</b></h4>
+            <div class="float-sm-right">
+              <button class="btn btn-light btn-sm">
+                <i class="fas fa-sync-alt me-1"></i> Refresh
+              </button>
+            </div>
+          </div>
+        </div>
         <div class="card-body p-3">
           <div class="table-responsive">
             {{#if leaveRequests.length}}
@@ -127,7 +141,12 @@
                     {{/if}}
                   </td>
                   <td>
-                    <form action="/admin/leave-requests/assign-nurse/{{slotAssignmentId}}" method="POST" class="assign-form">
+                    <form action="/admin/leave-requests/assign-nurse/{{slotAssignmentId}}" method="POST"
+                      class="assign-form">
+                      <!-- Hidden input to pass the dateId -->
+                      <p></p>
+                      <input type="hidden" name="dateId" value="{{this.dateObjId}}">
+
                       <div class="input-group input-group-sm">
                         <select name="nurseId" class="form-select form-select-sm" required>
                           <option value="">Select Nurse</option>
@@ -140,6 +159,8 @@
                         </button>
                       </div>
                     </form>
+                    
+
                   </td>
                   <td class="action-form">
                     <form action="/admin/{{this._id}}" method="POST"

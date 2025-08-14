@@ -1,0 +1,13 @@
+const mongoose = require("mongoose");
+
+const videoConsultationSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  subscriptionId: { type: mongoose.Schema.Types.ObjectId, ref: "UserSubscription", required: true },
+  babyId: { type: mongoose.Schema.Types.ObjectId, ref: "Baby", required: true },
+  date: { type: String, required: true },
+  time: { type: String, required: true },
+  status: { type: String, enum: ["requested", "confirmed", "completed", "cancelled"], default: "requested" },
+  zoomLink: { type: String }
+}, { timestamps: true });
+
+module.exports = mongoose.model("VideoConsultation", videoConsultationSchema);

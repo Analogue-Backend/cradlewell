@@ -40,28 +40,28 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
         }
       }
     })
-      .populate("primaryNurse", "profile.fullName profile.experience phoneNumber")
+      .populate("dates.primaryNurse", "profile.fullName profile.experience phoneNumber")
       .populate("babyId", "name");
 
     if (!slots || slots.length === 0) {
       return res.status(404).json({ message: "No bookings for today", data: [] });
     }
 
-    // Format response
-    const result = slots.map(slot => {
-      const todaySlot = slot.dates.find(d =>
-        moment(d.date).isSame(moment(), 'day')
-      );
+   const result = slots.map(slot => {
+  const todaySlot = slot.dates.find(d =>
+    moment(d.date).isSame(moment(), 'day')
+  );
 
-      return {
-        dateId: todaySlot?._id || null,
-        nurseName: slot.primaryNurse?.profile?.fullName || "N/A",
-        service: slot.packageName || "N/A",
-        experience: `+${slot.primaryNurse?.profile?.experience || 0}`,
-        timeSlot: todaySlot?.timeSlot || "N/A",
-        phone: slot.primaryNurse?.phoneNumber || "N/A"
-      };
-    });
+  return {
+    dateId: todaySlot?._id || null,
+    nurseName: todaySlot?.primaryNurse?.profile?.fullName || "N/A",
+    service: slot.packageName || "N/A",
+    experience: `+${todaySlot?.primaryNurse?.profile?.experience || 0}`,
+    timeSlot: todaySlot?.timeSlot || "N/A",
+    phone: todaySlot?.primaryNurse?.phoneNumber || "N/A"
+  };
+});
+
 
     return res.status(200).json({
       message: "Today's nurse booking",
@@ -73,45 +73,6 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
   }
 };
 
-// exports.generateCheckoutOtp = async (req, res) => {
-//   try {
-//     const { dateId } = req.body;
-
-//     if (!dateId) {
-//       return res.status(400).json({ message: "Missing dateId." });
-//     }
-
-//     // Find the slot assignment that contains the date subdocument with this ID
-//     const slot = await SlotAssignment.findOne({ "dates._id": dateId });
-
-//     if (!slot) {
-//       return res.status(404).json({ message: "Slot or date entry not found." });
-//     }
-
-//     // Find the specific date entry
-//     const dateEntry = slot.dates.id(dateId);
-
-//     if (!dateEntry) {
-//       return res.status(404).json({ message: "Date entry not found in slot." });
-//     }
-
-//     // Generate OTP
-//     const otp = generateOtp();
-//     dateEntry.checkOutOtp = otp;
-
-//     // Save the updated document
-//     await slot.save();
-
-//     return res.status(200).json({
-//       success: true,
-//       message: "Checkout OTP generated.",
-//       otp,
-//     });
-//   } catch (error) {
-//     console.error("Error generating checkout OTP:", error);
-//     res.status(500).json({ message: "Internal server error." });
-//   }
-// };
 
 exports.getCheckOutOtp = async (req, res) => {
   try {
