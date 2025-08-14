@@ -10,6 +10,7 @@ const SickLeaveRequestsController = require("../Controllers/LeaveRequestsControl
 const reviewtagController = require("../../AdminPanel/Controllers/reviewTagsController")
 const settingsController = require('../../AdminPanel/Controllers/settingsController')
 const videoConsultations = require("../../AdminPanel/Controllers/videoConsultationRequests");
+const cancelSubscriptionRequests = require("../../AdminPanel/Controllers/cancelSubscriptionRequests");
 const { isAdmin } = require("../../middlewares/auth")
 // --- Auth ---
 router
@@ -87,6 +88,7 @@ router.get('/settings', settingsController.allSettings)
   videoConsultations.approveVideoConsultation
 );
 router.post('/video-consultations/reject/:id',isAdmin, videoConsultations.rejectVideoConsultation);
+router.get('/cancelSubscriptionRequests', isAdmin, cancelSubscriptionRequests.getCancelSubscriptionRequests);
 
 
 

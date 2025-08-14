@@ -7,6 +7,7 @@ const nurseController = require("../../UserApplication/Controllers/nurseControll
 const settingsController = require("../../UserApplication/Controllers/settingsController");
 const { authenticated } = require('../../middlewares/auth');
 const videoConsultation  = require('../Controllers/videoConsultations');
+const cancelSubscription = require('../Controllers/cancelSubscription');
 
 const router = express.Router();
 
@@ -57,7 +58,8 @@ router
 
     router
     .post("/enroll-videoconsultation", authenticated, videoConsultation.makeVideoConsultation)
-    .get("/video-consultation-requests", authenticated, videoConsultation.getUserVideoConsultations);
+    .get("/video-consultation-requests", authenticated, videoConsultation.getUserVideoConsultations)
+    .post("/cancel-subscription", authenticated, cancelSubscription.requestCancelSubscription);
 
 
 module.exports = router;
