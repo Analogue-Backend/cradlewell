@@ -43,11 +43,7 @@ const slotAssignmentSchema = new mongoose.Schema({
     rating: { type: Number, min: 1, max: 5 },
     reviewText: { type: String },
   }],
-  // primaryNurse: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse", required: true },
-  // primaryNurseName: { type: String },
-
-  // backupNurse: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse" },
-  // backupNurseName: { type: String },
+ 
 
 }, { timestamps: true });
 

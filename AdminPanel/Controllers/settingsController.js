@@ -1,4 +1,5 @@
   const settings = require("../../Models/settingsModel")
+
   
   exports.allSettings = async (req, res) => {
         try {
@@ -93,4 +94,7 @@
             req.flash("error", "Internal server error");
             return res.redirect("/admin/dashboard");
         }
-    }
+    };
+
+
+

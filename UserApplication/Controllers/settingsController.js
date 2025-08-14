@@ -2,6 +2,7 @@ const Settings = require("../../Models/settingsModel");
 const CarePackage = require("../../Models/CarePackageModel");
 const UserSubscription = require("../../Models/UserSubscriptionModel");
 const YogaSessions = require("../../Models/YogaSessions");
+const SlotAssignment = require("../../Models/SlotAssignmentModel");
 
 // GET About Us & Terms and Conditions
 exports.getSettings =  async (req, res) => {
@@ -87,6 +88,48 @@ exports.getYogaAccess = async (req, res) => {
   } catch (error) {
     console.error("Error checking yoga access:", error);
     res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+
+// API to get current plan for a user
+exports.getCurrentPlan = async (req, res) => {
+  try {
+    const userId = req.userId; 
+    const slot = await SlotAssignment.findOne({ userId })
+      .sort({ createdAt: -1 })
+      .populate({ path: "subscriptionId", model: UserSubscription });
+
+    if (!slot) {
+      return res.status(404).json({ message: "No active plan found" });
+    }
+
+    const subscription = slot.subscriptionId;
+    if (!subscription) {
+      return res.status(404).json({ message: "Subscription details not found" });
+    }
+    if(subscription.expiresAt < new Date()) {
+      return res.status(404).json({ message: "Subscription has expired" });
+    }
+    subscription.status = "Active";
+
+    const DaysLeft = Math.ceil((subscription.expiresAt - new Date()) / (1000 * 60 * 60 * 24));
+    subscription.daysLeft = DaysLeft;
+
+    res.json({
+      packageName: slot.packageName,
+      timeSlot: slot.timeSlot,
+      daysLeft: DaysLeft,
+      subscriptionId: subscription._id,
+      
+      price: subscription.amountPaid/100 || "₹0",
+      status: subscription.status || "Inactive",
+
+    });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
   }
 };
 
