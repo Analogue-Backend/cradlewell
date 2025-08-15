@@ -1,13 +1,12 @@
 const Settings = require("../../Models/settingsModel");
-const CarePackage = require("../../Models/CarePackageModel");
+
 const UserSubscription = require("../../Models/UserSubscriptionModel");
 const YogaSessions = require("../../Models/YogaSessions");
 const SlotAssignment = require("../../Models/SlotAssignmentModel");
 
-// GET About Us & Terms and Conditions
 exports.getSettings =  async (req, res) => {
   try {
-    const settings = await Settings.findOne(); // get first settings document
+    const settings = await Settings.findOne(); 
 
     if (!settings) {
       return res.status(404).json({ success: false, message: "Settings not found" });
@@ -28,7 +27,7 @@ exports.getSettings =  async (req, res) => {
 
 exports.getNeedHelp = async (req, res) => {
   try {
-    const settings = await Settings.findOne(); // get first settings document
+    const settings = await Settings.findOne();
     if (!settings) {
       return res.status(404).json({ success: false, message: "Settings not found" });
     }
@@ -49,12 +48,12 @@ exports.getNeedHelp = async (req, res) => {
 
 exports.getYogaAccess = async (req, res) => {
   try {
-    const userId = req.userId; // Assuming from auth middleware
+    const userId = req.userId;
 
-    // Find active subscription
+ 
     const subscription = await UserSubscription.findOne({
       userId,
-      endDate: { $gte: new Date() }, // Not expired
+      endDate: { $gte: new Date() }, 
       paymentStatus: "paid"
     }).populate("carePackageId", "yogaEnabled");
 
@@ -62,13 +61,11 @@ exports.getYogaAccess = async (req, res) => {
       return res.status(403).json({ success: false, message: "No active subscription found" });
     }
 
-    // Check if package has yoga enabled
     if (!subscription.carePackageId.yogaEnabled) {
       return res.status(403).json({ success: false, message: "Yoga not available in your package" });
     }
 
-    // Fetch all upcoming yoga sessions (today or future)
-    const today = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
+    const today = new Date().toISOString().split("T")[0]; 
     const yogaSessions = await YogaSessions.find({ date: { $gte: today } }).sort({ date: 1, startTime: 1 });
 
     if (yogaSessions.length === 0) {
@@ -79,7 +76,6 @@ exports.getYogaAccess = async (req, res) => {
       });
     }
 
-    // Return yoga session details
     return res.status(200).json({
       success: true,
       message: "Yoga access granted",
@@ -93,7 +89,6 @@ exports.getYogaAccess = async (req, res) => {
 };
 
 
-// API to get current plan for a user
 exports.getCurrentPlan = async (req, res) => {
   try {
     const userId = req.userId; 

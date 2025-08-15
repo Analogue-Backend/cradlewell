@@ -48,7 +48,7 @@ exports.subscribeToPackage = async (req, res) => {
 
       price = Number(duration) === 15 ? Math.floor(carePackage.price / 2) : carePackage.price;
 
-      endDate.setDate(parsedStartDate.getDate() + Number(duration) - 1); // Calculate end date
+      endDate.setDate(parsedStartDate.getDate() + Number(duration) - 1); 
     }
 
     const amountInPaise = price * 100;
@@ -66,9 +66,7 @@ exports.subscribeToPackage = async (req, res) => {
       paymentStatus: isTrial ? "paid" : "pending",
       amountPaid: isTrial ? 0 : amountInPaise,
     });
-   
-
-    await newSubscription.save();
+   await newSubscription.save();
 
     if (isTrial) {
       return res.status(200).json({ message: "Trial Activated", subscription: newSubscription });
@@ -201,7 +199,6 @@ exports.pauseSubscription = async (req, res) => {
       return res.status(400).json({ message: "Invalid pause request. Select up to 3 dates." });
     }
 
-    // Parse dates to ensure they're Date objects
     const parsedDates = pauseDates.map(date => new Date(date));
 
     const subscription = await UserSubscription.findOne({

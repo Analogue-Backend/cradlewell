@@ -9,13 +9,10 @@ exports.requestSlotChange = async (req, res) => {
     const subscription = await UserSubscriptionModel.findById(subscriptionId);
     if (!subscription) return res.status(404).json({ message: "Subscription not found" });
 
-
-    if (subscription.selectedTimeSlot === newTimeSlot) {
+   if (subscription.selectedTimeSlot === newTimeSlot) {
       return res.status(400).json({ message: "New slot is same as current slot" });
     }
-
-    // Store request
-    await SlotChangeRequest.create({
+   await SlotChangeRequest.create({
       subscriptionId,
       userId,
       oldTimeSlot: subscription.selectedTimeSlot,

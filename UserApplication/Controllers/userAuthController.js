@@ -112,7 +112,8 @@ otpVerification: async (req, res) => {
                 return res.status(404).json({ message: "User not found" });
             }
 
-            user.isVerified = false;
+
+            user.authtoken = null;
             user.otp = null;
 
             await user.save();

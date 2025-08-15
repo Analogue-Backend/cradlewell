@@ -4,7 +4,7 @@ const SlotAssignment = require("../../Models/SlotAssignmentModel");
 exports.pauseSubscription = async (req, res) => {
   try {
     const { subscriptionId } = req.params;
-    const { pauseDates } = req.body; // pauseDates = ["2025-05-25", "2025-05-26"]
+    const { pauseDates } = req.body;
 
     if (!pauseDates || !Array.isArray(pauseDates) || pauseDates.length === 0) {
       return res.status(400).json({ message: "Pause dates are required" });
@@ -13,20 +13,15 @@ exports.pauseSubscription = async (req, res) => {
     if (pauseDates.length > 3) {
       return res.status(400).json({ message: "You can only pause up to 3 dates" });
     }
-
-    // Find subscription
     const subscription = await UserSubscription.findById(subscriptionId);
     if (!subscription) {
       return res.status(404).json({ message: "Subscription not found" });
     }
-
     const startDate = new Date(subscription.startDate);
     const currentEndDate = new Date(subscription.endDate);
 
-    // Parse and filter pause dates
     let pauseDatesParsed = pauseDates.map(d => new Date(d));
 
-    // Keep only valid dates within subscription period
     pauseDatesParsed = pauseDatesParsed.filter(
       date => date >= startDate && date <= currentEndDate
     );
@@ -34,8 +29,6 @@ exports.pauseSubscription = async (req, res) => {
     if (pauseDatesParsed.length === 0) {
       return res.status(400).json({ message: "No valid pause dates within subscription period" });
     }
-
-    // Remove duplicates (compare timestamps)
     const existingPauseTimestamps = subscription.pauseDates.map(d => d.getTime());
     pauseDatesParsed = pauseDatesParsed.filter(
       date => !existingPauseTimestamps.includes(date.getTime())
@@ -45,19 +38,15 @@ exports.pauseSubscription = async (req, res) => {
       return res.status(400).json({ message: "All provided dates are already paused" });
     }
 
-    // Add pause dates & reasons
     pauseDatesParsed.forEach(date => {
       subscription.pauseDates.push(date);
       subscription.pauseReasons.push({ date, reason });
     });
 
-    // Extend subscription end date
     const extraDays = pauseDatesParsed.length;
     subscription.endDate = new Date(currentEndDate.setDate(currentEndDate.getDate() + extraDays));
 
     await subscription.save();
-
-    // Mark paused dates in SlotAssignment
     await SlotAssignment.updateMany(
       {
         subscriptionId: subscription._id,

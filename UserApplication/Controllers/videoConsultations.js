@@ -3,13 +3,11 @@ const videoConsultations = require("../../Models/videoConsultations");
 exports.makeVideoConsultation = async (req, res) => {
   try {
     const { subscriptionId, babyId, date, time } = req.body;
-    const userId = req.userId; // Assuming from auth middleware
+    const userId = req.userId; 
 
-    // Validate required fields
     if (!subscriptionId || !babyId || !date || !time) {
       return res.status(400).json({ success: false, message: "All fields are required" });
     }
-    // Create new video consultation
     const newConsultation = new videoConsultations({
       userId,
       subscriptionId,
@@ -29,11 +27,11 @@ exports.makeVideoConsultation = async (req, res) => {
 
 exports.getUserVideoConsultations = async (req, res) => {
   try {
-    const userId = req.userId; // assuming this is set by auth middleware
+    const userId = req.userId;
 
     const consultations = await videoConsultations
       .find({ userId })
-      .select('doctorName zoomLink date time') // only these fields
+      .select('doctorName zoomLink date time')
       .sort({ date: -1, time: -1 });
 
     if (!consultations || consultations.length === 0) {

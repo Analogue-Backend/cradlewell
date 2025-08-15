@@ -33,6 +33,7 @@ router
  .post("/generate-checkout-otp",nurseAuthenticated,nurseSlotsController.generateCheckoutOtp)
  .post("/force-checkin",nurseAuthenticated,forceCheckinsController.forceCheckin)
  .post("/add-user-review",nurseAuthenticated,reviewsController.addReviewToUser)
+ .get("/get-nurse-reviews",nurseAuthenticated,reviewsController.getNurseReviews)
  .post("/apply-sick-leave",nurseAuthenticated,leaveRequestController.applySickLeave)
  .get("/attendance", nurseAuthenticated, nurseAttendanceController.getAttendance)
  .get("/get-settings", nurseAuthenticated, SettingsController.getNeedHelp);

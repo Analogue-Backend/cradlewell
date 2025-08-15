@@ -1,15 +1,10 @@
-const SlotAssignment = require("../../Models/SlotAssignmentModel") 
-const { generateOtp } = require("../../middlewares/handlers");
-const mongoose = require("mongoose");
+const SlotAssignment = require("../../Models/SlotAssignmentModel")
 const moment = require('moment');
 
-// GET /api/user/all-slots
 exports.getAllUserSlots = async (req, res) => {
   try {
     const userId = req.userId;
-
     const slots = await SlotAssignment.find({ userId });
-
     if (!slots || slots.length === 0) {
       return res.status(404).json({ success: false, message: "No slots found" });
     }
@@ -45,20 +40,20 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
       return res.status(404).json({ message: "No bookings for today", data: [] });
     }
 
-   const result = slots.map(slot => {
-  const todaySlot = slot.dates.find(d =>
-    moment(d.date).isSame(moment(), 'day')
-  );
+    const result = slots.map(slot => {
+      const todaySlot = slot.dates.find(d =>
+        moment(d.date).isSame(moment(), 'day')
+      );
 
-  return {
-    dateId: todaySlot?._id || null,
-    nurseName: todaySlot?.primaryNurse?.profile?.fullName || "N/A",
-    service: slot.packageName || "N/A",
-    experience: `+${todaySlot?.primaryNurse?.profile?.experience || 0}`,
-    timeSlot: todaySlot?.timeSlot || "N/A",
-    phone: todaySlot?.primaryNurse?.phoneNumber || "N/A"
-  };
-});
+      return {
+        dateId: todaySlot?._id || null,
+        nurseName: todaySlot?.primaryNurse?.profile?.fullName || "N/A",
+        service: slot.packageName || "N/A",
+        experience: `+${todaySlot?.primaryNurse?.profile?.experience || 0}`,
+        timeSlot: todaySlot?.timeSlot || "N/A",
+        phone: todaySlot?.primaryNurse?.phoneNumber || "N/A"
+      };
+    });
 
 
     return res.status(200).json({
@@ -80,14 +75,12 @@ exports.getCheckOutOtp = async (req, res) => {
       return res.status(400).json({ message: "Missing dateId." });
     }
 
-    // Find the slot assignment that contains the date entry with the given ID
     const slot = await SlotAssignment.findOne({ "dates._id": dateId });
 
     if (!slot) {
       return res.status(404).json({ message: "Slot with the specified date not found." });
     }
 
-    // Extract the correct date entry
     const dateEntry = slot.dates.id(dateId);
 
     if (!dateEntry) {
@@ -114,16 +107,12 @@ exports.getCheckInOtp = async (req, res) => {
       return res.status(400).json({ message: "Missing dateId." });
     }
 
-    // Find the slot assignment that contains the date entry with the given ID
     const slot = await SlotAssignment.findOne({ "dates._id": dateId });
 
     if (!slot) {
       return res.status(404).json({ message: "Slot with the specified date not found." });
     }
-
-    // Extract the correct date entry
     const dateEntry = slot.dates.id(dateId);
-
     if (!dateEntry) {
       return res.status(404).json({ message: "Date entry not found in slot." });
     }
@@ -157,7 +146,7 @@ exports.giveReview = async (req, res) => {
     if (!dateItem) {
       return res.status(404).json({ message: "Date not found." });
     }
-   dateItem.rating = rating;
+    dateItem.rating = rating;
     dateItem.reviewText = reviewText;
     await slotAssignment.save();
 

@@ -122,8 +122,6 @@ exports.getUserBabies = async (req, res) => {
 exports.getBabyById = async (req, res) => {
   try {
     const babyId = req.params.id;
-
-    // Ensure the baby belongs to the logged-in user
     const baby = await Baby.findOne({ _id: babyId, userId: req.userId });
 
     if (!baby) {
