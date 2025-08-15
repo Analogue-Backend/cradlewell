@@ -1,5 +1,5 @@
 const { handleFileUpload } = require("../../middlewares/auth");
-const SlotAssignment = require("../../Models/SlotAssignmentModel"); // Assuming model name
+const SlotAssignment = require("../../Models/SlotAssignmentModel");
 const User = require("../../Models/UserModel");
 
 exports.forceCheckin = async (req, res) => {

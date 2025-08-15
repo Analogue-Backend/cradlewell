@@ -36,6 +36,7 @@ router
  .get("/get-nurse-reviews",nurseAuthenticated,reviewsController.getNurseReviews)
  .post("/apply-sick-leave",nurseAuthenticated,leaveRequestController.applySickLeave)
  .get("/attendance", nurseAuthenticated, nurseAttendanceController.getAttendance)
+ .get("/get-nurse-tomorrow-reminders", nurseAuthenticated, nurseAttendanceController.getNurseTomorrowReminders)
  .get("/get-settings", nurseAuthenticated, SettingsController.getNeedHelp);
 
  
