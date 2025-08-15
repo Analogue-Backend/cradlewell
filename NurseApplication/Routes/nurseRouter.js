@@ -7,6 +7,7 @@ const forceCheckinsController = require("../../NurseApplication/Controllers/forc
 const leaveRequestController = require("../../NurseApplication/Controllers/leaveRequestController");
 const reviewsController = require("../../NurseApplication/Controllers/reviewsController");
 const nurseAttendanceController = require("../../NurseApplication/Controllers/nurseAttendanceController");
+const SettingsController = require("../../NurseApplication/Controllers/settingsController")
 const router = express.Router();
 
 // --- Nurse Login & OTP Routes ---
@@ -33,7 +34,8 @@ router
  .post("/force-checkin",nurseAuthenticated,forceCheckinsController.forceCheckin)
  .post("/add-user-review",nurseAuthenticated,reviewsController.addReviewToUser)
  .post("/apply-sick-leave",nurseAuthenticated,leaveRequestController.applySickLeave)
- .get("/attendance", nurseAuthenticated, nurseAttendanceController.getAttendance);
+ .get("/attendance", nurseAuthenticated, nurseAttendanceController.getAttendance)
+ .get("/get-settings", nurseAuthenticated, SettingsController.getNeedHelp);
 
  
 module.exports = router;

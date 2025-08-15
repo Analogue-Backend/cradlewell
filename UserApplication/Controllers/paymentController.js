@@ -57,6 +57,7 @@ exports.subscribeToPackage = async (req, res) => {
       userId,
       carePackageId,
       selectedTimeSlot,
+      packageName: carePackage.name, 
       babyId,
       isTrial,
       startDate: parsedStartDate,
@@ -65,6 +66,7 @@ exports.subscribeToPackage = async (req, res) => {
       paymentStatus: isTrial ? "paid" : "pending",
       amountPaid: isTrial ? 0 : amountInPaise,
     });
+   
 
     await newSubscription.save();
 

@@ -4,11 +4,13 @@ const SubscriptionDeleteRequest = require("../../Models/subscriptionDeleteReques
 exports.requestCancelSubscription = async (req, res) => {
   try {
     const { subscriptionId } = req.body;
-    const userId = req.userId
+    const userId = req.userId;
+
     const subscription = await UserSubscription.findById(subscriptionId);
     if (!subscription) {
       return res.status(404).json({ success: false, message: "Subscription not found" });
     }
+
     const existingRequest = await SubscriptionDeleteRequest.findOne({
       subscriptionId,
       status: "pending"
@@ -16,10 +18,12 @@ exports.requestCancelSubscription = async (req, res) => {
     if (existingRequest) {
       return res.status(400).json({ success: false, message: "Cancellation request already pending" });
     }
-    const deleteRequest = await SubscriptionDeleteRequest.create({
+
+    await SubscriptionDeleteRequest.create({
       subscriptionId,
-      userId
+      userId,
     });
+
 
     return res.status(200).json({
       success: true,
@@ -30,3 +34,5 @@ exports.requestCancelSubscription = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
+
+

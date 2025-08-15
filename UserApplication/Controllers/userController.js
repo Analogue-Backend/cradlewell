@@ -91,6 +91,30 @@ exports.getAllCarePackages = async (req, res) => {
     }
 };
 
+// Get slots of a specific CarePackage by ID
+exports.getCarePackageSlots = async (req, res) => {
+  try {
+    const packageId = req.params.id; // from URL
+    const carePackage = await CarePackages.findById(packageId, 'name timeSlots'); // only fetch name & slots
+
+    if (!carePackage) {
+      return res.status(404).json({ message: "Care Package not found" });
+    }
+
+    res.status(200).json({
+      packageId: carePackage._id,
+      name: carePackage.name,
+      timeSlots: carePackage.timeSlots
+    });
+
+  } catch (error) {
+    console.error("Error fetching care package slots:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+
+
 
 exports.setKycSlot = async (req, res) => {
   try {

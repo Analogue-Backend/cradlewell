@@ -8,6 +8,8 @@ const settingsController = require("../../UserApplication/Controllers/settingsCo
 const { authenticated } = require('../../middlewares/auth');
 const videoConsultation  = require('../Controllers/videoConsultations');
 const cancelSubscription = require('../Controllers/cancelSubscription');
+const slotChangeRequest = require('../Controllers/slotChangeRequests');
+const pauseSubscription  = require('../Controllers/pauseSubscription');
 
 const router = express.Router();
 
@@ -24,7 +26,9 @@ router
   .get("/get-profile", authenticated, userController.getUserProfile)
   .get("/kyc-status", authenticated, userController.checkKycVerificationStatus)
   .post("/set-kyc-slot",authenticated,userController.setKycSlot)
-  .get("/all-packages", authenticated, userController.getAllCarePackages);
+  .get("/all-packages", authenticated, userController.getAllCarePackages)
+  .get("/care-packages/:id/slots", authenticated,userController.getCarePackageSlots);
+
 
 // --- Baby ---
 router
@@ -48,7 +52,7 @@ router
    
     .get("/get-checkout-otp/:dateId",authenticated,nurseController.getCheckOutOtp)
     .get("/get-checkin-otp/:dateId",authenticated,nurseController.getCheckInOtp)
-    .post("/add-review/:slotAssignmentId/:dateId",authenticated,nurseController.giveReview);
+    .post("/add-review/:dateId",authenticated,nurseController.giveReview);
 
     router
     .get("/get-settings", authenticated, settingsController.getSettings)
@@ -59,7 +63,9 @@ router
     router
     .post("/enroll-videoconsultation", authenticated, videoConsultation.makeVideoConsultation)
     .get("/video-consultation-requests", authenticated, videoConsultation.getUserVideoConsultations)
-    .post("/cancel-subscription", authenticated, cancelSubscription.requestCancelSubscription);
+    .post("/cancel-subscription", authenticated, cancelSubscription.requestCancelSubscription)
+    .post("/slotchange-request", authenticated, slotChangeRequest.requestSlotChange)
+    .post("/pause-subscription/:subscriptionId", authenticated, pauseSubscription.pauseSubscription);
 
 
 module.exports = router;

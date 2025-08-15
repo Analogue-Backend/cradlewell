@@ -11,7 +11,7 @@ const slotAssignmentSchema = new mongoose.Schema({
   dates: [{
     date: { type: Date, required: true },
     timeSlot: { type: String },
-    primaryNurse: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse", required: true },
+    primaryNurse: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse" },
     primaryNurseName: { type: String },
     backupNurse: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse" },
     backupNurseName: { type: String },
@@ -30,6 +30,7 @@ const slotAssignmentSchema = new mongoose.Schema({
     checkOutTime: { type: String },
     checkInTime: { type: String },
     timeServed : {type : String, default: "0"},
+    isPaused: { type: Boolean, default: false },
     isForceCheckin: { type: Boolean },
     forceCheckinTime: { type: String },
     checkoutLocation: {

@@ -89,6 +89,15 @@ router.get('/settings', settingsController.allSettings)
 );
 router.post('/video-consultations/reject/:id',isAdmin, videoConsultations.rejectVideoConsultation);
 router.get('/cancelSubscriptionRequests', isAdmin, cancelSubscriptionRequests.getCancelSubscriptionRequests);
+router.post("/cancel-subscription/:id/approve",isAdmin,cancelSubscriptionRequests.approveRequest);
+router.post("/cancel-subscription/:id/reject", isAdmin, cancelSubscriptionRequests.rejectRequest);
+
+
+// --- Slot Change Requests ---
+const slotChangeRequestsController = require("../../AdminPanel/Controllers/slotChangeRequests");
+router.get('/slotChangeRequests', isAdmin, slotChangeRequestsController.getSlotChangeRequests);
+router.post('/slotChangeRequests/approve/:requestid', isAdmin, slotChangeRequestsController.approveSlotChange);
+router.post('/slotChangeRequests/reject/:requestid', isAdmin, slotChangeRequestsController.rejectSlotChange);
 
 
 

@@ -1,5 +1,3 @@
-const UserModel = require("../../Models/UserModel");
-const SlotBooking = require("../../Models/SlotAssignmentModel");
 const SlotAssignment = require("../../Models/SlotAssignmentModel") 
 const { generateOtp } = require("../../middlewares/handlers");
 const mongoose = require("mongoose");
@@ -141,36 +139,28 @@ exports.getCheckInOtp = async (req, res) => {
   }
 };
 
-
-
-
 exports.giveReview = async (req, res) => {
   try {
-    const { slotAssignmentId, dateId } = req.params;
+    const { dateId } = req.params;
     const { rating, reviewText } = req.body;
 
-    // Validate input
     if (!rating || !reviewText) {
       return res.status(400).json({ message: "Rating and reviewText are required." });
     }
 
-    // Fetch slot assignment
-    const slotAssignment = await SlotAssignment.findById(slotAssignmentId);
+    const slotAssignment = await SlotAssignment.findOne({ "dates._id": dateId });
     if (!slotAssignment) {
-      return res.status(404).json({ message: "SlotAssignment not found." });
+      return res.status(404).json({ message: "Date not found in any slot assignment." });
     }
 
-    // Find the date object by dateId
     const dateItem = slotAssignment.dates.id(dateId);
     if (!dateItem) {
       return res.status(404).json({ message: "Date not found." });
     }
-
-    // Set rating and review
-    dateItem.rating = rating;
+   dateItem.rating = rating;
     dateItem.reviewText = reviewText;
-
     await slotAssignment.save();
+
     return res.status(200).json({ message: "Review submitted successfully." });
   } catch (error) {
     console.error("Review submission error:", error);

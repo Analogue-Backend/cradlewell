@@ -161,63 +161,6 @@ exports.assignNurseToSlot = async (req, res) => {
 };
 
 
-// ✅ Check available nurses for date range and timeslot
-// exports.getAvailableNurses = async (req, res) => {
-//   try {
-//     const { timeSlot, startDate, endDate } = req.query;
-
-//     if (!timeSlot || !startDate || !endDate) {
-//       return res.status(400).json({ error: "Missing required fields" });
-//     }
-
-//     const [requestedStartMin, requestedEndMin] = parseTimeRange(timeSlot);
-//     const dateList = getDateArray(startDate, endDate);
-
-//     const overlappingAssignments = await SlotAssignment.find({
-//       dates: {
-//         $elemMatch: {
-//           date: { $in: dateList },
-//           timeSlot: timeSlot
-//         }
-//       }
-//     });
-
-//     const busyNurseIds = overlappingAssignments.flatMap(assign => [
-//       assign.primaryNurse?.toString(),
-//       assign.backupNurse?.toString()
-//     ]).filter(Boolean);
-
-//     const nurses = await Nurse.find({ _id: { $nin: busyNurseIds } }).lean();
-
-//     const availableNurses = nurses.filter(nurse => {
-//       const timeRange = nurse?.profile?.time; // e.g., "9:00AM - 1:00PM"
-//       if (!timeRange) return false;
-
-//       const [fromTime, toTime] = timeRange.split(" - ");
-//       if (!fromTime || !toTime) return false;
-
-//       const nurseStartMin = timeToMinutes(fromTime.trim());
-//       const nurseEndMin = timeToMinutes(toTime.trim());
-
-//       return nurseStartMin <= requestedStartMin && nurseEndMin >= requestedEndMin;
-//     });
-
-//     console.log("Available Nurses:", availableNurses);
-
-//     if (availableNurses.length === 0) {
-//       req.flash("error", "No nurses available for the selected time slot.");
-//       return res.redirect("/admin/allSubscriptions"); // ✅ Fix applied here
-//     }
-
-//     return res.status(200).json(availableNurses); // ✅ return added for consistency
-//   } catch (err) {
-//     console.error("Error in getAvailableNurses:", err);
-//     return res.status(500).json({ error: "Internal Server Error" });
-//   }
-// };
-
-
-
 exports.getAvailableNurses = async (req, res) => {
   try {
     const { timeSlot, startDate, endDate } = req.query;

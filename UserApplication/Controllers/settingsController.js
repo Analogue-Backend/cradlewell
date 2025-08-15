@@ -15,7 +15,8 @@ exports.getSettings =  async (req, res) => {
 
     res.status(200).json({
       aboutUs: settings.aboutUs,
-      termsAndConditions: settings.termsAndConditions
+      termsAndConditions: settings.termsAndConditions,
+      privacyPolicy: settings.exchangePolicy,
     });
 
   } catch (error) {
