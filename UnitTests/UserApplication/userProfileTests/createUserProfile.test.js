@@ -2,6 +2,7 @@ const request = require("supertest");
 const { createTestApp } = require("../../setUpTestApp");
 const User = require("../../../Models/UserModel");
 const userController = require("../../../UserApplication/Controllers/userController");
+const validation = require('../../../middlewares/validation')
 
 jest.mock("../../../Models/UserModel");
 const app = createTestApp();
@@ -12,7 +13,6 @@ describe("POST /profile", () => {
 
         const response = await request(app)
             .post("/profile")
-            .set("Authorization", "BearerToken")
             .send({
                 fullName: "sravani",
                 emergencyContactNumber: "9876543210",
@@ -27,10 +27,9 @@ describe("POST /profile", () => {
 
     test("should return 400 if validation fails", async () => {
         User.findById.mockResolvedValue({});
-
         const response = await request(app)
             .post("/profile")
-            .set("Authorization", "BearerToken")
+    
             .send({
                 fullName: "",
                 emergencyContactNumber: "98765",
@@ -53,7 +52,7 @@ describe("POST /profile", () => {
 
         const response = await request(app)
             .post("/profile")
-            .set("Authorization", "BearerToken")
+            
             .send({
                 fullName: "sravani",
                 emergencyContactNumber: "9876543210",

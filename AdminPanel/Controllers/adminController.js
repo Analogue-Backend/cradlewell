@@ -70,10 +70,10 @@ exports.updateProfile = async (req, res) => {
       }
       adminExists.email = email || adminExists.email;
     }
-    if (password && password.trim().length > 0) {
-      const hashedPassword = await bcrypt.hash(password.trim(), 10);
-      adminExists.password = hashedPassword;
-    }
+    // if (password && password.trim().length > 0) {
+    //   const hashedPassword = await bcrypt.hash(password.trim(), 10);
+    //   adminExists.password = hashedPassword;
+    // }
 
     adminExists.name = name || adminExists.name;
     adminExists.mobile = mobile || adminExists.mobile;

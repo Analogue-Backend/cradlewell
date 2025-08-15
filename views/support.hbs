@@ -27,7 +27,7 @@
                                     <div class="col-md-3">
                                         <div class="form-group">
                                             <label class="col-form-label">Email Support</label>
-                                            <input type="text" class="form-control" name="email" id="emailInput"
+                                            <input type="text" class="form-control" name="emailSupport" id="emailInput"
                                                 pattern="^[a-zA-Z0-9]+[a-zA-Z0-9._%+-]*@(?:(?!-)[a-zA-Z][a-zA-Z0-9-]*[a-zA-Z0-9](?<!-)\.)+[a-zA-Z]{2,}$"
                                                 value="{{allSettings.emailSupport}}" required>
                                             <small id="emailError" style="color: red; display: none;">
@@ -38,7 +38,7 @@
                                     <div class="col-md-3">
                                         <div class="form-group">
                                             <label class="col-form-label">Contact Support</label>
-                                            <input type="text" class="form-control" name="phone" pattern="^[6-9]\d{9}$"
+                                            <input type="text" class="form-control" name="contactSupport" pattern="^[6-9]\d{9}$"
                                                 title="Phone number must be exactly 10 digits and start with 6, 7, 8, or 9.  oninput="
                                                 this.value=this.value.replace(/[^0-9]/g, '' ) minlength="10"
                                                 maxlength="10" value="{{allSettings.contactSupport}}">
@@ -47,7 +47,7 @@
                                     <div class="col-md-3">
                                         <div class="form-group">
                                             <label for="tax" class="col-form-label">Emergency Hotline</label>
-                                            <input type="text" class="form-control" name="whatsAppPhone"
+                                            <input type="text" class="form-control" name="emergencyHotline"
                                                 pattern="^[6-9]\d{9}$"
                                                 title="Phone number must be exactly 10 digits and start with 6, 7, 8, or 9."
                                                 oninput=this.value=this.value.replace(/[^0-9]/g, '' ) minlength="10"

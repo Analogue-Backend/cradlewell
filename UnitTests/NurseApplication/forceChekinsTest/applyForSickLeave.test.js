@@ -1,7 +1,8 @@
 const request = require("supertest");
 const { createTestApp } = require("../../setUpTestApp");
 const SlotAssignment = require("../../../Models/SlotAssignmentModel");
-const nurseSlotController = require("../../../NurseApplication/Controllers/leaveRequestController"); // adjust path if different
+const Nurse = require('../../../Models/NurseModel')
+const nurseSlotController = require("../../../NurseApplication/Controllers/leaveRequestController"); 
 
 jest.mock("../../../Models/SlotAssignmentModel");
 
@@ -18,13 +19,13 @@ describe("POST /applySickLeave", () => {
     jest.clearAllMocks();
   });
 
-  it("should return 400 if required fields are missing", async () => {
+  test("should return 400 if required fields are missing", async () => {
     const res = await request(app).post("/applySickLeave").send({});
     expect(res.status).toBe(400);
     expect(res.body.message).toBe("Missing required fields.");
   });
 
-  it("should return 404 if slot is not found", async () => {
+  test("should return 404 if slot is not found", async () => {
     SlotAssignment.findOne.mockResolvedValue(null);
 
     const res = await request(app).post("/applySickLeave").send(validPayload);
@@ -32,7 +33,7 @@ describe("POST /applySickLeave", () => {
     expect(res.body.message).toBe("Slot not found.");
   });
 
-  it("should return 404 if date not found in slot", async () => {
+  test("should return 404 if date not found in slot", async () => {
     const mockSlot = {
       dates: { id: jest.fn().mockReturnValue(null) },
     };
@@ -44,7 +45,7 @@ describe("POST /applySickLeave", () => {
     expect(res.body.message).toBe("Date not found.");
   });
 
-  it("should return 400 if already checked in or checked out", async () => {
+  test("should return 400 if already checked in or checked out", async () => {
     const mockDate = { isCheckInCompleted: true };
     const mockSlot = {
       dates: { id: jest.fn().mockReturnValue(mockDate) },
@@ -57,12 +58,12 @@ describe("POST /applySickLeave", () => {
     expect(res.body.message).toBe("Sick leave cannot be applied after check-in or check-out is completed.");
   });
 
-  it("should return 400 if sick leave applied less than 2 hours before start", async () => {
+  test("should return 400 if sick leave applied less than 2 hours before start", async () => {
     const now = new Date();
     const mockDate = {
       isCheckInCompleted: false,
       isCheckoutCompleted: false,
-      timeSlot: `${now.getHours() + 1}:00AM`, // less than 2 hrs ahead
+      timeSlot: `${now.getHours() + 1}:00AM`,
       date: now.toISOString(),
     };
     const mockSlot = {
@@ -76,9 +77,9 @@ describe("POST /applySickLeave", () => {
     expect(res.body.message).toBe("Sick leave can only be applied at least 2 hours before the slot starts.");
   });
 
- it("should return 400 if no backup nurse is available", async () => {
+ test("should return 400 if no backup nurse is available", async () => {
   const now = new Date();
-  const slotStartTime = new Date(now.getTime() + 3 * 60 * 60 * 1000); // 3 hrs ahead
+  const slotStartTime = new Date(now.getTime() + 3 * 60 * 60 * 1000); 
   const hours = slotStartTime.getHours();
   const minutes = slotStartTime.getMinutes();
   const ampm = hours >= 12 ? "PM" : "AM";
@@ -88,7 +89,7 @@ describe("POST /applySickLeave", () => {
   const mockDate = {
     isCheckInCompleted: false,
     isCheckoutCompleted: false,
-    timeSlot: `${formattedTime} - 01:00PM`, // fake range
+    timeSlot: `${formattedTime} - 01:00PM`,
     date: slotStartTime.toISOString(),
     backupNurse: null,
     backupNurseName: null,
@@ -96,8 +97,9 @@ describe("POST /applySickLeave", () => {
 
   const mockSlot = {
     dates: { id: jest.fn().mockReturnValue(mockDate) },
+    save: jest.fn().mockResolvedValue(true),
   };
-
+Nurse.findOne.mockResolvedValue(null);
   SlotAssignment.findOne.mockResolvedValue(mockSlot);
 
   const res = await request(app).post("/applySickLeave").send(validPayload);
@@ -105,7 +107,7 @@ describe("POST /applySickLeave", () => {
   expect(res.body.message).toBe("No backup nurse available to assign for this slot.");
 });
 
-  it("should apply sick leave and assign backup nurse", async () => {
+  test("should apply sick leave and assign backup nurse", async () => {
   const now = new Date();
   const slotStartTime = new Date(now.getTime() + 3 * 60 * 60 * 1000); // 3 hrs ahead
   const hours = slotStartTime.getHours();
@@ -143,7 +145,7 @@ describe("POST /applySickLeave", () => {
   expect(mockSlot.save).toHaveBeenCalled();
 });
 
-  it("should return 500 on server error", async () => {
+  test("should return 500 on server error", async () => {
     SlotAssignment.findOne.mockRejectedValue(new Error("Database error"));
 
     const res = await request(app).post("/applySickLeave").send(validPayload);
