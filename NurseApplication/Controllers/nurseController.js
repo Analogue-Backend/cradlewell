@@ -235,11 +235,10 @@ exports.deleteNurseDocument = async (req, res) => {
     nurse.profile.document.splice(documentIndex, 1);
     await nurse.save();
 
-    // Delete the actual file (optional)
     try {
       await deleteFile(documentPath);
     } catch (fileErr) {
-      console.warn("Document removed from DB but file not deleted:", fileErr);
+      console.error("Document removed from DB but file not deleted:", fileErr);
     }
 
     return res.status(200).json({

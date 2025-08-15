@@ -87,13 +87,10 @@ exports.addNurseReviewToUser = async (req, res) => {
       return res.status(404).json({ message: "Date not found." });
     }
 
-    // Store in User model
     const user = await User.findById(slot.userId);
     if (!user) {
       return res.status(404).json({ message: "User not found." });
     }
-
-    // Choose the correct nurse (assume nurse who completed slot is being reviewed)
     const nurseId = dateEntry.primaryNurse;
 
     user.nurseReviews.push({

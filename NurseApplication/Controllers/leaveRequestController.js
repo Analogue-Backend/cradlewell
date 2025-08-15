@@ -18,17 +18,14 @@ exports.applySickLeave = async (req, res) => {
             return res.status(404).json({ message: "Date not found." });
         }
 
-        // Prevent sick leave if already checked in/out
         if (dateEntry.isCheckInCompleted || dateEntry.isCheckoutCompleted) {
             return res.status(400).json({
                 message: "Sick leave cannot be applied after check-in or check-out is completed."
             });
         }
 
-        // Get current time
         const currentTime = new Date();
 
-        // Extract slot start time in 24hr format
         const startTimeStr = dateEntry.timeSlot.split(" - ")[0].trim();
         function convertTo24Hour(time12h) {
             const match = time12h.match(/(\d{1,2}):(\d{2})(AM|PM)/i);
@@ -42,7 +39,6 @@ exports.applySickLeave = async (req, res) => {
         }
         const { hour, minute } = convertTo24Hour(startTimeStr);
 
-        // Create full Date object for slot start
         const slotDate = new Date(dateEntry.date);
         const slotStartTime = new Date(slotDate);
         slotStartTime.setHours(hour, minute, 0, 0);

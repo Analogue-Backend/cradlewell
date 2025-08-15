@@ -2,7 +2,7 @@ const Settings = require("../../Models/settingsModel");
 
 exports.getNeedHelp = async (req, res) => {
   try {
-    const settings = await Settings.findOne(); // get first settings document
+    const settings = await Settings.findOne();
     if (!settings) {
       return res.status(404).json({ success: false, message: "Settings not found" });
     }
