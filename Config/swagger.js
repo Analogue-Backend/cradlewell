@@ -20,11 +20,18 @@ const userSwaggerOptions = {
       },
     ],
     tags: [
-      { name: 'User-Auth', description: 'User authentication APIs' },
-      { name: 'User-Profile', description: 'User profile management APIs' },
-      { name: 'User-Baby', description: 'Baby-related APIs' },
-      {name :'Payment',description: 'Payment-relatedf APIs' },
-      {name :'User-Checkout-Slots-Reviews',description: 'User-Checkout&Slots&Reviews related APIs' }
+      { name: 'User-Auth', description: 'User authentication related APIs' },
+      { name: 'User-Profile', description: 'User profile management related APIs' },
+      { name: 'User-Baby', description: 'User-Baby-related APIs' },
+      {name :'User-Payment',description: 'User-Payment-relatedf APIs' },
+      {name :'User-Slots',description: 'User Slots related APIs' },
+      {name :'User-Checkin-Checkout',description: 'User Check-in Check-out related APIs' },
+      {name :'User-Reviews',description: 'User Reviews related APIs' },
+      {name :'User-Settings',description: 'User-Settings related APIs' },
+      {name :'User-Video-Consultation',description: 'User-Video-Consultation related APIs' },
+      {name :'User-Cancel-Subscription',description: 'User-Cancel-Subscription related APIs' },
+      {name :'User-Slot-Change',description: 'User-Slot-Change-Request related APIs' },
+      {name :'User-Pause-Subscription',description: 'User-Pause-Subscription related APIs' },
     ],
     components: {
       securitySchemes: {
@@ -55,9 +62,14 @@ const nurseSwaggerOptions = {
       },
     ],
     tags: [
-      { name: 'Nurse-Auth', description: 'Nurse login/OTP APIs' },
-      { name: 'Nurse-Profile', description: 'Nurse profile and slot management APIs' },
-      { name:'Nurse-Checkout',description:'Nurse-Checkout,Sick and Leave related APIs'}
+      { name: 'Nurse-Auth', description: 'Nurse login/OTP  related APIs' },
+      { name: 'Nurse-Profile', description: 'Nurse profile related APIs' },
+      { name:'Nurse-Slots',description:'Nurse Slots related APIs'},
+      { name:'Nurse-Checkin-Checkout',description:'Nurse Checkin and Checkout related APIs'},
+      { name:'Nurse-Leave-Request',description:'Nurse Leave Request related APIs'},
+      { name:'Nurse-Review',description:'Nurse Reviews related APIs'},
+      { name:'Nurse-Attendance',description:'Nurse Attendance related APIs'},
+      { name:'Nurse-Settings',description:'Nurse Settings related APIs'},
     ],
     components: {
       securitySchemes: {
@@ -84,7 +96,7 @@ router.use(
   swaggerUi.setup(userSwaggerSpec, {
     swaggerOptions: {
       tagsSorter: (a, b) => {
-        const order = ['User-Auth', 'User-Profile', 'User-Baby','Payment','User-Checkout-Slots-Reviews'];
+        const order = ['User-Auth', 'User-Profile', 'User-Baby','User-Payment','User-Slots','User-Checkin-Checkout','User-Reviews','User-Settings','User-Video-Consultation','User-Cancel-Subscription','User-Slot-Change','User-Pause-Subscription'];
         return order.indexOf(a) - order.indexOf(b);
       },
     },
@@ -98,7 +110,7 @@ router.use(
   swaggerUi.setup(nurseSwaggerSpec, {
     swaggerOptions: {
       tagsSorter: (a, b) => {
-        const order = ['Nurse-Auth', 'Nurse-Profile', 'Nurse-Checkout'];
+        const order = ['Nurse-Auth', 'Nurse-Profile','Nurse-Slots','Nurse-Checkin-Checkout','Nurse-Leave-Request','Nurse-Review','Nurse-Attendance','Nurse-Settings'];
         return order.indexOf(a) - order.indexOf(b);
       },
     },

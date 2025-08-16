@@ -314,3 +314,45 @@
  *       500:
  *         description: Server error
  */
+
+/**
+ * @swagger
+ * /user/health-tags:
+ *   get:
+ *     summary: Get all health tags
+ *     tags: [User-Baby]
+ *     security:
+ *       - userAuth: []
+ *     responses:
+ *       200:
+ *         description: Successfully fetched review tags
+ *         content:
+ *           application/json:
+ *             examples:
+ *               success:
+ *                 summary: Tags found
+ *                 value:
+ *                   message: "Review tags fetched successfully"
+ *                   data:
+ *                     - _id: "66bf324f1a2cde0021a4f5a7"
+ *                       name: "Politeness"
+ *                       createdAt: "2025-08-10T10:22:15.123Z"
+ *                       updatedAt: "2025-08-10T10:22:15.123Z"
+ *                     - _id: "66bf324f1a2cde0021a4f5a8"
+ *                       name: "Punctuality"
+ *                       createdAt: "2025-08-10T10:25:11.987Z"
+ *                       updatedAt: "2025-08-10T10:25:11.987Z"
+ *               empty:
+ *                 summary: No tags available
+ *                 value:
+ *                   success: true
+ *                   message: "No review tags available"
+ *                   data: []
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             example:
+ *               success: false
+ *               message: "Internal server error"
+ */

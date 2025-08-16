@@ -191,3 +191,60 @@
  *       500:
  *         description: Server error
  */
+
+
+/**
+ * @swagger
+ * /user/care-packages/{id}/slots:
+ *   get:
+ *     summary: Get available time slots of a specific care package
+ *     tags: [User-Profile]
+ *     security:
+ *       - userAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: Care Package ID
+ *         schema:
+ *           type: string
+ *           example: "64f2a1b3c9e123456789abcd"
+ *     responses:
+ *       200:
+ *         description: Care package slots fetched successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 packageId:
+ *                   type: string
+ *                   description: ID of the care package
+ *                 name:
+ *                   type: string
+ *                   description: Name of the care package
+ *                 timeSlots:
+ *                   type: array
+ *                   items:
+ *                     type: string
+ *             example:
+ *               packageId: "64f2a1b3c9e123456789abcd"
+ *               name: "Full Care Plan"
+ *               timeSlots:
+ *                 - "10:00 AM - 11:00 AM"
+ *                 - "11:30 AM - 12:30 PM"
+ *                 - "03:00 PM - 04:00 PM"
+ *       404:
+ *         description: Care Package not found
+ *         content:
+ *           application/json:
+ *             example:
+ *               message: "Care Package not found"
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             example:
+ *               message: "Server error"
+ *               error: "Internal server error details"
+ */

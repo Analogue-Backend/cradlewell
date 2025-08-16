@@ -4,7 +4,7 @@
 /**
  * @swagger
  * tags:
- *   name: Payment
+ *   name: User-Payment
  *   description: Manage care package subscriptions and payments
  */
 
@@ -13,7 +13,7 @@
  * /user/subscribe-to-package:
  *   post:
  *     summary: Subscribe to a care package
- *     tags: [Payment]
+ *     tags: [User-Payment]
  *     security:
  *       - userAuth: []
  *     requestBody:
@@ -73,7 +73,7 @@
  * /user/verify-payment:
  *   post:
  *     summary: Verify Razorpay payment for subscription
- *     tags: [Payment]
+ *     tags: [User-Payment]
  *     security:
  *       - userAuth: []
  *     requestBody:
@@ -117,7 +117,7 @@
  * /user/user-subscription-status:
  *   get:
  *     summary: Get the user's active subscription status
- *     tags: [Payment]
+ *     tags: [User-Payment]
  *     security:
  *       - userAuth: []
  *     responses:
