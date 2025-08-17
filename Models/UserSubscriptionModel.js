@@ -22,6 +22,8 @@ const userSubscriptionSchema = new mongoose.Schema({
 
   subscribedAt: { type: Date },
   isNurseAssigned:{type: Boolean, default: false},
+  pauseDates: [{ type: Date }],
+
   expiresAt: { type: Date }
 }, { timestamps: true });
 

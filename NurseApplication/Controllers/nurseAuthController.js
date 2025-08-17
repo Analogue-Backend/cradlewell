@@ -23,7 +23,7 @@ module.exports = {
       }
 
       let otp = generateOtp();
-      if (phoneNumber === "6303755548") otp = "1234"; //swarna mobile number
+      if (phoneNumber === "6303755548") otp = "1234"; 
 
       const token = generateToken(nurse._id, "nurse");
 
@@ -58,6 +58,7 @@ module.exports = {
       }
 
       nurse.isVerified = true;
+      nurse.otp = null; 
       await nurse.save();
 
       return res.status(200).json({ message: "OTP verified successfully" });

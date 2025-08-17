@@ -1,6 +1,7 @@
 const { handleFileUpload, updateFileUpload } = require("../../middlewares/auth");
 const Baby = require("../../Models/BabyModel");
 const User = require("../../Models/UserModel")
+const ReviewTag = require("../../Models/reviewTag");
 const validation = require("../../middlewares/validation");
 
 exports.addBaby = async (req, res) => {
@@ -39,12 +40,13 @@ exports.addBaby = async (req, res) => {
         healthStatus,
         hasMedicalHistory,
       }),
-      validation.validateFirstName(name),
+      validation.validateName(name),
       // validation.validateDOB(dob),
     ];
 
     for (const error of validations) {
       if (error) {
+        console.log('Validation error:', error);
         return res.status(400).json({ message: error });
       }
     }
@@ -120,8 +122,6 @@ exports.getUserBabies = async (req, res) => {
 exports.getBabyById = async (req, res) => {
   try {
     const babyId = req.params.id;
-
-    // Ensure the baby belongs to the logged-in user
     const baby = await Baby.findOne({ _id: babyId, userId: req.userId });
 
     if (!baby) {
@@ -145,6 +145,7 @@ exports.editBaby = async (req, res) => {
     const baby = await Baby.findById(babyId);
 
     if (!baby || baby.userId.toString() !== req.userId.toString()) {
+      
       return res.status(403).json({ message: "Unauthorized or Baby not found" });
     }
 
@@ -177,6 +178,7 @@ exports.editBaby = async (req, res) => {
 
 exports.deleteBaby = async (req, res) => {
   try {
+    
     const babyId = req.params.id;
 
     const baby = await Baby.findOneAndDelete({ _id: babyId, userId: req.userId });
@@ -190,6 +192,34 @@ exports.deleteBaby = async (req, res) => {
     res.status(500).json({ message: "Failed to delete baby", error: error.message });
   }
 };
+
+exports.getAllReviewTags = async (req, res) => {
+  try {
+    const tags = await ReviewTag.find().sort({ createdAt: -1 });
+
+    if (tags.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: 'No review tags available',
+        data: []
+      });
+    }
+
+    return res.status(200).json({
+      message: 'Review tags fetched successfully',
+      data: tags
+    });
+  } catch (err) {
+    console.error('Error fetching review tags:', err);
+    return res.status(500).json({
+      success: false,
+      message: 'Internal server error'
+    });
+  }
+};
+
+
+
 
 
 

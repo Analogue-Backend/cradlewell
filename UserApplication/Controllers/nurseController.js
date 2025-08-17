@@ -1,0 +1,166 @@
+const SlotAssignment = require("../../Models/SlotAssignmentModel")
+const moment = require('moment');
+
+exports.getAllUserSlots = async (req, res) => {
+  try {
+    const userId = req.userId;
+    const slots = await SlotAssignment.find({ userId });
+    if (!slots || slots.length === 0) {
+      return res.status(404).json({ success: false, message: "No slots found" });
+    }
+
+    return res.status(200).json({ success: true, slots });
+  } catch (error) {
+    console.error("Error fetching all user slots:", error);
+    return res.status(500).json({ success: false, message: "Server error", error });
+  }
+};
+
+
+
+exports.getTodaysUserNurseBooking = async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    const startOfDay = moment().startOf('day').toDate();
+    const endOfDay = moment().endOf('day').toDate();
+
+    const slots = await SlotAssignment.find({
+      userId,
+      dates: {
+        $elemMatch: {
+          date: { $gte: startOfDay, $lte: endOfDay }
+        }
+      }
+    })
+      .populate("dates.primaryNurse", "profile.fullName profile.experience phoneNumber")
+      .populate("babyId", "name");
+
+    if (!slots || slots.length === 0) {
+      return res.status(404).json({ message: "No bookings for today", data: [] });
+    }
+
+    const result = slots.map(slot => {
+      const todaySlot = slot.dates.find(d =>
+        moment(d.date).isSame(moment(), 'day')
+      );
+
+      return {
+        dateId: todaySlot?._id || null,
+        nurseName: todaySlot?.primaryNurse?.profile?.fullName || "N/A",
+        service: slot.packageName || "N/A",
+        experience: `+${todaySlot?.primaryNurse?.profile?.experience || 0}`,
+        timeSlot: todaySlot?.timeSlot || "N/A",
+        phone: todaySlot?.primaryNurse?.phoneNumber || "N/A"
+      };
+    });
+
+
+    return res.status(200).json({
+      message: "Today's nurse booking",
+      data: result
+    });
+  } catch (error) {
+    console.error("Error fetching today’s booking:", error);
+    return res.status(500).json({ message: "Server error", error });
+  }
+};
+
+
+exports.getCheckOutOtp = async (req, res) => {
+  try {
+    const { dateId } = req.params;
+
+    if (!dateId) {
+      return res.status(400).json({ message: "Missing dateId." });
+    }
+
+    const slot = await SlotAssignment.findOne({ "dates._id": dateId });
+
+    if (!slot) {
+      return res.status(404).json({ message: "Slot with the specified date not found." });
+    }
+
+    const dateEntry = slot.dates.id(dateId);
+
+    if (!dateEntry) {
+      return res.status(404).json({ message: "Date entry not found in slot." });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Checkout OTP fetched successfully.",
+      checkOutOtp: dateEntry.checkOutOtp || null
+    });
+  } catch (error) {
+    console.error("Error fetching checkout OTP:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+
+exports.getCheckInOtp = async (req, res) => {
+  try {
+    const { dateId } = req.params;
+
+    if (!dateId) {
+      return res.status(400).json({ message: "Missing dateId." });
+    }
+
+    const slot = await SlotAssignment.findOne({ "dates._id": dateId });
+
+    if (!slot) {
+      return res.status(404).json({ message: "Slot with the specified date not found." });
+    }
+    const dateEntry = slot.dates.id(dateId);
+    if (!dateEntry) {
+      return res.status(404).json({ message: "Date entry not found in slot." });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Checkin OTP fetched successfully.",
+      checkInOtp: dateEntry.checkInOtp || null
+    });
+  } catch (error) {
+    console.error("Error fetching checkout OTP:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+exports.giveReview = async (req, res) => {
+  try {
+    const { dateId } = req.params;
+    const { rating, reviewText } = req.body;
+
+    if (!rating || !reviewText) {
+      return res.status(400).json({ message: "Rating and reviewText are required." });
+    }
+
+    const slotAssignment = await SlotAssignment.findOne({ "dates._id": dateId });
+    if (!slotAssignment) {
+      return res.status(404).json({ message: "Date not found in any slot assignment." });
+    }
+
+    const dateItem = slotAssignment.dates.id(dateId);
+    if (!dateItem) {
+      return res.status(404).json({ message: "Date not found." });
+    }
+    dateItem.rating = rating;
+    dateItem.reviewText = reviewText;
+    await slotAssignment.save();
+
+    return res.status(200).json({ message: "Review submitted successfully." });
+  } catch (error) {
+    console.error("Review submission error:", error);
+    return res.status(500).json({ message: "Internal server error." });
+  }
+};
+
+
+
+
+
+
+
+

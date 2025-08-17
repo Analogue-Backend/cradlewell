@@ -12,7 +12,7 @@ const adminAuthRoutes = require("./AdminPanel/Routes/adminAuthRoutes.js");
 const moment = require('moment');
 const userRouter = require("./UserApplication/Routes/userRouter.js");
 const nurseRouter = require("./NurseApplication/Routes/nurseRouter.js")
-
+const swaggerRouter=require("./Config/swagger.js")
 
 
 connectDatabase();
@@ -81,11 +81,26 @@ hbs.registerHelper("DateTime2", function (value) {
   let formattedDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
   return formattedDateTime;
 });
+hbs.registerHelper('formatDate', function (date) {
+  const d = new Date(date);
+  return d.toISOString().split('T')[0]; // formats as yyyy-mm-dd
+});
+
 
 hbs.registerHelper('formatDate11', function (date) {
   if (!date) return '';
   return new Date(date).toISOString().split('T')[0]; // '2025-04-28'
 });
+
+hbs.registerHelper('formatDateForInput', function (date) {
+  if (!date) return '';
+  const d = new Date(date);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`; // This is required for input[type=date]
+});
+
 
 hbs.registerHelper('inc', function (value) {
   return parseInt(value) + 1;
@@ -95,19 +110,19 @@ hbs.registerHelper('eq', function (a, b) {
   return a === b;
 });
 
-hbs.registerHelper("parseStartTime", function(timeSlot) {
+hbs.registerHelper("parseStartTime", function (timeSlot) {
   if (!timeSlot) return "08:00:00";
   const start = timeSlot.split("-")[0].trim(); // "7:00 AM"
   return moment(start, ["h:mm A"]).format("HH:mm:ss");
 });
 
-hbs.registerHelper("parseEndTime", function(timeSlot) {
+hbs.registerHelper("parseEndTime", function (timeSlot) {
   if (!timeSlot) return "12:00:00";
   const end = timeSlot.split("-")[1].trim(); // "11:00 AM"
   return moment(end, ["h:mm A"]).format("HH:mm:ss");
 });
 
-hbs.registerHelper("getSlotColor", function(timeSlot) {
+hbs.registerHelper("getSlotColor", function (timeSlot) {
   const start = moment(timeSlot.split("-")[0].trim(), "h:mm A");
   const end = moment(timeSlot.split("-")[1].trim(), "h:mm A");
   const duration = moment.duration(end.diff(start)).asHours();
@@ -116,8 +131,8 @@ hbs.registerHelper("getSlotColor", function(timeSlot) {
   return "#dc3545";                        // red
 });
 
-hbs.registerHelper('json', function(context) {
-    return JSON.stringify(context);
+hbs.registerHelper('json', function (context) {
+  return JSON.stringify(context);
 });
 
 hbs.registerHelper("DateTime3", function (value) {
@@ -157,11 +172,11 @@ hbs.registerHelper("DateTime7", function (value) {
 
 
 
-hbs.registerHelper('lowercase', function(str) {
+hbs.registerHelper('lowercase', function (str) {
   return str ? str.toLowerCase() : '';
 });
 
-hbs.registerHelper('capitalize', function(str) {
+hbs.registerHelper('capitalize', function (str) {
   if (!str) return '';
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 });
@@ -178,8 +193,6 @@ hbs.registerHelper("DateTime4", function (value) {
   let formattedDateTime = `${day}-${month}-${year}`; // Format for HTML date input (YYYY-MM-DD)
   return formattedDateTime;
 });
-
-
 hbs.registerHelper("arrayContains", function (array, value, options) {
   if (options && typeof options.fn === "function") {
     if (Array.isArray(array) && array.includes(value)) {
@@ -199,16 +212,18 @@ hbs.registerPartials(path.join(process.cwd(), "views/partials"));
 hbs.registerPartials(path.join(__dirname, 'views/partials'));
 
 hbs.registerHelper('splitStartTime', function (timeSlot) {
-    // Split "11:00AM - 3:00PM" into start and convert to 24h for <input type="time">
-    const [start, end] = timeSlot.split(' - ');
-    const [time, period] = start.match(/(\d{1,2}:\d{2})(AM|PM)/).slice(1);
-    let [hours, minutes] = time.split(':').map(Number);
+  // Split "11:00AM - 3:00PM" into start and convert to 24h for <input type="time">
+  const [start, end] = timeSlot.split(' - ');
+  const [time, period] = start.match(/(\d{1,2}:\d{2})(AM|PM)/).slice(1);
+  let [hours, minutes] = time.split(':').map(Number);
 
-    if (period === 'PM' && hours !== 12) hours += 12;
-    if (period === 'AM' && hours === 12) hours = 0;
+  if (period === 'PM' && hours !== 12) hours += 12;
+  if (period === 'AM' && hours === 12) hours = 0;
 
-    return `${String(hours).padStart(2, '0')}:${minutes}`;
+  return `${String(hours).padStart(2, '0')}:${minutes}`;
 });
+
+
 
 
 
@@ -219,10 +234,12 @@ app.use((req, res, next) => {
   next();
 });
 
+//SwaggerRouter
+app.use('/',swaggerRouter);
 
-app.use("/user",userRouter)
+app.use("/user", userRouter)
 app.use("/admin", adminAuthRoutes);
-app.use("/nurse",nurseRouter);
+app.use("/nurse", nurseRouter);
 
 // app.use("/user", usersRoutes);
 

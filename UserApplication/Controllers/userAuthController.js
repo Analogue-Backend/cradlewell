@@ -7,6 +7,7 @@ module.exports = {
 login: async (req, res) => {
   try {
     const { phoneNumber } = req.body;
+    
     if (!phoneNumber) return res.status(400).json({ message: "Phone Number is required" });
 
     const phoneValidation = validation.isValidPhoneNumber(phoneNumber);
@@ -111,7 +112,8 @@ otpVerification: async (req, res) => {
                 return res.status(404).json({ message: "User not found" });
             }
 
-            user.isVerified = false;
+
+            user.authtoken = null;
             user.otp = null;
 
             await user.save();

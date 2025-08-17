@@ -1,0 +1,103 @@
+{{>header}}
+<style>
+    .is-invalid {
+        border: 2px solid red;
+    }
+</style>
+<title>Product</title>
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-primary card-outline mt-3">
+                    <div class="card-header" style="background-color: white; color:Black;">
+                        <h4><b style="background-color: white; color:#5F47FF;">Platform Fee & Delivery charges</b></h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div id="privacy-policy-three" class="privacy-policy">
+                            <form method="post" action="/admin/updatesettings/{{allSettings._id}}">
+                                {{!-- <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="tax" class="col-form-label">CGST(%) <span
+                                                    class="text-danger">*</span></label>
+                                            <input type="number" min="0" max="100" class="form-control" name="cgst"
+                                                value="18">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label for="tax" class="col-form-label">SGST(%) <span
+                                                    class="text-danger">*</span></label>
+                                            <input type="number" min="0" max="100" class="form-control" name="sgst"
+                                                value="18">
+                                        </div>
+                                    </div>
+                                </div> --}}
+                                <input type="hidden" name="redirection" value="fee">
+                                <h3><b>Platform Fee's</b></h3>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="tax1" class="col-form-label">Food</label>
+                                            <input type="number" class="form-control" name="foodPlatformFee" min="0" max="999"
+                                                value="{{allSettings.foodPlatformFee}}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="tax2" class="col-form-label">Grocery</label>
+                                            <input type="number" class="form-control" name="groceryPlatformFee" min="0" max="999"
+                                                value="{{allSettings.groceryPlatformFee}}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="tax3" class="col-form-label">E-Commerce</label>
+                                            <input type="number" class="form-control" name="ecommercePlatformFee" min="0" max="999"
+                                                value="{{allSettings.ecommercePlatformFee}}">
+                                        </div>
+                                    </div>
+                                </div>
+                                <h3><b>Delivery Charges</b></h3>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="tax1" class="col-form-label">Food</label>
+                                            <input type="number" class="form-control" name="foodDeliveryCharge" min="0" max="999"
+                                                value="{{allSettings.foodDeliveryCharge}}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="tax2" class="col-form-label">Grocery</label>
+                                            <input type="number" class="form-control" name="groceryDeliveryCharge" min="0" max="999"
+                                                value="{{allSettings.groceryDeliveryCharge}}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="tax3" class="col-form-label">E-Commerce</label>
+                                            <input type="number" class="form-control" name="ecommerceDeliveryCharge" min="0" max="999"
+                                                value="{{allSettings.ecommerceDeliveryCharge}}">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group d-flex justify-content-center">
+                                    <button class="btn btn-lg btn-info" type="submit">Submit</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{{>footer}}

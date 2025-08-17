@@ -1,57 +1,111 @@
+const bcrypt = require("bcrypt");
 const Admin = require("../../Models/AdminModel");
-const User = require("../../Models/UserModel")
-const Baby = require("../../Models/BabyModel")
+const User = require("../../Models/UserModel");
+const Baby = require("../../Models/BabyModel");
+const Nurse = require('../../Models/NurseModel');
+const userSubscription = require('../../Models/UserSubscriptionModel')
+
 
 exports.dashboard = async function (req, res) {
-    const userCount = await Admin.countDocuments();
-    const { name } = req.session.admin;
-    try {
-        return res.render('dashboard', {
-            userCount,
-            name,
-          
-            success: req.flash('success'),
-            error: req.flash('error'),
-        });
-    } catch (error) {
-        console.error('Error rendering dashboard:', error.message, error.stack);
-        req.flash('error', 'An unexpected error occurred. Please try again.');
-        res.redirect('/admin/login');
-    }
+  const userCount = await User.countDocuments();
+  const nurseCount = await Nurse.countDocuments();
+  const userSubscriptionsCount = await userSubscription.countDocuments();
+
+  const { name } = req.session.admin;
+  try {
+    return res.render('dashboard', {
+      userCount,
+      nurseCount,
+      userSubscriptionsCount,
+      name,
+
+      success: req.flash('success'),
+      error: req.flash('error'),
+    });
+  } catch (error) {
+    console.error('Error rendering dashboard:', error.message, error.stack);
+    req.flash('error', 'An unexpected error occurred. Please try again.');
+    res.redirect('/admin/login');
+  }
 };
 
- exports.adminProfile = async (req, res) => {
-    try {
-      const admin = await Admin.findById(req.session.admin._id);
+exports.adminProfile = async (req, res) => {
+  try {
+    const adminId = req.session.admin._id;
+    const adminExists = await Admin.findById(adminId);
 
-      return res.render("admin", {
-        admin,
-        success: req.flash("success"),
-        error: req.flash("error"),
-      });
-    } catch (error) {
-      console.error("Error loading dashboard:", error);
-      req.flash("error", "Something went wrong!");
-      return res.redirect("/admin/login");
-    }
-  };
-
-  exports.getUser = async (req,res) => {
-    try {
-     const users = await User.find({ "profile.isKycVerified": true });
-      return res.render("allUsers",{
-        users,
-        success: req.flash("success"),
-        error: req.flash("error"),
-      });
-    }catch(error) {
-      req.flash("error","Internal server error");
+    if (!adminExists) {
+      req.flash("error", "Admin not found");
       return res.redirect("/admin/dashboard");
     }
-  };
+
+    return res.render("admin", {
+      admin: adminExists,
+      success: req.flash("success"),
+      error: req.flash("error"),
+    });
+  } catch (error) {
+    console.error("Error loading dashboard:", error);
+    req.flash("error", "Something went wrong!");
+    return res.redirect("/admin/login");
+  }
+};
+
+exports.updateProfile = async (req, res) => {
+  try {
+    const adminId = req.params.id;
+
+    const { name, email, password, mobile } = req.body;
+    console.log("Updating admin profile with data:", { name, email, password, mobile });
+    const adminExists = await Admin.findById(adminId);
+    if (!adminExists) {
+      req.flash("error", "Admin not found");
+      return res.redirect("/admin/dashboard")
+    }
+    if (adminExists.email !== email) {
+      const existingByEmail = await Admin.findOne({ email });
+      if (existingByEmail) {
+        req.flash("error", "Email already exists");
+        return res.redirect("/admin/adminProfile")
+      }
+      adminExists.email = email || adminExists.email;
+    }
+    // if (password && password.trim().length > 0) {
+    //   const hashedPassword = await bcrypt.hash(password.trim(), 10);
+    //   adminExists.password = hashedPassword;
+    // }
+
+    adminExists.name = name || adminExists.name;
+    adminExists.mobile = mobile || adminExists.mobile;
+    console.log(adminExists.name)
+    await adminExists.save();
+    req.flash("success", "Profile updated successfully");
+    return res.redirect("/admin/adminProfile");
+
+  } catch (error) {
+    console.log(error);
+    req.flash("error", "Internal server error");
+    return res.redirect("/admin/dashboard");
+  }
+}
+
+exports.getUser = async (req, res) => {
+  try {
+    const users = await User.find({ "profile.isKycVerified": true });
+
+    return res.render("allUsers", {
+      users,
+      success: req.flash("success"),
+      error: req.flash("error"),
+    });
+  } catch (error) {
+    req.flash("error", "Internal server error");
+    return res.redirect("/admin/dashboard");
+  }
+};
 
 
-  exports.viewUserBabies = async (req, res) => {
+exports.viewUserBabies = async (req, res) => {
   try {
     const userId = req.params.userId;
 
@@ -115,4 +169,3 @@ exports.updateKycStatus = async (req, res) => {
     res.redirect("/admin/allUsers");
   }
 };
-

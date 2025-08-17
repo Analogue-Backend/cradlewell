@@ -1,0 +1,170 @@
+{{>header}}
+
+<title>Video Consultations</title>
+
+<div class="row p-2" style="margin: 0px !important;">
+    <div class="col-md-12">
+        <div class="card mt-2" style="border-left: 2px solid black;">
+            <div class="card-header" style="background-color:#5F47FF; color:white;">
+                <h4><b>Video Consultations</b></h4>
+            </div>
+
+            <div class="card-body p-2">
+
+                <div id="example1_wrapper">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <ol class="float-sm-right"></ol>
+                        </div>
+
+                        <div class="col-sm-12" style="overflow-x: auto;">
+                            <table id="usersTable" class="table table-bordered" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>User</th>
+                                        <th>Baby</th>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                        <th>Zoom Link</th>
+                                        <th>Doctor Name</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each consultations}}
+                                    <tr>
+                                        <td>{{inc @index}}</td>
+                                        <td>{{this.userId.profile.fullName}}<br><small>{{this.userId.email}}</small>
+                                        </td>
+                                        <td>{{this.babyId.name}}</td>
+                                        <td>{{this.date}}</td>
+                                        <td>{{this.time}}</td>
+                                        <td>
+                                            {{#if (eq this.status "requested")}}
+                                            <span class="badge badge-warning">Requested</span>
+                                            {{else if (eq this.status "approved")}}
+                                            <span class="badge badge-success">Approved</span>
+                                            {{else if (eq this.status "rejected")}}
+                                            <span class="badge badge-danger">Rejected</span>
+                                            {{else}}
+                                            <span class="badge badge-secondary">{{this.status}}</span>
+                                            {{/if}}
+                                        </td>
+                                        <td>
+                                            {{#if this.zoomLink}}
+                                            <a href="{{this.zoomLink}}" class="btn btn-outline-dark btn-sm"
+                                                target="_blank">
+                                                <i class="fa-solid fa-video"></i> Join
+                                            </a>
+                                            {{else}}
+                                            N/A
+                                            {{/if}}
+                                        </td>
+                                        <td>{{this.doctorName}}</td>
+                                        <td>
+
+                                            <button class="btn btn-success btn-sm approve-btn"
+                                                data-id="{{this._id}}">Approve</button>
+
+                                            <button class="btn btn-danger btn-sm reject-btn"
+                                                data-id="{{this._id}}">Reject</button>
+
+
+                                        </td>
+
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="approveModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Approve Video Consultation</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <label>Enter Zoom Meeting Link</label>
+                <input type="text" class="form-control" id="zoomLink" placeholder="https://zoom.us/..." />
+                <p class="text-muted mt-2">Please ensure the link is valid and accessible.</p>
+                <label>Doctor's Name</label>
+                <input type="text" class="form-control" id="doctorName" placeholder="Enter doctor's name" required />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="confirmApprove">Approve</button>
+            </div>
+        </div>
+    </div>
+</div>
+{{> footer}}
+<script>
+    let selectedConsultationId = null;
+
+    $(document).on("click", ".approve-btn", function () {
+        selectedConsultationId = $(this).data("id");
+        $("#zoomLink").val("");
+        $("#approveModal").modal("show");
+    });
+
+    $("#confirmApprove").on("click", function () {
+        const zoomLink = $("#zoomLink").val().trim();
+        const doctorName = $("#doctorName").val().trim();
+        if (!zoomLink) {
+            alert("Please enter a Zoom meeting link.");
+            return;
+        }
+        if (!doctorName) {
+            alert("Please enter the doctor's name.");
+            return;
+        }
+
+        $.ajax({
+            url: `/admin/video-consultations/approve/${selectedConsultationId}`,
+            method: "POST",
+            data: { zoomLink , doctorName },
+            success: function (res) {
+                location.reload(); // reload to show updated status & flash message
+            },
+            error: function () {
+                alert("Failed to approve consultation.");
+            }
+        });
+    });
+</script>
+<script>
+    $(document).on("click", ".reject-btn", function () {
+        const id = $(this).data("id");
+        const row = $(this).closest("tr");
+
+        if (!confirm("Are you sure you want to reject this consultation?")) return;
+
+        $.ajax({
+            url: `/admin/video-consultations/reject/${id}`,
+            method: "POST",
+            success: function () {
+                // Update the status badge instantly
+                row.find("td:nth-child(6)").html('<span class="badge badge-danger">Rejected</span>');
+                // Disable both buttons after rejection
+                row.find(".approve-btn").prop("disabled", true);
+                row.find(".reject-btn").prop("disabled", true).text("Rejected");
+            },
+            error: function () {
+                alert("Failed to reject consultation.");
+            }
+        });
+    });
+</script>

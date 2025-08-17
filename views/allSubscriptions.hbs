@@ -111,8 +111,10 @@
                                         <th>Duration</th>
                                         <th>Amount Paid (₹)</th>
                                         <th>Start Date</th>
+                                        <th>End Date</th>
                                         <th>Days Left</th>
                                         <th>Status</th>
+                                        <th>isNurseAssigned</th>
                                         <th class="no-export">Allocate Nurse</th>
                                     </tr>
                                 </thead>
@@ -141,6 +143,7 @@
                                             {{/if}}
                                         </td>
                                         <td>{{formatDate11 this.startDate}}</td>
+                                        <td>{{formatDate11 this.endDate}}</td>
                                         <td>{{this.daysLeft}}</td>
                                        <td>
                                             <span class="status-badge 
@@ -149,6 +152,7 @@
                                                 {{capitalize this.paymentStatus}}
                                             </span>
                                         </td>
+                                        <td>{{this.isNurseAssigned}}</td>
                                         <td>
                                             <div class="eye d-flex justify-content-center">
                                                 <a href="/admin/subscription/{{this._id}}"
