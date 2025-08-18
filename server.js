@@ -225,14 +225,18 @@ hbs.registerHelper('splitStartTime', function (timeSlot) {
 });
 
 
-
-
-
 app.use((req, res, next) => {
   const user = req.session.admin;
   res.locals.isAdmin = user ? !user.isSubAdmin : false;
   res.locals.permissions = user?.permissions || [];
   next();
+});
+
+app.get("/",(req,res)=>{
+  res.render("index", {
+    title: "Care Cradle - Home",
+    message: "Welcome to Care Cradle"
+  });
 });
 
 
