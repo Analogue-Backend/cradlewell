@@ -6,7 +6,7 @@ const Baby = require("../../Models/BabyModel");
 const CarePackage = require("../../Models/CarePackageModel");
 const { generateOtp } = require("../../middlewares/handlers");
 
-exports.getDateArray = (start, end) => {
+const getDateArray = (start, end) => {
   const dateArray = [];
 
   let currentDate = new Date(start);
@@ -108,10 +108,10 @@ exports.assignNurseToSlot = async (req, res) => {
       return res.redirect("/admin/allSubscriptions");
     }
 
-    if (subscription.isNurseAssigned) {
-      req.flash("error", "Nurse already assigned to this user.");
-      return res.redirect("/admin/allSubscriptions");
-    }
+    // if (subscription.isNurseAssigned) {
+    //   req.flash("error", "Nurse already assigned to this user.");
+    //   return res.redirect("/admin/allSubscriptions");
+    // }
 
     // ✅ Use startDate and endDate from the subscription
     const startDate = subscription.startDate;
@@ -170,7 +170,7 @@ exports.getAvailableNurses = async (req, res) => {
     }
 
     const [requestedStartMin, requestedEndMin] = parseTimeRange(timeSlot);
-    const dateList = this.getDateArray(startDate, endDate);
+    const dateList = getDateArray(startDate, endDate);
 
     const overlappingAssignments = await SlotAssignment.find({
       dates: {

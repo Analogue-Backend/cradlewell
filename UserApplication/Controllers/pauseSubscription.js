@@ -13,15 +13,16 @@ exports.pauseSubscription = async (req, res) => {
     if (pauseDates.length > 3) {
       return res.status(400).json({ message: "You can only pause up to 3 dates" });
     }
+
     const subscription = await UserSubscription.findById(subscriptionId);
     if (!subscription) {
       return res.status(404).json({ message: "Subscription not found" });
     }
+
     const startDate = new Date(subscription.startDate);
     const currentEndDate = new Date(subscription.endDate);
 
     let pauseDatesParsed = pauseDates.map(d => new Date(d));
-
     pauseDatesParsed = pauseDatesParsed.filter(
       date => date >= startDate && date <= currentEndDate
     );
@@ -29,6 +30,8 @@ exports.pauseSubscription = async (req, res) => {
     if (pauseDatesParsed.length === 0) {
       return res.status(400).json({ message: "No valid pause dates within subscription period" });
     }
+
+    // Remove already existing pauses
     const existingPauseTimestamps = subscription.pauseDates.map(d => d.getTime());
     pauseDatesParsed = pauseDatesParsed.filter(
       date => !existingPauseTimestamps.includes(date.getTime())
@@ -38,40 +41,46 @@ exports.pauseSubscription = async (req, res) => {
       return res.status(400).json({ message: "All provided dates are already paused" });
     }
 
-    pauseDatesParsed.forEach(date => {
-      subscription.pauseDates.push(date);
-      subscription.pauseReasons.push({ date, reason });
-    });
+    // Update subscription
+    subscription.pauseDates.push(...pauseDatesParsed);
+    subscription.isPaused = true;
 
     const extraDays = pauseDatesParsed.length;
     subscription.endDate = new Date(currentEndDate.setDate(currentEndDate.getDate() + extraDays));
-
     await subscription.save();
-    await SlotAssignment.updateMany(
-      {
-        subscriptionId: subscription._id,
-        "dates.date": { $in: pauseDatesParsed }
-      },
-      {
-        $set: {
-          "dates.$[elem].isNurseLeave": true
-        }
-      },
-      {
-        arrayFilters: [{ "elem.date": { $in: pauseDatesParsed } }]
-      }
-    );
 
-    // Shift upcoming slot dates forward
+    // Update slot assignment (reset nurse details for paused dates)
     const slotAssignment = await SlotAssignment.findOne({ subscriptionId: subscription._id });
     if (slotAssignment) {
-      let updatedDates = slotAssignment.dates.map(slot => {
-        if (slot.date > new Date()) {
-          slot.date = new Date(slot.date.setDate(slot.date.getDate() + extraDays));
+      slotAssignment.dates = slotAssignment.dates.map(slot => {
+        if (pauseDatesParsed.some(d => d.getTime() === new Date(slot.date).getTime())) {
+          return {
+            ...slot.toObject(),
+            primaryNurse: null,
+            primaryNurseName: null,
+            backupNurse: null,
+            backupNurseName: null,
+            checkInOtp: null,
+            checkOutOtp: null,
+            isCheckInCompleted: false,
+            isCheckoutCompleted: false,
+            isEarlyCheckIn: false,
+            isLateCheckIn: false,
+            earlyCheckInReason: null,
+            lateCheckInReason: null,
+            isEarlyCheckOut: false,
+            isLateCheckOut: false,
+            earlyCheckOutReason: null,
+            lateCheckOutReason: null,
+            timeServed: "0",
+            isPaused: true,
+            isNurseLeave: true,
+            isAnotherNurseAssigned: false
+          };
         }
         return slot;
       });
-      slotAssignment.dates = updatedDates;
+
       await slotAssignment.save();
     }
 
@@ -86,3 +95,4 @@ exports.pauseSubscription = async (req, res) => {
     return res.status(500).json({ message: "Server error", error: error.message });
   }
 };
+

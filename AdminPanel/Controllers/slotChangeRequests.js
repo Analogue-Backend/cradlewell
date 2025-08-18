@@ -2,7 +2,25 @@ const { generateOtp } = require("../../middlewares/handlers");
 const NurseModel = require("../../Models/NurseModel");
 const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
 const SlotChangeRequest = require("../../Models/SlotChangeRequest");
-const { getDateArray } = require("./subscriptionsController");
+
+
+const getDateArray = (start, end) => {
+  const dateArray = [];
+
+  let currentDate = new Date(start);
+  let finalDate = new Date(end);
+
+  // Set to start of day in UTC (so no timezone offset issues)
+  currentDate.setUTCHours(0, 0, 0, 0);
+  finalDate.setUTCHours(0, 0, 0, 0);
+
+  while (currentDate <= finalDate) {
+    dateArray.push(new Date(currentDate)); // this will now be UTC midnight
+    currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+  }
+
+  return dateArray;
+};
 
 exports.getSlotChangeRequests = async (req, res) => {
   try {
