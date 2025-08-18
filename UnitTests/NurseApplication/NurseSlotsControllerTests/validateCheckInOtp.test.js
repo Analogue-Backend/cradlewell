@@ -30,7 +30,7 @@ describe('POST /validateCheckInOtp', () => {
       .send({ subscriptionId: '123', dateId: '456', otp: '7890' });
 
     expect(res.status).toBe(404);
-    expect(res.body.message).toBe("Slot not found.");
+    expect(res.body.message).toBe("No matching slot found for this nurse.");
   });
 
   test('should return 404 if dateId not found', async () => {
@@ -106,57 +106,57 @@ describe('POST /validateCheckInOtp', () => {
 
 
   test('should return 403 for late check-in without reason', async () => {
-  const now = new Date();
-  const slotStart = new Date(now.getTime() - 20 * 60000); // 20 minutes ago
-  const slotEnd = new Date(slotStart.getTime() + 60 * 60000); // 1-hour slot
+    const now = new Date();
+    const slotStart = new Date(now.getTime() - 20 * 60000); // 20 minutes ago
+    const slotEnd = new Date(slotStart.getTime() + 60 * 60000); // 1-hour slot
 
-  const formatTime = (date) =>
-    date.toLocaleTimeString("en-IN", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    }).replace(/\s/g, ''); // remove any spaces for uniformity
+    const formatTime = (date) =>
+      date.toLocaleTimeString("en-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      }).replace(/\s/g, ''); // remove any spaces for uniformity
 
-  const slotStartStr = formatTime(slotStart); // e.g., "10:20AM"
-  const slotEndStr = formatTime(slotEnd);     // e.g., "11:20AM"
+    const slotStartStr = formatTime(slotStart); // e.g., "10:20AM"
+    const slotEndStr = formatTime(slotEnd);     // e.g., "11:20AM"
 
-  const dateEntry = {
-    isCheckInCompleted: false,
-    timeSlot: `${slotStartStr} - ${slotEndStr}`,
-    date: slotStart.toISOString(),
-    checkInOtp: '1234',
-  };
+    const dateEntry = {
+      isCheckInCompleted: false,
+      timeSlot: `${slotStartStr} - ${slotEndStr}`,
+      date: slotStart.toISOString(),
+      checkInOtp: '1234',
+    };
 
-  const mockSlot = {
-    dates: {
-      id: jest.fn().mockReturnValue(dateEntry),
-    },
-    save: jest.fn(),
-  };
+    const mockSlot = {
+      dates: {
+        id: jest.fn().mockReturnValue(dateEntry),
+      },
+      save: jest.fn(),
+    };
 
-  SlotAssignment.findOne.mockResolvedValue(mockSlot);
+    SlotAssignment.findOne.mockResolvedValue(mockSlot);
 
-  const res = await request(app)
-    .post('/validateCheckInOtp')
-    .send({ subscriptionId: 'sub1', dateId: 'date1', otp: '1234' });
+    const res = await request(app)
+      .post('/validateCheckInOtp')
+      .send({ subscriptionId: 'sub1', dateId: 'date1', otp: '1234' });
 
-  expect(res.status).toBe(403);
-  expect(res.body.message).toBe("Late check-in detected. Please provide a reason.");
-  expect(res.body.lateCheckIn).toBe(true);
-});
+    expect(res.status).toBe(403);
+    expect(res.body.message).toBe("Late check-in detected. Please provide a reason.");
+    expect(res.body.lateCheckIn).toBe(true);
+  });
 
   test('should return 401 if OTP is invalid', async () => {
     const now = new Date();
 
-    const slotStartTime = new Date(now.getTime() - 10 * 60 * 1000); 
-    const slotEndTime = new Date(now.getTime() + 50 * 60 * 1000);  
+    const slotStartTime = new Date(now.getTime() - 10 * 60 * 1000);
+    const slotEndTime = new Date(now.getTime() + 50 * 60 * 1000);
     const timeSlot = `${slotStartTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - ${slotEndTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 
     const dateEntry = {
       isCheckInCompleted: false,
       timeSlot: timeSlot,
       date: now.toISOString(),
-      checkInOtp: '9999' 
+      checkInOtp: '9999'
     };
 
     const mockSlot = {
@@ -170,7 +170,7 @@ describe('POST /validateCheckInOtp', () => {
 
     const res = await request(app)
       .post('/validateCheckInOtp')
-      .send({ subscriptionId: 'sub1', dateId: 'date1', otp: 'wrongOtp' }); 
+      .send({ subscriptionId: 'sub1', dateId: 'date1', otp: 'wrongOtp' });
 
     expect(res.status).toBe(401);
     expect(res.body.message).toBe("Invalid OTP.");

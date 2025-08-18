@@ -23,37 +23,37 @@ describe('GET /getSummaryCard - getSummaryCard', () => {
         const weekStart = moment().startOf('isoWeek');
         const weekEnd = moment().endOf('isoWeek');
 
-        SlotAssignment.find.mockResolvedValue([
+       SlotAssignment.find.mockResolvedValue([
+    {
+        primaryNurse: 'mockNurseId123',
+        dates: [
             {
-                primaryNurse: 'mockNurseId123',
-                dates: [
-                    {
-                        date: today.toISOString(),
-                        isCheckInCompleted: true,
-                        isCheckoutCompleted: true,
-                        timeSlot: '7:00 AM - 9:00 AM'
-                    },
-                    {
-                        date: today.clone().add(1, 'day').toISOString(), 
-                        isCheckInCompleted: true,
-                        isCheckoutCompleted: true,
-                        timeSlot: '10:00 AM - 12:00 PM'
-                    },
-                    {
-                        date: weekStart.clone().add(2, 'days').toISOString(), 
-                        isCheckInCompleted: true,
-                        isCheckoutCompleted: true,
-                        timeSlot: '1:00 PM - 2:00 PM'
-                    },
-                    {
-                        date: weekEnd.clone().add(1, 'day').toISOString(), 
-                        isCheckInCompleted: true,
-                        isCheckoutCompleted: true,
-                        timeSlot: '3:00 PM - 5:00 PM'
-                    },
-                ]
+                date: today.toISOString(),
+                isCheckInCompleted: true,
+                isCheckoutCompleted: true,
+                timeSlot: '7:00 AM - 9:00 AM' // 2 hours
+            },
+            {
+                date: today.toISOString(),
+                isCheckInCompleted: true,
+                isCheckoutCompleted: true,
+                timeSlot: '10:00 AM - 11:00 AM' // 1 hour
+            },
+            {
+                date: weekStart.clone().add(2, 'days').toISOString(),
+                isCheckInCompleted: true,
+                isCheckoutCompleted: true,
+                timeSlot: '1:00 PM - 2:00 PM' // 1 hour
+            },
+            {
+                date: weekStart.clone().add(3, 'days').toISOString(),
+                isCheckInCompleted: true,
+                isCheckoutCompleted: true,
+                timeSlot: '3:00 PM - 5:00 PM' // 2 hours
             }
-        ]);
+        ]
+    }
+]);
 
         const response = await request(app).get('/getSummaryCard');
 
