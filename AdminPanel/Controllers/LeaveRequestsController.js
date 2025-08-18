@@ -35,7 +35,6 @@ exports.getSickLeaveRequests = async (req, res) => {
                 }
             });
         });
-        console.log("Leave Requests:", leaveRequests);
         res.render("sickLeaveRequests", {
             title: "Sick Leave Requests",
             nurses,

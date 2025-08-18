@@ -1,3 +1,6 @@
+const moment = require("moment");
+const { validate } = require("../Models/SlotAssignmentModel");
+
 module.exports = {
     isValidPhoneNumber: (phone) => {
         if (!phone) {
@@ -72,7 +75,7 @@ module.exports = {
         return 'Invalid AadhaarOrPanNumber. Aadhaar must be 12 digits starting with 2-9, PAN must be 5 letters, 4 digits, 1 letter.';
     },
 
-validateInstagramId: (instagramId) => {
+    validateInstagramId: (instagramId) => {
 
         if (!instagramId.startsWith('@')) {
             return "Instagram ID must start with '@'";
@@ -97,6 +100,10 @@ validateInstagramId: (instagramId) => {
 
         if (trimmedAddress.length < 4) {
             return "Address must be at least 4 characters long.";
+        }
+
+        if (trimmedAddress.length > 200) {
+            return "Address must not exceed 200 characters.";
         }
 
         if (/^\d+$/.test(address)) {
@@ -374,5 +381,112 @@ validateInstagramId: (instagramId) => {
         if (metadata.width !== 86 || metadata.height !== 86) {
             return "imaga width shoud be 86 × 86";
         }
-    }
+    },
+
+
+    // ✅ Name validation (alphabets + spaces, min/max length)
+    validateName: (name, min = 2, max = 50) => {
+        if (!/^[a-zA-Z ]+$/.test(name)) {
+            return "Name must contain only alphabets and spaces";
+        }
+        if (name.length < min || name.length > max) {
+            return `Name must be between ${min} and ${max} characters`;
+        }
+        return null;
+    },
+
+    // ✅ DOB validation
+    validateDOB: (dob) => {
+        if (!moment(dob, "YYYY-MM-DD", true).isValid()) {
+            return "Invalid Date of Birth format (use YYYY-MM-DD)";
+        }
+        if (moment(dob).isAfter(moment())) {
+            return "Date of Birth cannot be in the future";
+        }
+        return null;
+    },
+
+    // ✅ Aadhaar validation
+    isValidAadhaar: (aadharNumber) => {
+        if (!/^[0-9]{12}$/.test(aadharNumber)) {
+            return "Aadhaar number must be exactly 12 digits";
+        }
+        return null;
+    },
+
+    // ✅ PAN validation (if you use it elsewhere)
+    isValidPan: (panNumber) => {
+        if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(panNumber)) {
+            return "Invalid PAN number format";
+        }
+        return null;
+    },
+
+    // ✅ Phone number validation (India format: 10 digits)
+    isValidPhoneNumber: (phone) => {
+        if (!/^[6-9]\d{9}$/.test(phone)) {
+            return "Invalid phone number format";
+        }
+        return null;
+    },
+
+    // ✅ Email validation
+    validEmail: (email) => {
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!re.test(email)) {
+            return "Invalid email format";
+        }
+        return null;
+    },
+
+    validateVaccine: (vaccine) => {
+        if (!vaccine || typeof vaccine !== 'string' || vaccine.trim() === "") {
+            return "Vaccine name is required.";
+        }
+        const trimmedVaccine = vaccine.trim();
+        if (trimmedVaccine.length < 2 || trimmedVaccine.length > 50) {
+            return "Vaccine name must be between 2 and 50 characters.";
+        }
+        if (/[^a-zA-Z0-9\s]/.test(trimmedVaccine)) {
+            return "Vaccine name can only contain letters, numbers, and spaces.";
+        }
+        return null;
+    },
+
+    // ✅ Number validation (with field name + min/max)
+    isNumber: (value, min = 0, max = Number.MAX_SAFE_INTEGER, fieldName = "Value") => {
+        const num = Number(value);
+
+        if (isNaN(num)) return `${fieldName} must be a number`;
+        if (num < min || num > max) return `${fieldName} must be between ${min} and ${max}`;
+
+        return null; // no error
+    },
+
+
+    // ✅ Boolean validation
+    isBoolean: (value) => {
+        if (value !== true && value !== false && value !== "true" && value !== "false") {
+            return "Value must be true or false";
+        }
+        return null;
+    },
+
+    // ✅ String validation with min/max
+    validateString: (value, min = 1, max = 255) => {
+        if (typeof value !== "string") return "Value must be a string";
+        if (value.length < min || value.length > max) {
+            return `Value must be between ${min} and ${max} characters`;
+        }
+        return null;
+    },
+
+    // ✅ Enum validation
+    isIn: (value, allowedValues) => {
+        if (!allowedValues.includes(value)) {
+            return `Value must be one of: ${allowedValues.join(", ")}`;
+        }
+        return null;
+    },
 }
+

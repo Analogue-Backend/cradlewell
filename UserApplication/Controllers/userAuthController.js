@@ -52,6 +52,9 @@ otpVerification: async (req, res) => {
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
+    if(user.isVerified) {
+      return res.status(400).json({ message: "User Otp already verified" });
+    }
 
     if (String(user.otp) !== String(otp)) {
       return res.status(400).json({ message: "Please Enter valid OTP" });
