@@ -80,6 +80,7 @@
   </div>
 </div>
 
+
 <!-- Reject Modal -->
 <div class="modal fade" id="rejectModal" tabindex="-1">
   <div class="modal-dialog">
@@ -105,19 +106,25 @@
 </div>
 
 <script>
-  $('#approveModal').on('show.bs.modal', function (event) {
-    let button = $(event.relatedTarget);
-    let id = button.data('id');
-    let newSlot = button.data('newslot');
-    $('#approveNewSlot').text(newSlot);
-    $('#approveForm').attr('action', '/admin/slotChangeRequests/approve/' + id);
+  $(document).ready(function () {
+    $('#approveModal').on('show.bs.modal', function (event) {
+      const button = $(event.relatedTarget);
+      const id = button.data('id');
+      const newSlot = button.data('newslot');
+      $('#approveNewSlot').text(newSlot);
+      $('#approveForm').attr('action', '/admin/slotChangeRequests/approve/' + id);
+    });
   });
 
+ $(document).ready(()=>{
   $('#rejectModal').on('show.bs.modal', function (event) {
     let button = $(event.relatedTarget);
     let id = button.data('id');
     $('#rejectForm').attr('action', '/admin/slotChangeRequests/reject/' + id);
   });
+ })
+
+
 </script>
 
 {{> footer}}
