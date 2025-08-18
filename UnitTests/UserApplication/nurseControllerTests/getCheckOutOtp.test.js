@@ -41,7 +41,7 @@ describe("GET /get-checkout-otp/:dateId", () => {
     expect(res.body.message).toBe("Date entry not found in slot.");
   });
 
-  test("should return OTP if everything is valid", async () => {
+  test("should return 200 with OTP if valid dateId is given", async () => {
     const mockDateEntry = {
       checkOutOtp: "6789"
     };

@@ -1,8 +1,9 @@
-const User = require("../Models/UserModel");
 const path = require("path");
 const jwt = require("jsonwebtoken");
-const NurseModel = require("../Models/NurseModel");
 const fs = require("fs").promises;
+const User = require("../Models/UserModel");
+const Nurse = require("../Models/NurseModel");
+const admin = require("../Models/AdminModel")
 
 // middlewares/auth.js
 exports.generateToken = (userId, tokenType) => {
@@ -61,7 +62,7 @@ exports.nurseAuthenticated = async (req, res, next) => {
       return res.status(403).json({ message: "Access denied. Not a nurse." });
     }
 
-    const nurseExists = await NurseModel.findById(decoded.userId);
+    const nurseExists = await Nurse.findById(decoded.userId);
     if (!nurseExists) {
       return res.status(401).json({ message: "Nurse not found" });
     }
@@ -75,6 +76,35 @@ exports.nurseAuthenticated = async (req, res, next) => {
     return res.status(401).json({ message: "Invalid or expired token" });
   }
 };
+
+exports.isAdmin = async(req,res,next) => {
+  try{
+  if(!req.session.admin){
+      req.flash("error", "Please log in first");
+    return res.redirect("/admin/login")
+  }
+ 
+    const adminExists = await admin.findById(req.session.admin._id);
+   if(!adminExists){
+    req.flash("error", "Unauthorized");
+       return res.redirect("/admin/login");
+   }
+   req.session.admin = {
+            _id: adminExists._id,
+            name: adminExists.name,
+            email: adminExists.email,
+           
+        };
+        next();
+      }
+      catch (error) {
+        console.error("Admin auth error:", error);
+    req.flash("error","something went wrong");
+    return res.redirect("/admin/login");
+  }
+};
+ 
+
 
 
 exports.deleteFile = async (filePath) => {

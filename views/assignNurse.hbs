@@ -3,6 +3,8 @@
 <div class="container mt-4">
   <h4>Assign Nurse to {{subscription.userId.profile.fullName}}</h4>
 
+
+
   <form action="/admin/subscription/assign-nurse/{{subscription._id}}" method="POST">
     <div class="row">
       <div class="col-md-4">
@@ -46,36 +48,115 @@
       </div>
     </div>
 
-    <button type="submit" class="btn btn-primary mt-4">Assign</button>
+    <button type="submit" class="btn btn-success mt-4" id="assignButton">Assign</button>
     <a href="/admin/subscriptions" class="btn btn-secondary mt-4">Back</a>
   </form>
 </div>
 
+<!-- No Nurse Available Modal -->
+<div class="modal fade" id="noNurseModal" tabindex="-1" role="dialog" aria-labelledby="noNurseModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title" id="noNurseModalLabel">No Nurses Available</h5>
+        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>No nurses are available for the selected time slot ({{subscription.selectedTimeSlot}}) between {{formatDate subscription.startDate}} and {{formatDate subscription.endDate}}.</p>
+        <p>Please try one of these options:</p>
+        <ul>
+          <li>Select a different time slot</li>
+          <li>Adjust the date range</li>
+          <li>Contact the nursing team for availability</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <a href="/admin/subscriptions" class="btn btn-primary">Back to Subscriptions</a>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
   const primary = document.getElementById("primaryNurse");
   const backup = document.getElementById("backupNurse");
+  const assignButton = document.getElementById("assignButton");
+  const noNurseAlert = document.getElementById("noNurseAlert");
   const timeSlot = "{{subscription.selectedTimeSlot}}";
-
   const startDate = "{{formatDate subscription.startDate}}";
   const endDate = "{{formatDate subscription.endDate}}";
 
   const fetchNurses = async () => {
-    const res = await fetch(`/admin/available-nurses?timeSlot=${encodeURIComponent(timeSlot)}&startDate=${startDate}&endDate=${endDate}`);
-    const nurses = await res.json();
+    try {
+      const res = await fetch(`/admin/available-nurses?timeSlot=${encodeURIComponent(timeSlot)}&startDate=${startDate}&endDate=${endDate}`);
+      
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+      
+      const data = await res.json();
+      console.log('API Response:', data); // Debugging log
 
-    primary.innerHTML = "<option value=''>Select Primary Nurse</option>";
-    backup.innerHTML = "<option value=''>Select Backup Nurse</option>";
+      // Clear existing options
+      primary.innerHTML = "<option value=''>Select Primary Nurse</option>";
+      backup.innerHTML = "<option value=''>Select Backup Nurse</option>";
 
-    nurses.forEach(n => {
-      const option = `<option value="${n._id}">${n.profile.fullName} (${n.profile.specialization})</option>`;
-      primary.innerHTML += option;
-      backup.innerHTML += option;
-    });
+      if (!data || !data.nurses || data.nurses.length === 0) {
+        // Show the modal
+        $('#noNurseModal').modal('show');
+        
+        // Show the alert message
+        if (noNurseAlert) {
+          noNurseAlert.style.display = 'block';
+        }
+        
+        // Disable the assign button
+        assignButton.disabled = true;
+        assignButton.classList.add('disabled');
+        return;
+      }
+
+      // Enable the assign button
+      assignButton.disabled = false;
+      assignButton.classList.remove('disabled');
+      
+      // Hide the alert if it was shown before
+      if (noNurseAlert) {
+        noNurseAlert.style.display = 'none';
+      }
+
+      // Populate the dropdowns
+      data.nurses.forEach(nurse => {
+        // Check if nurse and profile exist
+        if (nurse && nurse._id && nurse.profile && nurse.profile.fullName) {
+          const specialization = nurse.profile.specialization || 'No Specialization';
+          const optionText = `${nurse.profile.fullName} (${specialization})`;
+          const option = `<option value="${nurse._id}">${optionText}</option>`;
+          
+          primary.innerHTML += option;
+          backup.innerHTML += option;
+        } else {
+          console.warn('Invalid nurse data:', nurse);
+        }
+      });
+
+    } catch (err) {
+      console.error("Failed to fetch nurses:", err);
+      
+      // Show error state
+      if (noNurseAlert) {
+        noNurseAlert.textContent = "Error fetching nurse availability. Please try again.";
+        noNurseAlert.style.display = 'block';
+      }
+      assignButton.disabled = true;
+      assignButton.classList.add('disabled');
+    }
   };
 
   window.addEventListener("DOMContentLoaded", fetchNurses);
 </script>
-
 
 {{>footer}}

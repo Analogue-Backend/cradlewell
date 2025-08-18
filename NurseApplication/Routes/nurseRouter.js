@@ -3,7 +3,11 @@ const nurseAuthController = require("../../NurseApplication/Controllers/nurseAut
 const nurseController = require("../../NurseApplication/Controllers/nurseController")
 const nurseSlotsController = require("../../NurseApplication/Controllers/nurseSlotsController")
 const { nurseAuthenticated } = require("../../middlewares/auth");
-
+const forceCheckinsController = require("../../NurseApplication/Controllers/forceCheckinsController")
+const leaveRequestController = require("../../NurseApplication/Controllers/leaveRequestController");
+const reviewsController = require("../../NurseApplication/Controllers/reviewsController");
+const nurseAttendanceController = require("../../NurseApplication/Controllers/nurseAttendanceController");
+const SettingsController = require("../../NurseApplication/Controllers/settingsController")
 const router = express.Router();
 
 // --- Nurse Login & OTP Routes ---
@@ -16,13 +20,24 @@ router
  .post("/create-nurse-profile",nurseAuthenticated,nurseController.createNurseProfile)
  .get("/get-time-slots/:preferredWorkingHours",nurseAuthenticated,nurseController.getTimeSlotsByDuration)
  .post("/edit-nurse-profile",nurseAuthenticated,nurseController.editNurseProfile)
- .post("/get-nurse",nurseAuthenticated,nurseController.getNurseProfile)
+ .get("/get-nurse",nurseAuthenticated,nurseController.getNurseProfile)
+ .get("/get-nurse-docs",nurseAuthenticated,nurseController.getNurseDocuments)
+ .post("/delete-nurse-docs",nurseAuthenticated,nurseController.deleteNurseDocument)
  .get("/summery-card",nurseAuthenticated,nurseSlotsController.getSummaryCard)
  .get("/get-today-slots",nurseAuthenticated,nurseSlotsController.getTodaysSlots)
  .get("/get-tommorow-slots",nurseAuthenticated,nurseSlotsController.getTomorrowSlots)
+ .get("/get-upcomming-slots",nurseAuthenticated,nurseSlotsController.getUpcomingSlots)
+ .get("/get-past-slots",nurseAuthenticated,nurseSlotsController.getPreviousSlots)
  .post("/check-in",nurseAuthenticated,nurseSlotsController.validateCheckInOtp)
  .post("/check-out",nurseAuthenticated,nurseSlotsController.validateCheckoutOtp)
- .post("/generate-checkout-otp",nurseAuthenticated,nurseSlotsController.generateCheckoutOtp);
+ .post("/generate-checkout-otp",nurseAuthenticated,nurseSlotsController.generateCheckoutOtp)
+ .post("/force-checkin",nurseAuthenticated,forceCheckinsController.forceCheckin)
+ .post("/add-user-review",nurseAuthenticated,reviewsController.addReviewToUser)
+ .get("/get-nurse-reviews",nurseAuthenticated,reviewsController.getNurseReviews)
+ .post("/apply-sick-leave",nurseAuthenticated,leaveRequestController.applySickLeave)
+ .get("/attendance", nurseAuthenticated, nurseAttendanceController.getAttendance)
+ .get("/get-nurse-tomorrow-reminders", nurseAuthenticated, nurseAttendanceController.getNurseTomorrowReminders)
+ .get("/get-settings", nurseAuthenticated, SettingsController.getNeedHelp);
 
  
 module.exports = router;

@@ -93,13 +93,14 @@
                     <tr>
                       <td>{{this.userName}}</td>
                       <td>{{this.babyName}}</td>
-                      <td>{{this.subscriptionId.carePackageId.name}}</td>
+                      <td>{{this.packageName}}</td>
                       <td>{{this.timeSlot}}</td>
-                      <td>
+                      {{!-- <td>
                         {{#each this.dates}}
-                        {{DateTime4 this.date}}<br>
+                        {{DateTime4 this.startDate}}<br>
                         {{/each}}
-                      </td>
+                      </td> --}}
+                      <td>{{DateTime4 this.date}}</td>
                       <td>
                         {{#if this.backupNurseName}}
                         {{this.backupNurseName}}
@@ -157,14 +158,22 @@
                       <th>Time Slot</th>
                       <th>User Name</th>
                       <th>Check-In Status</th>
+                      <th>Check-In Time</th>
                       <th>Check-Out Status</th>
+                      <th>Check-Out Time</th>
+                      <th>Early Check-In Reason</th>
+                      <th>Late Check-In Reason</th>
+                      <th>Early Check-Out Reason</th>
+                      <th>Late Check-Out Reason</th>
+              
+
 
                       <th>Package</th>
                     </tr>
                   </thead>
                   <tbody id="scheduleTableBody">
                     <tr>
-                      <td colspan="6">Select a date to view schedule</td>
+                      <td colspan="7">Select a date to view schedule</td>
                     </tr>
                   </tbody>
                 </table>
@@ -179,33 +188,25 @@
 
 {{>footer}}
 <script>
-  const assignments = {{{ json assignments }}};
+  const assignments = {{{ jsonAssignments }}};
+
+  const dateSlotMap = {};
+  assignments.forEach(a => {
+    const date = a.date;
+    if (!dateSlotMap[date]) {
+      dateSlotMap[date] = {
+        count: 0,
+        slots: [],
+      };
+    }
+    dateSlotMap[date].count++;
+    dateSlotMap[date].slots.push(a);
+  });
+
   const today = new Date();
   let selectedMonth = today.getMonth();
   let selectedYear = today.getFullYear();
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-  // Create a map of dates to assignments with time slots
-  const dateSlotMap = {};
-  assignments.forEach(assignment => {
-    assignment.dates.forEach(dateItem => {
-      const dateStr = new Date(dateItem.date).toISOString().split('T')[0];
-      if (!dateSlotMap[dateStr]) {
-        dateSlotMap[dateStr] = {
-          count: 0,
-          slots: []
-        };
-      }
-      dateSlotMap[dateStr].count++;
-      dateSlotMap[dateStr].slots.push({
-        timeSlot: assignment.timeSlot,
-        userName: assignment.userName,
-        isCheckInCompleted: dateItem.isCheckInCompleted,
-        isCheckoutCompleted: dateItem.isCheckoutCompleted,
-        packageName: assignment.subscriptionId.carePackageId.name
-      });
-    });
-  });
 
   function renderMonthSelector() {
     const monthSelector = document.getElementById("monthSelector");
@@ -229,30 +230,31 @@
 
     const dateData = dateSlotMap[dateStr];
     if (!dateData || dateData.count === 0) {
-      tableBody.innerHTML = `<tr><td colspan="6">No assignments on ${dateStr}</td></tr>`;
+      tableBody.innerHTML = `<tr><td colspan="9">No assignments on ${dateStr}</td></tr>`;
       return;
     }
 
-    const dateObj = new Date(dateStr);
-    const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
+    const dayName = new Date(dateStr).toLocaleDateString('en-US', { weekday: 'long' });
 
     dateData.slots.forEach(slot => {
       const row = `
-                <tr>
-                    <td>${dateStr}</td>
-                    <td>${dayName}</td>
-                    <td>${slot.timeSlot}</td>
-                    <td>${slot.userName}</td>
-                            <td>
-            ${slot.isCheckInCompleted ? '<span class="text-success">✔ Completed</span>' : '<span class="text-danger">✘ Pending</span>'}
-        </td>
-        <td>
-            ${slot.isCheckoutCompleted ? '<span class="text-success">✔ Completed</span>' : '<span class="text-danger">✘ Pending</span>'}
-        </td>
-
-                    <td>${slot.packageName}</td>
-                </tr>
-            `;
+        <tr>
+          <td>${dateStr}</td>
+          <td>${dayName}</td>
+          <td>${slot.timeSlot}</td>
+          <td>${slot.userName}</td>
+          <td>${slot.isCheckInCompleted ? '<span class="text-success">✔ Completed</span>' : '<span class="text-danger">✘ Pending</span>'}</td>
+          <td>${slot.checkInTime}</td>
+          <td>${slot.isCheckoutCompleted ? '<span class="text-success">✔ Completed</span>' : '<span class="text-danger">✘ Pending</span>'}</td>
+          <td>${slot.checkOutTime}</td>
+          <td>${slot.earlyCheckInReason || 'N/A'}</td>
+          <td>${slot.lateCheckInReason || 'N/A'}</td>
+          <td>${slot.earlyCheckOutReason || 'N/A'}</td>
+          <td>${slot.lateCheckOutReason || 'N/A'}</td>
+         
+          <td>${slot.packageName}</td>
+        </tr>
+      `;
       tableBody.innerHTML += row;
     });
   }
@@ -264,18 +266,15 @@
     const daysInMonth = new Date(year, month + 1, 0).getDate();
 
     document.getElementById("calendarHeader").textContent = `${monthNames[month]} ${year}`;
-
     const grid = document.getElementById("calendarGrid");
     grid.innerHTML = "";
 
-    // Empty cells for days before the first of the month
     for (let i = 0; i < firstDay; i++) {
       const div = document.createElement("div");
       div.className = "calendar-day-empty";
       grid.appendChild(div);
     }
 
-    // Days of the month
     for (let day = 1; day <= daysInMonth; day++) {
       const fullDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       const dateData = dateSlotMap[fullDate];
@@ -285,23 +284,16 @@
       div.textContent = day;
       div.style.cursor = "pointer";
 
-      // Apply color coding based on slot count
-      if (slotCount === 1) {
-        div.classList.add('slot-1');
-      } else if (slotCount === 2) {
-        div.classList.add('slot-2');
-      } else if (slotCount >= 3) {
-        div.classList.add('slot-3');
-      }
+      if (slotCount === 1) div.classList.add("slot-1");
+      else if (slotCount === 2) div.classList.add("slot-2");
+      else if (slotCount >= 3) div.classList.add("slot-3");
 
-      div.onclick = () => {
-        updateScheduleTable(fullDate);
-      };
+      div.onclick = () => updateScheduleTable(fullDate);
+
       grid.appendChild(div);
     }
   }
 
-  // Initial render
   renderMonthSelector();
   renderCalendar();
 </script>

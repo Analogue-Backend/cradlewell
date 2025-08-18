@@ -12,7 +12,7 @@ describe("GET /getTimeSlotsByDuration/:preferredWorkingHours", () => {
   const app = createTestApp();
   app.get("/getTimeSlotsByDuration/:preferredWorkingHours", nurseController.getTimeSlotsByDuration);
 
-  it("should return time slots for valid preferredWorkingHours", async () => {
+  test("should return time slots for valid preferredWorkingHours", async () => {
     const mockPackages = [
       { timeSlots: ["10:00 AM", "11:00 AM"] },
       { timeSlots: ["11:00 AM", "12:00 PM"] },
@@ -30,7 +30,7 @@ describe("GET /getTimeSlotsByDuration/:preferredWorkingHours", () => {
     expect(CarePackage.find).toHaveBeenCalledWith({ duration: "3" });
   });
 
-  it("should return empty array if no packages are found", async () => {
+  test("should return empty array if no packages are found", async () => {
     CarePackage.find.mockResolvedValue([]);
 
     const response = await request(app).get(
@@ -42,7 +42,7 @@ describe("GET /getTimeSlotsByDuration/:preferredWorkingHours", () => {
     expect(response.body.timeSlots).toEqual([]);
   });
 
-  it("should handle errors gracefully", async () => {
+  test("should return 500 on Internal Server Error", async () => {
     CarePackage.find.mockRejectedValue(new Error("DB Error"));
 
     const response = await request(app).get(

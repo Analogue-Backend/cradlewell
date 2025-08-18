@@ -1,7 +1,6 @@
 const request = require('supertest');
 const  { createTestApp } = require('../../setUpTestApp');
 const Baby = require('../../../Models/BabyModel'); 
-
 const babyController = require('../../../UserApplication/Controllers/babyController')
 
 jest.mock('../../../Models/BabyModel'); 
@@ -25,9 +24,7 @@ describe('GET /getUserBabiess', () => {
     ];
 
     Baby.find.mockResolvedValue(mockBabies);
-
     const res = await request(app).get('/getUserBabies');
-
     expect(res.statusCode).toBe(200);
     expect(res.body.babies).toEqual(mockBabies);
   });

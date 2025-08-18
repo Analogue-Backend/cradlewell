@@ -11,7 +11,7 @@ jest.mock("../../../middlewares/auth");
 
 const app=createTestApp();
 app.post("/add-baby",babyController.addBaby);
-const mockUserId = "64a5b7695fcd9b00125d64d8"; // Example user ID
+const mockUserId = "64a5b7695fcd9b00125d64d8"; 
 jest.mock('../../../middlewares/auth', () => ({
   protect: (req, res, next) => {
     req.userId = 'mockUserId';
@@ -24,16 +24,14 @@ describe('POST /add-baby', () => {
     jest.clearAllMocks();
   });
 
- it('should add a baby successfully', async () => {
+ test('should add a baby successfully', async () => {
   const mockUserId = '64b1eac7a1b3de001e99d94b';
 
   User.findById = jest.fn().mockResolvedValue({ _id: mockUserId });
 
   Baby.prototype.save = jest.fn().mockResolvedValue(true);
 
-  const res = await request(app)
-    .post('/add-baby')
-    .set('Authorization', 'Bearer token')
+  const res = await request(app).post('/add-baby')
     .send({
       name: 'Anya',
       dob: '2023-08-01',
@@ -59,8 +57,7 @@ describe('POST /add-baby', () => {
   test('should return 400 if required fields are missing', async () => {
     User.findById.mockResolvedValue({ _id: 'mockUserId' });
 
-    const res = await request(app)
-      .post('/add-baby')
+    const res = await request(app).post('/add-baby')
       .send({
         // name is missing
         dob: '2022-05-01',

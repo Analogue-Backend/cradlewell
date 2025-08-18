@@ -1,0 +1,220 @@
+{{> header}}
+<title>Review Tags</title>
+<div class="container mt-4">
+    <h2 class="mb-4">Baby Health Status Tags</h2>
+
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form action="/admin/review-tags/add" method="POST" id="addTagForm" onsubmit="return validateTagForm(this)">
+                <div class="input-group">
+                    <input type="text" 
+                           class="form-control" 
+                           id="newTagName"
+                           name="name" 
+                           placeholder="Enter new tag (e.g. 'super movie')" 
+                           required
+                           minlength="2"
+                           maxlength="50"
+                           onkeydown="return preventLeadingTrailingSpace(event)"
+                           oninput="this.value = this.value.trim()">
+                    <button type="submit" class="btn" style="
+                        background-color: #5F47FF;
+                        color: #000;
+                        border: 1px solid #5F47FF;
+                        font-weight: bold;
+                        padding: 8px 20px;
+                        border-radius: 4px;
+                        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                        transition: all 0.3s ease;">
+                        Add Tag
+                    </button>
+                </div>
+                <small class="form-text text-muted">
+                    Tag names must be 2-50 characters with no leading/trailing spaces (spaces between words allowed)
+                </small>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Tag Name</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each tags.docs}}
+                    <tr>
+                        <form action="/admin/review-tags/edit/{{this._id}}" method="POST" class="editTagForm" onsubmit="return validateTagForm(this)">
+                            <td>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="name" 
+                                       value="{{this.name}}" 
+                                       required
+                                       minlength="2"
+                                       maxlength="50"
+                                       onkeydown="return preventLeadingTrailingSpace(event)"
+                                       oninput="this.value = this.value.trim()">
+                            </td>
+                            <td>
+                                <button type="submit" class="btn btn-sm btn-warning mr-2">Update</button>
+                                <a href="/admin/review-tags/delete/{{this._id}}" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Are you sure you want to delete this tag?')">Delete</a>
+                            </td>
+                        </form>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="2" class="text-center">No tags found</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+
+            {{#if tags.pages}}
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    {{#if tags.hasPrevPage}}
+                    <li class="page-item">
+                        <a class="page-link" href="/admin/review-tags?page={{tags.prevPage}}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {{else}}
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {{/if}}
+
+                    {{#each tags.pages}}
+                    <li class="page-item {{#if (eq this ../tags.page)}}active{{/if}}">
+                        <a class="page-link" href="/admin/review-tags?page={{this}}">{{this}}</a>
+                    </li>
+                    {{/each}}
+
+                    {{#if tags.hasNextPage}}
+                    <li class="page-item">
+                        <a class="page-link" href="/admin/review-tags?page={{tags.nextPage}}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {{else}}
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {{/if}}
+                </ul>
+            </nav>
+            {{/if}}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Prevent spacebar at start or end but allow in middle
+    function preventLeadingTrailingSpace(event) {
+        const input = event.target;
+        if (event.key === ' ' && 
+            (input.selectionStart === 0 || input.selectionEnd === input.value.length)) {
+            event.preventDefault();
+            return false;
+        }
+        return true;
+    }
+
+    // Validate form before submission
+    function validateTagForm(form) {
+        const input = form.querySelector('input[name="name"]');
+        const originalValue = input.value;
+        input.value = input.value.trim();
+        
+        // Check if trimming changed the value (had leading/trailing spaces)
+        if (originalValue !== input.value) {
+            showError('Tag name cannot have leading or trailing spaces');
+            return false;
+        }
+        
+        // Check for empty value
+        if (!input.value) {
+            showError('Tag name cannot be empty');
+            return false;
+        }
+        
+        // Check minimum length
+        if (input.value.length < 2) {
+            showError('Tag name must be at least 2 characters');
+            return false;
+        }
+        
+        // Check maximum length
+        if (input.value.length > 50) {
+            showError('Tag name cannot exceed 50 characters');
+            return false;
+        }
+        
+        return true;
+    }
+
+    // Show error message in a nice alert
+    function showError(message) {
+        // Remove any existing error alerts
+        const existingAlerts = document.querySelectorAll('.custom-error-alert');
+        existingAlerts.forEach(alert => alert.remove());
+        
+        // Create new alert
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert alert-danger custom-error-alert alert-dismissible fade show';
+        alertDiv.style.position = 'fixed';
+        alertDiv.style.top = '20px';
+        alertDiv.style.right = '20px';
+        alertDiv.style.zIndex = '9999';
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        `;
+        
+        document.body.appendChild(alertDiv);
+        
+        // Auto-dismiss after 3 seconds
+        setTimeout(() => {
+            alertDiv.classList.remove('show');
+            setTimeout(() => alertDiv.remove(), 150);
+        }, 3000);
+    }
+
+    // Add event listeners for real-time validation
+    document.addEventListener('DOMContentLoaded', function() {
+        const forms = document.querySelectorAll('#addTagForm, .editTagForm');
+        forms.forEach(form => {
+            const input = form.querySelector('input[name="name"]');
+            input.addEventListener('blur', function() {
+                const originalValue = this.value;
+                this.value = this.value.trim();
+                if (originalValue !== this.value) {
+                    showError('Removed leading/trailing spaces');
+                }
+            });
+        });
+    });
+</script>
+
+<style>
+    /* Custom styles for validation */
+   
+    input:valid {
+        border-color: #28a745 !important;
+    }
+</style>
+
+{{> footer}}

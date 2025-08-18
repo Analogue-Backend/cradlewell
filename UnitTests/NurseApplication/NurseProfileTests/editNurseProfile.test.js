@@ -13,7 +13,7 @@ const app = createTestApp();
 app.put('/edit-profile', nurseController.editNurseProfile);
 
 describe('PUT /edit-profile', () => {
-  const nurseId = 'nurse123';
+  const nurseId = '64d2fa80b9cfc1e3a2f3b7d9';
 
   beforeEach(() => {
     jest.clearAllMocks();
