@@ -30,13 +30,14 @@ exports.getUserVideoConsultations = async (req, res) => {
     const userId = req.userId;
 
     const consultations = await videoConsultations
-      .find({ userId })
+      .find({ userId, status: "approved" }) 
       .select('doctorName zoomLink date time')
       .sort({ date: -1, time: -1 });
 
     if (!consultations || consultations.length === 0) {
       return res.status(404).json({ success: false, message: "No consultations found for this user" });
     }
+   
 
     res.status(200).json({ success: true, consultations });
   } catch (error) {
