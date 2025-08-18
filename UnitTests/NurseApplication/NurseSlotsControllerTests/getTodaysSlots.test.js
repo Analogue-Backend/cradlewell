@@ -10,12 +10,13 @@ jest.mock('../../../Models/UserSubscriptionModel');
 
 const app = createTestApp();
 app.get('/nurse/getTodaysSlots', nurseSlotsController.getTodaysSlots);
+
 describe('GET /nurse/getTodaysSlots', () => {
   afterEach(() => {
     jest.clearAllMocks();
   });
 
-  test('should return today\'s slots for the nurse', async () => {
+  test('should return todays slots for the nurse', async () => {
     const today = moment().startOf('day');
 
     SlotAssignment.find.mockReturnValue({
@@ -26,7 +27,7 @@ describe('GET /nurse/getTodaysSlots', () => {
             _id: 'user123',
             profile: {
               fullName: 'John Doe',
-              address: '123 Main St'
+              address: 'HitecCity'
             },
             phoneNumber: '1234567890'
           },

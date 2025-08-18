@@ -21,7 +21,6 @@ describe('GET /nurse/previousSlots', () => {
   it('should return previous slots if found', async () => {
     const mockData = [
       {
-        primaryNurse: 'nurse123',
         userId: {
           profile: {
             fullName: 'Sravani',
@@ -35,6 +34,7 @@ describe('GET /nurse/previousSlots', () => {
             _id: 'date1',
             date: '2024-08-01T10:00:00.000Z', // past date
             timeSlot: '10:00 AM - 11:00 AM',
+              primaryNurse: 'nurse123'
           }
         ]
       }

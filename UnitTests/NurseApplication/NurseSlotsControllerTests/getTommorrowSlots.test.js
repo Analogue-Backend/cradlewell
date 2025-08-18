@@ -4,13 +4,9 @@ const SlotAssignment = require("../../../Models/SlotAssignmentModel");
 const UserSubscription = require("../../../Models/UserSubscriptionModel");
 const nurseSlotsController = require('../../../NurseApplication/Controllers/nurseSlotsController')
 
-jest.mock("../../../Models/SlotAssignmentModel", () => ({
-  find: jest.fn()
-}));
+jest.mock("../../../Models/SlotAssignmentModel")
+jest.mock("../../../Models/UserSubscriptionModel")
 
-jest.mock("../../../Models/UserSubscriptionModel", () => ({
-  find: jest.fn()
-}));
 const app = createTestApp();
 app.get('/nurse/getTomorrowSlots', nurseSlotsController.getTomorrowSlots)
 
