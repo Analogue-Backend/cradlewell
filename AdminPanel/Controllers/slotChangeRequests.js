@@ -1,8 +1,4 @@
-const { generateOtp } = require("../../middlewares/handlers");
-const NurseModel = require("../../Models/NurseModel");
-const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
 const SlotChangeRequest = require("../../Models/SlotChangeRequest");
-const { getDateArray } = require("./subscriptionsController");
 
 exports.getSlotChangeRequests = async (req, res) => {
   try {
@@ -35,23 +31,23 @@ exports.getSlotChangeRequests = async (req, res) => {
 
 exports.approveSlotChange = async (req, res) => {
   try {
-
-    const {requestid} = req.params;
+    const requestId = req.params.id;
     const { primaryNurse, backupNurse } = req.body;
-    // SlotAssignment
-    const request = await SlotChangeRequest.findById(requestid)
+
+    const request = await SlotChangeRequest.findById(requestId)
       .populate('subscriptionId');
-    // res.status(200).json(request);
+
     if (!request) {
       req.flash("error", "Request not found.");
       return res.redirect("/admin/slotChangeRequests");
     }
+    console.log("Approve Slot Change Request:", request);
+
     const subscription = request.subscriptionId;
     const today = new Date();
 
-    // res.status(200).json({SlotAssignmentModel:await SlotAssignmentModel.findOne({subscriptionId:subscription._id})})
     // 1️⃣ Remove future assignments
-    await SlotAssignmentModel.updateOne(
+    await SlotAssignment.updateOne(
       { subscriptionId: subscription._id },
       { $pull: { dates: { date: { $gte: today } } } }
     );
@@ -59,8 +55,8 @@ exports.approveSlotChange = async (req, res) => {
     // 2️⃣ Assign new nurses for future dates
     const startDate = today;
     const endDate = subscription.endDate;
-    const primaryNurseData = await NurseModel.findById(primaryNurse);
-    const backupNurseData = backupNurse ? await NurseModel.findById(backupNurse) : null;
+    const primaryNurseData = await Nurse.findById(primaryNurse);
+    const backupNurseData = backupNurse ? await Nurse.findById(backupNurse) : null;
 
     const dateList = getDateArray(startDate, endDate).map(date => ({
       date,
@@ -75,7 +71,7 @@ exports.approveSlotChange = async (req, res) => {
       checkOutOtp: null
     }));
 
-    await SlotAssignmentModel.updateOne(
+    await SlotAssignment.updateOne(
       { subscriptionId: subscription._id },
       { $push: { dates: { $each: dateList } } }
     );
@@ -85,11 +81,11 @@ exports.approveSlotChange = async (req, res) => {
     await subscription.save();
 
     // 4️⃣ Remove request
-    await SlotChangeRequest.findByIdAndDelete(requestid);
+    await SlotChangeRequest.findByIdAndDelete(requestId);
 
     req.flash("success", "Slot change approved and nurses reassigned!");
     // res.redirect("/admin/slotChangeRequests");
-    res.redirect(`/admin/subscription/${subscription._id}`);
+    return res.redirect(`/admin/subscription/${subscription._id}`);
   } catch (err) {
     console.error("Approve error:", err);
     req.flash("error", "Something went wrong.");

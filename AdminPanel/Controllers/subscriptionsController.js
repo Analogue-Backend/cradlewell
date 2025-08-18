@@ -6,7 +6,7 @@ const Baby = require("../../Models/BabyModel");
 const CarePackage = require("../../Models/CarePackageModel");
 const { generateOtp } = require("../../middlewares/handlers");
 
-exports.getDateArray = (start, end) => {
+const getDateArray = (start, end) => {
   const dateArray = [];
 
   let currentDate = new Date(start);
@@ -170,7 +170,7 @@ exports.getAvailableNurses = async (req, res) => {
     }
 
     const [requestedStartMin, requestedEndMin] = parseTimeRange(timeSlot);
-    const dateList = this.getDateArray(startDate, endDate);
+    const dateList = getDateArray(startDate, endDate);
 
     const overlappingAssignments = await SlotAssignment.find({
       dates: {
@@ -210,9 +210,9 @@ exports.getAvailableNurses = async (req, res) => {
     });
   } catch (err) {
     console.error("Error in getAvailableNurses:", err);
-    return res.status(500).json({
+    return res.status(500).json({ 
       success: false,
-      error: "Internal Server Error"
+      error: "Internal Server Error" 
     });
   }
 };

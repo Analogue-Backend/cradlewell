@@ -11,7 +11,6 @@ const reviewtagController = require("../../AdminPanel/Controllers/reviewTagsCont
 const settingsController = require('../../AdminPanel/Controllers/settingsController')
 const videoConsultations = require("../../AdminPanel/Controllers/videoConsultationRequests");
 const cancelSubscriptionRequests = require("../../AdminPanel/Controllers/cancelSubscriptionRequests");
-const slotChangeRequestsController = require("../../AdminPanel/Controllers/slotChangeRequests");
 const { isAdmin } = require("../../middlewares/auth")
 // --- Auth ---
 router
@@ -95,8 +94,9 @@ router.post("/cancel-subscription/:id/reject", isAdmin, cancelSubscriptionReques
 
 
 // --- Slot Change Requests ---
+const slotChangeRequestsController = require("../../AdminPanel/Controllers/slotChangeRequests");
 router.get('/slotChangeRequests', isAdmin, slotChangeRequestsController.getSlotChangeRequests);
-router.post('/slotChangeRequests/approve/:requestid', slotChangeRequestsController.approveSlotChange);
+router.post('/slotChangeRequests/approve/:requestid', isAdmin, slotChangeRequestsController.approveSlotChange);
 router.post('/slotChangeRequests/reject/:requestid', isAdmin, slotChangeRequestsController.rejectSlotChange);
 
 
