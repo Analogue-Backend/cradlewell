@@ -1,11 +1,30 @@
 const UserSubscription = require("../../Models/UserSubscriptionModel");
 const SlotAssignment = require("../../Models/SlotAssignmentModel");
-const { getDateArray } = require("../../AdminPanel/Controllers/subscriptionsController");
+
 const NurseModel = require("../../Models/NurseModel");
 const { generateOtp } = require("../../middlewares/handlers");
 const UserModel = require("../../Models/UserModel");
 const BabyModel = require("../../Models/BabyModel");
 const CarePackageModel = require("../../Models/CarePackageModel");
+
+const getDateArray = (start, end) => {
+  const dateArray = [];
+
+  let currentDate = new Date(start);
+  let finalDate = new Date(end);
+
+  // Set to start of day in UTC (so no timezone offset issues)
+  currentDate.setUTCHours(0, 0, 0, 0);
+  finalDate.setUTCHours(0, 0, 0, 0);
+
+  while (currentDate <= finalDate) {
+    dateArray.push(new Date(currentDate)); // this will now be UTC midnight
+    currentDate.setUTCDate(currentDate.getUTCDate() + 1);
+  }
+
+  return dateArray;
+};
+
 
 exports.pauseSubscription = async (req, res) => {
   try {

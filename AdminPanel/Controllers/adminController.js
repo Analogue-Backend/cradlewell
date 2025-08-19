@@ -1,4 +1,5 @@
 const bcrypt = require("bcrypt");
+const moment = require('moment')
 const Admin = require("../../Models/AdminModel");
 const User = require("../../Models/UserModel");
 const Baby = require("../../Models/BabyModel");
@@ -10,15 +11,43 @@ exports.dashboard = async function (req, res) {
   const userCount = await User.countDocuments();
   const nurseCount = await Nurse.countDocuments();
   const userSubscriptionsCount = await userSubscription.countDocuments();
-
+  const kycRequests = await User.countDocuments({
+    "profile.isProfileSubmitted": true,
+    "profile.isKycVerified": false
+  });
+  const kycVerifiedUsers = await User.countDocuments({
+    "profile.isKycVerified": true
+  });
   const { name } = req.session.admin;
+
+  const today = new Date();
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(today.getDate() - 29); // last 30 days
+
+    const visitsPerDay = await userSubscription.aggregate([
+      { 
+        $match: { subscribedAt: { $gte: sevenDaysAgo } } 
+      },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$subscribedAt" } },
+          count: { $sum: 1 }
+        }
+      },
+      { $sort: { "_id": 1 } }
+    ]);
+ console.log("dailyVisits from backend:", visitsPerDay);
+
+
   try {
     return res.render('dashboard', {
       userCount,
       nurseCount,
       userSubscriptionsCount,
+      kycRequests,
+      kycVerifiedUsers,
       name,
-
+   dailyVisitsJSON: JSON.stringify(visitsPerDay),
       success: req.flash('success'),
       error: req.flash('error'),
     });

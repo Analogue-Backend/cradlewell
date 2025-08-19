@@ -213,9 +213,14 @@ const mailOptions = {
   throw error;
  }
 }
+
+
+
+
 module.exports = {
     generateOtp,
     sendOtp,
     sendEmails,
-    dateFormater
+    dateFormater,
+    
 }
