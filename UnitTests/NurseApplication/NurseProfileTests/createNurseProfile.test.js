@@ -21,9 +21,7 @@ describe("POST /createNurseProfile", () => {
   test("should return 404 if nurse not found", async () => {
     NurseModel.findById.mockResolvedValue(null);
 
-    const res = await request(app)
-      .post("/createNurseProfile")
-      .send({
+    const res = await request(app).post("/createNurseProfile").send({
         fullName: "Test Nurse",
         aadhaarNumber: "123456789012",
         gender: "Female",
