@@ -5,6 +5,7 @@ const User = require("../../Models/UserModel");
 const Baby = require("../../Models/BabyModel");
 const CarePackage = require("../../Models/CarePackageModel");
 const { generateOtp } = require("../../middlewares/handlers");
+const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
 
 const getDateArray = (start, end) => {
   const dateArray = [];
@@ -117,6 +118,7 @@ exports.assignNurseToSlot = async (req, res) => {
     const startDate = subscription.startDate;
     const endDate = subscription.endDate;
 
+    const slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId: subscription._id });
     const user = await User.findById(subscription.userId);
     const baby = await Baby.findById(subscription.babyId);
     const carePackage = await CarePackage.findById(subscription.carePackageId);
@@ -136,16 +138,26 @@ exports.assignNurseToSlot = async (req, res) => {
       checkOutOtp: null
     }));
 
-    await SlotAssignment.create({
-      subscriptionId,
-      userId: subscription.userId,
-      userName: user?.profile?.fullName || "N/A",
-      babyId: subscription.babyId,
-      babyName: baby?.name || "N/A",
-      packageName: carePackage?.name || "N/A",
-      timeSlot: subscription.selectedTimeSlot,
-      dates: dateList,
-    });
+    slotAssignment.userId = subscription.userId;
+    slotAssignment.timeSlot = subscription.selectedTimeSlot;
+    slotAssignment.userName = user?.profile?.fullName || "N/A";
+    slotAssignment.babyId = subscription.babyId;
+    slotAssignment.babyName = baby?.name || "N/A";
+    slotAssignment.packageName = carePackage?.name || "N/A";
+    slotAssignment.timeSlot = subscription.selectedTimeSlot;
+    slotAssignment.dates = dateList;
+    await slotAssignment.save();
+
+    // await SlotAssignment.create({
+    //   subscriptionId,
+    //   userId: subscription.userId,
+    //   userName: user?.profile?.fullName || "N/A",
+    //   babyId: subscription.babyId,
+    //   babyName: baby?.name || "N/A",
+    //   packageName: carePackage?.name || "N/A",
+    //   timeSlot: subscription.selectedTimeSlot,
+    //   dates: dateList,
+    // });
 
     await CarePackageSubscription.findByIdAndUpdate(subscriptionId, {
       isNurseAssigned: true,
