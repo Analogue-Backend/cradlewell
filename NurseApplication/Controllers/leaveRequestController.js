@@ -65,6 +65,11 @@ exports.applySickLeave = async (req, res) => {
 
         // Mark sick leave
         dateEntry.isNurseLeave = true;
+        if (!dateEntry.backupNurse) {
+            return res.status(400).json({
+                message: "No backup nurse available to assign for this slot."
+            });
+        }
 
         // Assign backup nurse only if available
         if (dateEntry.backupNurse) {

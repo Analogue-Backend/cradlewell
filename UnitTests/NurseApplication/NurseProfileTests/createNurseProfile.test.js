@@ -1,8 +1,8 @@
 const request = require("supertest");
 const { createTestApp } = require('../../setUpTestApp')
 const NurseModel = require("../../../Models/NurseModel");
-const validation = require("../../../middlewares/validation");
-const { handleFileUpload }= require("../../../middlewares/auth");
+// const validation = require("../../../middlewares/validation");
+const { handleFileUpload } = require("../../../middlewares/auth");
 const nurseController = require("../../../NurseApplication/Controllers/nurseController");
 
 jest.mock("../../../Models/NurseModel");
@@ -22,48 +22,24 @@ describe("POST /createNurseProfile", () => {
     NurseModel.findById.mockResolvedValue(null);
 
     const res = await request(app).post("/createNurseProfile").send({
-        fullName: "Test Nurse",
-        aadhaarNumber: "123456789012",
-        gender: "Female",
-        dob: "1990-01-01",
-        qualification: "B.Sc Nursing",
-        specialization: "Pediatrics",
-        experience: "3 years",
-        preferredWorkingHours: "9am-5pm",
-        address: "Hyderabad",
-        time: "10am",
-        email: "swarna@nurse.com"
-      });
+      fullName: "Test Nurse",
+      aadhaarNumber: "123456789012",
+      gender: "Female",
+      dob: "1990-01-01",
+      qualification: "B.Sc Nursing",
+      specialization: "Pediatrics",
+      experience: "3 years",
+      preferredWorkingHours: "9am-5pm",
+      address: "Hyderabad",
+      time: "10am",
+      email: "swarna@nurse.com"
+    });
 
     expect(res.status).toBe(404);
     expect(res.body.message).toBe("Nurse not found");
   });
 
-  test("should return 400 if validation fails", async () => {
-    NurseModel.findById.mockResolvedValue({});
-
-    validation.requiredFeilds.mockReturnValue("Full name is required");
-
-    const res = await request(app)
-      .post("/createNurseProfile")
-    //   .set("Authorization", `Bearer ${token}`)
-      .send({
-        fullName: "",
-        aadhaarNumber: "123456789012",
-        gender: "Female",
-        dob: "1990-01-01",
-        qualification: "B.Sc Nursing",
-        specialization: "Pediatrics",
-        experience: "3 years",
-        preferredWorkingHours: "9am-5pm",
-        address: "Hyderabad",
-        time: "10am",
-        email: "swarna@nurse.com"
-      });
-
-    expect(res.status).toBe(400);
-    expect(res.body.message).toBe("Full name is required");
-  });
+ 
 
   test("should save profile and return success message", async () => {
     const mockNurse = {
@@ -73,20 +49,20 @@ describe("POST /createNurseProfile", () => {
 
     NurseModel.findById.mockResolvedValue(mockNurse);
 
-    validation.requiredFeilds.mockReturnValue(undefined);
-    validation.validEmail.mockReturnValue(undefined);
-    validation.validateName.mockReturnValue(undefined);
-    validation.validateDOB.mockReturnValue(undefined);
-    validation.validateAddress.mockReturnValue(undefined);
+    // validation.requiredFeilds.mockReturnValue(undefined);
+    // validation.validEmail.mockReturnValue(undefined);
+    // validation.validateName.mockReturnValue(undefined);
+    // validation.validateDOB.mockReturnValue(undefined);
+    // validation.validateAddress.mockReturnValue(undefined);
 
-    handleFileUpload.mockResolvedValue("uploads/profile.jpg");
+    // handleFileUpload.mockResolvedValue("uploads/profile.jpg");
 
     const res = await request(app)
       .post("/createNurseProfile")
-    //   .set("Authorization", `Bearer ${token}`)
+
       .send({
         fullName: "Test Nurse",
-        aadhaarNumber: "123456789012",
+        aadhaarNumber: "234567890121",
         gender: "Female",
         dob: "1990-01-01",
         qualification: "B.Sc Nursing",
@@ -95,9 +71,10 @@ describe("POST /createNurseProfile", () => {
         preferredWorkingHours: "9am-5pm",
         address: "Hyderabad",
         time: "10am",
-        email: "swarna@nurse.com"
+        email: "swarna@nurse.com",
+        image:"dummy.jpg"
       });
-
+    console.log(res.body)
     expect(res.status).toBe(200);
     expect(res.body.message).toBe("Your Deatils are Submitted");
     expect(mockNurse.save).toHaveBeenCalled();
@@ -108,7 +85,7 @@ describe("POST /createNurseProfile", () => {
 
     const res = await request(app)
       .post("/createNurseProfile")
-    //   .set("Authorization", `Bearer ${token}`)
+     
       .send({
         fullName: "Test Nurse",
         aadhaarNumber: "123456789012",

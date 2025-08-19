@@ -9,7 +9,7 @@ const app = createTestApp();
 const mockUserId = "64e0f15a6b34738c4c6a9d9a"
 
 app.get("/profile", (req, res, next) => {
-  req.userId = mockUserId; // simulate authenticated user
+  req.userId = mockUserId; 
   next();
 }, userProfileController.getUserProfile);
 

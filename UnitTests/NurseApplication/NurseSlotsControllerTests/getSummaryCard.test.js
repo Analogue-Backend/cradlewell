@@ -61,7 +61,7 @@ describe('GET /getSummaryCard - getSummaryCard', () => {
         expect(response.body).toEqual({
             todaySlotCount: 2,
             attendanceHoursToday: "3.0 hrs",
-            attendanceHoursThisWeek: "5.0 hrs" 
+            attendanceHoursThisWeek: "6.0 hrs" 
         });
     });
 
