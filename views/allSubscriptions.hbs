@@ -81,6 +81,36 @@
         color: #721c24;
         border: 1px solid #f5c6cb;
     }
+
+.eye-btn {
+  position: relative;   /* ban icon will be relative to this button */
+  pointer-events: none; /* disable click */
+  opacity: 0.6;         /* looks disabled */
+}
+
+/* hide ban icon by default */
+.eye-btn .ban-icon {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 18px;
+  color: red;
+  pointer-events: none;
+}
+
+/* optionally hide the eye when showing ban */
+.eye-btn:hover .normal-eye {
+  opacity: 0;
+}
+
+/* show ban icon on hover */
+.eye-btn:hover .ban-icon {
+  display: block !important;
+}
+
+
 </style>
 
 <title>Subscriptions</title>
@@ -134,7 +164,7 @@
                                         </td>
                                         <td>{{this.selectedTimeSlot}}</td>
                                         <td>{{this.duration}} Days</td>
-                                       
+
                                         <td>
                                             {{#if this.amountInRupees}}
                                             ₹{{this.amountInRupees}}
@@ -145,7 +175,7 @@
                                         <td>{{formatDate11 this.startDate}}</td>
                                         <td>{{formatDate11 this.endDate}}</td>
                                         <td>{{this.daysLeft}}</td>
-                                       <td>
+                                        <td>
                                             <span class="status-badge 
   {{#if (eq (lowercase this.paymentStatus) " paid")}}status-paid {{else if (eq (lowercase this.paymentStatus) "pending"
                                                 )}}status-pending {{else}}status-default{{/if}}">
@@ -153,14 +183,21 @@
                                             </span>
                                         </td>
                                         <td>{{this.isNurseAssigned}}</td>
-                                        <td>
-                                            <div class="eye d-flex justify-content-center">
-                                                <a href="/admin/subscription/{{this._id}}"
-                                                    class="btn btn-md btn-info m-1">
-                                                    <i class="fa-solid fa-eye"></i>
-                                                </a>
-                                            </div>
-                                        </td>
+                                      <td>
+  <div class="eye d-flex justify-content-center position-relative">
+    {{#if this.isNurseAssigned}}
+      <a class="btn btn-md btn-info m-1 eye-btn disabled">
+        <i class="fa-solid fa-eye normal-eye"></i>
+        <i class="fa-solid fa-ban ban-icon"></i>
+      </a>
+    {{else}}
+      <a href="/admin/subscription/{{this._id}}" class="btn btn-md btn-info m-1">
+        <i class="fa-solid fa-eye"></i>
+      </a>
+    {{/if}}
+  </div>
+</td>
+
                                     </tr>
                                     {{/each}}
                                 </tbody>

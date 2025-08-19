@@ -4,7 +4,6 @@ const { createTestApp } = require('../../setUpTestApp')
 const SlotAssignment = require("../../../Models/SlotAssignmentModel");
 const nurseController = require('../../../UserApplication/Controllers/nurseController')
 
-
 jest.mock("../../../Models/SlotAssignmentModel");
 const app = createTestApp();
 const mockUserId = new mongoose.Types.ObjectId().toString();
@@ -31,7 +30,7 @@ describe("GET /user-slots", () => {
 
         SlotAssignment.find.mockResolvedValue(mockSlots);
 
-        const res = await request(app).get("/user-slots"); // Use the correct route path
+        const res = await request(app).get("/user-slots"); 
 
         expect(res.status).toBe(200);
         expect(res.body.success).toBe(true);
