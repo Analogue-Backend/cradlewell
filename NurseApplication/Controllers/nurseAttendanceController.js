@@ -54,8 +54,6 @@ exports.getAttendance = async (req, res) => {
         isLateCheckIn: dateObj.isLateCheckIn,
         isEarlyCheckOut: dateObj.isEarlyCheckOut,
         isLateCheckOut: dateObj.isLateCheckOut,
-   
-
         timeServed
       };
     })

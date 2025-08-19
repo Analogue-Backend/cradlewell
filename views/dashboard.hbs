@@ -553,7 +553,7 @@
                 <a href="/admin/sick-leave" style="text-decoration: none; color: inherit;">
                     <div class="medical-card sick-leave">
                         <div class="card-body1">
-                            <i class="fas fa-calendar-check card-icon"></i>
+                            <i class="fas fa-head-side-mask card-icon"></i>
                             <p class="card-value">{{sickLeaveRequestsCount}}</p>
                             <h5 class="card-title">Sick-Leave Requests</h5>
                             <p class="card-text">Scheduled today</p>
@@ -643,14 +643,14 @@
     </div>
 
     <div class="row mt-3">
-        <div class="col-lg-6">
-            <div class="chart-container">
-                <h4>Patient Age Distribution</h4>
-                <div class="chart-wrapper">
-                    <canvas id="barChart"></canvas>
-                </div>
-            </div>
+       <div class="col-lg-6">
+    <div class="chart-container">
+        <h4>User vs Nurse</h4>
+        <div class="chart-wrapper">
+            <canvas id="barChart"></canvas>
         </div>
+    </div>
+</div>
         <div class="col-lg-6">
             <div class="recent-activity">
                 <h4>Recent Activity</h4>
@@ -696,7 +696,7 @@
 
     <script>
         const dailyVisits = {{{ dailyVisitsJSON }}};
-        console.log("dailyVisits from backend:", dailyVisits);
+        {{!-- console.log("dailyVisits from backend:", dailyVisits); --}}
 
         // Convert to map for easy lookup
         const dailyMap = {};
@@ -761,7 +761,7 @@
         const ctx = document.getElementById('lineChart').getContext('2d');
         let lineChart = new Chart(ctx, {
             type: 'line',
-            data: { labels: dailyLabels, datasets: [{ label: 'Patient Visits', data: dailyData, borderColor: 'blue', backgroundColor: 'rgba(0,0,255,0.2)', fill: true, tension: 0.4 }] },
+            data: { labels: dailyLabels, datasets: [{ label: 'User Visits', data: dailyData, borderColor: 'blue', backgroundColor: 'rgba(0,0,255,0.2)', fill: true, tension: 0.4 }] },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
@@ -832,34 +832,42 @@
 });
 
 
-        // Bar Chart - Patient Age Distribution
-        new Chart(document.getElementById('barChart'), {
-            type: 'bar',
-            data: {
-                labels: ['0-18', '19-30', '31-45', '46-60', '61+'],
-                datasets: [{
-                    label: 'Patients',
-                    data: [15, 35, 28, 18, 12],
-                    backgroundColor: 'rgba(40, 167, 69, 0.7)',
-                    borderColor: 'rgba(40, 167, 69, 1)',
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
+    new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Users', 'Nurses'],
+        datasets: [{
+            label: 'Count',
+            data: [{{userCount}}, {{nurseCount}}],
+            backgroundColor: [
+                'rgba(95, 71, 255, 0.7)', // Medical blue for users
+                'rgba(40, 167, 69, 0.7)'  // Medical green for nurses
+            ],
+            borderColor: [
+                'rgba(95, 71, 255, 1)',
+                'rgba(40, 167, 69, 1)'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
                 }
             }
-        });
+        }
+    }
+});
 
         // Update date and time in real-time
         function updateDateTime() {
