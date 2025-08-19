@@ -44,7 +44,8 @@ router
 router
   .post("/subscribe-to-package", authenticated, paymentController.subscribeToPackage)
   .post("/verify-payment", authenticated, paymentController.verifySubscriptionPayment)
-  .get("/user-subscription-status",authenticated,paymentController.getSubscriptionStatus);
+  .get("/user-subscription-status",authenticated,paymentController.getSubscriptionStatus)
+  .get("/paused-dates", authenticated, paymentController.getPausedDays);
 
   router
     .get("/get-nurse-slots",authenticated,nurseController.getAllUserSlots)// not for integration

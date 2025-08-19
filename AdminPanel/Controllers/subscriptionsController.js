@@ -97,8 +97,6 @@ exports.viewSubscriptionAndAssignNurse = async (req, res) => {
     error: req.flash('error')
   });
 };
-
-// ✅ Assign nurse to individual dates (no date range object)
 exports.assignNurseToSlot = async (req, res) => {
   try {
     const { primaryNurse, backupNurse } = req.body;
@@ -109,16 +107,9 @@ exports.assignNurseToSlot = async (req, res) => {
       return res.redirect("/admin/allSubscriptions");
     }
 
-    // if (subscription.isNurseAssigned) {
-    //   req.flash("error", "Nurse already assigned to this user.");
-    //   return res.redirect("/admin/allSubscriptions");
-    // }
-
-    // ✅ Use startDate and endDate from the subscription
     const startDate = subscription.startDate;
     const endDate = subscription.endDate;
 
-    const slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId: subscription._id });
     const user = await User.findById(subscription.userId);
     const baby = await Baby.findById(subscription.babyId);
     const carePackage = await CarePackage.findById(subscription.carePackageId);
@@ -138,26 +129,32 @@ exports.assignNurseToSlot = async (req, res) => {
       checkOutOtp: null
     }));
 
-    slotAssignment.userId = subscription.userId;
-    slotAssignment.timeSlot = subscription.selectedTimeSlot;
-    slotAssignment.userName = user?.profile?.fullName || "N/A";
-    slotAssignment.babyId = subscription.babyId;
-    slotAssignment.babyName = baby?.name || "N/A";
-    slotAssignment.packageName = carePackage?.name || "N/A";
-    slotAssignment.timeSlot = subscription.selectedTimeSlot;
-    slotAssignment.dates = dateList;
-    await slotAssignment.save();
+    let slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId: subscription._id });
 
-    // await SlotAssignment.create({
-    //   subscriptionId,
-    //   userId: subscription.userId,
-    //   userName: user?.profile?.fullName || "N/A",
-    //   babyId: subscription.babyId,
-    //   babyName: baby?.name || "N/A",
-    //   packageName: carePackage?.name || "N/A",
-    //   timeSlot: subscription.selectedTimeSlot,
-    //   dates: dateList,
-    // });
+    if (!slotAssignment) {
+      // ✅ Create new slot assignment if not found
+      slotAssignment = new SlotAssignmentModel({
+        subscriptionId,
+        userId: subscription.userId,
+        userName: user?.profile?.fullName || "N/A",
+        babyId: subscription.babyId,
+        babyName: baby?.name || "N/A",
+        packageName: carePackage?.name || "N/A",
+        timeSlot: subscription.selectedTimeSlot,
+        dates: dateList,
+      });
+    } else {
+      // ✅ Update existing slot assignment
+      slotAssignment.userId = subscription.userId;
+      slotAssignment.userName = user?.profile?.fullName || "N/A";
+      slotAssignment.babyId = subscription.babyId;
+      slotAssignment.babyName = baby?.name || "N/A";
+      slotAssignment.packageName = carePackage?.name || "N/A";
+      slotAssignment.timeSlot = subscription.selectedTimeSlot;
+      slotAssignment.dates = dateList;
+    }
+
+    await slotAssignment.save();
 
     await CarePackageSubscription.findByIdAndUpdate(subscriptionId, {
       isNurseAssigned: true,
@@ -165,12 +162,14 @@ exports.assignNurseToSlot = async (req, res) => {
 
     req.flash("success", "Nurse assigned successfully!");
     res.redirect("/admin/allSubscriptions");
+
   } catch (err) {
     console.error("Assignment error:", err);
     req.flash("error", "Something went wrong during assignment.");
     res.redirect("/admin/allSubscriptions");
   }
 };
+
 
 
 exports.getAvailableNurses = async (req, res) => {

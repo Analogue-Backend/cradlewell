@@ -12,7 +12,7 @@ exports.getSummaryCard = async (req, res) => {
   try {
     // Fetch all slots for this nurse
     const slots = await SlotAssignment.find({
-       $or: [
+      $or: [
         { "dates.primaryNurse": nurseId }
       ]
     });
@@ -508,7 +508,10 @@ exports.validateCheckoutOtp = async (req, res) => {
       );
 
       const servedMinutes = Math.max(0, Math.floor((checkOutDateObj - checkInDateObj) / 60000));
-      dateEntry.timeServed = servedMinutes; // store as minutes
+      const hours = Math.floor(servedMinutes / 60);
+      const minutes = servedMinutes % 60;
+      const formattedTime = `${hours}h ${minutes}m`;
+      dateEntry.timeServed = formattedTime; // store as minutes
     }
 
     await slot.save();

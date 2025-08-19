@@ -33,7 +33,7 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
         }
       }
     })
-      .populate("dates.primaryNurse", "profile.fullName profile.experience phoneNumber")
+      .populate("dates.primaryNurse", "profile.fullName profile.experience  profile.image phoneNumber")
       .populate("babyId", "name");
 
     if (!slots || slots.length === 0) {
@@ -48,6 +48,7 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
       return {
         dateId: todaySlot?._id || null,
         nurseName: todaySlot?.primaryNurse?.profile?.fullName || "N/A",
+        nurseImage: todaySlot?.primaryNurse?.profile?.image || "N/A",
         service: slot.packageName || "N/A",
         experience: `+${todaySlot?.primaryNurse?.profile?.experience || 0}`,
         timeSlot: todaySlot?.timeSlot || "N/A",
