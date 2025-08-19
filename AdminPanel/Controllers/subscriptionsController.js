@@ -6,7 +6,7 @@ const Baby = require("../../Models/BabyModel");
 const CarePackage = require("../../Models/CarePackageModel");
 const { generateOtp } = require("../../middlewares/handlers");
 
-const getDateArray = (start, end) => {
+exports.getDateArray = (start, end) => {
   const dateArray = [];
 
   let currentDate = new Date(start);
@@ -123,7 +123,7 @@ exports.assignNurseToSlot = async (req, res) => {
     const primaryNurseData = await Nurse.findById(primaryNurse);
     const backupNurseData = backupNurse ? await Nurse.findById(backupNurse) : null;
 
-    const dateList = getDateArray(startDate, endDate).map(date => ({
+    const dateList = this.getDateArray(startDate, endDate).map(date => ({
       date,
       timeSlot: subscription.selectedTimeSlot,
       primaryNurse,

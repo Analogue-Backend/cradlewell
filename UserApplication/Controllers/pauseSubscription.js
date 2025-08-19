@@ -1,5 +1,11 @@
 const UserSubscription = require("../../Models/UserSubscriptionModel");
 const SlotAssignment = require("../../Models/SlotAssignmentModel");
+const { getDateArray } = require("../../AdminPanel/Controllers/subscriptionsController");
+const NurseModel = require("../../Models/NurseModel");
+const { generateOtp } = require("../../middlewares/handlers");
+const UserModel = require("../../Models/UserModel");
+const BabyModel = require("../../Models/BabyModel");
+const CarePackageModel = require("../../Models/CarePackageModel");
 
 exports.pauseSubscription = async (req, res) => {
   try {
@@ -21,6 +27,8 @@ exports.pauseSubscription = async (req, res) => {
 
     const startDate = new Date(subscription.startDate);
     const currentEndDate = new Date(subscription.endDate);
+
+    // return res.status(200).json({ startDate, currentEndDate });
 
     let pauseDatesParsed = pauseDates.map(d => new Date(d));
     pauseDatesParsed = pauseDatesParsed.filter(
@@ -49,10 +57,42 @@ exports.pauseSubscription = async (req, res) => {
     subscription.endDate = new Date(currentEndDate.setDate(currentEndDate.getDate() + extraDays));
     await subscription.save();
 
-    // Update slot assignment (reset nurse details for paused dates)
     const slotAssignment = await SlotAssignment.findOne({ subscriptionId: subscription._id });
+    const primaryNurseData = await NurseModel.findById(slotAssignment.dates[0].primaryNurse);
+    const user = await UserModel.findById(subscription.userId);
+    const baby = await BabyModel.findById(subscription.babyId);
+    const carePackage = await CarePackageModel.findById(subscription.carePackageId);
+
+
+    const dateList = getDateArray(currentEndDate, subscription.endDate).map(date => ({
+      date,
+      timeSlot: subscription.selectedTimeSlot,
+      primaryNurse: slotAssignment.dates[0].primaryNurse,
+      primaryNurseName: primaryNurseData?.profile?.fullName || "N/A",
+      backupNurse: null,
+      backupNurseName: null,
+      isCheckInCompleted: false,
+      isCheckoutCompleted: false,
+      checkInOtp: generateOtp(),
+      checkOutOtp: null
+    }));
+
+    slotAssignment.dates.push(...dateList)
+    await slotAssignment.save();
+    // await SlotAssignment.create({
+    //   subscriptionId,
+    //   userId: subscription.userId,
+    //   userName: user?.profile?.fullName || "N/A",
+    //   babyId: subscription.babyId,
+    //   babyName: baby?.name || "N/A",
+    //   packageName: carePackage?.name || "N/A",
+    //   timeSlot: subscription.selectedTimeSlot,
+    //   dates: dateList,
+    // });
+
+    // Update slot assignment (reset nurse details for paused dates)
     if (slotAssignment) {
-      slotAssignment.dates = slotAssignment.dates.map(slot => {
+      slotAssignment.dates = await Promise.all(slotAssignment.dates.map(slot => {
         if (pauseDatesParsed.some(d => d.getTime() === new Date(slot.date).getTime())) {
           return {
             ...slot.toObject(),
@@ -79,8 +119,7 @@ exports.pauseSubscription = async (req, res) => {
           };
         }
         return slot;
-      });
-
+      }));
       await slotAssignment.save();
     }
 

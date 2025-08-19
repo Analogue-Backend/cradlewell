@@ -9,9 +9,9 @@ const slotAssignmentSchema = new mongoose.Schema({
   babyName: { type: String },
   timeSlot: { type: String },
   dates: [{
-    date: { type: Date, required: true },
+    date: { type: Date, required: false },
     timeSlot: { type: String },
-    primaryNurse: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse" },
+    primaryNurse: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse", default: null },
     primaryNurseName: { type: String },
     backupNurse: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse" },
     backupNurseName: { type: String },
@@ -29,7 +29,7 @@ const slotAssignmentSchema = new mongoose.Schema({
     lateCheckOutReason: { type: String, default: null },
     checkOutTime: { type: String },
     checkInTime: { type: String },
-    timeServed : {type : String, default: "0"},
+    timeServed: { type: String, default: "0" },
     isPaused: { type: Boolean, default: false },
     isForceCheckin: { type: Boolean },
     forceCheckinTime: { type: String },
@@ -44,7 +44,7 @@ const slotAssignmentSchema = new mongoose.Schema({
     rating: { type: Number, min: 1, max: 5 },
     reviewText: { type: String },
   }],
- 
+
 
 }, { timestamps: true });
 
