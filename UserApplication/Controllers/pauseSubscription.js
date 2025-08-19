@@ -61,7 +61,7 @@ exports.pauseSubscription = async (req, res) => {
     const primaryNurseData = await NurseModel.findById(slotAssignment.dates[0].primaryNurse);
     const user = await UserModel.findById(subscription.userId);
     const baby = await BabyModel.findById(subscription.babyId);
-    const carePackage = await CarePackageModel.findById(subscription.carePackageId);
+    // const carePackage = await CarePackageModel.findById(subscription.carePackageId);
 
 
     const dateList = getDateArray(currentEndDate, subscription.endDate).map(date => ({
@@ -79,16 +79,6 @@ exports.pauseSubscription = async (req, res) => {
 
     slotAssignment.dates.push(...dateList)
     await slotAssignment.save();
-    // await SlotAssignment.create({
-    //   subscriptionId,
-    //   userId: subscription.userId,
-    //   userName: user?.profile?.fullName || "N/A",
-    //   babyId: subscription.babyId,
-    //   babyName: baby?.name || "N/A",
-    //   packageName: carePackage?.name || "N/A",
-    //   timeSlot: subscription.selectedTimeSlot,
-    //   dates: dateList,
-    // });
 
     // Update slot assignment (reset nurse details for paused dates)
     if (slotAssignment) {
