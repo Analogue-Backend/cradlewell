@@ -72,19 +72,6 @@ app.use(express.urlencoded({ extended: false }));
 hbs.registerPartials(path.join(process.cwd(), "views/partials"));
 hbs.registerPartials(path.join(__dirname, 'views/partials'));
 
-hbs.registerHelper('splitStartTime', function (timeSlot) {
-  // Split "11:00AM - 3:00PM" into start and convert to 24h for <input type="time">
-  const [start, end] = timeSlot.split(' - ');
-  const [time, period] = start.match(/(\d{1,2}:\d{2})(AM|PM)/).slice(1);
-  let [hours, minutes] = time.split(':').map(Number);
-
-  if (period === 'PM' && hours !== 12) hours += 12;
-  if (period === 'AM' && hours === 12) hours = 0;
-
-  return `${String(hours).padStart(2, '0')}:${minutes}`;
-});
-
-
 app.use((req, res, next) => {
   const user = req.session.admin;
   res.locals.isAdmin = user ? !user.isSubAdmin : false;

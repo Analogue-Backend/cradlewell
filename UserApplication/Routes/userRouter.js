@@ -64,6 +64,7 @@ router
     .post("/enroll-videoconsultation", authenticated, videoConsultation.makeVideoConsultation)
     .get("/video-consultation-requests", authenticated, videoConsultation.getUserVideoConsultations)
     .post("/cancel-subscription", authenticated, cancelSubscription.requestCancelSubscription)
+    .get("/subscription-status", authenticated, cancelSubscription.getSubscriptionStatus)
     .post("/slotchange-request", authenticated, slotChangeRequest.requestSlotChange)
     .post("/pause-subscription/:subscriptionId", authenticated, pauseSubscription.pauseSubscription);
 
