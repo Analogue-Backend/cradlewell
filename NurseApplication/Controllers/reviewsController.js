@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 exports.addReviewToUser = async (req, res) => {
   try {
     const nurseId = req.nurseId;
+    console.log("first:",nurseId)
     const { subscriptionId, dateId, reviewText } = req.body;
 
     if (!subscriptionId || !dateId || !reviewText ) {
@@ -44,6 +45,7 @@ exports.addReviewToUser = async (req, res) => {
 exports.getNurseReviews = async (req, res) => {
   try {
     const nurseId = req.nurseId; 
+    console.log(nurseId)
 
     if (!nurseId) {
       return res.status(400).json({ message: "Nurse ID is required" });

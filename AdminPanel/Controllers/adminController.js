@@ -5,38 +5,41 @@ const User = require("../../Models/UserModel");
 const Baby = require("../../Models/BabyModel");
 const Nurse = require('../../Models/NurseModel');
 const userSubscription = require('../../Models/UserSubscriptionModel')
-
+const sickLeaveRequests = require("../../Models/leaveRequest")
+const videoConsultationRequests = require("../../Models/videoConsultations")
+const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteRequests");
+const slotChangeRequest = require("../../Models/SlotChangeRequest")
 
 exports.dashboard = async function (req, res) {
   const userCount = await User.countDocuments();
   const nurseCount = await Nurse.countDocuments();
   const userSubscriptionsCount = await userSubscription.countDocuments();
-  const kycRequests = await User.countDocuments({
-    "profile.isProfileSubmitted": true,
-    "profile.isKycVerified": false
-  });
-  const kycVerifiedUsers = await User.countDocuments({
-    "profile.isKycVerified": true
-  });
+  const kycRequests = await User.countDocuments({"profile.isProfileSubmitted": true,"profile.isKycVerified": false});
+  const kycVerifiedUsers = await User.countDocuments({ "profile.isKycVerified": true});
+  const sickLeaveRequestsCount = await sickLeaveRequests.countDocuments();
+  const videoConsultationRequestsCount = await videoConsultationRequests.countDocuments();
+  const subscriptionDeleteRequestsCount = await  subscriptionDeleteRequests.countDocuments();
+  const slotChangeRequestCount = await slotChangeRequest.countDocuments();
+
   const { name } = req.session.admin;
 
   const today = new Date();
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(today.getDate() - 29); // last 30 days
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(today.getDate() - 29);
 
-    const visitsPerDay = await userSubscription.aggregate([
-      { 
-        $match: { subscribedAt: { $gte: sevenDaysAgo } } 
-      },
-      {
-        $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$subscribedAt" } },
-          count: { $sum: 1 }
-        }
-      },
-      { $sort: { "_id": 1 } }
-    ]);
- console.log("dailyVisits from backend:", visitsPerDay);
+  const visitsPerDay = await userSubscription.aggregate([
+    {
+      $match: { subscribedAt: { $gte: sevenDaysAgo } }
+    },
+    {
+      $group: {
+        _id: { $dateToString: { format: "%Y-%m-%d", date: "$subscribedAt" } },
+        count: { $sum: 1 }
+      }
+    },
+    { $sort: { "_id": 1 } }
+  ]);
+  console.log("dailyVisits from backend:", visitsPerDay);
 
 
   try {
@@ -46,8 +49,12 @@ exports.dashboard = async function (req, res) {
       userSubscriptionsCount,
       kycRequests,
       kycVerifiedUsers,
+      sickLeaveRequestsCount,
+      videoConsultationRequestsCount,
+      subscriptionDeleteRequestsCount,
+      slotChangeRequestCount,
       name,
-   dailyVisitsJSON: JSON.stringify(visitsPerDay),
+      dailyVisitsJSON: JSON.stringify(visitsPerDay),
       success: req.flash('success'),
       error: req.flash('error'),
     });
