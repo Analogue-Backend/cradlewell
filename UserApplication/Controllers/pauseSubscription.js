@@ -123,7 +123,7 @@ exports.pauseSubscription = async (req, res) => {
             lateCheckOutReason: null,
             timeServed: "0",
             isPaused: true,
-            isNurseLeave: true,
+            isNurseLeave: false,
             isAnotherNurseAssigned: false
           };
         }

@@ -40,6 +40,17 @@ exports.initHelper = () => {
     hbs.registerHelper('inc', function (value) {
         return parseInt(value) + 1;
     });
+    hbs.registerHelper("and", function (a, b) {
+        return a && b;
+    });
+
+    hbs.registerHelper("or", function (a, b) {
+        return a || b;
+    });
+
+    hbs.registerHelper("not", function (a) {
+        return !a;
+    });
 
     hbs.registerHelper('eq', function (a, b) {
         return a === b;

@@ -10,7 +10,6 @@
             </div>
 
             <div class="card-body p-2">
-
                 <div id="example1_wrapper">
                     <div class="row">
                         <div class="col-sm-12">
@@ -29,6 +28,7 @@
                                         <th>Status</th>
                                         <th>Zoom Link</th>
                                         <th>Doctor Name</th>
+                                        <th>Doctor Image</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
@@ -36,8 +36,7 @@
                                     {{#each consultations}}
                                     <tr>
                                         <td>{{inc @index}}</td>
-                                        <td>{{this.userId.profile.fullName}}<br><small>{{this.userId.email}}</small>
-                                        </td>
+                                        <td>{{this.userId.profile.fullName}}<br><small>{{this.userId.email}}</small></td>
                                         <td>{{this.babyId.name}}</td>
                                         <td>{{this.date}}</td>
                                         <td>{{this.time}}</td>
@@ -54,8 +53,7 @@
                                         </td>
                                         <td>
                                             {{#if this.zoomLink}}
-                                            <a href="{{this.zoomLink}}" class="btn btn-outline-dark btn-sm"
-                                                target="_blank">
+                                            <a href="{{this.zoomLink}}" class="btn btn-outline-dark btn-sm" target="_blank">
                                                 <i class="fa-solid fa-video"></i> Join
                                             </a>
                                             {{else}}
@@ -64,29 +62,33 @@
                                         </td>
                                         <td>{{this.doctorName}}</td>
                                         <td>
-
-                                            <button class="btn btn-success btn-sm approve-btn"
-                                                data-id="{{this._id}}">Approve</button>
-
-                                            <button class="btn btn-danger btn-sm reject-btn"
-                                                data-id="{{this._id}}">Reject</button>
-
-
+                                            {{#if this.doctorImage}}
+                                            <img src="{{this.doctorImage}}" alt="Doctor Image" style="width: 60px; height: 60px; border-radius: 50%;">
+                                            {{else}}
+                                            N/A
+                                            {{/if}}
                                         </td>
-
+                                        <td>
+                                            {{#if (eq this.status "requested")}}
+                                            <button class="btn btn-success btn-sm approve-btn" data-id="{{this._id}}">Approve</button>
+                                            <button class="btn btn-danger btn-sm reject-btn" data-id="{{this._id}}">Reject</button>
+                                            {{else}}
+                                            <span class="text-muted">No actions available</span>
+                                            {{/if}}
+                                        </td>
                                     </tr>
                                     {{/each}}
                                 </tbody>
                             </table>
                         </div>
-
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
 </div>
+
+<!-- Approve Modal -->
 <div class="modal fade" id="approveModal" tabindex="-1" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
@@ -96,75 +98,142 @@
                     <span>&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
-                <label>Enter Zoom Meeting Link</label>
-                <input type="text" class="form-control" id="zoomLink" placeholder="https://zoom.us/..." />
-                <p class="text-muted mt-2">Please ensure the link is valid and accessible.</p>
-                <label>Doctor's Name</label>
-                <input type="text" class="form-control" id="doctorName" placeholder="Enter doctor's name" required />
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-success" id="confirmApprove">Approve</button>
-            </div>
+            <form id="approveForm" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Enter Zoom Meeting Link</label>
+                        <input type="text" class="form-control" id="zoomLink" name="zoomLink" placeholder="https://zoom.us/..." required />
+                        <p class="text-muted mt-2">Please ensure the link is valid and accessible.</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Doctor's Name</label>
+                        <input type="text" class="form-control" id="doctorName" name="doctorName" placeholder="Enter doctor's name" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Doctor's Image</label>
+                        <input type="file" class="form-control" id="doctorImage" name="doctorImage" accept="image/*" required />
+                        <small class="text-muted">Please upload a professional photo of the doctor.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Approve</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
+
 {{> footer}}
+
 <script>
     let selectedConsultationId = null;
 
-    $(document).on("click", ".approve-btn", function () {
-        selectedConsultationId = $(this).data("id");
-        $("#zoomLink").val("");
-        $("#approveModal").modal("show");
-    });
+$(document).on("click", ".approve-btn", function () {
+    selectedConsultationId = $(this).data("id");
+    $("#zoomLink").val("");
+    $("#doctorName").val("");
+    $("#doctorImage").val("");
+    $("#approveModal").modal("show");
+});
 
-    $("#confirmApprove").on("click", function () {
-        const zoomLink = $("#zoomLink").val().trim();
-        const doctorName = $("#doctorName").val().trim();
-        if (!zoomLink) {
-            alert("Please enter a Zoom meeting link.");
-            return;
-        }
-        if (!doctorName) {
-            alert("Please enter the doctor's name.");
-            return;
-        }
+// Handle form submission with AJAX and file upload
+$("#approveForm").on("submit", function (e) {
+    e.preventDefault();
+    
+    const zoomLink = $("#zoomLink").val().trim();
+    const doctorName = $("#doctorName").val().trim();
+    const doctorImage = $("#doctorImage")[0].files[0];
+    
+    // Validation
+    if (!zoomLink) {
+        alert("Please enter a Zoom meeting link.");
+        return;
+    }
+    if (!doctorName) {
+        alert("Please enter the doctor's name.");
+        return;
+    }
+    if (!doctorImage) {
+        alert("Please select a doctor's image.");
+        return;
+    }
 
-        $.ajax({
-            url: `/admin/video-consultations/approve/${selectedConsultationId}`,
-            method: "POST",
-            data: { zoomLink , doctorName },
-            success: function (res) {
-                location.reload(); // reload to show updated status & flash message
-            },
-            error: function () {
-                alert("Failed to approve consultation.");
+    // Create FormData for file upload
+    const formData = new FormData();
+    formData.append("zoomLink", zoomLink);
+    formData.append("doctorName", doctorName);
+    formData.append("doctorImage", doctorImage);
+
+    $.ajax({
+        url: `/admin/video-consultations/approve/${selectedConsultationId}`,
+        method: "POST",
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function (response) {
+            if (response.success) {
+                // Show success message and reload
+                alert(response.message || "Consultation approved successfully!");
+                location.reload();
+            } else {
+                alert("Failed to approve consultation: " + (response.message || "Unknown error"));
             }
-        });
+        },
+        error: function (xhr) {
+            let errorMessage = "Failed to approve consultation. Please try again.";
+            
+            // Try to parse the error response
+            try {
+                const response = JSON.parse(xhr.responseText);
+                if (response.message) {
+                    errorMessage = response.message;
+                }
+            } catch (e) {
+                console.error("Error parsing response:", e);
+            }
+            
+            alert(errorMessage);
+            console.error("Error:", xhr.responseText);
+        }
     });
-</script>
-<script>
-    $(document).on("click", ".reject-btn", function () {
-        const id = $(this).data("id");
-        const row = $(this).closest("tr");
+});
 
-        if (!confirm("Are you sure you want to reject this consultation?")) return;
+// Reject button handler
+$(document).on("click", ".reject-btn", function () {
+    const id = $(this).data("id");
+    const row = $(this).closest("tr");
 
-        $.ajax({
-            url: `/admin/video-consultations/reject/${id}`,
-            method: "POST",
-            success: function () {
+    if (!confirm("Are you sure you want to reject this consultation?")) return;
+
+    $.ajax({
+        url: `/admin/video-consultations/reject/${id}`,
+        method: "POST",
+        success: function (response) {
+            if (response.success) {
                 // Update the status badge instantly
                 row.find("td:nth-child(6)").html('<span class="badge badge-danger">Rejected</span>');
                 // Disable both buttons after rejection
-                row.find(".approve-btn").prop("disabled", true);
-                row.find(".reject-btn").prop("disabled", true).text("Rejected");
-            },
-            error: function () {
-                alert("Failed to reject consultation.");
+                row.find(".approve-btn, .reject-btn").remove();
+                row.find("td:last").html('<span class="text-muted">No actions available</span>');
+            } else {
+                alert("Failed to reject consultation: " + (response.message || "Unknown error"));
             }
-        });
+        },
+        error: function (xhr) {
+            let errorMessage = "Failed to reject consultation. Please try again.";
+            
+            try {
+                const response = JSON.parse(xhr.responseText);
+                if (response.message) {
+                    errorMessage = response.message;
+                }
+            } catch (e) {
+                console.error("Error parsing response:", e);
+            }
+            
+            alert(errorMessage);
+        }
     });
+});
 </script>

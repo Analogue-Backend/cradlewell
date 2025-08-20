@@ -26,6 +26,7 @@ router
   .get("/get-profile", authenticated, userController.getUserProfile)
   .get("/kyc-status", authenticated, userController.checkKycVerificationStatus)
   .post("/set-kyc-slot",authenticated,userController.setKycSlot)
+  .get("/get-home-banners", authenticated, userController.getHomeBanners)
   .get("/all-packages", authenticated, userController.getAllCarePackages)
   .get("/care-packages/:id/slots", authenticated,userController.getCarePackageSlots);
 

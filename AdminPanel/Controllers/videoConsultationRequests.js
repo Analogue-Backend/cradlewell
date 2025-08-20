@@ -1,9 +1,10 @@
+const { handleFileUpload } = require("../../middlewares/auth");
 const videoConsultations = require("../../Models/videoConsultations");
 
 exports.getAllVideoConsultationRequests = async (req, res) => {
   try {
     const consultations = await videoConsultations.find().populate('userId', 'profile.fullName email').populate('babyId', 'name');
-    console.log("Video Consultations:", consultations);
+   
     res.render('videoConsultationRequests', {
       consultations,
       success: req.flash('success'),
@@ -16,27 +17,42 @@ exports.getAllVideoConsultationRequests = async (req, res) => {
   }
 };
 
+
 exports.approveVideoConsultation = async (req, res) => {
   try {
-    const { zoomLink ,doctorName } = req.body;
+    const { zoomLink, doctorName } = req.body;
     const { id } = req.params;
+    const doctorImage = req.files ? req.files.doctorImage : null;
 
-    if (!zoomLink) {
-      req.flash('error', 'Zoom link is required.');
-      return res.redirect('/admin/video-consultations');
+    if (!zoomLink || !doctorName) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Zoom link and doctor name are required.' 
+      });
     }
 
+    if (!doctorImage) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Doctor image is required.' 
+      });
+    }
+
+    const doctorImagePath = await handleFileUpload(doctorImage, "DoctorImages");
     await videoConsultations.findByIdAndUpdate(id, {
       status: 'approved',
       zoomLink,
-      doctorName
+      doctorName,
+      doctorImage: doctorImagePath
     });
 
-    req.flash('success', 'Video consultation approved successfully.');
-    res.json({ success: true });
+    res.json({ success: true, message: 'Video consultation approved successfully.' });
   } catch (error) {
     console.error('Error approving consultation:', error);
-    res.status(500).json({ success: false });
+    res.status(500).json({ 
+      success: false, 
+      message: 'Internal server error' 
+    });
   }
 };
 

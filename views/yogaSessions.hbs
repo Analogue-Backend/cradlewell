@@ -25,6 +25,7 @@
                                 <thead>
                                     <tr>
                                         <th>Instructor</th>
+                                        <th>Instructor Image</th>
                                         <th>Date</th>
                                         <th>Time</th>
                                         <th>Zoom Link</th>
@@ -35,6 +36,8 @@
                                     {{#each sessions}}
                                     <tr>
                                         <td>{{this.instructorName}}</td>
+                                        <td>
+                                            <img src="{{this.instructorImage}}" alt="Instructor Image" style="width: 60px; height: 60px; border-radius: 50%;">
                                         <td>{{this.date}}</td>
                                         <td>{{this.startTime}}</td>
                                         <td>
@@ -74,9 +77,9 @@
 {{> footer}}
 
 <!-- Add Session Modal -->
-<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true" >
     <div class="modal-dialog">
-        <form action="/admin/yoga-sessions/add" method="POST">
+        <form action="/admin/yoga-sessions/add" method="POST" enctype="multipart/form-data">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="addModalLabel">Add Yoga Session</h5>
@@ -86,6 +89,10 @@
                     <div class="mb-3">
                         <label for="instructorName" class="form-label">Instructor Name</label>
                         <input type="text" class="form-control" name="instructorName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="instructorImage" class="form-label">Instructor Image</label>
+                        <input type="file" class="form-control" name="instructorImage" accept="image/*" required>
                     </div>
                     <div class="mb-3">
                         <label for="date" class="form-label">Date</label>
@@ -131,7 +138,7 @@
 <!-- Edit Session Modal -->
 <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
     <div class="modal-dialog">
-        <form action="/admin/yoga-sessions/update" method="POST">
+        <form action="/admin/yoga-sessions/update" method="POST" enctype="multipart/form-data">
             <input type="hidden" name="id" id="edit-id">
             <div class="modal-content">
                 <div class="modal-header">
@@ -142,6 +149,11 @@
                     <div class="mb-3">
                         <label class="form-label">Instructor Name</label>
                         <input type="text" class="form-control" name="instructorName" id="edit-instructor" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Instructor Image</label>
+                        <input type="file" class="form-control" name="instructorImage" accept="image/*" id="edit-instructor-image">
+                        <small class="form-text text-muted">Leave empty if you don't want to change the image.</small>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Date</label>
@@ -181,6 +193,11 @@
     const button = event.relatedTarget;
     document.getElementById('edit-id').value = button.getAttribute('data-id');
     document.getElementById('edit-instructor').value = button.getAttribute('data-instructor');
+    document.getElementById('edit-instructor-image').value = ''; // Reset file input
+    // Note: File inputs cannot be pre-filled for security reasons, so we leave it empty
+    // The user will need to re-upload the image if they want to change it
+    // If they don't want to change the image, they can leave it empty
+
     document.getElementById('edit-date').value = button.getAttribute('data-date');
     document.getElementById('edit-time').value = button.getAttribute('data-time');
     document.getElementById('edit-zoom').value = button.getAttribute('data-zoom');

@@ -24,6 +24,8 @@ exports.viewNurseDetails = async (req, res) => {
       $or: [
         { "dates.primaryNurse": nurseId },
         { "dates.backupNurse": nurseId },
+        {"dates.isPaused":true},
+        {"dates.isNurseLeave":true}
       ],
     });
 
@@ -42,7 +44,9 @@ exports.viewNurseDetails = async (req, res) => {
       for (const dateObj of dates) {
         const isNurseInvolved =
           (dateObj.primaryNurse?.toString() === nurseId) ||
-          (dateObj.backupNurse?.toString() === nurseId);
+          (dateObj.backupNurse?.toString() === nurseId)||
+           dateObj.isPaused === true ||       
+          dateObj.isNurseLeave === true; 
 
         if (isNurseInvolved) {
           const formattedDate = new Date(dateObj.date).toISOString().split("T")[0];
@@ -60,7 +64,7 @@ exports.viewNurseDetails = async (req, res) => {
             checkOutTime: dateObj.checkOutTime || "-",
            
             primaryNurseName: dateObj.primaryNurseName || "-",
-            backupNurseName: dateObj.backupNurseName || "-",
+            backupNurseName: dateObj.backupNurseName || "No BackUp Nurse Assigned",
 
             // ✅ NEWLY ADDED REASONS
             isEarlyCheckIn: dateObj.isEarlyCheckIn || false,
@@ -72,6 +76,9 @@ exports.viewNurseDetails = async (req, res) => {
             isLateCheckOut: dateObj.isLateCheckOut || false,
             earlyCheckOutReason: dateObj.earlyCheckOutReason || "-",
             lateCheckOutReason: dateObj.lateCheckOutReason || "-",
+            isPaused:dateObj.isPaused ,
+            isNurseLeave:dateObj.isNurseLeave ,
+            timeServed:dateObj.timeServed,
           });
         }
       }
