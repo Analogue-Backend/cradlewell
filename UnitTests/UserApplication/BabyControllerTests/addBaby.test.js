@@ -3,6 +3,7 @@ const { createTestApp } =require('../../setUpTestApp')
 const User = require("../../../Models/UserModel");
 const Baby = require("../../../Models/BabyModel");
 const { handleFileUpload } = require("../../../middlewares/auth");
+
 const babyController = require("../../../UserApplication/Controllers/babyController");
 
 jest.mock("../../../Models/UserModel");
@@ -37,13 +38,16 @@ describe('POST /add-baby', () => {
       dob: '2023-08-01',
       age: '1',
       aadharNumber: '123456789012',
-      gender: 'female',
+      gender: 'Female',
       birthWeight: '3.2',
+      birthWeightUnit:'kg',
       height: '50',
+      heightUnit :'cm',
       headCircumference: '34',
-      feeding: ['breastfeeding'],
+      headCircumferenceUnit:'cm',
+      feeding: 'Mixed',
       vaccine: 'HepB',
-      healthStatus: ['Healthy'],
+      healthStatus: ['Full-term healthy baby'],
       hasMedicalHistory: 'false',
       note: 'All good',
     });
@@ -68,7 +72,7 @@ describe('POST /add-baby', () => {
         headCircumference: 34,
         feeding: 'Breastfeeding',
         vaccine: 'BCG',
-        healthStatus: 'Healthy',
+        healthStatus: 'Full-term healthy baby',
         hasMedicalHistory: false,
       });
 

@@ -5,6 +5,7 @@ const Nurse = require('../../../Models/NurseModel')
 const nurseSlotController = require("../../../NurseApplication/Controllers/leaveRequestController"); 
 
 jest.mock("../../../Models/SlotAssignmentModel");
+jest.mock("../../../Models/NurseModel")
 
 const app = createTestApp();
 app.post("/applySickLeave", nurseSlotController.applySickLeave);
@@ -99,6 +100,7 @@ describe("POST /applySickLeave", () => {
     dates: { id: jest.fn().mockReturnValue(mockDate) },
     save: jest.fn().mockResolvedValue(true),
   };
+  
 Nurse.findOne.mockResolvedValue(null);
   SlotAssignment.findOne.mockResolvedValue(mockSlot);
 
