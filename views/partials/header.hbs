@@ -572,13 +572,45 @@
                 </li>
               </ul>
             </li>
-
-            <li class="nav-item">
-              <a href="/admin/allSubscriptions" class="nav-link">
-                <i class="nav-icon fa-solid fa-clipboard-list"></i>
-                <p>Subscription Requests</p>
+            <li class="nav-item has-treeview" id="adminManagement">
+              <a href="#" class="nav-link">
+                <i class="nav-icon fas fa-users"></i>
+                <p style="color: white; !important">
+                  User Requests
+                  <i class="right fas fa-angle-left"></i>
+                </p>
               </a>
+              <ul class="nav nav-treeview">
+                <li class="nav-item">
+                  <a class="nav-link" href="/admin/allSubscriptions">
+                    <i class="nav-icon fa-solid fa-clipboard-list"></i>
+                    <p>Subscription Requests</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/admin/videoConsultationRequests" class="nav-link">
+                  <i class="nav-icon fa-solid fa-video"></i>
+                    <p>Video Consultation Requests</p>
+                  </a>
+                </li>
+                  <li class="nav-item">
+                  <a href="/admin/cancelSubscriptionRequests" class="nav-link">
+                      <i class="nav-icon fa-solid fa-ban"></i>
+                    <p>Cancel Subscription Requests</p>
+                  </a>
+                </li>
+                  <li class="nav-item">
+                  <a href="/admin/slotChangeRequests" class="nav-link">
+                    <i class="nav-icon fa-solid fa-clock-rotate-left"></i>
+                    <p>Slot Change Requests</p>
+                  </a>
+                </li>
+              </ul>
             </li>
+            
+            
+
+            
 
 
             <li class="nav-item">
@@ -587,9 +619,6 @@
                 <p>Home Banners</p>
               </a>
             </li>
-
-
-
             <li class="nav-item">
               <a href="/admin/yoga-sessions" class="nav-link">
                 <i class="nav-icon fa-solid fa-spa"></i>
@@ -602,36 +631,12 @@
                 <p>Sick Leave Requests</p>
               </a>
             </li>
-
-            <li class="nav-item">
-              <a href="/admin/videoConsultationRequests" class="nav-link">
-                <i class="nav-icon fa-solid fa-video"></i>
-                <p>Video Consultation Requests</p>
-              </a>
-            </li>
-
-            <li class="nav-item">
-              <a href="/admin/cancelSubscriptionRequests" class="nav-link">
-                <i class="nav-icon fa-solid fa-ban"></i>
-                <p>Cancel Subscription Requests</p>
-              </a>
-            </li>
-
-            <li class="nav-item">
-              <a href="/admin/slotChangeRequests" class="nav-link">
-                <i class="nav-icon fa-solid fa-clock-rotate-left"></i>
-                <p>Slot Change Requests</p>
-              </a>
-
             <li class="nav-item">
               <a href="/admin/review-tags" class="nav-link">
                 <i class="nav-icon fa-solid fa-heart-pulse"></i>
                 <p>Health Status - Tags</p>
               </a>
             </li>
-
-
-
             <li class="nav-item has-treeview" id="settings">
               <a href="#" class="nav-link">
                 <i class="nav-icon fa-solid fa-cog"></i>
