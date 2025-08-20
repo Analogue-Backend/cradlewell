@@ -87,3 +87,1258 @@
 
 
 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/admin/images/logo.png" type="image/x-icon">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+             background-image: url('/admin/images/Desktop - 1.png');
+           
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: flex-end;
+             padding-left: 100px;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            padding: 40px 35px;
+            width: 100%;
+            max-width: 420px;
+            color: #333;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #5F47FF, #764ba2, #667eea);
+            border-radius: 16px 16px 0 0;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo-container img {
+            max-width: 80px;
+            height: auto;
+            margin-bottom: 15px;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(95, 71, 255, 0.2);
+        }
+
+        .login-container h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+            color: #5F47FF;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 48px;
+            padding: 14px 18px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 15px;
+            background-color: #f8f9fa;
+            color: #333;
+            outline: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .form-group input:focus {
+            border-color: #5F47FF;
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(95, 71, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-group input:valid {
+            border-color: #28a745;
+        }
+
+        .eye-icon {
+            position: absolute;
+            right: 18px;
+            top: 50px;
+            cursor: pointer;
+            color: #777;
+            font-size: 18px;
+            transition: color 0.3s ease;
+            z-index: 10;
+        }
+
+        .eye-icon:hover {
+            color: #5F47FF;
+        }
+
+        .login-button {
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(135deg, #5F47FF, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(95, 71, 255, 0.3);
+        }
+
+        .login-button:active {
+            transform: translateY(-1px);
+        }
+
+        .login-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .forgot-password a {
+            color: #5F47FF;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .forgot-password a:hover {
+            color: #4a36d1;
+            background-color: rgba(95, 71, 255, 0.1);
+        }
+
+        /* Enhanced Toast Notification */
+        .toast {
+            visibility: hidden;
+            min-width: 320px;
+            margin: 0 auto;
+            background-color: #5F47FF;
+            color: #fff;
+            text-align: center;
+            border-radius: 12px;
+            padding: 18px 24px;
+            position: fixed;
+            right: 30px;
+            top: 30px;
+            font-size: 15px;
+            z-index: 9999;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            font-weight: 500;
+        }
+
+        .toast.show {
+            visibility: visible;
+            animation: slideIn 0.5s ease, slideOut 0.5s ease 3.5s;
+        }
+
+        .toast-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .toast-error {
+            background: linear-gradient(135deg, #dc3545, #e74c3c);
+        }
+
+        .toast-warning {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+            color: #333;
+        }
+
+        @keyframes slideIn {
+            from {
+                right: -350px;
+                opacity: 0;
+            }
+            to {
+                right: 30px;
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                right: 30px;
+                opacity: 1;
+            }
+            to {
+                right: -350px;
+                opacity: 0;
+            }
+        }
+
+        /* Enhanced Input validation styles */
+        .form-group.error input {
+            border-color: #dc3545;
+            background-color: #fff5f5;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .form-group.success input {
+            border-color: #28a745;
+            background-color: #f0fff4;
+        }
+
+        .form-group .error-message {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 8px;
+            display: none;
+            font-weight: 500;
+            padding: 4px 8px;
+            background-color: #fff5f5;
+            border-radius: 6px;
+            border-left: 3px solid #dc3545;
+        }
+
+        .form-group.error .error-message {
+            display: block;
+            animation: fadeInError 0.3s ease;
+        }
+
+        .form-group .success-message {
+            color: #28a745;
+            font-size: 13px;
+            margin-top: 8px;
+            display: none;
+            font-weight: 500;
+            padding: 4px 8px;
+            background-color: #f0fff4;
+            border-radius: 6px;
+            border-left: 3px solid #28a745;
+        }
+
+        .form-group.success .success-message {
+            display: block;
+            animation: fadeInSuccess 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        @keyframes fadeInError {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInSuccess {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff40;
+            border-top: 2px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .login-button.loading .spinner {
+            display: inline-block;
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 30px 25px;
+                margin: 10px;
+            }
+            
+            .toast {
+                right: 15px;
+                top: 15px;
+                min-width: calc(100vw - 30px);
+            }
+        }
+
+        /* Strength meter for password */
+        .password-strength {
+            height: 4px;
+            background-color: #e1e5e9;
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            width: 0;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .strength-weak { background-color: #dc3545; width: 33%; }
+        .strength-medium { background-color: #ffc107; width: 66%; }
+        .strength-strong { background-color: #28a745; width: 100%; }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="logo-container">
+            <img src="/admin/images/logo.png" alt="Company Logo" onerror="this.style.display='none'">
+            <h1>ADMIN LOGIN</h1>
+        </div>
+
+        <form action="/admin/loginpost" method="POST" id="loginForm" novalidate>
+            <div class="form-group" id="emailGroup">
+                <label for="email">Admin Email</label>
+                <input type="email" id="email" name="email" required placeholder="Enter your admin email" autocomplete="email">
+                <div class="error-message" id="email-error"></div>
+                <div class="success-message" id="email-success"></div>
+            </div>
+            
+            <div class="form-group" id="passwordGroup">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter your password" autocomplete="current-password">
+                <i class="fa-solid fa-eye eye-icon" id="togglePassword"></i>
+                <div class="password-strength" id="passwordStrength">
+                    <div class="password-strength-bar" id="passwordStrengthBar"></div>
+                </div>
+                <div class="error-message" id="password-error"></div>
+                <div class="success-message" id="password-success"></div>
+            </div>
+            
+            <button type="submit" class="login-button" id="loginBtn">
+                <span class="spinner" id="spinner"></span>
+                <span id="btnText">LOGIN</span>
+            </button>
+        </form>
+        
+        <div class="forgot-password">
+            <a href="/admin/forgot-password">Forgot Password?</a>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // DOM Elements
+        const loginForm = document.getElementById('loginForm');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const togglePasswordBtn = document.getElementById('togglePassword');
+        const loginBtn = document.getElementById('loginBtn');
+        const spinner = document.getElementById('spinner');
+        const btnText = document.getElementById('btnText');
+
+        // Validation patterns
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        const strongPasswordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/;
+
+        // Toggle Password Visibility
+        togglePasswordBtn.addEventListener('click', function() {
+            const type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+
+        // Email Validation
+        function validateEmail() {
+            const email = emailInput.value.trim();
+            const emailGroup = document.getElementById('emailGroup');
+            const emailError = document.getElementById('email-error');
+            const emailSuccess = document.getElementById('email-success');
+
+            // Reset states
+            emailGroup.classList.remove('error', 'success');
+            emailError.textContent = '';
+            emailSuccess.textContent = '';
+
+            if (!email) {
+                showFieldError(emailGroup, emailError, 'Email address is required');
+                return false;
+            }
+
+            if (email.length < 5) {
+                showFieldError(emailGroup, emailError, 'Email address is too short');
+                return false;
+            }
+
+            if (email.length > 100) {
+                showFieldError(emailGroup, emailError, 'Email address is too long');
+                return false;
+            }
+
+            if (!emailPattern.test(email)) {
+                showFieldError(emailGroup, emailError, 'Please enter a valid email address');
+                return false;
+            }
+
+            // Check for common admin email patterns
+            if (!email.toLowerCase().includes('admin') && 
+                !email.toLowerCase().includes('manager') && 
+                !email.toLowerCase().includes('support')) {
+                showFieldWarning(emailGroup, emailError, 'This doesn\'t look like an admin email');
+                return true; // Still valid, just a warning
+            }
+
+            showFieldSuccess(emailGroup, emailSuccess, 'Valid admin email');
+            return true;
+        }
+
+        // Password Validation
+        function validatePassword() {
+            const password = passwordInput.value;
+            const passwordGroup = document.getElementById('passwordGroup');
+            const passwordError = document.getElementById('password-error');
+            const passwordSuccess = document.getElementById('password-success');
+            const strengthMeter = document.getElementById('passwordStrength');
+            const strengthBar = document.getElementById('passwordStrengthBar');
+
+            // Reset states
+            passwordGroup.classList.remove('error', 'success');
+            passwordError.textContent = '';
+            passwordSuccess.textContent = '';
+
+            if (!password) {
+                showFieldError(passwordGroup, passwordError, 'Password is required');
+                strengthMeter.style.display = 'none';
+                return false;
+            }
+
+            if (password.length < 6) {
+                showFieldError(passwordGroup, passwordError, 'Password must be at least 6 characters long');
+                strengthMeter.style.display = 'none';
+                return false;
+            }
+
+            if (password.length > 128) {
+                showFieldError(passwordGroup, passwordError, 'Password is too long (max 128 characters)');
+                strengthMeter.style.display = 'none';
+                return false;
+            }
+
+            // Check for common weak passwords
+            const commonPasswords = ['123456', 'password', 'admin', 'qwerty', 'letmein'];
+            if (commonPasswords.some(weak => password.toLowerCase().includes(weak))) {
+                showFieldError(passwordGroup, passwordError, 'Password is too common. Use a stronger password');
+                strengthMeter.style.display = 'none';
+                return false;
+            }
+
+            // Show password strength
+            strengthMeter.style.display = 'block';
+            const strength = calculatePasswordStrength(password);
+            updatePasswordStrength(strengthBar, strength);
+
+            if (strength < 2) {
+                showFieldWarning(passwordGroup, passwordError, 'Consider using a stronger password');
+                return true;
+            }
+
+            showFieldSuccess(passwordGroup, passwordSuccess, 'Strong password');
+            return true;
+        }
+
+        // Calculate password strength
+        function calculatePasswordStrength(password) {
+            let strength = 0;
+            
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+            
+            return Math.min(strength, 3); // Max 3 levels
+        }
+
+        // Update password strength visual indicator
+        function updatePasswordStrength(bar, strength) {
+            bar.className = 'password-strength-bar';
+            
+            if (strength === 1) {
+                bar.classList.add('strength-weak');
+            } else if (strength === 2) {
+                bar.classList.add('strength-medium');
+            } else if (strength >= 3) {
+                bar.classList.add('strength-strong');
+            }
+        }
+
+        // Helper functions for field validation states
+        function showFieldError(group, errorElement, message) {
+            group.classList.add('error');
+            group.classList.remove('success');
+            errorElement.textContent = message;
+        }
+
+        function showFieldSuccess(group, successElement, message) {
+            group.classList.add('success');
+            group.classList.remove('error');
+            successElement.textContent = message;
+        }
+
+        function showFieldWarning(group, errorElement, message) {
+            group.classList.remove('error', 'success');
+            errorElement.textContent = message;
+            errorElement.style.color = '#ffc107';
+        }
+
+        // Real-time validation
+        emailInput.addEventListener('blur', validateEmail);
+        emailInput.addEventListener('input', function() {
+            if (this.value.trim()) {
+                setTimeout(validateEmail, 500); // Debounce validation
+            }
+        });
+
+        passwordInput.addEventListener('blur', validatePassword);
+        passwordInput.addEventListener('input', function() {
+            if (this.value) {
+                setTimeout(validatePassword, 200); // Debounce validation
+            } else {
+                document.getElementById('passwordStrength').style.display = 'none';
+            }
+        });
+
+        // Form submission
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Validate all fields
+            const isEmailValid = validateEmail();
+            const isPasswordValid = validatePassword();
+            
+            if (!isEmailValid || !isPasswordValid) {
+                showToast('Please fix the errors above', 'error');
+                return;
+            }
+
+            // Show loading state
+            showLoading(true);
+            
+            // Prepare form data
+            const formData = new FormData();
+            formData.append('email', emailInput.value.trim().toLowerCase());
+            formData.append('password', passwordInput.value);
+            
+            // Submit form
+            fetch('/admin/loginpost', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (response.redirected) {
+                    // Success - redirect to dashboard
+                    showToast('Login successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = response.url;
+                    }, 1000);
+                } else {
+                    return response.text();
+                }
+            })
+            .then(data => {
+                if (data) {
+                    // Handle errors
+                    showLoading(false);
+                    showToast('Invalid credentials. Please try again.', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Login error:', error);
+                showLoading(false);
+                showToast('Login failed. Please check your connection and try again.', 'error');
+            });
+        });
+
+        // Show/hide loading state
+        function showLoading(loading) {
+            if (loading) {
+                loginBtn.disabled = true;
+                loginBtn.classList.add('loading');
+                btnText.textContent = 'LOGGING IN...';
+            } else {
+                loginBtn.disabled = false;
+                loginBtn.classList.remove('loading');
+                btnText.textContent = 'LOGIN';
+            }
+        }
+
+        // Enhanced Toast function
+        function showToast(message, type = 'info', duration = 4000) {
+            const toast = document.getElementById('toast');
+            toast.className = `toast show toast-${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                ${message}
+            `;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, duration);
+        }
+
+        // Auto-format email on blur
+        emailInput.addEventListener('blur', function() {
+            this.value = this.value.trim().toLowerCase();
+        });
+
+        // Prevent spaces in password
+        passwordInput.addEventListener('input', function() {
+            // Don't trim password as spaces might be intentional
+            // this.value = this.value.trim();
+        });
+
+        // Simulate backend flash messages (replace with actual template data)
+        document.addEventListener('DOMContentLoaded', function() {
+            // Replace these with actual server-side rendered values
+            const error = ''; // {{error}}
+            const success = ''; // {{success}}
+            
+            if (error && error.trim()) {
+                showToast(error, 'error');
+            }
+            if (success && success.trim()) {
+                showToast(success, 'success');
+            }
+            
+            // Focus on first input
+            emailInput.focus();
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                if (document.activeElement === emailInput) {
+                    passwordInput.focus();
+                } else if (document.activeElement === passwordInput) {
+                    loginForm.dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+
+        // Security: Clear form on page unload
+        window.addEventListener('beforeunload', function() {
+            emailInput.value = '';
+            passwordInput.value = '';
+        });
+    </script>
+</body>
+
+</html>
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            width: 350px;
+            color: #333;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .login-container h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 28px;
+            color: #5F47FF;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 42px;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            background-color: #f8f9fa;
+            color: #333;
+            outline: none;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            border-color: #5F47FF;
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(95, 71, 255, 0.1);
+        }
+
+        .eye-icon {
+            position: absolute;
+            right: 15px;
+            top: 42px;
+            cursor: pointer;
+            color: #777;
+            font-size: 16px;
+        }
+
+        .login-button {
+            width: 100%;
+            height: 42px;
+            background-color: #5F47FF;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+        }
+
+        .login-button:hover {
+            background-color: #4a36d1;
+            transform: translateY(-2px);
+        }
+
+        .login-button:active {
+            transform: translateY(0);
+        }
+
+        .login-button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .forgot-password a {
+            color: #5F47FF;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .forgot-password a:hover {
+            color: #4a36d1;
+            text-decoration: underline;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-container img {
+            max-width: 100px;
+            height: auto;
+            margin-bottom: 10px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            visibility: hidden;
+            min-width: 300px;
+            margin: 0 auto;
+            background-color: #5F47FF;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 16px;
+            position: fixed;
+            right: 30px;
+            top: 30px;
+            font-size: 15px;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        .toast-success {
+            background-color: #28a745;
+        }
+
+        .toast-error {
+            background-color: #dc3545;
+        }
+
+        @keyframes fadein {
+            from {
+                top: 0;
+                opacity: 0;
+            }
+            to {
+                top: 30px;
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeout {
+            from {
+                top: 30px;
+                opacity: 1;
+            }
+            to {
+                top: 0;
+                opacity: 0;
+            }
+        }
+
+        /* Input validation styles */
+        .form-group.error input {
+            border-color: #dc3545;
+        }
+
+        .form-group.success input {
+            border-color: #28a745;
+        }
+
+        .form-group .error-message {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group.error .error-message {
+            display: block;
+        }
+
+        .form-group .success-message {
+            color: #28a745;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group.success .success-message {
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .validation-rules {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 13px;
+            border-left: 4px solid #5F47FF;
+        }
+
+        .validation-rules h3 {
+            margin-top: 0;
+            color: #5F47FF;
+            font-size: 14px;
+        }
+
+        .validation-rules ul {
+            padding-left: 20px;
+            margin-bottom: 0;
+        }
+
+        .validation-rules li {
+            margin-bottom: 5px;
+        }
+
+        .validation-rules .valid {
+            color: #28a745;
+        }
+
+        .validation-rules .invalid {
+            color: #dc3545;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="logo-container">
+            <div style="background-color: #5F47FF; width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                <i class="fas fa-lock" style="color: white; font-size: 30px;"></i>
+            </div>
+            <h1>ADMIN LOGIN</h1>
+        </div>
+
+        <form action="/admin/loginpost" method="POST" id="loginForm" novalidate>
+            <div class="form-group">
+                <label for="email">Admin Email</label>
+                <input type="email" id="email" name="email" required placeholder="Enter your admin email" autocomplete="username">
+                <div class="error-message" id="email-error"></div>
+                <div class="success-message" id="email-success"></div>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter your password" autocomplete="current-password">
+                <i class="fa-solid fa-eye eye-icon" id="togglePassword"></i>
+                <div class="error-message" id="password-error"></div>
+                <div class="success-message" id="password-success"></div>
+            </div>
+            <button type="submit" class="login-button" id="loginButton">
+                <span id="buttonText">LOGIN</span>
+                <span id="buttonLoading" class="loading" style="display: none;"></span>
+            </button>
+        </form>
+
+        <div class="validation-rules">
+            <h3>Email Validation Rules:</h3>
+            <ul>
+                <li id="rule-format">Must be a valid email format</li>
+                <li id="rule-single-dot">No consecutive dots in domain</li>
+                <li id="rule-tld">Valid top-level domain (e.g., .com, .org)</li>
+                <li id="rule-special-chars">No special characters except dot, hyphen, and underscore</li>
+            </ul>
+        </div>
+
+        <div class="forgot-password">
+            <a href="/admin/forgot-password">Forgot Password?</a>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // DOM Elements
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const emailError = document.getElementById('email-error');
+        const passwordError = document.getElementById('password-error');
+        const emailSuccess = document.getElementById('email-success');
+        const passwordSuccess = document.getElementById('password-success');
+        const loginForm = document.getElementById('loginForm');
+        const loginButton = document.getElementById('loginButton');
+        const buttonText = document.getElementById('buttonText');
+        const buttonLoading = document.getElementById('buttonLoading');
+        const togglePassword = document.getElementById('togglePassword');
+
+        // Enhanced email validation function
+        function validateEmail(email) {
+            // Reset validation rules
+            document.getElementById('rule-format').className = '';
+            document.getElementById('rule-single-dot').className = '';
+            document.getElementById('rule-tld').className = '';
+            document.getElementById('rule-special-chars').className = '';
+            
+            // Basic format check
+            const basicRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!basicRegex.test(email)) {
+                document.getElementById('rule-format').className = 'invalid';
+                return false;
+            }
+            document.getElementById('rule-format').className = 'valid';
+            
+            // Check for no consecutive dots in domain
+            const domainPart = email.split('@')[1];
+            if (domainPart.includes('..')) {
+                document.getElementById('rule-single-dot').className = 'invalid';
+                return false;
+            }
+            document.getElementById('rule-single-dot').className = 'valid';
+            
+            // Check for valid TLD (at least 2 characters, no numbers)
+            const tld = domainPart.split('.').pop();
+            if (tld.length < 2 || /\d/.test(tld)) {
+                document.getElementById('rule-tld').className = 'invalid';
+                return false;
+            }
+            document.getElementById('rule-tld').className = 'valid';
+            
+            // Check for no special characters except allowed ones
+            const specialCharRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!specialCharRegex.test(email)) {
+                document.getElementById('rule-special-chars').className = 'invalid';
+                return false;
+            }
+            document.getElementById('rule-special-chars').className = 'valid';
+            
+            return true;
+        }
+
+        // Validate password strength
+        function validatePassword(password) {
+            // At least 6 characters, one uppercase, one lowercase, one number
+            const re = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}$/;
+            return re.test(password);
+        }
+
+        // Toggle password visibility
+        togglePassword.addEventListener('click', function() {
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                togglePassword.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                togglePassword.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        });
+
+        // Show Toast Messages
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.className = 'toast show ' + (type === 'success' ? 'toast-success' : 'toast-error');
+            toast.textContent = message;
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Validate individual field with real-time feedback
+        function validateField(field, value) {
+            const formGroup = field.parentElement;
+            
+            if (field.type === 'email') {
+                if (!value.trim()) {
+                    setError(formGroup, emailError, 'Email is required');
+                    return false;
+                } else if (!validateEmail(value)) {
+                    setError(formGroup, emailError, 'Please enter a valid email address');
+                    return false;
+                } else {
+                    setSuccess(formGroup, emailSuccess, 'Email format is valid');
+                    return true;
+                }
+            }
+            
+            if (field.id === 'password') {
+                if (!value.trim()) {
+                    setError(formGroup, passwordError, 'Password is required');
+                    return false;
+                } else if (value.length < 6) {
+                    setError(formGroup, passwordError, 'Password must be at least 6 characters');
+                    return false;
+                } else if (!validatePassword(value)) {
+                    setError(formGroup, passwordError, 'Include uppercase, lowercase, and number');
+                    return false;
+                } else {
+                    setSuccess(formGroup, passwordSuccess, 'Password strength is good');
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+
+        // Set error state for a field
+        function setError(formGroup, errorElement, message) {
+            formGroup.classList.remove('success');
+            formGroup.classList.add('error');
+            errorElement.textContent = message;
+            
+            // Clear any success message
+            const successElement = formGroup.querySelector('.success-message');
+            if (successElement) successElement.textContent = '';
+        }
+
+        // Set success state for a field
+        function setSuccess(formGroup, successElement, message) {
+            formGroup.classList.remove('error');
+            formGroup.classList.add('success');
+            successElement.textContent = message;
+            
+            // Clear any error message
+            const errorElement = formGroup.querySelector('.error-message');
+            if (errorElement) errorElement.textContent = '';
+        }
+
+        // Show loading state on button
+        function setLoadingState(isLoading) {
+            if (isLoading) {
+                loginButton.disabled = true;
+                buttonText.style.display = 'none';
+                buttonLoading.style.display = 'inline-block';
+            } else {
+                loginButton.disabled = false;
+                buttonText.style.display = 'inline-block';
+                buttonLoading.style.display = 'none';
+            }
+        }
+
+        // Real-time validation as user types
+        emailInput.addEventListener('input', () => {
+            validateField(emailInput, emailInput.value);
+        });
+
+        passwordInput.addEventListener('input', () => {
+            validateField(passwordInput, passwordInput.value);
+        });
+
+        // Validate on blur with trimmed values
+        emailInput.addEventListener('blur', () => {
+            emailInput.value = emailInput.value.trim().toLowerCase();
+            validateField(emailInput, emailInput.value);
+        });
+
+        passwordInput.addEventListener('blur', () => {
+            passwordInput.value = passwordInput.value.trim();
+            validateField(passwordInput, passwordInput.value);
+        });
+
+        // Form submission handler
+        loginForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            
+            // Validate all fields
+            const isEmailValid = validateField(emailInput, emailInput.value);
+            const isPasswordValid = validateField(passwordInput, passwordInput.value);
+            
+            if (!isEmailValid || !isPasswordValid) {
+                showToast('Please fix the errors in the form', 'error');
+                return;
+            }
+            
+            // Show loading state
+            setLoadingState(true);
+            
+            // Simulate API call (replace with actual fetch call)
+            setTimeout(() => {
+                setLoadingState(false);
+                showToast('Login successful! Redirecting...', 'success');
+                
+                // In a real scenario, you would redirect after successful login
+                // window.location.href = "/admin/dashboard";
+            }, 1500);
+        });
+
+        // Load on document ready
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto focus on email field
+            emailInput.focus();
+            
+            // Demo of invalid email validation
+            setTimeout(() => {
+                emailInput.value = "swarna@gmal.com.com";
+                validateField(emailInput, emailInput.value);
+                showToast('Invalid email format detected', 'error');
+            }, 2000);
+        });
+    </script>
+</body>
+
+</html>
