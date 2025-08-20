@@ -249,72 +249,72 @@
             font-size: 0.85rem;
         }
 
-        .chart-container,
-        .recent-activity {
-            background: white;
-            border-radius: 8px;
-            padding: 1.25rem;
-            margin-bottom: 1.25rem;
-            box-shadow: var(--shadow-sm);
-            height: 100%;
-            transition: var(--transition-base);
-        }
+        
 
         .chart-container:hover,
         .recent-activity:hover {
             box-shadow: var(--shadow-md);
         }
 
-        .chart-container h4,
-        .recent-activity h4 {
-            font-weight: 600;
-            color: var(--medical-blue);
-            margin-bottom: 1rem;
-            font-size: 1rem;
-            position: relative;
-            padding-bottom: 0.5rem;
-        }
+       .chart-container h4,
+.recent-activity h4 {
+    font-weight: 600;
+    color: var(--medical-blue);
+    margin-bottom: 0.6rem;   /* reduced from 1rem */
+    font-size: 0.95rem;      /* slightly smaller */
+    position: relative;
+    padding-bottom: 0.3rem;  /* reduced */
+}
 
-        .chart-container h4::after,
-        .recent-activity h4::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            width: 35px;
-            height: 2px;
-            background: var(--medical-blue);
-            border-radius: 2px;
-        }
+.recent-activity {
+    background: #fff;
+    border-radius: 6px;           /* smaller corners */
+    padding: 0.6rem 0.8rem;       /* reduced padding */
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05); /* lighter shadow */
+}
 
-        /* Activity Feed */
-        .activity-item {
-            padding: 0.6rem 0;
-            border-bottom: 1px solid #eee;
-            font-size: 0.8rem;
-            display: flex;
-            align-items: flex-start;
-        }
+.activity-item {
+    display: flex;
+    flex-direction: column;
+    padding: 0.4rem 0;            /* reduced padding */
+    border-bottom: 1px solid #f0f0f0;
+}
 
-        .activity-item:last-child {
-            border-bottom: none;
-        }
+.activity-item:last-child {
+    border-bottom: none;
+}
 
-        .activity-icon {
-            margin-right: 0.6rem;
-            color: var(--medical-blue);
-            font-size: 0.9rem;
-        }
+.activity-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.2rem;        /* reduced spacing */
+}
 
-        .activity-content {
-            flex: 1;
-        }
+.activity-header span {
+    font-size: 0.85rem;           /* smaller text */
+    font-weight: 500;
+    color: #333;
+}
 
-        .activity-time {
-            font-size: 0.7rem;
-            color: var(--secondary-color);
-            margin-top: 0.2rem;
-        }
+.activity-header i {
+    font-size: 0.85rem;           /* smaller icon */
+    margin-right: 4px;            /* reduced spacing */
+}
+
+.activity-time {
+    font-size: 0.7rem;            /* smaller timestamp */
+    color: #999;
+    white-space: nowrap;
+}
+
+.activity-description {
+    font-size: 0.8rem;            /* smaller description text */
+    color: #555;
+    margin-left: 1rem;             /* slightly smaller indent */
+}
+
+
 
         /* Badges */
         .badge-medical {
@@ -643,48 +643,30 @@
     </div>
 
     <div class="row mt-3">
-       <div class="col-lg-6">
-    <div class="chart-container">
-        <h4>User vs Nurse</h4>
-        <div class="chart-wrapper">
-            <canvas id="barChart"></canvas>
-        </div>
-    </div>
-</div>
         <div class="col-lg-6">
-            <div class="recent-activity">
-                <h4>Recent Activity</h4>
-                <div class="activity-item">
-                    <div class="d-flex justify-content-between">
-                        <span><i class="fas fa-user-plus text-success me-2"></i> New patient registered</span>
-                        <span class="activity-time">10 mins ago</span>
-                    </div>
-                    <p class="mb-0 mt-1">John Doe (ID: PT-2023-001)</p>
-                </div>
-                <div class="activity-item">
-                    <div class="d-flex justify-content-between">
-                        <span><i class="fas fa-prescription-bottle-alt text-primary me-2"></i> Prescription
-                            issued</span>
-                        <span class="activity-time">25 mins ago</span>
-                    </div>
-                    <p class="mb-0 mt-1">For Sarah Johnson (Amoxicillin 500mg)</p>
-                </div>
-                <div class="activity-item">
-                    <div class="d-flex justify-content-between">
-                        <span><i class="fas fa-calendar-check text-info me-2"></i> Appointment scheduled</span>
-                        <span class="activity-time">1 hour ago</span>
-                    </div>
-                    <p class="mb-0 mt-1">Robert Wilson - Tomorrow 10:30 AM</p>
-                </div>
-                <div class="activity-item">
-                    <div class="d-flex justify-content-between">
-                        <span><i class="fas fa-microscope text-danger me-2"></i> Lab report uploaded</span>
-                        <span class="activity-time">2 hours ago</span>
-                    </div>
-                    <p class="mb-0 mt-1">Blood test results for Emily Davis</p>
+            <div class="chart-container">
+                <h4>User vs Nurse</h4>
+                <div class="chart-wrapper">
+                    <canvas id="barChart"></canvas>
                 </div>
             </div>
         </div>
+        <div class="col-lg-6">
+            <div class="recent-activity">
+                <h4>Recent Activity</h4>
+                {{#each recentActivity}}
+                <div class="activity-item">
+                    <div class="d-flex justify-content-between">
+                        <span><i class="{{this.icon}} text-{{this.color}} me-2"></i> {{this.title}}</span>
+                        <span class="activity-time">{{this.createdAt}}</span>
+                    </div>
+                    <p class="mb-0 mt-1">{{this.description}}</p>
+                </div>
+                {{/each}}
+            </div>
+
+        </div>
+    </div>
     </div>
     </div>
 
@@ -696,7 +678,7 @@
 
     <script>
         const dailyVisits = {{{ dailyVisitsJSON }}};
-        {{!-- console.log("dailyVisits from backend:", dailyVisits); --}}
+        { { !--console.log("dailyVisits from backend:", dailyVisits); --} }
 
         // Convert to map for easy lookup
         const dailyMap = {};
@@ -832,13 +814,13 @@
 });
 
 
-    new Chart(document.getElementById('barChart'), {
-    type: 'bar',
-    data: {
-        labels: ['Users', 'Nurses'],
-        datasets: [{
-            label: 'Count',
-            data: [{{userCount}}, {{nurseCount}}],
+        new Chart(document.getElementById('barChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Users', 'Nurses'],
+                datasets: [{
+                    label: 'Count',
+                    data: [{{ userCount }}, {{ nurseCount }}],
             backgroundColor: [
                 'rgba(95, 71, 255, 0.7)', // Medical blue for users
                 'rgba(40, 167, 69, 0.7)'  // Medical green for nurses
@@ -850,23 +832,23 @@
             borderWidth: 1
         }]
     },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-            legend: {
-                display: false
-            }
-        },
-        scales: {
-            y: {
-                beginAtZero: true,
-                ticks: {
-                    precision: 0
+            options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
                 }
             }
         }
-    }
 });
 
         // Update date and time in real-time

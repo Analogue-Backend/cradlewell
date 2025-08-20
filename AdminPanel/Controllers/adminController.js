@@ -41,6 +41,85 @@ exports.dashboard = async function (req, res) {
   ]);
   console.log("dailyVisits from backend:", visitsPerDay);
 
+const recentUsers = await User.find()
+    .sort({ createdAt: -1 })
+    .limit(5);
+
+const userRecentActivity = recentUsers.map(u => ({
+    title: 'New User Registered',
+    description: u.profile?.fullName || 'Unknown User',
+    icon: 'fas fa-user-plus',
+    color: 'success',
+    createdAt: u.createdAt
+}));
+
+const recentNurses = await Nurse.find()
+    .sort({ createdAt: -1 })
+    .limit(5);
+
+const nurseRecentActivity = recentNurses.map(n => ({
+    title: 'New Nurse Registered',
+    description: n.profile?.fullName || n.name || 'Unknown Nurse',
+    icon: 'fas fa-user-nurse',
+    color: 'primary',
+    createdAt: n.createdAt
+}));
+
+console.log(nurseRecentActivity)
+// Fetch recent Subscription Requests
+const recentSubscriptions = await userSubscription.find()
+    .sort({ createdAt: -1 })
+    .limit(5)
+    .populate('userId', 'profile.fullName');
+
+const subscriptionsRecentActivity = recentSubscriptions.map(s => ({
+    title: 'Subscription Request',
+    description: s.userId?.profile?.fullName || 'Unknown User',
+    icon: 'fas fa-clipboard-list',
+    color: 'info',
+    createdAt: s.createdAt
+}));
+
+// Fetch recent Video Consultation Requests
+const recentVideos = await videoConsultationRequests .find()
+    .sort({ createdAt: -1 })
+    .limit(5)
+    .populate('userId', 'profile.fullName');
+
+const videoRecentActivity = recentVideos.map(v => ({
+    title: 'Video Consultation Request',
+    description: v.userId?.profile?.fullName || 'Unknown User',
+    icon: 'fas fa-video',
+    color: 'primary',
+    createdAt: v.createdAt
+}));
+
+// Fetch recent Slot Change Requests
+const recentSlotChanges = await slotChangeRequest.find()
+    .sort({ createdAt: -1 })
+    .limit(5)
+    .populate('userId', 'profile.fullName');
+
+const slotChangeRecentActivity = recentSlotChanges.map(r => ({
+    title: 'Slot Change Request',
+    description: r.userId?.profile?.fullName || 'Unknown User',
+    icon: 'fas fa-clock-rotate-left',
+    color: 'warning',
+    createdAt: r.createdAt
+}));
+
+// Combine all activities and sort by createdAt descending
+let recentActivity = [
+    ...userRecentActivity,
+    ...nurseRecentActivity,
+    ...subscriptionsRecentActivity,
+    ...videoRecentActivity,
+    ...slotChangeRecentActivity
+];
+
+recentActivity.sort((a, b) => b.createdAt - a.createdAt);
+
+  
 
   try {
     return res.render('dashboard', {
@@ -55,6 +134,7 @@ exports.dashboard = async function (req, res) {
       slotChangeRequestCount,
       name,
       dailyVisitsJSON: JSON.stringify(visitsPerDay),
+      recentActivity,
       success: req.flash('success'),
       error: req.flash('error'),
     });
