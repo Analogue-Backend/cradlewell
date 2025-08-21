@@ -8,11 +8,13 @@ const userSubscription = require('../../Models/UserSubscriptionModel')
 const sickLeaveRequests = require("../../Models/leaveRequest")
 const videoConsultationRequests = require("../../Models/videoConsultations")
 const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteRequests");
-const slotChangeRequest = require("../../Models/SlotChangeRequest")
+const slotChangeRequest = require("../../Models/SlotChangeRequest");
+const BabyModel = require("../../Models/BabyModel");
 
 exports.dashboard = async function (req, res) {
   const userCount = await User.countDocuments();
   const nurseCount = await Nurse.countDocuments();
+  const babyCount = await BabyModel.countDocuments();
   const userSubscriptionsCount = await userSubscription.countDocuments();
   const kycRequests = await User.countDocuments({ "profile.isProfileSubmitted": true, "profile.isKycVerified": false });
   const kycVerifiedUsers = await User.countDocuments({ "profile.isKycVerified": true });
@@ -123,6 +125,7 @@ exports.dashboard = async function (req, res) {
     return res.render('dashboard', {
       userCount,
       nurseCount,
+      babyCount,
       userSubscriptionsCount,
       kycRequests,
       kycVerifiedUsers,

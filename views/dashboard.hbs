@@ -826,17 +826,19 @@
     new Chart(document.getElementById('barChart'), {
     type: 'bar',
     data: {
-        labels: ['Users', 'Nurses'],
+        labels: ['Users', 'Nurses' , 'babies'],
         datasets: [{
             label: 'Count',
-            data: [{{userCount}}, {{nurseCount}}],
+            data: [{{userCount}}, {{nurseCount}}, {{babyCount}}],
             backgroundColor: [
-                'rgba(95, 71, 255, 0.7)', // Medical blue for users
-                'rgba(40, 167, 69, 0.7)'  // Medical green for nurses
+                'rgba(95, 71, 255, 0.7)', 
+                'rgba(40, 167, 69, 0.7)',
+                'rgba(255, 193, 7, 0.7)' 
             ],
             borderColor: [
                 'rgba(95, 71, 255, 1)',
-                'rgba(40, 167, 69, 1)'
+                'rgba(40, 167, 69, 1)',
+                'rgba(255, 193, 7, 1)'
             ],
             borderWidth: 1
         }]
