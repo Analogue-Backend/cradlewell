@@ -5,7 +5,7 @@ const leaveRequestSchema = new mongoose.Schema({
   userId:{type: mongoose.Schema.Types.ObjectId, ref: "User"},
   fullName:{type:String},
   timeSlot: String, 
-    slotAssignmentId: { type: mongoose.Schema.Types.ObjectId, ref: "SlotAssignment" },
+  slotAssignmentId: { type: mongoose.Schema.Types.ObjectId, ref: "SlotAssignment" },
   dateId: { type: mongoose.Schema.Types.ObjectId, required: true }, // store SlotAssignment.dates._id
   date: { type: String, required: true }, // ✅ store actual date here
   reason: { type: String, required: true },

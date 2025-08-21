@@ -65,12 +65,6 @@ exports.dashboard = async function (req, res) {
     createdAt: nurse.createdAt
   }));
 
-<<<<<<< Updated upstream
-// console.log(nurseRecentActivity)
-=======
-  console.log(nurseRecentActivity)
->>>>>>> Stashed changes
-
   const recentSubscriptions = await userSubscription.find()
     .sort({ createdAt: -1 })
     .limit(5)
