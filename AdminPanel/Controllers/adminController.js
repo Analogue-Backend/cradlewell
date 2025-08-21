@@ -14,11 +14,11 @@ exports.dashboard = async function (req, res) {
   const userCount = await User.countDocuments();
   const nurseCount = await Nurse.countDocuments();
   const userSubscriptionsCount = await userSubscription.countDocuments();
-  const kycRequests = await User.countDocuments({"profile.isProfileSubmitted": true,"profile.isKycVerified": false});
-  const kycVerifiedUsers = await User.countDocuments({ "profile.isKycVerified": true});
+  const kycRequests = await User.countDocuments({ "profile.isProfileSubmitted": true, "profile.isKycVerified": false });
+  const kycVerifiedUsers = await User.countDocuments({ "profile.isKycVerified": true });
   const sickLeaveRequestsCount = await sickLeaveRequests.countDocuments();
   const videoConsultationRequestsCount = await videoConsultationRequests.countDocuments();
-  const subscriptionDeleteRequestsCount = await  subscriptionDeleteRequests.countDocuments();
+  const subscriptionDeleteRequestsCount = await subscriptionDeleteRequests.countDocuments();
   const slotChangeRequestCount = await slotChangeRequest.countDocuments();
 
   const { name } = req.session.admin;
@@ -41,85 +41,89 @@ exports.dashboard = async function (req, res) {
   ]);
   console.log("dailyVisits from backend:", visitsPerDay);
 
-const recentUsers = await User.find()
+  const recentUsers = await User.find()
     .sort({ createdAt: -1 })
     .limit(5);
 
-const userRecentActivity = recentUsers.map(u => ({
+  const userRecentActivity = recentUsers.map(user => ({
     title: 'New User Registered',
-    description: u.profile?.fullName || 'Unknown User',
+    description: user.profile?.fullName || user.phoneNumber,
     icon: 'fas fa-user-plus',
     color: 'success',
-    createdAt: u.createdAt
-}));
+    createdAt: user.createdAt
+  }));
 
-const recentNurses = await Nurse.find()
+  const recentNurses = await Nurse.find()
     .sort({ createdAt: -1 })
     .limit(5);
 
-const nurseRecentActivity = recentNurses.map(n => ({
+  const nurseRecentActivity = recentNurses.map(nurse => ({
     title: 'New Nurse Registered',
-    description: n.profile?.fullName || n.name || 'Unknown Nurse',
+    description: nurse.profile?.fullName || nurse.phoneNumber,
     icon: 'fas fa-user-nurse',
     color: 'primary',
-    createdAt: n.createdAt
-}));
+    createdAt: nurse.createdAt
+  }));
 
+<<<<<<< Updated upstream
 // console.log(nurseRecentActivity)
+=======
+  console.log(nurseRecentActivity)
+>>>>>>> Stashed changes
 
-const recentSubscriptions = await userSubscription.find()
+  const recentSubscriptions = await userSubscription.find()
     .sort({ createdAt: -1 })
     .limit(5)
     .populate('userId', 'profile.fullName');
 
-const subscriptionsRecentActivity = recentSubscriptions.map(s => ({
+  const subscriptionsRecentActivity = recentSubscriptions.map(userSubscriptions => ({
     title: 'Subscription Request',
-    description: s.userId?.profile?.fullName || 'Unknown User',
+    description: userSubscriptions.userId?.profile?.fullName || '',
     icon: 'fas fa-clipboard-list',
     color: 'info',
-    createdAt: s.createdAt
-}));
+    createdAt: userSubscriptions.createdAt
+  }));
 
 
-const recentVideos = await videoConsultationRequests .find()
+  const videoConsultationRequest = await videoConsultationRequests.find()
     .sort({ createdAt: -1 })
     .limit(5)
     .populate('userId', 'profile.fullName');
 
-const videoRecentActivity = recentVideos.map(v => ({
+  const videoRecentActivity = videoConsultationRequest.map(videoConsultationRequest => ({
     title: 'Video Consultation Request',
-    description: v.userId?.profile?.fullName || 'Unknown User',
+    description: videoConsultationRequest.userId?.profile?.fullName || '',
     icon: 'fas fa-video',
     color: 'primary',
-    createdAt: v.createdAt
-}));
+    createdAt: videoConsultationRequest.createdAt
+  }));
 
 
-const recentSlotChanges = await slotChangeRequest.find()
+  const SlotChangesrequests = await slotChangeRequest.find()
     .sort({ createdAt: -1 })
     .limit(5)
     .populate('userId', 'profile.fullName');
 
-const slotChangeRecentActivity = recentSlotChanges.map(r => ({
+  const slotChangeRecentActivity = SlotChangesrequests.map(slotChangeRequest => ({
     title: 'Slot Change Request',
-    description: r.userId?.profile?.fullName || 'Unknown User',
+    description: slotChangeRequest.userId?.profile?.fullName || '',
     icon: 'fas fa-clock-rotate-left',
     color: 'warning',
-    createdAt: r.createdAt
-}));
+    createdAt: slotChangeRequest.createdAt
+  }));
 
 
-let recentActivity = [
+  let recentActivity = [
     ...userRecentActivity,
     ...nurseRecentActivity,
     ...subscriptionsRecentActivity,
     ...videoRecentActivity,
     ...slotChangeRecentActivity
-];
+  ];
 
-recentActivity.sort((a, b) => b.createdAt - a.createdAt);
+  recentActivity.sort((a, b) => b.createdAt - a.createdAt);
 
-  
+
 
   try {
     return res.render('dashboard', {

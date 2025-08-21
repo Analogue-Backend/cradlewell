@@ -82,35 +82,32 @@
         border: 1px solid #f5c6cb;
     }
 
-.eye-btn {
-  position: relative;   /* ban icon will be relative to this button */
-  pointer-events: none; /* disable click */
-  opacity: 0.6;         /* looks disabled */
-}
+    .eye-btn .ban-icon {
+        display: none;
+        /* hidden by default */
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 1.2rem;
+        color: red;
+        /* ban icon color */
+    }
 
-/* hide ban icon by default */
-.eye-btn .ban-icon {
-  display: none;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 18px;
-  color: red;
-  pointer-events: none;
-}
+    .eye-btn.disabled .normal-eye {
+        opacity: 0.6;
+        /* faded eye when disabled */
+    }
 
-/* optionally hide the eye when showing ban */
-.eye-btn:hover .normal-eye {
-  opacity: 0;
-}
+    .eye-btn.disabled:hover .normal-eye {
+        display: none;
+        /* hide eye on hover */
+    }
 
-/* show ban icon on hover */
-.eye-btn:hover .ban-icon {
-  display: block !important;
-}
-
-
+    .eye-btn.disabled:hover .ban-icon {
+        display: block;
+        /* show ban icon on hover */
+    }
 </style>
 
 <title>Subscriptions</title>
@@ -128,7 +125,7 @@
                             <ol class="float-sm-right"></ol>
                         </div>
                         <div class="col-sm-12" style="overflow-x: auto;">
-                            <table id="subscriptionsTable" class="table table-bordered" style="width: 100%;">
+                            <table id="example2" class="table table-bordered datatable" style="width: 100%;">
                                 <thead>
                                     <tr>
                                         <th>S.No</th>
@@ -182,21 +179,29 @@
                                                 {{capitalize this.paymentStatus}}
                                             </span>
                                         </td>
-                                        <td>{{this.isNurseAssigned}}</td>
-                                      <td>
-  <div class="eye d-flex justify-content-center position-relative">
-    {{#if this.isNurseAssigned}}
-      <a class="btn btn-md btn-info m-1 eye-btn disabled">
-        <i class="fa-solid fa-eye normal-eye"></i>
-        <i class="fa-solid fa-ban ban-icon"></i>
-      </a>
-    {{else}}
-      <a href="/admin/subscription/{{this._id}}" class="btn btn-md btn-info m-1">
-        <i class="fa-solid fa-eye"></i>
-      </a>
-    {{/if}}
-  </div>
-</td>
+                                        <td>
+                                            {{#if this.isNurseAssigned}}
+                                            Yes
+                                            {{else}}
+                                            No
+                                            {{/if}}
+                                        </td>
+                                        <td>
+                                            <div class="eye d-flex justify-content-center position-relative">
+                                                {{#if this.isNurseAssigned}}
+                                                <a class="btn btn-md btn-info m-1 eye-btn disabled position-relative">
+                                                    <i class="fa-solid fa-eye normal-eye"></i>
+                                                    <i class="fa-solid fa-ban ban-icon"></i>
+                                                </a>
+                                                {{else}}
+                                                <a href="/admin/subscription/{{this._id}}"
+                                                    class="btn btn-md btn-info m-1">
+                                                    <i class="fa-solid fa-eye"></i>
+                                                </a>
+                                                {{/if}}
+                                            </div>
+
+                                        </td>
 
                                     </tr>
                                     {{/each}}

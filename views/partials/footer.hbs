@@ -76,22 +76,65 @@
         $(this).bootstrapSwitch('state', $(this).prop('checked'));
     });
 </script>
+
 <script>
-    $(document).ready(function () {
-        if (!$.fn.DataTable.isDataTable('#example2')) {
-            $('#example2').addClass('table table-bordered table-striped').DataTable({
-                "paging": true,
-            });
-        }
-        if (!$.fn.DataTable.isDataTable('#example22')) {
-            $('#example22').addClass('table table-bordered table-striped').DataTable({
-                "paging": true,
-            });
-        }
-
-
+  $(document).ready(function () {
+    $('.datatable').each(function () {
+      if (!$.fn.DataTable.isDataTable(this)) {
+        $(this).DataTable({
+          scrollX: true,
+          paging: true,
+          searching: true,
+          ordering: true,
+          lengthChange: true,
+          pageLength: 10,
+          autoWidth: false,
+          buttons: [
+            {
+              extend: 'pdfHtml5',
+              text: '<i class="fas fa-file-pdf"></i> PDF',
+              orientation: 'landscape',
+              pageSize: 'A3',
+              exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
+              className: 'btn btn-danger btn-sm'
+            },
+            {
+              extend: 'excelHtml5',
+              text: '<i class="fas fa-file-excel"></i> Excel',
+              exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
+              className: 'btn btn-success btn-sm'
+            },
+            {
+              extend: 'print',
+              text: '<i class="fas fa-print"></i> Print',
+              exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
+              className: 'btn btn-info btn-sm'
+            }
+          ],
+          // ✅ Buttons row on top, below that show entries + search
+          dom: "<'row mb-2'<'col-sm-12'B>>" +
+               "<'row mb-2'<'col-sm-12 col-md-6 d-flex align-items-center'l><'col-sm-12 col-md-6'f>>" +
+               "<'row'<'col-sm-12'tr>>" +
+               "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+          language: {
+            search: "_INPUT_",
+            searchPlaceholder: "Search...",
+            lengthMenu: "Show _MENU_ entries",
+            info: "Showing _START_ to _END_ of _TOTAL_ entries",
+            infoEmpty: "Showing 0 to 0 of 0 entries",
+            infoFiltered: "(filtered from _MAX_ total entries)",
+            paginate: { first: "First", last: "Last", next: "Next", previous: "Previous" }
+          },
+          initComplete: function () {
+            $('.dt-buttons button').removeClass('dt-button');
+          }
+        });
+      }
     });
+  });
 </script>
+
+
 <script>
     $(document).ready(function () {
         var table = $("#example1").DataTable({
