@@ -25,7 +25,8 @@ exports.viewNurseDetails = async (req, res) => {
         { "dates.primaryNurse": nurseId },
         { "dates.backupNurse": nurseId },
         {"dates.isPaused":true},
-        {"dates.isNurseLeave":true}
+        {"dates.isNurseLeave":true},
+        {"dates.isNurseCasualLeave":true},
       ],
     });
 

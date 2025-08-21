@@ -118,6 +118,9 @@
                         {{#if this.isNurseLeave}}
                         <span class="badge bg-danger px-2 py-1">On Leave</span>
                         {{/if}}
+                         {{#if this.isNurseCasualLeave}}
+                        <span class="badge bg-info text-black px-2 py-1">Early Check-In</span>
+                        {{/if}}
 
                         {{#if this.isPaused}}
                         <span class="badge bg-warning text-dark px-2 py-1">Paused</span>

@@ -99,6 +99,9 @@ router.get('/slotChangeRequests', isAdmin, slotChangeRequestsController.getSlotC
 router.post('/slotChangeRequests/approve/:requestid', slotChangeRequestsController.approveSlotChange);
 router.post('/slotChangeRequests/reject/:requestid', isAdmin, slotChangeRequestsController.rejectSlotChange);
 
+router.get('/leaveRequests',isAdmin,SickLeaveRequestsController.getCasualLeaveRequests);
+router.post("/casual-leave-requests/assign-nurse/:slotAssignmentId",SickLeaveRequestsController.assignCasualLeaveReplacementNurse);
+
 
 
 

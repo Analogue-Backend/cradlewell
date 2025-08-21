@@ -35,6 +35,7 @@ router
  .post("/add-user-review",nurseAuthenticated,reviewsController.addReviewToUser)
  .get("/get-nurse-reviews",nurseAuthenticated,reviewsController.getNurseReviews)
  .post("/apply-sick-leave",nurseAuthenticated,leaveRequestController.applySickLeave)
+ .post("/apply-causal-leave",nurseAuthenticated,leaveRequestController.applyCasualLeave)
  .get("/attendance", nurseAuthenticated, nurseAttendanceController.getAttendance)
  .get("/get-nurse-tomorrow-reminders", nurseAuthenticated, nurseAttendanceController.getNurseTomorrowReminders)
  .get("/get-settings", nurseAuthenticated, SettingsController.getNeedHelp)

@@ -1,4 +1,5 @@
 const SlotAssignment = require("../../Models/SlotAssignmentModel");
+const LeaveRequest = require("../../Models/leaveRequest")
 
 exports.applySickLeave = async (req, res) => {
     try {
@@ -87,6 +88,61 @@ exports.applySickLeave = async (req, res) => {
     } catch (error) {
         console.error("Error applying sick leave:", error);
         res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+
+exports.applyCasualLeave = async (req, res) => {
+    try {
+        const { subscriptionId, dateId, reason } = req.body;
+
+
+        if (!subscriptionId || !dateId || !reason) {
+            return res.status(400).json({ message: "Slot not found" })
+        }
+        const slot = await SlotAssignment.findOne({ subscriptionId });
+        if (!slot) {
+            return res.status(404).json({ message: "Slot not found." });
+        }
+
+        const dateEntry = slot.dates.id(dateId);
+
+        if (!dateEntry) {
+            return res.status(404).json({ message: "Date not found" })
+        }
+
+        const leaveRequest = new LeaveRequest({
+            nurseId: dateEntry.primaryNurse,
+            timeSlot:dateEntry.timeSlot,
+            userId: slot.userId,        // keep actual userId
+            fullName: slot.fullName,
+            dateId,
+           slotAssignmentId: slot._id,  
+            date: dateEntry.date,
+            reason,
+            status: "pending"
+        });
+        await leaveRequest.save();
+        if (!dateEntry.backupNurse) {
+            return res.status(400).json({
+                message: "No backup nurse available to assign for this slot."
+            })
+        };
+
+        if (dateEntry.backupNurse) {
+            dateEntry.primaryNurse = dateEntry.backupNurse;
+            dateEntry.primaryNurseName = dateEntry.backupNurseName;
+            dateEntry.backupNurse = null;
+            dateEntry.backupNurseName = null;
+        }
+        await slot.save();
+        res.status(200).json({ message: "Casual leave applied successfully" })
+
+
+
+    } catch (error) {
+        console.log("Error applying sick leave", error);
+        res.status(500).json({ message: "Internal server error" })
     }
 };
 
