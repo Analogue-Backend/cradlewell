@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
 const NurseModel = require("../../Models/NurseModel");
 const leaveRequest = require("../../Models/leaveRequest");
@@ -128,7 +129,33 @@ exports.getCasualLeaveRequests = async (req, res) => {
     return res.redirect("/admin/dashboard");
   }
 };
+exports.deleteCasualLeaveRequests = async (req, res) => {
+  try {
+    const { casualLeaveRequestId } = req.params;
 
+    // Validate ID
+    if (!casualLeaveRequestId || !mongoose.Types.ObjectId.isValid(casualLeaveRequestId)) {
+      req.flash("error", "Invalid leave request ID.");
+      return res.redirect("/admin/leaveRequests");
+    }
+
+    // Delete request
+    const deletedLeaveRequest = await leaveRequest.findByIdAndDelete(casualLeaveRequestId);
+
+    if (!deletedLeaveRequest) {
+      req.flash("error", "Leave request not found.");
+      return res.redirect("/admin/leaveRequests");
+    }
+
+    req.flash("success", "Casual leave request deleted successfully.");
+    return res.redirect("/admin/leaveRequests");
+
+  } catch (error) {
+    console.error("Error deleting leave request:", error);
+    req.flash("error", "Failed to delete leave request.");
+    return res.redirect("/admin/leaveRequests");
+  }
+};
 exports.assignCasualLeaveReplacementNurse = async (req, res) => {
   try {
     const { nurseId, dateId } = req.body;

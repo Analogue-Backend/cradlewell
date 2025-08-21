@@ -5,7 +5,7 @@ const User = require("../../Models/UserModel");
 const Baby = require("../../Models/BabyModel");
 const Nurse = require('../../Models/NurseModel');
 const userSubscription = require('../../Models/UserSubscriptionModel')
-const sickLeaveRequests = require("../../Models/leaveRequest")
+const LeaveRequests = require("../../Models/leaveRequest")
 const videoConsultationRequests = require("../../Models/videoConsultations")
 const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteRequests");
 const slotChangeRequest = require("../../Models/SlotChangeRequest");
@@ -18,7 +18,7 @@ exports.dashboard = async function (req, res) {
   const userSubscriptionsCount = await userSubscription.countDocuments();
   const kycRequests = await User.countDocuments({ "profile.isProfileSubmitted": true, "profile.isKycVerified": false });
   const kycVerifiedUsers = await User.countDocuments({ "profile.isKycVerified": true });
-  const sickLeaveRequestsCount = await sickLeaveRequests.countDocuments();
+  const casualLeaveRequestsCount = await LeaveRequests.countDocuments();
   const videoConsultationRequestsCount = await videoConsultationRequests.countDocuments();
   const subscriptionDeleteRequestsCount = await subscriptionDeleteRequests.countDocuments();
   const slotChangeRequestCount = await slotChangeRequest.countDocuments();
@@ -66,6 +66,8 @@ exports.dashboard = async function (req, res) {
     color: 'primary',
     createdAt: nurse.createdAt
   }));
+
+
 
   const recentSubscriptions = await userSubscription.find()
     .sort({ createdAt: -1 })
@@ -129,7 +131,7 @@ exports.dashboard = async function (req, res) {
       userSubscriptionsCount,
       kycRequests,
       kycVerifiedUsers,
-      sickLeaveRequestsCount,
+      casualLeaveRequestsCount,
       videoConsultationRequestsCount,
       subscriptionDeleteRequestsCount,
       slotChangeRequestCount,
