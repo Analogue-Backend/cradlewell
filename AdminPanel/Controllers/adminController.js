@@ -66,7 +66,7 @@ const nurseRecentActivity = recentNurses.map(n => ({
 }));
 
 console.log(nurseRecentActivity)
-// Fetch recent Subscription Requests
+
 const recentSubscriptions = await userSubscription.find()
     .sort({ createdAt: -1 })
     .limit(5)
@@ -80,7 +80,7 @@ const subscriptionsRecentActivity = recentSubscriptions.map(s => ({
     createdAt: s.createdAt
 }));
 
-// Fetch recent Video Consultation Requests
+
 const recentVideos = await videoConsultationRequests .find()
     .sort({ createdAt: -1 })
     .limit(5)
@@ -94,7 +94,7 @@ const videoRecentActivity = recentVideos.map(v => ({
     createdAt: v.createdAt
 }));
 
-// Fetch recent Slot Change Requests
+
 const recentSlotChanges = await slotChangeRequest.find()
     .sort({ createdAt: -1 })
     .limit(5)
@@ -108,7 +108,7 @@ const slotChangeRecentActivity = recentSlotChanges.map(r => ({
     createdAt: r.createdAt
 }));
 
-// Combine all activities and sort by createdAt descending
+
 let recentActivity = [
     ...userRecentActivity,
     ...nurseRecentActivity,
