@@ -37,7 +37,8 @@ router
  .post("/apply-sick-leave",nurseAuthenticated,leaveRequestController.applySickLeave)
  .get("/attendance", nurseAuthenticated, nurseAttendanceController.getAttendance)
  .get("/get-nurse-tomorrow-reminders", nurseAuthenticated, nurseAttendanceController.getNurseTomorrowReminders)
- .get("/get-settings", nurseAuthenticated, SettingsController.getNeedHelp);
+ .get("/get-settings", nurseAuthenticated, SettingsController.getNeedHelp)
+ .get("/get-sos-number",nurseAuthenticated,SettingsController.getSosNumber);
 
  
 module.exports = router;

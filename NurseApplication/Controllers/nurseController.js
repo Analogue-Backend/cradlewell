@@ -244,7 +244,7 @@ exports.deleteNurseDocument = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Document deleted successfully",
-      remainingDocuments: nurse.profile.document
+     
     });
 
   } catch (error) {

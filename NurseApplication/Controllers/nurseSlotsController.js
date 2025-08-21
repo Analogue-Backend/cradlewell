@@ -72,7 +72,8 @@ exports.getTodaysSlots = async (req, res) => {
       dates: {
         $elemMatch: {
           date: { $gte: todayStart, $lte: todayEnd },
-          primaryNurse: nurseId
+          primaryNurse: nurseId,
+          
         }
       }
     })

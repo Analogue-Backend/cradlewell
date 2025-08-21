@@ -65,7 +65,7 @@ const nurseRecentActivity = recentNurses.map(n => ({
     createdAt: n.createdAt
 }));
 
-console.log(nurseRecentActivity)
+// console.log(nurseRecentActivity)
 
 const recentSubscriptions = await userSubscription.find()
     .sort({ createdAt: -1 })
