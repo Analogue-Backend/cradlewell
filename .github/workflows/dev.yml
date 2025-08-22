@@ -38,5 +38,6 @@ jobs:
 
             echo "👉 Restarting with PM2"
             pm2 startOrReload ecosystem.config.js --env development || pm2 start ecosystem.config.js --env development
-            pm2 save
+            pm2 save&&
+            npm install swagger-ui-express swagger-jsdoc --save
           EOF
