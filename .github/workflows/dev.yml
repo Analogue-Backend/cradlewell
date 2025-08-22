@@ -2,8 +2,7 @@ name: Deploy Node.js App to EC2
 
 on:
   push:
-    branches:
-      - dev   # trigger only on dev branch commits
+    branches: [dev]
 
 jobs:
   deploy:
@@ -11,7 +10,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup SSH
         uses: webfactory/ssh-agent@v0.7.0
@@ -21,27 +20,23 @@ jobs:
       - name: Deploy to EC2
         run: |
           ssh -o StrictHostKeyChecking=no root@${{ secrets.EC2_HOST }} << 'EOF'
+            set -e
             cd /var/www/cradlewell/dev-careCradle
 
-            echo "👉 Resetting any local changes..."
-            git reset --hard
+            echo "👉 Resetting repo"
+            git fetch origin dev
+            git reset --hard origin/dev
             git clean -fd
-            echo "👉 Pulling latest changes..."
-            git pull origin dev
 
-            echo "👉 Installing exact dependencies with npm ci..."
-            npm ci --production
+            echo "👉 Installing dependencies"
+            npm ci --omit=dev
 
-            echo "👉 Building project (if build step exists)..."
-            if npm run | grep -q "build"; then
+            echo "👉 Running build (if any)"
+            if npm run | grep -q " build"; then
               npm run build
-            else
-              echo "⚠️  No build script found, skipping..."
             fi
 
-            echo "👉 Restarting app with PM2..."
-            pm2 startOrReload ecosystem.config.js --env development
-
-            echo "👉 Saving PM2 process list for auto-start on reboot..."
+            echo "👉 Restarting with PM2"
+            pm2 startOrReload ecosystem.config.js --env development || pm2 start ecosystem.config.js --env development
             pm2 save
           EOF
