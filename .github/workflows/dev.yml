@@ -19,6 +19,10 @@ jobs:
           echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/github_actions_carecradle
           chmod 600 ~/.ssh/github_actions_carecradle
 
+      - name: Test SSH connection
+        run: |
+          ssh -vvv -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle root@212.38.94.100 "echo ✅ Connected to EC2"
+
       - name: Deploy to EC2 (Dev)
         run: |
           ssh -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle root@212.38.94.100 "
