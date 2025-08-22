@@ -1,9 +1,9 @@
-name: Deploy careCradle to EC2 (Staging)
+name: Deploy careCradle to EC2 (Dev)
 
 on:
   push:
     branches:
-      - dev   # deploy on push to main branch
+      - dev   # Trigger only on dev branch
 
 jobs:
   deploy:
@@ -19,15 +19,16 @@ jobs:
           echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/github_actions_carecradle
           chmod 600 ~/.ssh/github_actions_carecradle
 
-      - name: Deploy to EC2 (Staging)
+      - name: Deploy to EC2 (Dev)
         run: |
-          ssh -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle  root@212.38.94.100 "
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle root@212.38.94.100 "
             if [ ! -d /var/www/cradlewell/dev-careCradle ]; then
               git clone -b dev git@github.com:ChiNnuKvt/careCradle.git /var/www/cradlewell/dev-careCradle
             fi
             cd /var/www/cradlewell/dev-careCradle &&
-            git fetch origin main &&
-            git reset --hard origin/main &&
+            git fetch origin dev &&
+            git checkout dev &&
+            git reset --hard origin/dev &&
             npm install --production &&
             pm2 delete dev-careCradle || true &&
             PORT=8001 pm2 start server.js --name dev-careCradle &&
