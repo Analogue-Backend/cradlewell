@@ -1,0 +1,35 @@
+name: Deploy careCradle to EC2 (Staging)
+
+on:
+  push:
+    branches:
+      - staging   # deploy on push to main branch
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/github_actions_carecradle
+          chmod 600 ~/.ssh/github_actions_carecradle
+
+      - name: Deploy to EC2 (Staging)
+        run: |
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle ubuntu@54.198.219.189 "
+            if [ ! -d /var/www/cradlewell/staging-careCradle ]; then
+              git clone git@github.com:ChiNnuKvt/careCradle.git /var/www/cradlewell/staging-careCradle
+            fi
+            cd /var/www/cradlewell/staging-careCradle &&
+            git fetch origin main &&
+            git reset --hard origin/main &&
+            npm install --production &&
+            pm2 delete staging-careCradle || true &&
+            PORT=8002 pm2 start server.js --name staging-careCradle &&
+            pm2 save
+          "
