@@ -21,7 +21,7 @@ jobs:
       - name: Deploy to EC2
         run: |
           ssh -o StrictHostKeyChecking=no root@${{ secrets.EC2_HOST }} << 'EOF'
-            cd /home/ubuntu/careCradle
+            /var/www/cradlewell/dev-careCradle
 
             echo "👉 Pulling latest changes..."
             git reset --hard
