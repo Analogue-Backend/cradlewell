@@ -3,7 +3,7 @@ name: Deploy Node.js App to EC2
 on:
   push:
     branches:
-      - dev
+      - dev   # Trigger deployment on dev branch push
 
 jobs:
   deploy:
@@ -31,10 +31,10 @@ jobs:
               sudo yum install -y nodejs
             fi
 
-            # Clean and pull latest code
+            # Clean and pull latest code from dev
             git reset --hard
             git clean -fd
-            git pull origin main
+            git pull origin dev
 
             # Install dependencies
             npm install
