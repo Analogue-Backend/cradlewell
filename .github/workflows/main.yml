@@ -1,9 +1,9 @@
-name: Deploy careCradle to EC2 (Staging)
+name: Deploy careCradle (Dev)
 
 on:
   push:
     branches:
-      - main   # deploy on push to main branch
+      - dev
 
 jobs:
   deploy:
@@ -19,17 +19,37 @@ jobs:
           echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/github_actions_carecradle
           chmod 600 ~/.ssh/github_actions_carecradle
 
-      - name: Deploy to EC2 (Staging)
+      - name: Deploy to EC2 (Dev)
         run: |
-          ssh -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle  root@212.38.94.100 "
-            if [ ! -d /var/www/cradlewell/staging-careCradle ]; then
-              git clone git@github.com:ChiNnuKvt/careCradle.git /var/www/cradlewell/staging-careCradle
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle root@212.38.94.100 "
+            
+            echo '--- Starting Deployment for Dev ---'
+
+            BRANCH=dev
+            APP_DIR=/var/www/cradlewell/dev-careCradle
+            PORT=8001
+            PM2_NAME=dev-careCradle
+
+            # 1. Clone if not exists
+            if [ ! -d \$APP_DIR ]; then
+              echo 'Cloning repository...'
+              git clone -b \$BRANCH git@github.com:ChiNnuKvt/careCradle.git \$APP_DIR
             fi
-            cd /var/www/cradlewell/staging-careCradle &&
-            git fetch origin main &&
-            git reset --hard origin/main &&
-            npm install --production &&
-            pm2 delete staging-careCradle || true &&
-            PORT=8002 pm2 start server.js --name staging-careCradle &&
+
+            cd \$APP_DIR
+
+            # 2. Pull latest code
+            git fetch origin \$BRANCH
+            git checkout \$BRANCH
+            git reset --hard origin/\$BRANCH
+
+            # 3. Install dependencies
+            npm install --production
+
+            # 4. Restart PM2
+            pm2 delete \$PM2_NAME || true
+            PORT=\$PORT pm2 start server.js --name \$PM2_NAME
             pm2 save
+
+            echo '--- ✅ Deployment Completed Successfully ---'
           "
