@@ -21,7 +21,7 @@ jobs:
 
       - name: Deploy to EC2 (Staging)
         run: |
-          ssh -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle ubuntu@212.38.94.100 "
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle  root@212.38.94.100 "
             if [ ! -d /var/www/cradlewell/staging-careCradle ]; then
               git clone git@github.com:ChiNnuKvt/careCradle.git /var/www/cradlewell/staging-careCradle
             fi
