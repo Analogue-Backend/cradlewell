@@ -3,7 +3,6 @@
   div.dt-buttons {
     margin-bottom: 10px;
   }
-
   .toggle-button {
     padding: 10px 20px;
     border: none;
@@ -14,68 +13,18 @@
     transition: background-color 0.3s ease, color 0.3s ease;
     outline: none;
   }
-
-  .toggle-button.freeze {
-    background-color: #dc3545;
-    color: white;
-  }
-
-  .toggle-button.freeze:hover {
-    background-color: #c82333;
-  }
-
-  .toggle-button.unfreeze {
-    background-color: #28a745;
-    color: white;
-  }
-
-  .toggle-button.unfreeze:hover {
-    background-color: #218838;
-  }
-
-  .kyc-status {
-    padding: 2px 4px;
-    border-radius: 3px;
-    font-weight: bold;
-    display: inline-block;
-  }
-
-  .kyc-verified {
-    color: #155724;
-    background-color: #d4edda;
-    border: 1px solid #c3e6cb;
-  }
-
-  .kyc-not-verified {
-    color: #721c24;
-    background-color: #f8d7da;
-    border: 1px solid #f5c6cb;
-  }
-
-  .kyc-pending {
-    color: #856404;
-    background-color: #fff3cd;
-    border: 1px solid #ffeeba;
-  }
-
-  /* Modal styles */
-  .modal-content {
-    border-radius: 10px;
-  }
-
-  .modal-header {
-    border-bottom: 1px solid #dee2e6;
-  }
-
-  .modal-footer {
-    border-top: 1px solid #dee2e6;
-  }
-
-  .verify-btn {
-    cursor: pointer;
-    color: #007bff;
-    text-decoration: underline;
-  }
+  .toggle-button.freeze { background-color: #dc3545; color: white; }
+  .toggle-button.freeze:hover { background-color: #c82333; }
+  .toggle-button.unfreeze { background-color: #28a745; color: white; }
+  .toggle-button.unfreeze:hover { background-color: #218838; }
+  .kyc-status { padding: 2px 4px; border-radius: 3px; font-weight: bold; display: inline-block; }
+  .kyc-verified { color: #155724; background-color: #d4edda; border: 1px solid #c3e6cb; }
+  .kyc-not-verified { color: #721c24; background-color: #f8d7da; border: 1px solid #f5c6cb; }
+  .kyc-pending { color: #856404; background-color: #fff3cd; border: 1px solid #ffeeba; }
+  .modal-content { border-radius: 10px; }
+  .modal-header { border-bottom: 1px solid #dee2e6; }
+  .modal-footer { border-top: 1px solid #dee2e6; }
+  .verify-btn { cursor: pointer; color: #007bff; text-decoration: underline; }
 </style>
 
 <title>Casual Leave Requests</title>
@@ -89,12 +38,8 @@
       <div class="card-body p-2">
         <div id="example1_wrapper">
           <div class="row">
-            <div class="col-sm-12">
-              <ol class="float-sm-right"></ol>
-            </div>
             <div class="col-sm-12" style="overflow-x: auto;">
               <table id="example2" class="datatable table table-bordered" style="width: 100%;">
-
                 <thead>
                   <tr>
                     <th>S.No</th>
@@ -103,7 +48,6 @@
                     <th>Nurse PhoneNumber</th>
                     <th>User Name</th>
                     <th>Reason</th>
-
                     <th>Date Applied</th>
                     <th>Time Slot</th>
                     <th>Status</th>
@@ -113,71 +57,63 @@
                 </thead>
                 <tbody>
                   {{#if leaveRequests.length}}
-                  {{#each leaveRequests}}
-                  <tr>
-                    <td>{{inc @index}}</td>
-                    <td>{{this.nurseId.profile.fullName}}</td>
-                    <td>{{this.nurseId.profile.email}}</td>
-                    <td>{{this.nurseId.phoneNumber}}</td>
-                    <td>{{this.userId.profile.fullName}}</td>
-                    <td>{{this.reason}}</td>
+                    {{#each leaveRequests}}
+                      <tr>
+                        <td>{{inc @index}}</td>
+                        <td>{{this.nurseId.profile.fullName}}</td>
+                        <td>{{this.nurseId.profile.email}}</td>
+                        <td>{{this.nurseId.phoneNumber}}</td>
+                        <td>{{this.userId.profile.fullName}}</td>
+                        <td>{{this.reason}}</td>
+                        <td>{{formatDate11 this.date}}</td>
+                        <td><span class="badge bg-light text-dark">{{timeSlot}}</span></td>
+                        <td>
+                          {{#if (eq this.status "Pending")}}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                          {{else if (eq this.status "Approved")}}
+                            <span class="badge bg-success">Approved</span>
+                          {{else if (eq this.status "Rejected")}}
+                            <span class="badge bg-danger">Rejected</span>
+                          {{else}}
+                            <span class="badge bg-secondary">{{this.status}}</span>
+                          {{/if}}
+                        </td>
 
-                    <td>{{formatDate11 this.date}}</td>
-                    <td><span class="badge bg-light text-dark">{{timeSlot}}</span></td>
-                    <td>
-                      {{#if (eq this.status "Pending")}}
-                      <span class="badge bg-warning text-dark">Pending</span>
-                      {{else if (eq this.status "Approved")}}
-                      <span class="badge bg-success">Approved</span>
-                      {{else if (eq this.status "Rejected")}}
-                      <span class="badge bg-danger">Rejected</span>
-                      {{else}}
-                      <span class="badge bg-secondary">{{this.status}}</span>
-                      {{/if}}
-                    </td>
+                        <td>
+                          {{#if this.slotAssignmentId}}
+                            <form action="/admin/casual-leave-requests/assign-nurse/{{this.slotAssignmentId._id}}"
+                                  method="POST" class="assign-form">
+                              <input type="hidden" name="dateId" value="{{this.dateId}}">
+                              <div class="input-group input-group-sm">
+                                <select name="nurseId" class="form-select form-select-sm replacement-nurse-dropdown" 
+                                        data-slot="{{this.slotAssignmentId._id}}" 
+                                        data-date="{{this.dateId}}" required>
+                                  <option value="">Loading nurses...</option>
+                                </select>
+                                <button type="submit" class="btn btn-success btn-sm">
+                                  <i class="fas fa-user-plus"></i>
+                                </button>
+                              </div>
+                            </form>
+                          {{else}}
+                            <span class="text-muted">No slot assignment</span>
+                          {{/if}}
+                        </td>
 
-                    <td>
-                      <!-- Debug info -->
-                      <div style="font-size: 10px; color: #666;">
-                        SlotID: {{this.slotAssignmentId._id}}<br>
-                        DateID: {{this.dateId}}<br>
-                        Has DateID: {{#if this.dateId}}YES{{else}}NO{{/if}}
-                      </div>
-
-                      {{#if this.slotAssignmentId}}
-                      <form action="/admin/casual-leave-requests/assign-nurse/{{this.slotAssignmentId._id}}"
-                        method="POST" class="assign-form">
-                        <input type="hidden" name="dateId" value="{{this.dateId}}">
-                        <div class="input-group input-group-sm">
-                          <select name="nurseId" class="form-select form-select-sm" required>
-                            <option value="">Select Nurse</option>
-                            {{#each ../nurses}}
-                            <option value="{{this._id}}">{{this.profile.fullName}}</option>
-                            {{/each}}
-                          </select>
-                          <button type="submit" class="btn btn-success btn-sm">
-                            <i class="fas fa-user-plus"></i>
+                        <td>
+                          <button type="button" class="btn btn-danger btn-sm" 
+                                  data-bs-toggle="modal"
+                                  data-bs-target="#deleteLeaveModal" 
+                                  data-id="{{this._id}}">
+                            <i class="fas fa-trash-alt"></i>
                           </button>
-                        </div>
-                      </form>
-                      {{else}}
-                      <span class="text-muted">No slot assignment</span>
-                      {{/if}}
-                    </td>
-                    <td>
-                      <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal"
-                        data-bs-target="#deleteLeaveModal" data-id="{{this._id}}">
-                        <i class="fas fa-trash-alt"></i>
-                      </button>
-                    </td>
-
-
-                  </tr>
-                  {{/each}}
+                        </td>
+                      </tr>
+                    {{/each}}
                   {{else}}
-                  <tr>
-                    <td colspan="11" class="text-center">No leave requests found</td>
-                  </tr>
+                    <tr>
+                      <td colspan="11" class="text-center">No leave requests found</td>
+                    </tr>
                   {{/if}}
                 </tbody>
               </table>
@@ -199,9 +135,7 @@
           <i class="fas fa-times"></i>
         </button>
       </div>
-      <div class="modal-body">
-        Are you sure you want to delete this leave request?
-      </div>
+      <div class="modal-body">Are you sure you want to delete this leave request?</div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
         <a href="#" id="deleteLeaveBtn" class="btn btn-danger">Delete</a>
@@ -210,11 +144,9 @@
   </div>
 </div>
 
-
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
-<!-- DataTables Buttons JS and dependencies -->
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
@@ -226,12 +158,35 @@
 {{>footer}}
 
 <script>
+  // Delete leave request modal
   document.getElementById('deleteLeaveModal').addEventListener('show.bs.modal', function (event) {
-    const button = event.relatedTarget; // Button that triggered the modal
-    const leaveRequestId = button.getAttribute('data-id'); // Extract ID from data-id
+    const button = event.relatedTarget;
+    const leaveRequestId = button.getAttribute('data-id');
     const deleteBtn = document.getElementById('deleteLeaveBtn');
-
-    // set dynamic delete link
     deleteBtn.href = `/admin/deleteleaveRequests/${leaveRequestId}`;
+  });
+
+  // Fetch nurses dynamically for each dropdown
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.replacement-nurse-dropdown').forEach(async function (dropdown) {
+      const slotId = dropdown.getAttribute('data-slot');
+      const dateId = dropdown.getAttribute('data-date');
+
+      try {
+        const res = await fetch(`/admin/casual-leave-requests/available-nurses/${slotId}/${dateId}`);
+        const nurses = await res.json();
+        dropdown.innerHTML = '<option value="">Select Nurse</option>';
+
+        nurses.forEach(n => {
+          dropdown.innerHTML += `
+            <option value="${n._id}">
+              ${n.profile.fullName} (${n.availability || 'Available'})
+            </option>`;
+        });
+      } catch (err) {
+        console.error('Error fetching nurses:', err);
+        dropdown.innerHTML = '<option value="">Error loading nurses</option>';
+      }
+    });
   });
 </script>

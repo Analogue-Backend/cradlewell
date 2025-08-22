@@ -6,7 +6,7 @@ const bookingSchema = new mongoose.Schema({
     {
       date: { type: Date, required: true },
       timeSlot: { type: String, required: true },
-      status: { type: String, enum: ["booked", "cancelled", "completed"], default: "booked" }
+      status: { type: String, enum: ["booked", "sick-leave", "casual-leave","paused"], default: "booked" }
     }
   ]
 }, { timestamps: true });
