@@ -1,9 +1,9 @@
-name: Deploy careCradle to EC2 (Dev)
+name: Deploy Node.js App to EC2
 
 on:
   push:
     branches:
-      - dev   # Trigger only on dev branch
+      - dev   # Trigger deployment on dev branch push
 
 jobs:
   deploy:
@@ -13,28 +13,35 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      - name: Setup SSH key
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/github_actions_carecradle
-          chmod 600 ~/.ssh/github_actions_carecradle
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v0.1.10
+        with:
+          host: 212.38.94.100           # Your EC2 IP
+          username: root                # EC2 root user
+          password: CradleWell@2025     # Replace with your actual password for testing
+          port: 22
+          script: |
+            # Navigate to project directory
+            cd /var/www/cradlewell/dev-careCradle
 
-      - name: Test SSH connection
-        run: |
-          ssh -vvv -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle root@212.38.94.100 "echo ✅ Connected to EC2"
+            # Force sync with remote dev branch
+            git fetch origin dev
+            git checkout dev
+            git reset --hard origin/dev
+            git clean -fd
 
-      - name: Deploy to EC2 (Dev)
-        run: |
-          ssh -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle root@212.38.94.100 "
-            if [ ! -d /var/www/cradlewell/dev-careCradle ]; then
-              git clone -b dev git@github.com:ChiNnuKvt/careCradle.git /var/www/cradlewell/dev-careCradle
-            fi
-            cd /var/www/cradlewell/dev-careCradle &&
-            git fetch origin dev &&
-            git checkout dev &&
-            git reset --hard origin/dev &&
-            npm install --production &&
-            pm2 delete dev-careCradle || true &&
-            PORT=8001 pm2 start server.js --name dev-careCradle &&
-            pm2 save
-          "
+            # Show latest commit for verification
+            echo "Latest commit on EC2:"
+            git log -1 --oneline
+
+            # Install dependencies
+            npm install
+
+            # Optional: build step
+            # npm run build
+
+            # Restart app with PM2
+            pm2 restart dev-careCradle || pm2 start server.js --name dev-careCradle
+
+            # Show PM2 status
+            pm2 status
