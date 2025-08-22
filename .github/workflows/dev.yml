@@ -21,11 +21,10 @@ jobs:
       - name: Deploy to EC2
         run: |
           ssh -o StrictHostKeyChecking=no root@${{ secrets.EC2_HOST }} << 'EOF'
-            /var/www/cradlewell/dev-careCradle
+            cd /var/www/cradlewell/dev-careCradle
 
             echo "👉 Pulling latest changes..."
-            git reset --hard
-            git pull origin dev
+            git pull origin dev   # removed git reset --hard (to not wipe manual changes)
 
             echo "👉 Installing dependencies..."
             npm install --production
