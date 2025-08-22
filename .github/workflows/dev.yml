@@ -3,45 +3,39 @@ name: Deploy Node.js App to EC2
 on:
   push:
     branches:
-      - dev   # Trigger deployment on dev branch push
+      - dev   # trigger only on dev branch commits
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Code
         uses: actions/checkout@v3
 
-      - name: Deploy to EC2
-        uses: appleboy/ssh-action@v0.1.10
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.7.0
         with:
-          host: 212.38.94.100           # Your EC2 IP
-          username: root                # EC2 root user
-          password: CradleWell@2025     # Replace with your actual password for testing
-          port: 22
-          script: |
-            # Navigate to project directory
-            cd /var/www/cradlewell/dev-careCradle
+          ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
 
-            # Force sync with remote dev branch
-            git fetch origin dev
-            git checkout dev
-            git reset --hard origin/dev
-            git clean -fd
+      - name: Deploy to EC2
+        run: |
+          ssh -o StrictHostKeyChecking=no ubuntu@${{ secrets.EC2_HOST }} << 'EOF'
+            cd /home/ubuntu/careCradle
 
-            # Show latest commit for verification
-            echo "Latest commit on EC2:"
-            git log -1 --oneline
+            echo "👉 Pulling latest changes..."
+            git reset --hard
+            git pull origin dev
 
-            # Install dependencies
-            npm install
+            echo "👉 Installing dependencies..."
+            npm install --production
 
-            # Optional: build step
-            # npm run build
+            echo "👉 Building project (if build step exists)..."
+            npm run build || echo "No build script found"
 
-            # Restart app with PM2
-            pm2 restart dev-careCradle || pm2 start server.js --name dev-careCradle
+            echo "👉 Starting / Reloading PM2 with ecosystem file..."
+            pm2 startOrReload ecosystem.config.js --env development
 
-            # Show PM2 status
-            pm2 status
+            echo "👉 Saving PM2 process list for auto-start on reboot..."
+            pm2 save
+          EOF
