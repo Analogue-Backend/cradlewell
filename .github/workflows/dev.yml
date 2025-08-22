@@ -1,4 +1,4 @@
-name: Deploy scutiArts to EC2
+name: Deploy scutiArts (Dev) to EC2
 
 on:
   push:
@@ -23,19 +23,18 @@ jobs:
         run: |
           ssh -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle root@212.38.94.100 "
             if [ ! -d /root/scutiArts ]; then
-              git clone git@github.com:Sathvika-ui656/scutiArts.git /root/scutiArts
+              git clone -b dev git@github.com:Sathvika-ui656/scutiArts.git /root/scutiArts
             fi
 
             cd /root/scutiArts &&
-            git fetch origin main &&
-            git reset --hard origin/main &&
+            git fetch origin dev &&
+            git reset --hard origin/dev &&
 
             npm install --production &&
             npm run build || true &&
 
-            # restart pm2 app
-            npm install --production &&
-            pm2 stop dev-carecradle &&
+            # restart pm2 app (make sure name matches exactly)
+            pm2 stop dev-careCradle || true &&
             pm2 delete dev-careCradle || true &&
             PORT=8001 pm2 start server.js --name dev-careCradle &&
             pm2 save
