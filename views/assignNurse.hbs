@@ -1,77 +1,96 @@
 {{>header}}
 
-<div class="container mt-4">
-  <h4>Assign Nurse to {{subscription.userId.profile.fullName}}</h4>
-
-
-
-  <form action="/admin/subscription/assign-nurse/{{subscription._id}}" method="POST">
-    <div class="row">
-      <div class="col-md-4">
-        <label>Slot Time</label>
-        <input type="text" class="form-control" value="{{subscription.selectedTimeSlot}}" readonly>
-      </div>
-      <div class="col-md-4">
-        <label>Start Date [mm-dd-yyyy]</label>
-        <input type="date" class="form-control" name="startDate" value="{{formatDateForInput subscription.startDate}}"
-          readonly>
-      </div>
-      <div class="col-md-4">
-        <label>End Date [mm-dd-yyyy]</label>
-        <input type="date" class="form-control" name="endDate" value="{{formatDateForInput subscription.endDate}}"
-          readonly>
-      </div>
+<div class="container py-5">
+  <div class="card shadow-sm rounded-3 border-0">
+    <div class="card-header" style="background-color:#5F47FF; color:white;">
+      <h4 class="mb-0">Assign Nurse to {{subscription.userId.profile.fullName}}</h4>
     </div>
-
-    <div class="row mt-3">
-      <div class="col-md-6">
-        <label>Primary Nurse</label>
-        <select name="primaryNurse" id="primaryNurse" class="form-control" required>
-          <option value="">Select Primary Nurse</option>
-        </select>
+    <div class="card-body">
+      
+      <!-- Subscription Info -->
+      <div class="row mb-4">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label class="font-weight-bold">Slot Time</label>
+            <input type="text" class="form-control" value="{{subscription.selectedTimeSlot}}" readonly>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label class="font-weight-bold">Start Date</label>
+            <input type="date" class="form-control" value="{{formatDateForInput subscription.startDate}}" readonly>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label class="font-weight-bold">End Date</label>
+            <input type="date" class="form-control" value="{{formatDateForInput subscription.endDate}}" readonly>
+          </div>
+        </div>
       </div>
-      <div class="col-md-6">
-        <label>Backup Nurse (optional)</label>
-        <select name="backupNurse" id="backupNurse" class="form-control">
-          <option value="">Select Backup Nurse</option>
-        </select>
-        <small class="form-text text-muted">
-          If you select a Backup Nurse, then whenever the Primary Nurse applies for leave, the slot will be
-          automatically assigned to the Backup Nurse.
-          If you do not select a Backup Nurse, you will need to manually assign one when the request arises.
-        </small>
-      </div>
 
+      <!-- Nurse Selection -->
+      <form action="/admin/subscription/assign-nurse/{{subscription._id}}" method="POST">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="font-weight-bold">Primary Nurse <span class="text-danger">*</span></label>
+            <select name="primaryNurse" id="primaryNurse" class="form-control custom-select" required>
+              <option value="">Select Primary Nurse</option>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="font-weight-bold">Backup Nurse (Optional)</label>
+            <select name="backupNurse" id="backupNurse" class="form-control custom-select">
+              <option value="">Select Backup Nurse</option>
+            </select>
+            <small class="form-text text-muted">
+              The Backup Nurse will automatically cover if the Primary Nurse applies for leave.  
+              Otherwise, you must assign one manually on Request Arises.
+            </small>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex justify-content-between mt-4">
+          <a href="/admin/subscriptions" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back
+          </a>
+          <button type="submit" id="assignButton" class="btn btn-success">
+            <i class="fas fa-check-circle"></i> Assign Nurse
+          </button>
+        </div>
+      </form>
     </div>
-
-    <button type="submit" class="btn btn-success mt-4" id="assignButton">Assign</button>
-    <a href="/admin/subscriptions" class="btn btn-secondary mt-4">Back</a>
-  </form>
+  </div>
 </div>
 
 <!-- No Nurse Available Modal -->
-<div class="modal fade" id="noNurseModal" tabindex="-1" role="dialog" aria-labelledby="noNurseModalLabel"
-  aria-hidden="true">
+<div class="modal fade" id="noNurseModal" tabindex="-1" role="dialog" aria-labelledby="noNurseModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered" role="document">
-    <div class="modal-content">
+    <div class="modal-content border-0 shadow">
       <div class="modal-header bg-danger text-white">
-        <h5 class="modal-title" id="noNurseModalLabel">No Nurses Available</h5>
+        <h5 class="modal-title" id="noNurseModalLabel">
+          <i class="fas fa-exclamation-triangle"></i> No Nurses Available
+        </h5>
         <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
+          <span>&times;</span>
         </button>
       </div>
       <div class="modal-body">
-        <p>No nurses are available for the selected time slot ({{subscription.selectedTimeSlot}}) between {{formatDate
-          subscription.startDate}} and {{formatDate subscription.endDate}}.</p>
-        <p>Please try one of these options:</p>
-        <ul>
+        <p>No nurses are available for the selected time slot 
+          <strong>({{subscription.selectedTimeSlot}})</strong> between 
+          <strong>{{formatDate subscription.startDate}}</strong> and 
+          <strong>{{formatDate subscription.endDate}}</strong>.
+        </p>
+        <p>Possible actions:</p>
+        <ul class="mb-0">
           <li>Select a different time slot</li>
           <li>Adjust the date range</li>
           <li>Contact the nursing team for availability</li>
         </ul>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button class="btn btn-outline-secondary" data-dismiss="modal">Close</button>
         <a href="/admin/subscriptions" class="btn btn-primary">Back to Subscriptions</a>
       </div>
     </div>
@@ -82,7 +101,6 @@
   const primary = document.getElementById("primaryNurse");
   const backup = document.getElementById("backupNurse");
   const assignButton = document.getElementById("assignButton");
-  const noNurseAlert = document.getElementById("noNurseAlert");
   const timeSlot = "{{subscription.selectedTimeSlot}}";
   const startDate = "{{formatDate subscription.startDate}}";
   const endDate = "{{formatDate subscription.endDate}}";
@@ -90,67 +108,50 @@
   const fetchNurses = async () => {
     try {
       const res = await fetch(`/admin/available-nurses?timeSlot=${encodeURIComponent(timeSlot)}&startDate=${startDate}&endDate=${endDate}`);
-
-      if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`);
-      }
-
+      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
       const data = await res.json();
-      console.log('API Response:', data); // Debugging log
 
-      // Clear existing options
+      // reset dropdowns
       primary.innerHTML = "<option value=''>Select Primary Nurse</option>";
       backup.innerHTML = "<option value=''>Select Backup Nurse</option>";
 
       if (!data || !data.nurses || data.nurses.length === 0) {
-        // Show the modal
         $('#noNurseModal').modal('show');
-
-        // Show the alert message
-        if (noNurseAlert) {
-          noNurseAlert.style.display = 'block';
-        }
-
-        // Disable the assign button
         assignButton.disabled = true;
-        assignButton.classList.add('disabled');
         return;
       }
 
-      // Enable the assign button
       assignButton.disabled = false;
-      assignButton.classList.remove('disabled');
 
-      // Hide the alert if it was shown before
-      if (noNurseAlert) {
-        noNurseAlert.style.display = 'none';
-      }
-
-      // Populate the dropdowns
       data.nurses.forEach(nurse => {
-        // Check if nurse and profile exist
-        if (nurse && nurse._id && nurse.profile && nurse.profile.fullName) {
-          const specialization = nurse.profile.specialization || 'No Specialization';
-          const optionText = `${nurse.profile.fullName} (${specialization})`;
-          const option = `<option value="${nurse._id}">${optionText}</option>`;
+        if (nurse && nurse._id && nurse.profile?.fullName) {
+          const specialization = nurse.profile.specialization || "No Specialization";
 
-          primary.innerHTML += option;
-          backup.innerHTML += option;
-        } else {
-          console.warn('Invalid nurse data:', nurse);
+          // check if booked for the selected slot
+          const isBooked = nurse.bookedSlots?.some(slot =>
+            slot.timeSlot === timeSlot && slot.status === "booked"
+          );
+
+          const statusBadge = isBooked
+            ? " 🔴 Booked"
+            : " 🟢 Available";
+
+          const times = (nurse.availableTimes && nurse.availableTimes.length > 0) 
+            ? nurse.availableTimes.join(", ") 
+            : "No Available Times";
+
+          const optionText = `${nurse.profile.fullName} (${specialization}) - [${times}] ${statusBadge}`;
+          const option = document.createElement("option");
+          option.value = nurse._id;
+          option.textContent = optionText;
+
+          primary.appendChild(option.cloneNode(true));
+          backup.appendChild(option);
         }
       });
-
     } catch (err) {
-      console.error("Failed to fetch nurses:", err);
-
-      // Show error state
-      if (noNurseAlert) {
-        noNurseAlert.textContent = "Error fetching nurse availability. Please try again.";
-        noNurseAlert.style.display = 'block';
-      }
+      console.error("Fetch nurses error:", err);
       assignButton.disabled = true;
-      assignButton.classList.add('disabled');
     }
   };
 

@@ -15,7 +15,7 @@ const nurseSchema = new mongoose.Schema({
     specialization: { type: String },
     experience: { type: String },
     preferredWorkingHours: { type: String },
-    time:{ type: String},
+    time:[{ type: String}],
     address: { type: String },
    document: [{ type: String }],
   },

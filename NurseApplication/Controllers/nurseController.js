@@ -64,6 +64,16 @@ exports.createNurseProfile = async (req, res) => {
       documentPaths.push(path);
     }
 
+     let timeArray = time;
+    if (typeof time === 'string') {
+      try {
+        timeArray = JSON.parse(time);
+      } catch (e) {
+        timeArray = [time]; // Fallback to array with single value
+      }
+    }
+
+
     nurse.profile = {
       image: imagePath,
       fullName,
@@ -76,7 +86,7 @@ exports.createNurseProfile = async (req, res) => {
       experience,
       preferredWorkingHours,
       address,
-      time,
+      time:timeArray,
       document: documentPaths
     };
     await nurse.save();
