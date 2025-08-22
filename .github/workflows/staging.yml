@@ -3,7 +3,7 @@ name: Deploy careCradle to EC2 (Staging)
 on:
   push:
     branches:
-      - main   # deploy on push to main branch
+      - staging   # deploy on push to main branch
 
 jobs:
   deploy:
