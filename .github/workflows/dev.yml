@@ -1,9 +1,9 @@
-name: Deploy careCradle to EC2 (Dev)
+name: Deploy scutiArts to EC2
 
 on:
   push:
     branches:
-      - dev   # Trigger only on dev branch
+      - dev   # auto deploy on dev branch push
 
 jobs:
   deploy:
@@ -19,21 +19,23 @@ jobs:
           echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/github_actions_carecradle
           chmod 600 ~/.ssh/github_actions_carecradle
 
-      - name: Test SSH connection
-        run: |
-          ssh -vvv -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle root@212.38.94.100 "echo ✅ Connected to EC2"
-
-      - name: Deploy to EC2 (Dev)
+      - name: Deploy to EC2
         run: |
           ssh -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle root@212.38.94.100 "
-            if [ ! -d /var/www/cradlewell/dev-careCradle ]; then
-              git clone -b dev git@github.com:ChiNnuKvt/careCradle.git /var/www/cradlewell/dev-careCradle
+            if [ ! -d /root/scutiArts ]; then
+              git clone git@github.com:Sathvika-ui656/scutiArts.git /root/scutiArts
             fi
-            cd /var/www/cradlewell/dev-careCradle &&
-            git fetch origin dev &&
-            git checkout dev &&
-            git reset --hard origin/dev &&
+
+            cd /root/scutiArts &&
+            git fetch origin main &&
+            git reset --hard origin/main &&
+
             npm install --production &&
+            npm run build || true &&
+
+            # restart pm2 app
+            npm install --production &&
+            pm2 stop dev-carecradle &&
             pm2 delete dev-careCradle || true &&
             PORT=8001 pm2 start server.js --name dev-careCradle &&
             pm2 save
