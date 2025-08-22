@@ -23,7 +23,7 @@ jobs:
         run: |
           ssh -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle root@212.38.94.100 "
             if [ ! -d /var/www/cradlewell/dev-careCradle ]; then
-              git clone -b dev https://github.com/ChiNnuKvt/careCradle.git /var/www/cradlewell/dev-careCradle
+              git clone -b dev git@github.com:ChiNnuKvt/careCradle.git /var/www/cradlewell/dev-careCradle
             fi
 
             cd /var/www/cradlewell/dev-careCradle &&
@@ -32,8 +32,8 @@ jobs:
             npm install --production &&
             npm run build || true &&
 
-            pm2 stop dev-careCradle || true
-            pm2 delete dev-careCradle || true
-            PORT=8001 pm2 start /var/www/cradlewell/dev-careCradle/server.js --name dev-careCradle
+            pm2 stop dev-careCradle || true &&
+            pm2 delete dev-careCradle || true &&
+            PORT=8001 pm2 start server.js --name dev-careCradle &&
             pm2 save
           "
