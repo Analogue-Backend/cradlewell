@@ -148,6 +148,23 @@
  *         description: Server error
  */
 
+
+/**
+ * @swagger
+ * /user/get-home-banners:
+ *   get:
+ *     summary: Get Home Banners
+ *     tags: [User-Profile]
+ *     security:
+ *       - userAuth: []
+ *     responses:
+ *       200:
+ *         description: No Response Message Property
+ *       404:
+ *         description: User not found
+ *       500:
+ *         description: Server error
+ */
 /**
  * @swagger
  * /user/all-packages:

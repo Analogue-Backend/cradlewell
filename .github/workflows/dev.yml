@@ -1,36 +1,41 @@
-name: Deploy careCradle to EC2 (Dev)
+name: Deploy Node.js App to EC2
 
 on:
   push:
     branches:
-      - dev   # Trigger only on dev branch
+      - dev   # trigger only on dev branch commits
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Code
         uses: actions/checkout@v3
 
-      - name: Setup SSH key
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/github_actions_carecradle
-          chmod 600 ~/.ssh/github_actions_carecradle
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.7.0
+        with:
+          ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
 
-      - name: Deploy to EC2 (Dev)
+      - name: Deploy to EC2
         run: |
-          ssh -o StrictHostKeyChecking=no -i ~/.ssh/github_actions_carecradle root@212.38.94.100 "
-            if [ ! -d /var/www/cradlewell/dev-careCradle ]; then
-              git clone -b dev git@github.com:ChiNnuKvt/careCradle.git /var/www/cradlewell/dev-careCradle
-            fi
-            cd /var/www/cradlewell/dev-careCradle &&
-            git fetch origin dev &&
-            git checkout dev &&
-            git reset --hard origin/dev &&
-            npm install --production &&
-            pm2 delete dev-careCradle || true &&
-            PORT=8001 pm2 start server.js --name dev-careCradle &&
+          ssh -o StrictHostKeyChecking=no root@${{ secrets.EC2_HOST }} << 'EOF'
+            /var/www/cradlewell/dev-careCradle
+
+            echo "👉 Pulling latest changes..."
+            git reset --hard
+            git pull origin dev
+
+            echo "👉 Installing dependencies..."
+            npm install --production
+
+            echo "👉 Building project (if build step exists)..."
+            npm run build || echo "No build script found"
+
+            echo "👉 Starting / Reloading PM2 with ecosystem file..."
+            pm2 startOrReload ecosystem.config.js --env development
+
+            echo "👉 Saving PM2 process list for auto-start on reboot..."
             pm2 save
-          "
+          EOF
