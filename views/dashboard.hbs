@@ -250,32 +250,26 @@
         }
 
         .recent-activity {
-            background: #fff;
-            border-radius: 6px;
-            /* smaller corners */
-            padding: 0.6rem 0.8rem;
-            /* reduced padding */
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-            /* lighter shadow */
-        }
+    background: #fff;
+    border-radius: 6px;           /* smaller corners */
+    padding: 0.6rem 0.8rem;       /* reduced padding */
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05); /* lighter shadow */
+}
 
         .chart-container:hover,
         .recent-activity:hover {
             box-shadow: var(--shadow-md);
         }
 
-        .chart-container h4,
-        .recent-activity h4 {
-            font-weight: 600;
-            color: var(--medical-blue);
-            margin-bottom: 0.6rem;
-            /* reduced from 1rem */
-            font-size: 0.95rem;
-            /* slightly smaller */
-            position: relative;
-            padding-bottom: 0.3rem;
-            /* reduced */
-        }
+       .chart-container h4,
+.recent-activity h4 {
+    font-weight: 600;
+    color: var(--medical-blue);
+    margin-bottom: 0.6rem;   /* reduced from 1rem */
+    font-size: 0.95rem;      /* slightly smaller */
+    position: relative;
+    padding-bottom: 0.3rem;  /* reduced */
+}
 
         .chart-container h4::after,
         .recent-activity h4::after {
@@ -290,54 +284,46 @@
         }
 
         /* Activity Feed */
-        activity-item {
-            display: flex;
-            flex-direction: column;
-            padding: 0.4rem 0;
-            /* reduced padding */
-            border-bottom: 1px solid #f0f0f0;
-        }
+      activity-item {
+    display: flex;
+    flex-direction: column;
+    padding: 0.4rem 0;            /* reduced padding */
+    border-bottom: 1px solid #f0f0f0;
+}
 
-        .activity-item:last-child {
-            border-bottom: none;
-        }
+.activity-item:last-child {
+    border-bottom: none;
+}
 
-        .activity-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.2rem;
-            /* reduced spacing */
-        }
+.activity-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.2rem;        /* reduced spacing */
+}
 
-        .activity-header span {
-            font-size: 0.85rem;
-            /* smaller text */
-            font-weight: 500;
-            color: #333;
-        }
+.activity-header span {
+    font-size: 0.85rem;           /* smaller text */
+    font-weight: 500;
+    color: #333;
+}
 
-        .activity-header i {
-            font-size: 0.85rem;
-            /* smaller icon */
-            margin-right: 4px;
-            /* reduced spacing */
-        }
+.activity-header i {
+    font-size: 0.85rem;           /* smaller icon */
+    margin-right: 4px;            /* reduced spacing */
+}
 
-        .activity-time {
-            font-size: 0.7rem;
-            /* smaller timestamp */
-            color: #999;
-            white-space: nowrap;
-        }
+.activity-time {
+    font-size: 0.7rem;            /* smaller timestamp */
+    color: #999;
+    white-space: nowrap;
+}
 
-        .activity-description {
-            font-size: 0.8rem;
-            /* smaller description text */
-            color: #555;
-            margin-left: 1rem;
-            /* slightly smaller indent */
-        }
+.activity-description {
+    font-size: 0.8rem;            /* smaller description text */
+    color: #555;
+    margin-left: 1rem;             /* slightly smaller indent */
+}
 
         /* Badges */
         .badge-medical {
@@ -573,7 +559,7 @@
                 </a>
             </div>
             <div class="col-xl-3 col-md-6">
-                <a href="/admin/leaveRequests" style="text-decoration: none; color: inherit;">
+                <a href="/admin/sick-leave" style="text-decoration: none; color: inherit;">
                     <div class="medical-card sick-leave">
                         <div class="card-body1">
                             <i class="fas fa-head-side-mask card-icon"></i>
@@ -666,30 +652,30 @@
     </div>
 
     <div class="row mt-3">
-        <div class="col-lg-6">
-            <div class="chart-container">
-                <h4>User vs Nurse</h4>
-                <div class="chart-wrapper">
-                    <canvas id="barChart"></canvas>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-6">
-            <div class="recent-activity">
-                <h4>Recent Activity</h4>
-                {{#each recentActivity}}
-                <div class="activity-item">
-                    <div class="d-flex justify-content-between">
-                        <span><i class="{{this.icon}} text-{{this.color}} me-2"></i> {{this.title}}</span>
-                        <span class="activity-time">{{this.createdAt}}</span>
-                    </div>
-                    <p class="mb-0 mt-1">{{this.description}}</p>
-                </div>
-                {{/each}}
-            </div>
-
+       <div class="col-lg-6">
+    <div class="chart-container">
+        <h4>User vs Nurse</h4>
+        <div class="chart-wrapper">
+            <canvas id="barChart"></canvas>
         </div>
     </div>
+</div>
+        <div class="col-lg-6">
+            <div class="recent-activity">
+  <h4>Recent Activity</h4>
+  {{#each recentActivity}}
+    <div class="activity-item">
+      <div class="d-flex justify-content-between">
+        <span><i class="{{this.icon}} text-{{this.color}} me-2"></i> {{this.title}}</span>
+        <span class="activity-time">{{this.createdAt}}</span>
+      </div>
+      <p class="mb-0 mt-1">{{this.description}}</p>
+    </div>
+  {{/each}}
+</div>
+
+            </div>
+        </div>
     </div>
     </div>
 
@@ -701,7 +687,7 @@
 
     <script>
         const dailyVisits = {{{ dailyVisitsJSON }}};
-        { { !--console.log("dailyVisits from backend:", dailyVisits); --} }
+        {{!-- console.log("dailyVisits from backend:", dailyVisits); --}}
 
         // Convert to map for easy lookup
         const dailyMap = {};
@@ -837,43 +823,41 @@
 });
 
 
-        new Chart(document.getElementById('barChart'), {
-            type: 'bar',
-            data: {
-                labels: ['Users', 'Nurses'],
-                datasets: [{
-                    label: 'Count',
-                    data: [{{ userCount }}, {{ nurseCount }}],
+    new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Users', 'Nurses','Babies'],
+        datasets: [{
+            label: 'Count',
+            data: [{{userCount}}, {{nurseCount}},{{babyCount}}],
             backgroundColor: [
-                'rgba(95, 71, 255, 0.7)', 
-                'rgba(40, 167, 69, 0.7)',
-                'rgba(255, 193, 7, 0.7)' 
+                'rgba(95, 71, 255, 0.7)', // Medical blue for users
+                'rgba(40, 167, 69, 0.7)'  // Medical green for nurses
             ],
             borderColor: [
                 'rgba(95, 71, 255, 1)',
-                'rgba(40, 167, 69, 1)',
-                'rgba(255, 193, 7, 1)'
+                'rgba(40, 167, 69, 1)'
             ],
             borderWidth: 1
         }]
     },
-            options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        precision: 0
-                    }
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
                 }
             }
         }
+    }
 });
 
         // Update date and time in real-time

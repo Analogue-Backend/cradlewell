@@ -97,7 +97,7 @@
 
                 <thead>
                   <tr>
-
+                    <th>S.No</th>
                     <th>Nurse Name</th>
                     <th>Nurse Email</th>
                     <th>Nurse PhoneNumber</th>
@@ -115,6 +115,7 @@
                   {{#if leaveRequests.length}}
                   {{#each leaveRequests}}
                   <tr>
+                    <td>{{inc @index}}</td>
                     <td>{{this.nurseId.profile.fullName}}</td>
                     <td>{{this.nurseId.profile.email}}</td>
                     <td>{{this.nurseId.phoneNumber}}</td>

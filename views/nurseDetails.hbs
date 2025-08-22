@@ -80,6 +80,7 @@
                 <table id="example2" class="table table-bordered datatable" style="width: 100%;">
                   <thead>
                     <tr>
+                      <th>S.No</th>
                       <th>User Name</th>
                       <th>Baby Name</th>
                       <th>Package</th>
@@ -95,6 +96,7 @@
                   <tbody>
                     {{#each assignments}}
                     <tr>
+                      <td>{{inc @index}}</td>
                       <td>{{this.userName}}</td>
                       <td>{{this.babyName}}</td>
                       <td>{{this.packageName}}</td>
@@ -118,7 +120,7 @@
                         {{#if this.isNurseLeave}}
                         <span class="badge bg-danger px-2 py-1">On Leave</span>
                         {{/if}}
-                         {{#if this.isNurseCasualLeave}}
+                        {{#if this.isNurseCasualLeave}}
                         <span class="badge bg-info text-black px-2 py-1">Early Check-In</span>
                         {{/if}}
 
