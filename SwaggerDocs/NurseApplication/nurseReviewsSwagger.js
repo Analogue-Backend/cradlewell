@@ -36,7 +36,7 @@
  *             example:
  *               subscriptionId: "64f1c2f5a93b7d001234abcd"
  *               dateId: "64f1c2f5a93b7d001234efgh"
- *               reviewText: "The baby was very cooperative during the session."
+ *               reviewText: "The baby Parent Anwar was Rude"
  *     responses:
  *       200:
  *         description: Review added successfully

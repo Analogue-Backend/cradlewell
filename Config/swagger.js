@@ -29,9 +29,8 @@ const userSwaggerOptions = {
       {name :'User-Reviews',description: 'User Reviews related APIs' },
       {name :'User-Settings',description: 'User-Settings related APIs' },
       {name :'User-Video-Consultation',description: 'User-Video-Consultation related APIs' },
-      {name :'User-Cancel-Subscription',description: 'User-Cancel-Subscription related APIs' },
-      {name :'User-Slot-Change',description: 'User-Slot-Change-Request related APIs' },
-      {name :'User-Pause-Subscription',description: 'User-Pause-Subscription related APIs' },
+      {name :'User-Subscription',description: 'User-Subscription related APIs' },
+      {name :'User-Slot-Change',description: 'User-Slot-Change-Request related APIs' }
     ],
     components: {
       securitySchemes: {
@@ -96,7 +95,7 @@ router.use(
   swaggerUi.setup(userSwaggerSpec, {
     swaggerOptions: {
       tagsSorter: (a, b) => {
-        const order = ['User-Auth', 'User-Profile', 'User-Baby','User-Payment','User-Slots','User-Checkin-Checkout','User-Reviews','User-Settings','User-Video-Consultation','User-Cancel-Subscription','User-Slot-Change','User-Pause-Subscription'];
+        const order = ['User-Auth', 'User-Profile', 'User-Baby','User-Payment','User-Slots','User-Checkin-Checkout','User-Reviews','User-Settings','User-Video-Consultation','User-Subscription','User-Slot-Change'];
         return order.indexOf(a) - order.indexOf(b);
       },
     },
@@ -110,7 +109,7 @@ router.use(
   swaggerUi.setup(nurseSwaggerSpec, {
     swaggerOptions: {
       tagsSorter: (a, b) => {
-        const order = ['Nurse-Auth', 'Nurse-Profile','Nurse-Slots','Nurse-Checkin-Checkout','Nurse-Leave-Request','Nurse-Review','Nurse-Attendance','Nurse-Settings'];
+        const order = ['Nurse-Auth', 'Nurse-Profile','Nurse-Slots','Nurse-Checkin-Checkout','Nurse-Review','Nurse-Leave-Request','Nurse-Attendance','Nurse-Settings'];
         return order.indexOf(a) - order.indexOf(b);
       },
     },
