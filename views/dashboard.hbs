@@ -691,107 +691,123 @@
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-    <script>
-        const dailyVisits = {{{ dailyVisitsJSON }}};
-        {{!-- console.log("dailyVisits from backend:", dailyVisits); --}}
+   <script>
+    const dailyVisits = {{{ dailyVisitsJSON }}};
 
-        // Convert to map for easy lookup
-        const dailyMap = {};
-        dailyVisits.forEach(d => dailyMap[d._id] = d.count);
+    // Convert to map for easy lookup
+    const dailyMap = {};
+    dailyVisits.forEach(d => dailyMap[d._id] = d.count);
 
-        const today = new Date();
+    const today = new Date();
 
-        // --- Daily (last 7 days)
-        const dailyLabels = [];
-        const dailyData = [];
-        for (let i = 6; i >= 0; i--) {
-            const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
-            const dateStr = day.toISOString().split('T')[0];
-            dailyLabels.push(day.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }));
-            dailyData.push(dailyMap[dateStr] || 0);
+    // --- Helper: format date as YYYY-MM-DD in local timezone
+    function formatDateLocal(date) {
+        return date.getFullYear() + "-" +
+            String(date.getMonth() + 1).padStart(2, '0') + "-" +
+            String(date.getDate()).padStart(2, '0');
+    }
+
+    // --- Daily (last 7 days)
+    const dailyLabels = [];
+    const dailyData = [];
+    for (let i = 6; i >= 0; i--) {
+        const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+        const dateStr = formatDateLocal(day);
+        dailyLabels.push(day.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }));
+        dailyData.push(dailyMap[dateStr] || 0);
+    }
+
+    // --- Weekly (last 4 weeks)
+    function getWeekNumber(d) {
+        const date = new Date(d.getTime());
+        date.setHours(0, 0, 0, 0);
+        date.setDate(date.getDate() + 4 - (date.getDay() || 7));
+        const yearStart = new Date(date.getFullYear(), 0, 1);
+        return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+    }
+
+    const weeklyLabels = [];
+    const weeklyData = [];
+    for (let i = 3; i >= 0; i--) {  // last 4 weeks
+        const refDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i * 7);
+        const weekKey = `Week ${getWeekNumber(refDay)}`;
+        let sum = 0;
+        for (let j = 0; j < 7; j++) { // sum each week’s days
+            const d = new Date(refDay.getFullYear(), refDay.getMonth(), refDay.getDate() - j);
+            const dateStr = formatDateLocal(d);
+            sum += dailyMap[dateStr] || 0;
+        }
+        weeklyLabels.push(weekKey);
+        weeklyData.push(sum);
+    }
+
+    // --- Monthly (last 6 months)
+    const monthlyLabels = [];
+    const monthlyData = [];
+    for (let i = 5; i >= 0; i--) { // last 6 months
+        const monthDate = new Date(today.getFullYear(), today.getMonth() - i, 1);
+        const monthKey = monthDate.toLocaleString('en-GB', { month: 'short', year: 'numeric' });
+        let sum = 0;
+
+        // iterate over each day in that month
+        const daysInMonth = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dateStr = formatDateLocal(new Date(monthDate.getFullYear(), monthDate.getMonth(), d));
+            sum += dailyMap[dateStr] || 0;
         }
 
-        // --- Weekly (last 4 weeks)
-        function getWeekNumber(d) {
-            const date = new Date(d.getTime());
-            date.setHours(0, 0, 0, 0);
-            date.setDate(date.getDate() + 4 - (date.getDay() || 7));
-            const yearStart = new Date(date.getFullYear(), 0, 1);
-            return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
-        }
+        monthlyLabels.push(monthKey);
+        monthlyData.push(sum);
+    }
 
-        const weeklyLabels = [];
-        const weeklyData = [];
-        for (let i = 3; i >= 0; i--) {  // last 4 weeks
-            const refDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i * 7);
-            const weekKey = `Week ${getWeekNumber(refDay)}`;
-            let sum = 0;
-            for (let j = 0; j < 7; j++) { // sum each week’s days
-                const d = new Date(refDay.getFullYear(), refDay.getMonth(), refDay.getDate() - j);
-                const dateStr = d.toISOString().split('T')[0];
-                sum += dailyMap[dateStr] || 0;
-            }
-            weeklyLabels.push(weekKey);
-            weeklyData.push(sum);
-        }
-
-        // --- Monthly (last 6 months)
-        const monthlyLabels = [];
-        const monthlyData = [];
-        for (let i = 5; i >= 0; i--) { // last 6 months
-            const monthDate = new Date(today.getFullYear(), today.getMonth() - i, 1);
-            const monthKey = monthDate.toLocaleString('en-GB', { month: 'short', year: 'numeric' });
-            let sum = 0;
-
-            // iterate over each day in that month
-            const daysInMonth = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
-            for (let d = 1; d <= daysInMonth; d++) {
-                const dateStr = new Date(monthDate.getFullYear(), monthDate.getMonth(), d).toISOString().split('T')[0];
-                sum += dailyMap[dateStr] || 0;
-            }
-
-            monthlyLabels.push(monthKey);
-            monthlyData.push(sum);
-        }
-
-        // --- Chart.js
-        const ctx = document.getElementById('lineChart').getContext('2d');
-        let lineChart = new Chart(ctx, {
-            type: 'line',
-            data: { labels: dailyLabels, datasets: [{ label: 'User Visits', data: dailyData, borderColor: 'blue', backgroundColor: 'rgba(0,0,255,0.2)', fill: true, tension: 0.4 }] },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            precision: 0,
-                            callback: function (value) {
-                                return Number(value);
-                            }
+    // --- Chart.js
+    const ctx = document.getElementById('lineChart').getContext('2d');
+    let lineChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dailyLabels,
+            datasets: [{
+                label: 'User Subscriptions',
+                data: dailyData,
+                borderColor: 'blue',
+                backgroundColor: 'rgba(0,0,255,0.2)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0,
+                        callback: function (value) {
+                            return Number(value);
                         }
                     }
                 }
             }
-        });
-
-        function updateChart(view) {
-            if (view === 'weekly') {
-                lineChart.data.labels = weeklyLabels;
-                lineChart.data.datasets[0].data = weeklyData;
-            } else if (view === 'monthly') {
-                lineChart.data.labels = monthlyLabels;
-                lineChart.data.datasets[0].data = monthlyData;
-            } else {
-                lineChart.data.labels = dailyLabels;
-                lineChart.data.datasets[0].data = dailyData;
-            }
-            lineChart.update();
-            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-            document.getElementById(view).classList.add('active');
         }
-    </script>
+    });
+
+    function updateChart(view) {
+        if (view === 'weekly') {
+            lineChart.data.labels = weeklyLabels;
+            lineChart.data.datasets[0].data = weeklyData;
+        } else if (view === 'monthly') {
+            lineChart.data.labels = monthlyLabels;
+            lineChart.data.datasets[0].data = monthlyData;
+        } else {
+            lineChart.data.labels = dailyLabels;
+            lineChart.data.datasets[0].data = dailyData;
+        }
+        lineChart.update();
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(view).classList.add('active');
+    }
+</script>
 
     <script>
         //DoughnutChart - Appointment Types

@@ -32,7 +32,7 @@ describe("Video Consultations API", () => {
       const res = await request(app)
         .post("/videoConsultations")
         .set("userId", mockUserId)
-        .send({ subscriptionId: "sub123" }); // missing babyId, date, time
+        .send({ subscriptionId: "sub123" }); 
 
       expect(res.statusCode).toBe(400);
       expect(res.body.message).toBe("All fields are required");

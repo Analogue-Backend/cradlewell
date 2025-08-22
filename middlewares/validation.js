@@ -385,15 +385,28 @@ module.exports = {
 
 
     // ✅ Name validation (alphabets + spaces, min/max length)
-    validateName: (name, min = 2, max = 50) => {
-        if (!/^[a-zA-Z ]+$/.test(name)) {
-            return "Name must contain only alphabets and spaces";
-        }
-        if (name.length < min || name.length > max) {
-            return `Name must be between ${min} and ${max} characters`;
-        }
-        return null;
-    },
+   // ✅ Improved name validation (handles spaces, unicode letters, min/max length)
+validateName: (name, min = 2, max = 50) => {
+    if (typeof name !== "string" || !name.trim()) {
+        return "Name is required";
+    }
+
+    const trimmedName = name.trim();
+
+    // Allow alphabets (including accented), spaces, apostrophes, and hyphens
+    const regex = /^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/;
+
+    if (!regex.test(trimmedName)) {
+        return "Name must contain only alphabets, spaces, hyphens, or apostrophes";
+    }
+
+    if (trimmedName.length < min || trimmedName.length > max) {
+        return `Name must be between ${min} and ${max} characters`;
+    }
+
+    return null; // ✅ Valid name
+},
+
 
     // ✅ DOB validation
     validateDOB: (dob) => {

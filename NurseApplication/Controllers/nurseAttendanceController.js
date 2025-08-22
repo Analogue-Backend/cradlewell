@@ -24,42 +24,46 @@ exports.getAttendance = async (req, res) => {
       moment(dateObj.date).isBefore(todayStart, 'day') &&
       String(dateObj.primaryNurse) === String(nurseId)
     )
-    .map(dateObj => {
-      // Default time served
-      let timeServed = "-";
+   .map(dateObj => {
+ 
+  let timeServed = (dateObj.timeServed && dateObj.timeServed !== "0")
+    ? dateObj.timeServed
+    : "-";
 
-      // Calculate only if both check-in and check-out exist
-      if (dateObj.checkInTime && dateObj.checkOutTime) {
-        const checkIn = moment(dateObj.checkInTime, "hh:mm A");
-        const checkOut = moment(dateObj.checkOutTime, "hh:mm A");
+  
+  if ((!dateObj.timeServed || dateObj.timeServed === "0") 
+      && dateObj.checkInTime && dateObj.checkOutTime) {
+    const checkIn = moment(dateObj.checkInTime, "hh:mm A");
+    const checkOut = moment(dateObj.checkOutTime, "hh:mm A");
 
-        if (checkOut.isAfter(checkIn)) {
-          const duration = moment.duration(checkOut.diff(checkIn));
-          timeServed = `${duration.hours()}h ${duration.minutes()}min`;
-        }
-      }
-      
+    if (checkOut.isAfter(checkIn)) {
+      const duration = moment.duration(checkOut.diff(checkIn));
+      timeServed = `${duration.hours()}h ${duration.minutes()}min`;
+    }
+  }
 
-      return {
-        userName: slot.userId?.profile?.fullName || "N/A",
-        packageName: slot.packageName || "N/A",
-        timeSlot: dateObj.timeSlot || "N/A",
-        date: dateObj.date || null,
-        dateId: dateObj._id || null,
-        checkInTime: dateObj.checkInTime || "-",
-        checkOutTime: dateObj.checkOutTime || "-",
-        isCheckInCompleted: dateObj.isCheckInCompleted ,
-        isCheckoutCompleted: dateObj.isCheckoutCompleted,
-        isEarlyCheckIn: dateObj.isEarlyCheckIn,
-        isLateCheckIn: dateObj.isLateCheckIn,
-        isEarlyCheckOut: dateObj.isEarlyCheckOut,
-        isLateCheckOut: dateObj.isLateCheckOut,
-        isPaused:dateObj.isPaused,
-        isNurseOnLeave:dateObj.isNurseLeave,
-        timeServed : dateObj.timeServed
-      };
-    })
-);
+  return {
+    userName: slot.userId?.profile?.fullName || "N/A",
+    packageName: slot.packageName || "N/A",
+    timeSlot: dateObj.timeSlot || "N/A",
+    date: dateObj.date || null,
+    dateId: dateObj._id || null,
+    checkInTime: dateObj.checkInTime || "-",
+    checkOutTime: dateObj.checkOutTime || "-",
+    isCheckInCompleted: dateObj.isCheckInCompleted,
+    isCheckoutCompleted: dateObj.isCheckoutCompleted,
+    isEarlyCheckIn: dateObj.isEarlyCheckIn,
+    isLateCheckIn: dateObj.isLateCheckIn,
+    isEarlyCheckOut: dateObj.isEarlyCheckOut,
+    isLateCheckOut: dateObj.isLateCheckOut,
+    isPaused: dateObj.isPaused,
+    isNurseOnLeave: dateObj.isNurseLeave,
+    timeServed,   
+  };
+   
+})
+   )
+
 
 
     return res.status(200).json({
@@ -101,16 +105,15 @@ exports.getNurseTomorrowReminders = async (req, res) => {
       return res.status(200).json({ success: true, reminders: [], count: 0 });
     }
 
-    const reminders = nurseSlots.flatMap(slot => {
-      return slot.dates
-        .filter(dateObj =>
-          moment(dateObj.date).isBetween(startOfTomorrow, endOfTomorrow, null, '[]') &&
-          String(dateObj.primaryNurse) === String(nurseId)
-        )
-        .map(dateObj => ({
-          message: `${slot.userId?.profile?.fullName || "User"} Appointment tomorrow at ${dateObj.timeSlot || "N/A"}`
-        }));
-    });
+ const reminders = nurseSlots.flatMap((slot) =>
+      slot.dates
+        .filter((dateObj) => String(dateObj.primaryNurse) === String(nurseId))
+        .map((dateObj) => ({
+          message: `${
+            slot.userId?.profile?.fullName || "User"
+          } Appointment tomorrow at ${dateObj.timeSlot || "N/A"}`,
+        }))
+    );
 
     return res.status(200).json({
       success: true,

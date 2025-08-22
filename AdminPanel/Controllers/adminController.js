@@ -45,7 +45,7 @@ exports.dashboard = async function (req, res) {
 
   const recentUsers = await User.find()
     .sort({ createdAt: -1 })
-    .limit(5);
+    .limit(1);
 
   const userRecentActivity = recentUsers.map(user => ({
     title: 'New User Registered',
@@ -57,7 +57,7 @@ exports.dashboard = async function (req, res) {
 
   const recentNurses = await Nurse.find()
     .sort({ createdAt: -1 })
-    .limit(5);
+    .limit(1);
 
   const nurseRecentActivity = recentNurses.map(nurse => ({
     title: 'New Nurse Registered',
@@ -71,7 +71,7 @@ exports.dashboard = async function (req, res) {
 
   const recentSubscriptions = await userSubscription.find()
     .sort({ createdAt: -1 })
-    .limit(5)
+    .limit(1)
     .populate('userId', 'profile.fullName');
 
   const subscriptionsRecentActivity = recentSubscriptions.map(userSubscriptions => ({
@@ -85,7 +85,7 @@ exports.dashboard = async function (req, res) {
 
   const videoConsultationRequest = await videoConsultationRequests.find()
     .sort({ createdAt: -1 })
-    .limit(5)
+    .limit(1)
     .populate('userId', 'profile.fullName');
 
   const videoRecentActivity = videoConsultationRequest.map(videoConsultationRequest => ({
@@ -99,7 +99,7 @@ exports.dashboard = async function (req, res) {
 
   const SlotChangesrequests = await slotChangeRequest.find()
     .sort({ createdAt: -1 })
-    .limit(5)
+    .limit(1)
     .populate('userId', 'profile.fullName');
 
   const slotChangeRecentActivity = SlotChangesrequests.map(slotChangeRequest => ({
