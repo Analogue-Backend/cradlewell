@@ -3,11 +3,23 @@
 
 <style>
     /* General styling */
-    body {
+    {{!-- body {
         background-color: #f8f9fa;
         font-family: 'Poppins', sans-serif;
         color: #333;
-    }
+    } --}}
+
+  body {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .content {
+    flex: 1; /* pushes footer down */
+    padding: 30px;
+  }
 
        .dashboard-header {
             background: white;
@@ -162,6 +174,7 @@
 
     /* Button styling */
     .btn-primary {
+        
         background-color: #5F47FF;
         border-color: #5F47FF;
         padding: 0.75rem 1.5rem;
@@ -372,6 +385,9 @@
                     <a href="/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
                 </div>
             </div>
+            </div>
+            </div>
+</section>
 {{> footer}}
 <script>
     // Show/Hide Password Function
@@ -539,3 +555,4 @@
 }
 
 </script>
+
