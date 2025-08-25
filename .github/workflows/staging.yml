@@ -21,7 +21,7 @@ jobs:
         run: |
           ssh -o StrictHostKeyChecking=no root@${{ secrets.EC2_HOST }} << 'EOF'
             set -e
-            cd /var/www/cradlewell/dev-careCradle
+            cd /var/www/cradlewell/staging-careCradle
 
             echo "👉 Resetting repo"
             git fetch origin dev
