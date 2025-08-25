@@ -24,10 +24,8 @@ jobs:
             cd /var/www/cradlewell/staging-careCradle
 
             echo "👉 Resetting repo to staging branch"
-            git fetch origin
-            git fetch --all
-            git remote prune origin
-            git checkout -B staging origin/staging
+            git fetch origin staging:staging --force
+            git checkout staging
             git reset --hard origin/staging
             git clean -fd
 
