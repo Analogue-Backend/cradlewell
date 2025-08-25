@@ -24,12 +24,12 @@ jobs:
             cd /var/www/cradlewell/staging-careCradle
 
             echo "👉 Resetting repo"
-            git fetch origin dev
-            git reset --hard origin/dev
+            git fetch origin staging
+            git reset --hard origin/staging
             git clean -fd
 
             echo "👉 Installing dependencies"
-            npm ci --omit=dev
+            npm ci --omit=staging
 
             echo "👉 Running build (if any)"
             if npm run | grep -q " build"; then
@@ -37,7 +37,7 @@ jobs:
             fi
 
             echo "👉 Restarting with PM2"
-            pm2 startOrReload ecosystem.config.js --env development || pm2 start ecosystem.config.js --env development
+            pm2 startOrReload ecosystem.config.js --env staging || pm2 start ecosystem.config.js --env staging
             pm2 save&&
             npm install swagger-ui-express swagger-jsdoc --save
           EOF
