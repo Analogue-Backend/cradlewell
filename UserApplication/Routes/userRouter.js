@@ -22,7 +22,7 @@ router
 
 // --- User Profile ---
 router
-  .post("/create-profile", authenticated, userController.createProfile)
+  .post("/create-profile", authenticated, userController.upsertProfile)
   .get("/get-profile", authenticated, userController.getUserProfile)
   .get("/kyc-status", authenticated, userController.checkKycVerificationStatus)
   .post("/set-kyc-slot",authenticated,userController.setKycSlot)

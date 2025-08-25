@@ -4,7 +4,7 @@ const User = require("../../Models/UserModel")
 const validation = require("../../middlewares/validation")
 
 
-exports.createProfile = async (req, res) => {
+exports.upsertProfile = async (req, res) => {
     try {
         const userId = req.userId;
         const {
@@ -14,10 +14,13 @@ exports.createProfile = async (req, res) => {
             address,
             email,
         } = req.body;
-        const user = await User.findById(userId);
-        if (!user)
-            return res.status(404).json({ message: "User not found" });
 
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        // ✅ Validations
         const validations = [
             validation.requiredFeilds({ fullName, emergencyContactNumber, aadharCardPanCard, address, email }),
             validation.isValidPhoneNumber(emergencyContactNumber),
@@ -30,24 +33,32 @@ exports.createProfile = async (req, res) => {
             if (error) return res.status(400).json({ message: error });
         }
 
+        // ✅ If profile exists → update, else → create new
         user.profile = {
+            ...user.profile, // keep existing fields if not overwritten
             fullName,
             emergencyContactNumber,
             aadharCardPanCard,
-            isKycVerified: false,
+            isKycVerified: user.profile?.isKycVerified || false,
             isProfileSubmitted: true,
             address,
             email,
         };
 
         await user.save();
-        res.json({ message: "Your Details Are Submitted" });
-    } catch (error) {
-        console.error("Error in createProfile:", error);
-        res.status(500).json({ message: "Error creating profile" });
-    }
 
+        return res.json({
+            message: user.profile && user.profile.isProfileSubmitted
+                ? "Profile updated successfully"
+                : "Profile created successfully",
+            profile: user.profile,
+        });
+    } catch (error) {
+        console.error("Error in upsertProfile:", error);
+        return res.status(500).json({ message: "Error creating/updating profile" });
+    }
 };
+
 
 exports.getUserProfile = async (req, res) => {
     try {
@@ -66,6 +77,7 @@ exports.getUserProfile = async (req, res) => {
         res.status(500).json({ message: "Error fetching profile" });
     }
 };
+
 
 
 exports.checkKycVerificationStatus = async (req, res) => {
