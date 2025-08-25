@@ -7,8 +7,8 @@ module.exports = {
       autorestart: true,
       watch: false,
       env_development: {
-        NODE_ENV: "development",
-        PORT: 8001
+        NODE_ENV: "staging",
+        PORT: 8002
       }
     }
   ]
