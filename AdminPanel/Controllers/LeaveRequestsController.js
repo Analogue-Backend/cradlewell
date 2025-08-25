@@ -156,13 +156,11 @@ exports.getAvailableNursesForCasualLeave = async (req, res) => {
     }));
 
     res.json(result);
-    console.log(result);
   } catch (error) {
     console.error("Error fetching available nurses:", error);
     res.status(500).json([]);
   }
 };
-
 
 exports.assignCasualLeaveReplacementNurse = async (req, res) => {
   try {
@@ -186,27 +184,43 @@ exports.assignCasualLeaveReplacementNurse = async (req, res) => {
       return res.redirect("/admin/leaveRequests");
     }
 
-    const nurse = await NurseModel.findById(nurseId);
-    if (!nurse) {
-      req.flash("error", "Nurse not found");
+    // ✅ Store original nurseId before replacement
+    const originalNurseId = dateEntry.primaryNurse;
+
+    let originalNurseName = "Unknown Nurse";
+    if (originalNurseId) {
+      const originalNurse = await NurseModel.findById(originalNurseId);
+      if (originalNurse) {
+        originalNurseName = originalNurse.profile?.fullName || "N/A";
+      }
+    }
+
+    console.log("originalNurseId:", originalNurseId);
+    console.log("originalNurseName:", originalNurseName);
+
+
+    const replacementNurse = await NurseModel.findById(nurseId);
+    if (!replacementNurse) {
+      req.flash("error", "Replacement Nurse not found");
       return res.redirect("/admin/leaveRequests");
     }
 
-    // ✅ Mark leave + assign replacement nurse in SlotAssignment
-    dateEntry.primaryNurse = nurse._id;
-    dateEntry.primaryNurseName = nurse.profile?.fullName || "N/A";
+    // ✅ Mark leave for original nurse + assign replacement
+    dateEntry.primaryNurse = replacementNurse._id;
+    dateEntry.primaryNurseName = replacementNurse.profile?.fullName || "N/A";
     dateEntry.isNurseCasualLeave = true;
     dateEntry.isAnotherNurseAssigned = true;
 
-    // ✅ Update existing LeaveRequest -> approved
+    // ✅ Update LeaveRequest of original nurse
     await leaveRequest.findOneAndUpdate(
-      { nurseId, status: "pending" },
+      { nurseId: originalNurseId, status: "pending" },
       { $set: { status: "approved" } },
       { new: true }
     );
+    console.log("leaveRequest", leaveRequest)
 
-    // ✅ Update Booking model for leave status
-    const bookingDoc = await Booking.findOne({ nurseId: nurse._id });
+    // ✅ Update Booking of original nurse
+    const bookingDoc = await Booking.findOne({ nurseId: originalNurseId });
     if (bookingDoc) {
       const bookingEntry = bookingDoc.bookings.find(
         (b) =>
@@ -229,15 +243,18 @@ exports.assignCasualLeaveReplacementNurse = async (req, res) => {
 
     await slot.save();
 
-    req.flash("success", "Replacement nurse assigned and leave marked successfully");
+    req.flash(
+      "success",
+      "Replacement nurse assigned and original nurse leave marked successfully"
+    );
     res.redirect("/admin/leaveRequests");
-
   } catch (error) {
     console.error("Error assigning replacement nurse:", error);
     req.flash("error", "Failed to assign replacement nurse");
     res.redirect("/admin/leaveRequests");
   }
 };
+
 
 
 exports.deleteCasualLeaveRequests = async (req, res) => {
