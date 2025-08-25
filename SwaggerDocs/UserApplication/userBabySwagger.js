@@ -291,32 +291,6 @@
 
 /**
  * @swagger
- * /user/baby/delete/{id}:
- *   delete:
- *     summary: Delete a baby by ID
- *     tags: [User-Baby]
- *     security:
- *       - userAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: Baby ID to delete
- *     responses:
- *       200:
- *         description: Baby deleted successfully
- *       404:
- *         description: Baby not found
- *       401:
- *         description: Unauthorized
- *       500:
- *         description: Server error
- */
-
-/**
- * @swagger
  * /user/health-tags:
  *   get:
  *     summary: Get all health tags
@@ -356,3 +330,31 @@
  *               success: false
  *               message: "Internal server error"
  */
+
+/**
+ * @swagger
+ * /user/baby/delete/{id}:
+ *   delete:
+ *     summary: Delete a baby by ID
+ *     tags: [User-Baby]
+ *     security:
+ *       - userAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Baby ID to delete
+ *     responses:
+ *       200:
+ *         description: Baby deleted successfully
+ *       404:
+ *         description: Baby not found
+ *       401:
+ *         description: Unauthorized
+ *       500:
+ *         description: Server error
+ */
+
+

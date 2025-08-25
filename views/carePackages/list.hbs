@@ -81,11 +81,18 @@
             max-width: 100%;
         }
     }
+
+    /* Custom modal position */
+.modal-dialog-top {
+    margin: 1.5rem auto; /* Top spacing */
+    top: 0 !important;
+}
+
 </style>
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Care Packages</h2>
+        <h2 style="color :#5F47FF">Care Packages</h2>
         <a href="/admin/care-packages/add" class="btn btn-success">+ Add Package</a>
     </div>
 
@@ -110,10 +117,11 @@
                     <a href="/admin/care-packages/edit/{{this._id}}" class="btn btn-sm btn-outline-primary">
                         <i class="fa fa-edit"></i>
                     </a>
-                    <a href="/admin/care-packages/delete/{{this._id}}" class="btn btn-sm btn-outline-danger"
-                        onclick="return confirm('Delete this package?')">
-                        <i class="fa fa-trash"></i>
-                    </a>
+                    <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
+                                                data-bs-target="#deleteModal" class="btn btn-danger btn-md">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </a>
+
                 </div>
 
                 <div class="text-center mb-3">
@@ -154,6 +162,36 @@
     <p>No packages available.</p>
     {{/if}}
 </div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> <i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete this Package?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a href="#" id="deleteBannerBtn" class="btn btn-danger">Delete</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+  // Set up the delete button href when modal is shown
+  document.getElementById('deleteModal').addEventListener('show.bs.modal', function (event) {
+      const button = event.relatedTarget; // Button that triggered the modal
+      const packageId = button.getAttribute('data-id'); // Extract package ID
+      const deleteBtn = document.getElementById('deleteBannerBtn');
+      deleteBtn.href = `/admin/care-packages/delete/${packageId}`;
+  });
+</script>
+
+
 
 <!-- Yoga Toggle Script -->
 <script>

@@ -35,16 +35,16 @@ const index = async (req, res) => {
 const loginAdmin = async (req, res) => {
     try {
         const { email, password } = req.body;
-        console.log(password)
         const admin = await Admin.findOne({ email });
+      
         if (!admin) {
-            req.flash("error", "Invalid credentials");
+            req.flash("error", "Invalid login credentials. Please try again");
             return res.redirect("/admin/login");
         }
         const isMatch = await bcrypt.compare(password, admin.password);
         console.log(admin.password)
         if (!isMatch) {
-            req.flash("error", "Invalid credentials");
+            req.flash("error", "Invalid login credentials. Please try again");
             return res.redirect("/admin/login");
         }
        req.session.admin = {

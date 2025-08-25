@@ -93,7 +93,7 @@
               <ol class="float-sm-right"></ol>
             </div>
             <div class="col-sm-12" style="overflow-x: auto;">
-              <table id="usersTable" class="table table-bordered" style="width: 100%;">
+              <table id="example2" class="datatable table table-bordered" style="width: 100%;">
                 <thead>
                   <tr>
                     <th>S.No</th>
@@ -150,98 +150,5 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
-
-<script>
-  $(document).ready(function () {
-    // Initialize DataTable with Buttons
-    $('#usersTable').DataTable({
-      scrollX: true,
-      responsive: false,
-      paging: true,
-      searching: true,
-      ordering: true,
-      lengthChange: true,
-      autoWidth: false,
-      pageLength: 10,
-      buttons: [
-        {
-          extend: 'pdfHtml5',
-          text: '<i class="fas fa-file-pdf"></i> PDF',
-          orientation: 'landscape',
-          pageSize: 'A3',
-          exportOptions: {
-            columns: ':not(.no-export)',
-            modifier: {
-              page: 'all'
-            }
-          },
-          className: 'btn btn-danger'
-        },
-        {
-          extend: 'excelHtml5',
-          text: '<i class="fas fa-file-excel"></i> Excel',
-          exportOptions: {
-            columns: ':not(.no-export)',
-            modifier: {
-              page: 'all'
-            }
-          },
-          className: 'btn btn-success'
-        },
-        {
-          extend: 'print',
-          text: '<i class="fas fa-print"></i> Print',
-          exportOptions: {
-            columns: ':not(.no-export)',
-            modifier: {
-              page: 'all'
-            }
-          },
-          className: 'btn btn-info'
-        }
-      ],
-      dom: "<'row'<'col-sm-12 col-md-6'B><'col-sm-12 col-md-6'f>>" +
-           "<'row'<'col-sm-12'tr>>" +
-           "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-      language: {
-        search: "_INPUT_",
-        searchPlaceholder: "Search...",
-        lengthMenu: "Show _MENU_ entries",
-        info: "Showing _START_ to _END_ of _TOTAL_ entries",
-        infoEmpty: "Showing 0 to 0 of 0 entries",
-        infoFiltered: "(filtered from _MAX_ total entries)",
-        paginate: {
-          first: "First",
-          last: "Last",
-          next: "Next",
-          previous: "Previous"
-        }
-      },
-      initComplete: function() {
-        $('.dt-buttons button').removeClass('dt-button');
-      }
-    });
-
-
-    // Form submission handling
-    $('#kycForm').on('submit', function(e) {
-      e.preventDefault();
-      const form = $(this);
-      
-      $.ajax({
-        type: form.attr('method'),
-        url: form.attr('action'),
-        data: form.serialize(),
-        success: function(response) {
-          $('#kycModal').modal('hide');
-          location.reload(); // Refresh to show updated status
-        },
-        error: function() {
-          alert('An error occurred. Please try again.');
-        }
-      });
-    });
-  });
-</script>
 
 {{>footer}}

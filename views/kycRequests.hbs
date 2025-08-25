@@ -92,10 +92,10 @@
               <ol class="float-sm-right"></ol>
             </div>
             <div class="col-sm-12" style="overflow-x: auto;">
-              <table id="usersTable" class="table table-bordered" style="width: 100%;">
+              <table id="example2" class="table table-bordered datatable" style="width: 100%;">
                 <thead>
                   <tr>
-
+                    <th>S.No</th>
                     <th>Name</th>
                     <th>KYC Date</th>
                     <th>KYC Time Slot</th>
@@ -111,6 +111,7 @@
                 <tbody>
                   {{#each users}}
                   <tr>
+                    <th>S.No</th>
                     <td>{{this.profile.fullName}}</td>
                     <td>{{DateTime7 this.profile.kycVerificationDate}}</td>
                     <td>{{this.profile.kycTimeSlot}}</td>

@@ -25,18 +25,18 @@ const getDateArray = (start, end) => {
 exports.getSlotChangeRequests = async (req, res) => {
   try {
     const requests = await SlotChangeRequest.find()
-  .populate({
-    path: 'subscriptionId',
-    select: 'selectedTimeSlot carePackageId',
-    populate: {
-      path: 'carePackageId',
-      select: 'name'
-    }
-  })
-  .populate({
-    path: 'userId',
-    select: 'profile.fullName phoneNumber email'
-  });
+      .populate({
+        path: 'subscriptionId',
+        select: 'selectedTimeSlot carePackageId',
+        populate: {
+          path: 'carePackageId',
+          select: 'name'
+        }
+      })
+      .populate({
+        path: 'userId',
+        select: 'profile.fullName phoneNumber email'
+      });
 
 
     res.render("slotChangeRequests", {
@@ -54,7 +54,7 @@ exports.getSlotChangeRequests = async (req, res) => {
 exports.approveSlotChange = async (req, res) => {
   try {
 
-    const {requestid} = req.params;
+    const { requestid } = req.params;
     const { primaryNurse, backupNurse } = req.body;
     // SlotAssignment
     const request = await SlotChangeRequest.findById(requestid)
@@ -66,6 +66,7 @@ exports.approveSlotChange = async (req, res) => {
     }
     const subscription = request.subscriptionId;
     const today = new Date();
+    const slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId: subscription._id });
 
     // res.status(200).json({SlotAssignmentModel:await SlotAssignmentModel.findOne({subscriptionId:subscription._id})})
     // 1️⃣ Remove future assignments
@@ -93,10 +94,13 @@ exports.approveSlotChange = async (req, res) => {
       checkOutOtp: null
     }));
 
-    await SlotAssignmentModel.updateOne(
-      { subscriptionId: subscription._id },
-      { $push: { dates: { $each: dateList } } }
-    );
+    // await SlotAssignmentModel.updateOne(
+    //   { subscriptionId: subscription._id },
+    //   { $push: { dates: { $each: dateList } } }
+    // );
+    slotAssignment.dates = dateList;
+    await slotAssignment.save()
+
 
     // 3️⃣ Update subscription slot
     subscription.selectedTimeSlot = request.newTimeSlot;

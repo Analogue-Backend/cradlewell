@@ -1,24 +1,143 @@
 const bcrypt = require("bcrypt");
+const moment = require('moment')
 const Admin = require("../../Models/AdminModel");
 const User = require("../../Models/UserModel");
 const Baby = require("../../Models/BabyModel");
 const Nurse = require('../../Models/NurseModel');
 const userSubscription = require('../../Models/UserSubscriptionModel')
-
+const LeaveRequests = require("../../Models/leaveRequest")
+const videoConsultationRequests = require("../../Models/videoConsultations")
+const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteRequests");
+const slotChangeRequest = require("../../Models/SlotChangeRequest");
+const BabyModel = require("../../Models/BabyModel");
 
 exports.dashboard = async function (req, res) {
   const userCount = await User.countDocuments();
   const nurseCount = await Nurse.countDocuments();
+  const babyCount = await BabyModel.countDocuments();
   const userSubscriptionsCount = await userSubscription.countDocuments();
+  const kycRequests = await User.countDocuments({ "profile.isProfileSubmitted": true, "profile.isKycVerified": false });
+  const kycVerifiedUsers = await User.countDocuments({ "profile.isKycVerified": true });
+  const casualLeaveRequestsCount = await LeaveRequests.countDocuments();
+  const videoConsultationRequestsCount = await videoConsultationRequests.countDocuments();
+  const subscriptionDeleteRequestsCount = await subscriptionDeleteRequests.countDocuments();
+  const slotChangeRequestCount = await slotChangeRequest.countDocuments();
 
   const { name } = req.session.admin;
+
+  const today = new Date();
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setDate(today.getDate() - 29);
+
+  const visitsPerDay = await userSubscription.aggregate([
+    {
+      $match: { subscribedAt: { $gte: sevenDaysAgo } }
+    },
+    {
+      $group: {
+        _id: { $dateToString: { format: "%Y-%m-%d", date: "$subscribedAt" } },
+        count: { $sum: 1 }
+      }
+    },
+    { $sort: { "_id": 1 } }
+  ]);
+  console.log("dailyVisits from backend:", visitsPerDay);
+
+  const recentUsers = await User.find()
+    .sort({ createdAt: -1 })
+    .limit(1);
+
+  const userRecentActivity = recentUsers.map(user => ({
+    title: 'New User Registered',
+    description: user.profile?.fullName || user.phoneNumber,
+    icon: 'fas fa-user-plus',
+    color: 'success',
+    createdAt: user.createdAt
+  }));
+
+  const recentNurses = await Nurse.find()
+    .sort({ createdAt: -1 })
+    .limit(1);
+
+  const nurseRecentActivity = recentNurses.map(nurse => ({
+    title: 'New Nurse Registered',
+    description: nurse.profile?.fullName || nurse.phoneNumber,
+    icon: 'fas fa-user-nurse',
+    color: 'primary',
+    createdAt: nurse.createdAt
+  }));
+
+
+
+  const recentSubscriptions = await userSubscription.find()
+    .sort({ createdAt: -1 })
+    .limit(1)
+    .populate('userId', 'profile.fullName');
+
+  const subscriptionsRecentActivity = recentSubscriptions.map(userSubscriptions => ({
+    title: 'Subscription Request',
+    description: userSubscriptions.userId?.profile?.fullName || '',
+    icon: 'fas fa-clipboard-list',
+    color: 'info',
+    createdAt: userSubscriptions.createdAt
+  }));
+
+
+  const videoConsultationRequest = await videoConsultationRequests.find()
+    .sort({ createdAt: -1 })
+    .limit(1)
+    .populate('userId', 'profile.fullName');
+
+  const videoRecentActivity = videoConsultationRequest.map(videoConsultationRequest => ({
+    title: 'Video Consultation Request',
+    description: videoConsultationRequest.userId?.profile?.fullName || '',
+    icon: 'fas fa-video',
+    color: 'primary',
+    createdAt: videoConsultationRequest.createdAt
+  }));
+
+
+  const SlotChangesrequests = await slotChangeRequest.find()
+    .sort({ createdAt: -1 })
+    .limit(1)
+    .populate('userId', 'profile.fullName');
+
+  const slotChangeRecentActivity = SlotChangesrequests.map(slotChangeRequest => ({
+    title: 'Slot Change Request',
+    description: slotChangeRequest.userId?.profile?.fullName || '',
+    icon: 'fas fa-clock-rotate-left',
+    color: 'warning',
+    createdAt: slotChangeRequest.createdAt
+  }));
+
+
+  let recentActivity = [
+    ...userRecentActivity,
+    ...nurseRecentActivity,
+    ...subscriptionsRecentActivity,
+    ...videoRecentActivity,
+    ...slotChangeRecentActivity
+  ];
+
+  recentActivity.sort((a, b) => b.createdAt - a.createdAt);
+
+
+
   try {
     return res.render('dashboard', {
       userCount,
       nurseCount,
+      babyCount,
       userSubscriptionsCount,
+      kycRequests,
+      kycVerifiedUsers,
+      casualLeaveRequestsCount,
+      videoConsultationRequestsCount,
+      subscriptionDeleteRequestsCount,
+      slotChangeRequestCount,
       name,
-
+      dailyVisitsJSON: JSON.stringify(visitsPerDay),
+      recentActivity,
       success: req.flash('success'),
       error: req.flash('error'),
     });

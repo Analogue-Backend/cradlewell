@@ -218,6 +218,32 @@
         .form-group.error .error-message {
             display: block;
         }
+
+        
+        .form-group .success-message {
+            color: #28a745;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group.success .success-message {
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
     </style>
 </head>
 
@@ -225,7 +251,10 @@
     <div class="login-container">
         <div class="logo-container">
             <img src="/admin/images/logo.png" alt="Company Logo">
+
+         
             <h1>ADMIN LOGIN</h1>
+
         </div>
 
         <form action="/admin/loginpost" method="POST" id="loginForm">

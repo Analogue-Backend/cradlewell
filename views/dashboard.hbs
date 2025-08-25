@@ -249,31 +249,27 @@
             font-size: 0.85rem;
         }
 
-        .chart-container,
         .recent-activity {
-            background: white;
-            border-radius: 8px;
-            padding: 1.25rem;
-            margin-bottom: 1.25rem;
-            box-shadow: var(--shadow-sm);
-            height: 100%;
-            transition: var(--transition-base);
-        }
+    background: #fff;
+    border-radius: 6px;           /* smaller corners */
+    padding: 0.6rem 0.8rem;       /* reduced padding */
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05); /* lighter shadow */
+}
 
         .chart-container:hover,
         .recent-activity:hover {
             box-shadow: var(--shadow-md);
         }
 
-        .chart-container h4,
-        .recent-activity h4 {
-            font-weight: 600;
-            color: var(--medical-blue);
-            margin-bottom: 1rem;
-            font-size: 1rem;
-            position: relative;
-            padding-bottom: 0.5rem;
-        }
+       .chart-container h4,
+.recent-activity h4 {
+    font-weight: 600;
+    color: var(--medical-blue);
+    margin-bottom: 0.6rem;   /* reduced from 1rem */
+    font-size: 0.95rem;      /* slightly smaller */
+    position: relative;
+    padding-bottom: 0.3rem;  /* reduced */
+}
 
         .chart-container h4::after,
         .recent-activity h4::after {
@@ -288,33 +284,46 @@
         }
 
         /* Activity Feed */
-        .activity-item {
-            padding: 0.6rem 0;
-            border-bottom: 1px solid #eee;
-            font-size: 0.8rem;
-            display: flex;
-            align-items: flex-start;
-        }
+      activity-item {
+    display: flex;
+    flex-direction: column;
+    padding: 0.4rem 0;            /* reduced padding */
+    border-bottom: 1px solid #f0f0f0;
+}
 
-        .activity-item:last-child {
-            border-bottom: none;
-        }
+.activity-item:last-child {
+    border-bottom: none;
+}
 
-        .activity-icon {
-            margin-right: 0.6rem;
-            color: var(--medical-blue);
-            font-size: 0.9rem;
-        }
+.activity-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.2rem;        /* reduced spacing */
+}
 
-        .activity-content {
-            flex: 1;
-        }
+.activity-header span {
+    font-size: 0.85rem;           /* smaller text */
+    font-weight: 500;
+    color: #333;
+}
 
-        .activity-time {
-            font-size: 0.7rem;
-            color: var(--secondary-color);
-            margin-top: 0.2rem;
-        }
+.activity-header i {
+    font-size: 0.85rem;           /* smaller icon */
+    margin-right: 4px;            /* reduced spacing */
+}
+
+.activity-time {
+    font-size: 0.7rem;            /* smaller timestamp */
+    color: #999;
+    white-space: nowrap;
+}
+
+.activity-description {
+    font-size: 0.8rem;            /* smaller description text */
+    color: #555;
+    margin-left: 1rem;             /* slightly smaller indent */
+}
 
         /* Badges */
         .badge-medical {
@@ -381,6 +390,88 @@
                 height: 160px;
             }
         }
+
+        .filter-btn {
+            color: #5F47FF;
+            border: 1px solid #5F47FF;
+            background-color: transparent;
+            font-weight: 500;
+            margin-left: 4px;
+            border-radius: 20px;
+            padding: 4px 12px;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background-color: #5F47FF;
+            color: #fff;
+        }
+
+        .chart-container {
+            background: #fff;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        /* KYC Requests */
+        .medical-card.patients {
+            --card-color: var(--medical-blue);
+            --card-color-dark: var(--medical-blue-dark);
+        }
+
+        /* KYC Verified Users */
+        .medical-card.appointments {
+            --card-color: var(--medical-green);
+            --card-color-dark: #1e7e34;
+        }
+
+        /* Nurses */
+        .medical-card.prescriptions {
+            --card-color: #6f42c1;
+            --card-color-dark: #563d7c;
+        }
+
+        /* User Subscriptions */
+        .medical-card.lab-reports {
+            --card-color: var(--medical-red);
+            --card-color-dark: #c1121f;
+        }
+
+        /* Sick Leave Requests */
+        .medical-card.sick-leave {
+            --card-color: #fd7e14;
+            /* Orange */
+            --card-color-dark: #cc650f;
+        }
+
+        /* Video Consultation Requests */
+        .medical-card.video-consult {
+            --card-color: #20c997;
+            /* Teal */
+            --card-color-dark: #198f6a;
+        }
+
+        /* Cancel Subscription Requests */
+        .medical-card.cancel-sub {
+            --card-color: #6c757d;
+            /* Gray */
+            --card-color-dark: #495057;
+        }
+
+        /* Slot Change Requests */
+        .medical-card.slot-change {
+            --card-color: #0dcaf0;
+            /* Sky Blue */
+            --card-color-dark: #0a95b5;
+        }
+      .sravani {
+        display: block !important;
+  height: 180px !important;
+  width: 314px !important;
+  box-sizing: border-box !important;
+}
     </style>
 </head>
 
@@ -473,18 +564,89 @@
                     </div>
                 </a>
             </div>
+            <div class="col-xl-3 col-md-6">
+                <a href="/admin/sick-leave" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card sick-leave">
+                        <div class="card-body1">
+                            <i class="fas fa-head-side-mask card-icon"></i>
+                            <p class="card-value">{{casualLeaveRequestsCount}}</p>
+                            <h5 class="card-title">Casual-Leave Requests</h5>
+                            <p class="card-text">Scheduled today</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <a href="/admin/videoConsultationRequests" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card video-consult">
+                        <div class="card-body1">
+                            <i class="fas fa-calendar-check card-icon"></i>
+                            <p class="card-value">{{videoConsultationRequestsCount }}</p>
+                            <h5 class="card-title">Video Consultation Requests</h5>
+                            <p class="card-text">Scheduled today</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <a href="/admin/cancelSubscriptionRequests" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card cancel-sub">
+                        <div class="card-body1">
+                            <i class="fas fa-calendar-check card-icon"></i>
+                            <p class="card-value">{{subscriptionDeleteRequestsCount}}</p>
+                            <h5 class="card-title">Cancel Subscription Requests</h5>
+                            <p class="card-text">Scheduled today</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <a href="/admin/slotChangeRequests" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card slot-change">
+                        <div class="card-body1">
+                            <i class="fas fa-calendar-check card-icon"></i>
+                            <p class="card-value">{{slotChangeRequestCount}}</p>
+                            <h5 class="card-title">Slot-Change Requests</h5>
+                            <p class="card-text">Scheduled today</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
         </div>
 
         <div class="row mt-3">
-            <div class="col-lg-8">
+            <div class="col-lg-7">
                 <div class="chart-container">
-                    <h4>Patient Visits This Month</h4>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h4 class="mb-0">User Visits</h4>
+                        <div class="btn-group">
+                            <button class="btn filter-btn active" id="daily"
+                                onclick="updateChart('daily')">Daily</button>
+                            <button class="btn filter-btn" id="weekly" onclick="updateChart('weekly')">Weekly</button>
+                            <button class="btn filter-btn" id="monthly"
+                                onclick="updateChart('monthly')">Monthly</button>
+                        </div>
+                    </div>
                     <div class="chart-wrapper">
-                        <canvas id="lineChart"></canvas>
+                        <canvas id="lineChart" style="height:400px;"></canvas>
                     </div>
                 </div>
             </div>
-            <div class="col-lg-4">
+            <div class="col-lg-5">
                 <div class="chart-container">
                     <h4>Appointment Types</h4>
                     <div class="chart-wrapper">
@@ -493,51 +655,34 @@
                 </div>
             </div>
         </div>
+    </div>
 
-        <div class="row mt-3">
-            <div class="col-lg-6">
-                <div class="chart-container">
-                    <h4>Patient Age Distribution</h4>
-                    <div class="chart-wrapper">
-                        <canvas id="barChart"></canvas>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-6">
-                <div class="recent-activity">
-                    <h4>Recent Activity</h4>
-                    <div class="activity-item">
-                        <div class="d-flex justify-content-between">
-                            <span><i class="fas fa-user-plus text-success me-2"></i> New patient registered</span>
-                            <span class="activity-time">10 mins ago</span>
-                        </div>
-                        <p class="mb-0 mt-1">John Doe (ID: PT-2023-001)</p>
-                    </div>
-                    <div class="activity-item">
-                        <div class="d-flex justify-content-between">
-                            <span><i class="fas fa-prescription-bottle-alt text-primary me-2"></i> Prescription
-                                issued</span>
-                            <span class="activity-time">25 mins ago</span>
-                        </div>
-                        <p class="mb-0 mt-1">For Sarah Johnson (Amoxicillin 500mg)</p>
-                    </div>
-                    <div class="activity-item">
-                        <div class="d-flex justify-content-between">
-                            <span><i class="fas fa-calendar-check text-info me-2"></i> Appointment scheduled</span>
-                            <span class="activity-time">1 hour ago</span>
-                        </div>
-                        <p class="mb-0 mt-1">Robert Wilson - Tomorrow 10:30 AM</p>
-                    </div>
-                    <div class="activity-item">
-                        <div class="d-flex justify-content-between">
-                            <span><i class="fas fa-microscope text-danger me-2"></i> Lab report uploaded</span>
-                            <span class="activity-time">2 hours ago</span>
-                        </div>
-                        <p class="mb-0 mt-1">Blood test results for Emily Davis</p>
-                    </div>
-                </div>
+    <div class="row mt-3">
+       <div class="col-lg-6">
+    <div class="chart-container">
+        <h4>User vs Nurse</h4>
+        <div class="chart-wrapper">
+            <canvas id="sravani"></canvas>
+        </div>
+    </div>
+</div>
+        <div class="col-lg-6">
+            <div class="recent-activity">
+  <h4>Recent Activity</h4>
+  {{#each recentActivity}}
+    <div class="activity-item">
+      <div class="d-flex justify-content-between">
+        <span><i class="{{this.icon}} text-{{this.color}} me-2"></i> {{this.title}}</span>
+        <span class="activity-time">{{this.createdAt}}</span>
+      </div>
+      <p class="mb-0 mt-1">{{this.description}}</p>
+    </div>
+  {{/each}}
+</div>
+
             </div>
         </div>
+    </div>
     </div>
 
     {{> footer}}
@@ -546,103 +691,199 @@
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-    <script>
-        // Line Chart - Patient Visits
-        new Chart(document.getElementById('lineChart'), {
-            type: 'line',
-            data: {
-                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
-                datasets: [{
-                    label: 'Patient Visits',
-                    data: [12, 19, 15, 8],
-                    backgroundColor: 'rgba(26, 140, 255, 0.2)',
-                    borderColor: 'rgba(26, 140, 255, 1)',
-                    borderWidth: 2,
-                    tension: 0.4,
-                    fill: true
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            stepSize: 5
+   <script>
+    const dailyVisits = {{{ dailyVisitsJSON }}};
+
+    // Convert to map for easy lookup
+    const dailyMap = {};
+    dailyVisits.forEach(d => dailyMap[d._id] = d.count);
+
+    const today = new Date();
+
+    // --- Helper: format date as YYYY-MM-DD in local timezone
+    function formatDateLocal(date) {
+        return date.getFullYear() + "-" +
+            String(date.getMonth() + 1).padStart(2, '0') + "-" +
+            String(date.getDate()).padStart(2, '0');
+    }
+
+    // --- Daily (last 7 days)
+    const dailyLabels = [];
+    const dailyData = [];
+    for (let i = 6; i >= 0; i--) {
+        const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+        const dateStr = formatDateLocal(day);
+        dailyLabels.push(day.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }));
+        dailyData.push(dailyMap[dateStr] || 0);
+    }
+
+    // --- Weekly (last 4 weeks)
+    function getWeekNumber(d) {
+        const date = new Date(d.getTime());
+        date.setHours(0, 0, 0, 0);
+        date.setDate(date.getDate() + 4 - (date.getDay() || 7));
+        const yearStart = new Date(date.getFullYear(), 0, 1);
+        return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+    }
+
+    const weeklyLabels = [];
+    const weeklyData = [];
+    for (let i = 3; i >= 0; i--) {  // last 4 weeks
+        const refDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i * 7);
+        const weekKey = `Week ${getWeekNumber(refDay)}`;
+        let sum = 0;
+        for (let j = 0; j < 7; j++) { // sum each week’s days
+            const d = new Date(refDay.getFullYear(), refDay.getMonth(), refDay.getDate() - j);
+            const dateStr = formatDateLocal(d);
+            sum += dailyMap[dateStr] || 0;
+        }
+        weeklyLabels.push(weekKey);
+        weeklyData.push(sum);
+    }
+
+    // --- Monthly (last 6 months)
+    const monthlyLabels = [];
+    const monthlyData = [];
+    for (let i = 5; i >= 0; i--) { // last 6 months
+        const monthDate = new Date(today.getFullYear(), today.getMonth() - i, 1);
+        const monthKey = monthDate.toLocaleString('en-GB', { month: 'short', year: 'numeric' });
+        let sum = 0;
+
+        // iterate over each day in that month
+        const daysInMonth = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dateStr = formatDateLocal(new Date(monthDate.getFullYear(), monthDate.getMonth(), d));
+            sum += dailyMap[dateStr] || 0;
+        }
+
+        monthlyLabels.push(monthKey);
+        monthlyData.push(sum);
+    }
+
+    // --- Chart.js
+    const ctx = document.getElementById('lineChart').getContext('2d');
+    let lineChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dailyLabels,
+            datasets: [{
+                label: 'User Subscriptions',
+                data: dailyData,
+                borderColor: 'blue',
+                backgroundColor: 'rgba(0,0,255,0.2)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0,
+                        callback: function (value) {
+                            return Number(value);
                         }
                     }
                 }
             }
-        });
+        }
+    });
 
-        // Doughnut Chart - Appointment Types
+    function updateChart(view) {
+        if (view === 'weekly') {
+            lineChart.data.labels = weeklyLabels;
+            lineChart.data.datasets[0].data = weeklyData;
+        } else if (view === 'monthly') {
+            lineChart.data.labels = monthlyLabels;
+            lineChart.data.datasets[0].data = monthlyData;
+        } else {
+            lineChart.data.labels = dailyLabels;
+            lineChart.data.datasets[0].data = dailyData;
+        }
+        lineChart.update();
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(view).classList.add('active');
+    }
+</script>
+
+    <script>
+        //DoughnutChart - Appointment Types
         new Chart(document.getElementById('doughnutChart'), {
             type: 'doughnut',
             data: {
-                labels: ['Routine Checkup', 'Follow-up', 'Emergency', 'Consultation'],
+                labels: ['KYC REQUESTS', 'KYC-VERIFIED-USERS', 'NURSES', 'USER SUBSCRIPTIONS'],
                 datasets: [{
-                    data: [35, 25, 15, 25],
-                    backgroundColor: [
-                        '#5F47FF',
-                        '#28a745',
-                        '#e63946',
-                        '#6f42c1'
-                    ],
-                    borderWidth: 0
-                }]
-            },
+                    data: [{{ kycRequests }}, {{ userCount }},{{ nurseCount }}, {{ userSubscriptionsCount }}],
+            backgroundColor: [
+            '#5F47FF',
+            '#28a745',
+            '#e63946',
+            '#6f42c1'
+        ],
+            borderWidth: 0
+        }]
+    },
             options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            boxWidth: 10,
-                            font: {
-                                size: 9
-                            }
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        boxWidth: 10,
+                        font: {
+                            size: 9
                         }
                     }
-                },
-                cutout: '65%'
-            }
-        });
-
-        // Bar Chart - Patient Age Distribution
-        new Chart(document.getElementById('barChart'), {
-            type: 'bar',
-            data: {
-                labels: ['0-18', '19-30', '31-45', '46-60', '61+'],
-                datasets: [{
-                    label: 'Patients',
-                    data: [15, 35, 28, 18, 12],
-                    backgroundColor: 'rgba(40, 167, 69, 0.7)',
-                    borderColor: 'rgba(40, 167, 69, 1)',
-                    borderWidth: 1
-                }]
+                }
             },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
+            cutout: '65%'
+        }
+});
+
+
+    new Chart(document.getElementById('sravani'), {
+    type: 'bar',
+    data: {
+        labels: ['Users', 'Nurses','Babies'],
+        datasets: [{
+            label: 'Count',
+            data: [{{userCount}}, {{nurseCount}},{{babyCount}}],
+            backgroundColor: [
+                'rgba(95, 71, 255, 0.7)', // Medical blue for users
+                'rgba(40, 167, 69, 0.7)' ,
+                     'rgba(255, 193, 7, 0.7)' // Medical green for nurses
+            ],
+            borderColor: [
+                'rgba(95, 71, 255, 1)',
+                'rgba(40, 167, 69, 1)',
+                    'rgba(255, 193, 7, 1)'
+            ],
+            borderWidth: 1,
+            barThickness:90,
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0
                 }
             }
-        });
+        }
+    }
+});
 
         // Update date and time in real-time
         function updateDateTime() {

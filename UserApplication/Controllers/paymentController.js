@@ -142,7 +142,6 @@ exports.verifySubscriptionPayment = async (req, res) => {
 };
 
 
-
 exports.getSubscriptionStatus = async (req, res) => {
   try {
     const userId = req.userId;
@@ -159,23 +158,44 @@ exports.getSubscriptionStatus = async (req, res) => {
     }
 
     const result = subscriptions.map((subscription) => {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
       const startDate = new Date(subscription.startDate);
       const endDate = new Date(subscription.endDate);
 
       startDate.setHours(0, 0, 0, 0);
       endDate.setHours(0, 0, 0, 0);
 
-      const timeDiff = endDate.getTime() - startDate.getTime();
-      const daysLeft = Math.max(Math.floor(timeDiff / (1000 * 60 * 60 * 24)) + 1, 0);
+      // Calculate total days (from start → end)
+      const totalDays =
+        Math.floor((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+
+      // Count paused days within subscription period
+      const daysPaused = subscription.pauseDates
+        ? subscription.pauseDates.filter((pauseDate) => {
+            const d = new Date(pauseDate);
+            d.setHours(0, 0, 0, 0);
+            return d >= startDate && d <= endDate;
+          }).length
+        : 0;
+
+      // Remaining days from TODAY
+      const remainingDays =
+        today <= endDate
+          ? Math.floor((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)) + 1
+          : 0;
+
+      // Subtract paused days from remaining
+      const daysLeft = Math.max(remainingDays - daysPaused, 0);
 
       return {
-        carePackage: subscription.carePackageId.name,
-        hours: subscription.carePackageId.duration,
+        carePackage: subscription.carePackageId?.name || "N/A",
+        hours: subscription.carePackageId?.duration || 0,
         timeSlot: subscription.selectedTimeSlot,
         babyName: subscription.babyId?.name || "Unnamed",
+        daysPaused,
         daysLeft,
-        startDate: subscription.startDate,
-        endDate: subscription.endDate,
       };
     });
 
@@ -188,6 +208,44 @@ exports.getSubscriptionStatus = async (req, res) => {
     });
   }
 };
+
+// Get Paused Days Details
+exports.getPausedDays = async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    const subscription = await UserSubscription.findOne({
+      userId,
+      paymentStatus: "paid",
+    });
+
+    if (!subscription) {
+      return res.status(404).json({ message: "No active subscription found" });
+    }
+
+    // Format pause dates nicely
+    const pauseDetails = subscription.pauseDates.map(date => ({
+      pausedOn: new Date(date).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+      }),
+    }));
+
+    return res.status(200).json({
+      totalPausedDays: subscription.pauseDates.length,
+      pauseDetails,
+    });
+  } catch (error) {
+    console.error("Paused days error:", error.message);
+    return res.status(500).json({
+      message: "Failed to fetch paused days",
+      error: error.message,
+    });
+  }
+};
+
+
 
 
 exports.pauseSubscription = async (req, res) => {

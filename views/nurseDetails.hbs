@@ -77,20 +77,26 @@
             </div>
             <div class="card-body p-2">
               <div style="overflow-x: auto;">
-                <table class="table table-bordered" style="width: 100%;">
+                <table id="example2" class="table table-bordered datatable" style="width: 100%;">
                   <thead>
                     <tr>
+                      <th>S.No</th>
                       <th>User Name</th>
                       <th>Baby Name</th>
                       <th>Package</th>
                       <th>Time Slot</th>
                       <th>Assigned Dates</th>
                       <th>Backup Nurse</th>
+                      <th style="width:160px;">Actions</th>
+
+                      <th>Time Served</th>
+
                     </tr>
                   </thead>
                   <tbody>
                     {{#each assignments}}
                     <tr>
+                      <td>{{inc @index}}</td>
                       <td>{{this.userName}}</td>
                       <td>{{this.babyName}}</td>
                       <td>{{this.packageName}}</td>
@@ -100,14 +106,55 @@
                         {{DateTime4 this.startDate}}<br>
                         {{/each}}
                       </td> --}}
-                      <td>{{DateTime4 this.date}}</td>
+                      <td>
+
+                        {{DateTime4 this.date}}</td>
                       <td>
                         {{#if this.backupNurseName}}
                         {{this.backupNurseName}}
                         {{else}}
-                        No Backup
+                        No Backup Nurse Assigned
                         {{/if}}
                       </td>
+                      <td>
+                        {{#if this.isNurseLeave}}
+                        <span class="badge bg-danger px-2 py-1">On Leave</span>
+                        {{/if}}
+                        {{#if this.isNurseCasualLeave}}
+                        <span class="badge bg-info text-black px-2 py-1">Early Check-In</span>
+                        {{/if}}
+
+                        {{#if this.isPaused}}
+                        <span class="badge bg-warning text-dark px-2 py-1">Paused</span>
+                        {{/if}}
+
+                        {{#if (and this.isCheckInCompleted this.isCheckoutCompleted)}}
+                        <span class="badge bg-success px-2 py-1">Completed</span>
+                        {{else if (and (not this.isNurseLeave) (not this.isPaused))}}
+                        <span class="badge bg-primary px-2 py-1">Active</span>
+                        {{/if}}
+
+                        {{#if this.isLateCheckIn}}
+                        <span class="badge bg-warning text-dark px-2 py-1">Late Check-In</span>
+                        {{/if}}
+
+                        {{#if this.isEarlyCheckIn}}
+                        <span class="badge bg-info text-dark px-2 py-1">Early Check-In</span>
+                        {{/if}}
+
+                        {{#if this.isLateCheckOut}}
+                        <span class="badge bg-warning text-dark px-2 py-1">Late Check-Out</span>
+                        {{/if}}
+
+                        {{#if this.isEarlyCheckOut}}
+                        <span class="badge bg-info text-dark px-2 py-1">Early Check-Out</span>
+                        {{/if}}
+                      </td>
+
+                      <td>{{this.timeServed}}</td>
+
+
+
                     </tr>
                     {{/each}}
                   </tbody>
@@ -165,7 +212,9 @@
                       <th>Late Check-In Reason</th>
                       <th>Early Check-Out Reason</th>
                       <th>Late Check-Out Reason</th>
-              
+                      <th>Is Nurse Leave</th>
+                      <th>Paused</th>
+
 
 
                       <th>Package</th>
@@ -251,6 +300,8 @@
           <td>${slot.lateCheckInReason || 'N/A'}</td>
           <td>${slot.earlyCheckOutReason || 'N/A'}</td>
           <td>${slot.lateCheckOutReason || 'N/A'}</td>
+          <td>${slot.isNurseLeave || 'N/A'}</td>
+          <td>${slot.isPaused || 'N/A'}</td>
          
           <td>${slot.packageName}</td>
         </tr>
@@ -280,6 +331,7 @@
       const dateData = dateSlotMap[fullDate];
       const slotCount = dateData ? dateData.count : 0;
 
+
       const div = document.createElement("div");
       div.textContent = day;
       div.style.cursor = "pointer";
@@ -287,6 +339,8 @@
       if (slotCount === 1) div.classList.add("slot-1");
       else if (slotCount === 2) div.classList.add("slot-2");
       else if (slotCount >= 3) div.classList.add("slot-3");
+
+
 
       div.onclick = () => updateScheduleTable(fullDate);
 

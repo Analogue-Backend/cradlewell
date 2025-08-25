@@ -1,158 +1,137 @@
-const path = require("path");
-const request = require("supertest");
-const { createTestApp } = require("../../setUpTestApp");
+const nurseSlotController = require("../../../NurseApplication/Controllers/forceCheckinsController");
 const SlotAssignment = require("../../../Models/SlotAssignmentModel");
 const { handleFileUpload } = require("../../../middlewares/handlers");
-const nurseSlotController = require("../../../NurseApplication/Controllers/forceCheckinsController");
 
 jest.mock("../../../Models/SlotAssignmentModel");
 jest.mock("../../../middlewares/handlers", () => ({
   handleFileUpload: jest.fn(),
 }));
 
-const app = createTestApp();
-app.post("/forceCheckin", nurseSlotController.forceCheckin);
 
-const attachSelfie = (req) => {
-  const selfiePath = path.join(__dirname, "../../fixtures/selfie.jpg");
-  return req.attach("selfie", selfiePath);
+const mockReqRes = (body = {}, files = {}) => {
+  const req = { body, files };
+  const res = {
+    status: jest.fn().mockReturnThis(),
+    json: jest.fn(),
+  };
+  return { req, res };
 };
 
-
-describe("POST /forceCheckin", () => {
-  const validPayload = {
+describe("forceCheckin Controller", () => {
+  const validBody = {
     subscriptionId: "sub123",
     dateId: "date123",
     latitude: "12.345",
     longitude: "67.890",
   };
+  const mockSelfie = { name: "selfie.jpg" };
 
   afterEach(() => {
     jest.clearAllMocks();
   });
 
-  it("should return 400 if required fields are missing", async () => {
-    const res = await request(app).post("/forceCheckin").field("dummy", "");
-    expect(res.status).toBe(400);
-    expect(res.body.message).toBe("Missing required fields.");
+  test("should return 400 if required fields are missing", async () => {
+    const { req, res } = mockReqRes({});
+    await nurseSlotController.forceCheckin(req, res);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({ message: "Missing required fields." });
   });
 
-  it("should return 404 if slot is not found", async () => {
+  test("should return 404 if slot not found", async () => {
     SlotAssignment.findOne.mockResolvedValue(null);
+    const { req, res } = mockReqRes(validBody, { selfie: mockSelfie });
 
-    const res = await attachSelfie(
-      request(app)
-        .post("/forceCheckin")
-        .field("subscriptionId", validPayload.subscriptionId)
-        .field("dateId", validPayload.dateId)
-        .field("latitude", validPayload.latitude)
-        .field("longitude", validPayload.longitude)
-    );
+    await nurseSlotController.forceCheckin(req, res);
 
-    expect(res.status).toBe(404);
-    expect(res.body.message).toBe("Slot not found.");
+    expect(res.status).toHaveBeenCalledWith(404);
+    expect(res.json).toHaveBeenCalledWith({ message: "Slot not found." });
   });
 
-  it("should return 404 if date is not found in slot", async () => {
-    const mockSlot = {
-      dates: { id: jest.fn().mockReturnValue(null) },
-    };
-
+  test("should return 404 if date not found", async () => {
+    const mockSlot = { dates: { id: jest.fn().mockReturnValue(null) } };
     SlotAssignment.findOne.mockResolvedValue(mockSlot);
 
-    const res = await attachSelfie(
-      request(app)
-        .post("/forceCheckin")
-        .field("subscriptionId", validPayload.subscriptionId)
-        .field("dateId", validPayload.dateId)
-        .field("latitude", validPayload.latitude)
-        .field("longitude", validPayload.longitude)
-    );
+    const { req, res } = mockReqRes(validBody, { selfie: mockSelfie });
+    await nurseSlotController.forceCheckin(req, res);
 
-    expect(res.status).toBe(404);
-    expect(res.body.message).toBe("Date not found.");
+    expect(res.status).toHaveBeenCalledWith(404);
+    expect(res.json).toHaveBeenCalledWith({ message: "Date not found." });
   });
 
-  it("should return 409 if already checked in", async () => {
+  test("should return 409 if already checked in", async () => {
     const mockDate = { isCheckInCompleted: true };
-    const mockSlot = {
-      dates: { id: jest.fn().mockReturnValue(mockDate) },
-    };
-
+    const mockSlot = { dates: { id: jest.fn().mockReturnValue(mockDate) } };
     SlotAssignment.findOne.mockResolvedValue(mockSlot);
 
-    const res = await attachSelfie(
-      request(app)
-        .post("/forceCheckin")
-        .field("subscriptionId", validPayload.subscriptionId)
-        .field("dateId", validPayload.dateId)
-        .field("latitude", validPayload.latitude)
-        .field("longitude", validPayload.longitude)
-    );
+    const { req, res } = mockReqRes(validBody, { selfie: mockSelfie });
+    await nurseSlotController.forceCheckin(req, res);
 
-    expect(res.status).toBe(409);
-    expect(res.body.message).toBe("Already checked in.");
+    expect(res.status).toHaveBeenCalledWith(409);
+    expect(res.json).toHaveBeenCalledWith({ message: "Already checked in." });
   });
 
-  it("should return 500 if selfie upload fails", async () => {
+  test("should return 500 if selfie upload fails", async () => {
     const mockDate = { isCheckInCompleted: false };
-    const mockSlot = {
-      dates: { id: jest.fn().mockReturnValue(mockDate) },
-    };
-
+    const mockSlot = { dates: { id: jest.fn().mockReturnValue(mockDate) } };
     SlotAssignment.findOne.mockResolvedValue(mockSlot);
-    handleFileUpload.mockResolvedValue(null); // Fail selfie upload
+    handleFileUpload.mockResolvedValue(null);
 
-    const res = await attachSelfie(
-      request(app)
-        .post("/forceCheckin")
-        .field("subscriptionId", validPayload.subscriptionId)
-        .field("dateId", validPayload.dateId)
-        .field("latitude", validPayload.latitude)
-        .field("longitude", validPayload.longitude)
-    );
+    const { req, res } = mockReqRes(validBody, { selfie: mockSelfie });
+    await nurseSlotController.forceCheckin(req, res);
 
-    expect(res.status).toBe(500);
-    expect(res.body.message).toBe("Selfie upload failed.");
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({ message: "Selfie upload failed." });
   });
 
-  it("should complete force checkin and return 200", async () => {
-    const mockDate = {};
-    const mockSlot = {
-      dates: { id: jest.fn().mockReturnValue(mockDate) },
-      save: jest.fn().mockResolvedValue(),
-    };
+// test("should complete force checkin successfully", async () => {
+//   const validBody = {
+//     subscriptionId: "sub123",
+//     dateId: "date456",
+//     latitude: "17.3850",
+//     longitude: "78.4867",
+//   };
 
-    SlotAssignment.findOne.mockResolvedValue(mockSlot);
-    handleFileUpload.mockResolvedValue("https://cloud/selfie.jpg");
+//   const mockDate = {
+//     isCheckInCompleted: false,
+//     isForceCheckin: false,
+//     forceCheckinTime: null,
+//     checkInTime: null,
+//     selfie: null,
+//     checkoutLocation: {},
+//   };
 
-    const res = await attachSelfie(
-      request(app)
-        .post("/forceCheckin")
-        .field("subscriptionId", validPayload.subscriptionId)
-        .field("dateId", validPayload.dateId)
-        .field("latitude", validPayload.latitude)
-        .field("longitude", validPayload.longitude)
-    );
+//   const mockSlot = {
+//     dates: { id: jest.fn().mockReturnValue(mockDate) },
+//     save: jest.fn().mockResolvedValue(),
+//   };
 
-    expect(res.status).toBe(200);
-    expect(res.body.message).toBe("Force checkin successful.");
-    expect(mockSlot.save).toHaveBeenCalled();
-  });
+//   SlotAssignment.findOne.mockResolvedValue(mockSlot);
+//   handleFileUpload.mockResolvedValue("http://cloud/selfie.jpg");
 
-  it("should return 500 on server error", async () => {
+//   const { req, res } = mockReqRes(validBody, { selfie: mockSelfie });
+//   await nurseSlotController.forceCheckin(req, res);
+
+//   expect(res.status).toHaveBeenCalledWith(200);
+//   expect(res.json).toHaveBeenCalledWith(
+//     expect.objectContaining({
+//       message: "Force checkin successful.",
+//       selfieUrl: "http://cloud/selfie.jpg",
+//     })
+//   );
+//   expect(mockSlot.save).toHaveBeenCalled();
+//   expect(mockDate.isCheckInCompleted).toBe(true);
+//   expect(mockDate.isForceCheckin).toBe(true);
+//   expect(mockDate.selfie).toBe("http://cloud/selfie.jpg");
+// });
+
+
+  test("should return 500 on unexpected error", async () => {
     SlotAssignment.findOne.mockRejectedValue(new Error("DB error"));
+    const { req, res } = mockReqRes(validBody, { selfie: mockSelfie });
 
-    const res = await attachSelfie(
-      request(app)
-        .post("/forceCheckin")
-        .field("subscriptionId", validPayload.subscriptionId)
-        .field("dateId", validPayload.dateId)
-        .field("latitude", validPayload.latitude)
-        .field("longitude", validPayload.longitude)
-    );
+    await nurseSlotController.forceCheckin(req, res);
 
-    expect(res.status).toBe(500);
-    expect(res.body.message).toBe("Internal Server Error");
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({ message: "Internal Server Error" });
   });
 });

@@ -129,3 +129,19 @@
  *         description: Failed to fetch subscription status
  */
 
+/**
+ * @swagger
+ * /user/paused-dates:
+ *   get:
+ *     summary: Get the user's Paused Dates
+ *     tags: [User-Payment]
+ *     security:
+ *       - userAuth: []
+ *     responses:
+ *       200:
+ *         description: List of paused dates
+ *       404:
+ *         description: No active subscriptions found
+ *       500:
+ *         description: Failed to fetch paused days
+ */

@@ -12,8 +12,8 @@ const settingsController = require('../../AdminPanel/Controllers/settingsControl
 const videoConsultations = require("../../AdminPanel/Controllers/videoConsultationRequests");
 const cancelSubscriptionRequests = require("../../AdminPanel/Controllers/cancelSubscriptionRequests");
 const slotChangeRequestsController = require("../../AdminPanel/Controllers/slotChangeRequests");
-const { isAdmin } = require("../../middlewares/auth")
-// --- Auth ---
+const { isAdmin } = require("../../middlewares/auth");
+// --- Auth --
 router
   .post("/register-admin", adminAuthController.registerAdmin)
   .get("/login", adminAuthController.index)
@@ -98,6 +98,18 @@ router.post("/cancel-subscription/:id/reject", isAdmin, cancelSubscriptionReques
 router.get('/slotChangeRequests', isAdmin, slotChangeRequestsController.getSlotChangeRequests);
 router.post('/slotChangeRequests/approve/:requestid', slotChangeRequestsController.approveSlotChange);
 router.post('/slotChangeRequests/reject/:requestid', isAdmin, slotChangeRequestsController.rejectSlotChange);
+
+router.get('/leaveRequests',isAdmin,SickLeaveRequestsController.getCasualLeaveRequests);
+router.get('/deleteleaveRequests/:casualLeaveRequestId',isAdmin,SickLeaveRequestsController.deleteCasualLeaveRequests);
+router.post("/casual-leave-requests/assign-nurse/:slotAssignmentId",SickLeaveRequestsController.assignCasualLeaveReplacementNurse)
+router.get(
+  "/casual-leave-requests/available-nurses/:slotId/:dateId",
+  isAdmin,
+  SickLeaveRequestsController.getAvailableNursesForCasualLeave
+);
+
+
+
 
 
 

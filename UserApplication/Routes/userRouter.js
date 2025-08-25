@@ -22,10 +22,11 @@ router
 
 // --- User Profile ---
 router
-  .post("/create-profile", authenticated, userController.createProfile)
+  .post("/create-profile", authenticated, userController.upsertProfile)
   .get("/get-profile", authenticated, userController.getUserProfile)
   .get("/kyc-status", authenticated, userController.checkKycVerificationStatus)
   .post("/set-kyc-slot",authenticated,userController.setKycSlot)
+  .get("/get-home-banners", authenticated, userController.getHomeBanners)
   .get("/all-packages", authenticated, userController.getAllCarePackages)
   .get("/care-packages/:id/slots", authenticated,userController.getCarePackageSlots);
 
@@ -44,7 +45,8 @@ router
 router
   .post("/subscribe-to-package", authenticated, paymentController.subscribeToPackage)
   .post("/verify-payment", authenticated, paymentController.verifySubscriptionPayment)
-  .get("/user-subscription-status",authenticated,paymentController.getSubscriptionStatus);
+  .get("/user-subscription-status",authenticated,paymentController.getSubscriptionStatus)
+  .get("/paused-dates", authenticated, paymentController.getPausedDays);
 
   router
     .get("/get-nurse-slots",authenticated,nurseController.getAllUserSlots)// not for integration
@@ -64,6 +66,7 @@ router
     .post("/enroll-videoconsultation", authenticated, videoConsultation.makeVideoConsultation)
     .get("/video-consultation-requests", authenticated, videoConsultation.getUserVideoConsultations)
     .post("/cancel-subscription", authenticated, cancelSubscription.requestCancelSubscription)
+    .get("/subscription-status", authenticated, cancelSubscription.getSubscriptionStatus)
     .post("/slotchange-request", authenticated, slotChangeRequest.requestSlotChange)
     .post("/pause-subscription/:subscriptionId", authenticated, pauseSubscription.pauseSubscription);
 

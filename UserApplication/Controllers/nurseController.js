@@ -33,38 +33,50 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
         }
       }
     })
-      .populate("dates.primaryNurse", "profile.fullName profile.experience phoneNumber")
+      .populate("dates.primaryNurse", "profile.fullName profile.experience profile.image phoneNumber")
       .populate("babyId", "name");
 
     if (!slots || slots.length === 0) {
       return res.status(404).json({ message: "No bookings for today", data: [] });
     }
 
+    // Extract today's slot (if any)
     const result = slots.map(slot => {
       const todaySlot = slot.dates.find(d =>
         moment(d.date).isSame(moment(), 'day')
       );
 
+      // ✅ If today's slot exists but isPaused = true, skip it
+      if (!todaySlot || todaySlot.isPaused) {
+        return null;
+      }
+
       return {
         dateId: todaySlot?._id || null,
         nurseName: todaySlot?.primaryNurse?.profile?.fullName || "N/A",
+        nurseImage: todaySlot?.primaryNurse?.profile?.image || "N/A",
         service: slot.packageName || "N/A",
         experience: `+${todaySlot?.primaryNurse?.profile?.experience || 0}`,
         timeSlot: todaySlot?.timeSlot || "N/A",
         phone: todaySlot?.primaryNurse?.phoneNumber || "N/A"
       };
-    });
+    }).filter(Boolean); // remove nulls (paused or missing slots)
 
+    if (result.length === 0) {
+      return res.status(404).json({ message: "No bookings for today", data: [] });
+    }
 
     return res.status(200).json({
       message: "Today's nurse booking",
       data: result
     });
+
   } catch (error) {
     console.error("Error fetching today’s booking:", error);
     return res.status(500).json({ message: "Server error", error });
   }
 };
+
 
 
 exports.getCheckOutOtp = async (req, res) => {

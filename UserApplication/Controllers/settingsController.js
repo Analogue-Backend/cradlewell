@@ -44,8 +44,6 @@ exports.getNeedHelp = async (req, res) => {
 
 
 
-
-
 exports.getYogaAccess = async (req, res) => {
   try {
     const userId = req.userId;
@@ -128,6 +126,9 @@ exports.getCurrentPlan = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+
+
+
 
 
 
