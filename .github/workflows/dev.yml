@@ -1,4 +1,4 @@
-name: Deploy Node.js App to EC2
+name: CareCradle
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: root-latest
 
     steps:
       - name: Checkout Code
