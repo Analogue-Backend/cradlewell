@@ -66,11 +66,24 @@ exports.applySickLeave = async (req, res) => {
 
         // Mark sick leave
         dateEntry.isNurseLeave = true;
-        if (!dateEntry.backupNurse) {
-            return res.status(400).json({
-                message: "No backup nurse available to assign for this slot."
-            });
-        }
+        const leaveRequest = new LeaveRequest({
+            nurseId: dateEntry.primaryNurse,
+            timeSlot: dateEntry.timeSlot,
+            userId: slot.userId,
+            fullName: slot.fullName,
+            dateId,
+            slotAssignmentId: slot._id,
+            date: dateEntry.date,
+            type: "sick",       // 👈 set type
+            status: "pending"
+        });
+        await leaveRequest.save();
+      
+    if (!dateEntry.backupNurse) {
+      return res.status(200).json({
+        message: "No backup nurse available. Sick leave request sent to Admin."
+      });
+    }
 
         // Assign backup nurse only if available
         if (dateEntry.backupNurse) {
@@ -113,11 +126,11 @@ exports.applyCasualLeave = async (req, res) => {
 
         const leaveRequest = new LeaveRequest({
             nurseId: dateEntry.primaryNurse,
-            timeSlot:dateEntry.timeSlot,
+            timeSlot: dateEntry.timeSlot,
             userId: slot.userId,        // keep actual userId
             fullName: slot.fullName,
             dateId,
-            slotAssignmentId: slot._id,  
+            slotAssignmentId: slot._id,
             date: dateEntry.date,
             reason,
             status: "pending"

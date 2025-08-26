@@ -8,8 +8,9 @@ const leaveRequestSchema = new mongoose.Schema({
     slotAssignmentId: { type: mongoose.Schema.Types.ObjectId, ref: "SlotAssignment" },
   dateId: { type: mongoose.Schema.Types.ObjectId, required: true },
   date: { type: String, required: true }, 
-  reason: { type: String, required: true },
+  reason: { type: String},
   status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
+  type: { type: String, enum: ["casual", "sick"], required: true }, 
   createdAt: { type: Date, default: Date.now }
 });
 

@@ -12,6 +12,7 @@ const settingsController = require('../../AdminPanel/Controllers/settingsControl
 const videoConsultations = require("../../AdminPanel/Controllers/videoConsultationRequests");
 const cancelSubscriptionRequests = require("../../AdminPanel/Controllers/cancelSubscriptionRequests");
 const slotChangeRequestsController = require("../../AdminPanel/Controllers/slotChangeRequests");
+const calander = require("../../AdminPanel/Controllers/calander")
 const { isAdmin } = require("../../middlewares/auth");
 // --- Auth --
 router
@@ -63,10 +64,10 @@ router.get('/allSubscriptions', isAdmin, subscriptionsController.getAllSubscript
 
 router.get("/subscription/:id", isAdmin, subscriptionsController.viewSubscriptionAndAssignNurse);
 router.post("/subscription/assign-nurse/:id", isAdmin, subscriptionsController.assignNurseToSlot);
+
+
 router.get("/available-nurses", isAdmin, subscriptionsController.getAvailableNurses);
 router.get("/Nurse/:id", isAdmin, nurseController.viewNurseDetails)
-router.get("/sick-leave", isAdmin, SickLeaveRequestsController.getSickLeaveRequests);
-router.post("/leave-requests/assign-nurse/:slotAssignmentId",SickLeaveRequestsController.assignReplacementNurse);
 
 
 router.get('/review-tags',isAdmin, reviewtagController.renderReviewTagsPage);
@@ -99,14 +100,22 @@ router.get('/slotChangeRequests', isAdmin, slotChangeRequestsController.getSlotC
 router.post('/slotChangeRequests/approve/:requestid', slotChangeRequestsController.approveSlotChange);
 router.post('/slotChangeRequests/reject/:requestid', isAdmin, slotChangeRequestsController.rejectSlotChange);
 
+// casual leaves
 router.get('/leaveRequests',isAdmin,SickLeaveRequestsController.getCasualLeaveRequests);
 router.get('/deleteleaveRequests/:casualLeaveRequestId',isAdmin,SickLeaveRequestsController.deleteCasualLeaveRequests);
 router.post("/casual-leave-requests/approve/:leaveRequestId",SickLeaveRequestsController.approveLeaveRequest)
-router.get(
-  "/casual-leave-requests/available-nurses/:slotId/:dateId",
-  isAdmin,
-  SickLeaveRequestsController.getAvailableNursesForCasualLeave
+router.get( "/casual-leave-requests/available-nurses/:slotId/:dateId",isAdmin,SickLeaveRequestsController.getAvailableNursesForCasualLeave
 );
+
+
+//sick leave requests
+router.get("/sick-leave", isAdmin, SickLeaveRequestsController.getSickLeaveRequests);
+router.get("/deleteSickleaveRequests/:sickLeaveRequestId", SickLeaveRequestsController.deleteSickLeaveRequest);
+router.post("/sick-leave-requests/approve/:leaveRequestId", SickLeaveRequestsController.approveSickLeaveRequest);
+router.get("/sick-leave-requests/available-nurses/:slotId/:dateId", SickLeaveRequestsController.getAvailableNursesForSickLeave);
+
+router.get("/nurses/calendar",calander.getNurseCalander);
+
 
 
 
