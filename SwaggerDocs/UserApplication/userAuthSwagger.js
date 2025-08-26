@@ -39,9 +39,14 @@
  *                 otp:
  *                   type: string
  *       400:
- *         description: Phone number missing or invalid
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Phone Number is required
+ *           - Invalid phone number
  *       500:
- *         description: Internal server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Internal Server Error
  */
 
 /**
@@ -68,11 +73,19 @@
  *       200:
  *         description: OTP verified successfully
  *       400:
- *         description: Invalid OTP or missing
+ *         description: |
+ *           It can be any one of these responses:
+ *           - OTP is required
+ *           - Please Enter valid OTP
+ *           - User Otp already verified
  *       404:
- *         description: User not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - User not found
  *       500:
- *         description: Internal server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Internal Server Error
  */
 
 /**
@@ -87,11 +100,17 @@
  *       200:
  *         description: OTP resent successfully
  *       401:
- *         description: Unauthorized
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Token is required
  *       404:
- *         description: User not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - User not found
  *       500:
- *         description: Internal server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Internal Server Error
  */
 
 /**
@@ -106,9 +125,15 @@
  *       200:
  *         description: User logged out successfully
  *       400:
- *         description: User not logged in
+ *         description: |
+ *           It can be any one of these responses:
+ *           - User not logged in
  *       404:
- *         description: User not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - User not found
  *       500:
- *         description: Internal server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Internal Server Error
  */

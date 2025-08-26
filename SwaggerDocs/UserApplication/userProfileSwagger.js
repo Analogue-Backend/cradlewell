@@ -52,11 +52,17 @@
  *               success: true
  *               message: "Profile submitted successfully"
  *       400:
- *         description: Validation error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Validation error
  *       404:
- *         description: User not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - User not found
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error
  */
 
 /**
@@ -79,9 +85,13 @@
  *               aadharCardPanCard: "A1B2C3D4E5"
  *               address: "456, Lakeview Colony, Hyderabad"
  *       404:
- *         description: User not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - User not found
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error
  */
 
 /**
@@ -94,16 +104,18 @@
  *       - userAuth: []
  *     responses:
  *       200:
- *         description: KYC status message
- *         content:
- *           application/json:
- *             example:
- *               kycVerified: true
- *               message: "KYC has been verified"
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Your KYC is not verified yet!
+ *           - Your KYC Is Verified
  *       404:
- *         description: User not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - User not found
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error
  */
 
 /**
@@ -138,16 +150,21 @@
  *         content:
  *           application/json:
  *             example:
- *               success: true
  *               message: "Slot booked for 2025-08-10 at 10:30 AM"
  *       400:
- *         description: Missing fields or already verified
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Date and slot required
+ *           - KYC is already verified
  *       404:
- *         description: User not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - User not found
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error
  */
-
 
 /**
  * @swagger
@@ -161,10 +178,15 @@
  *       200:
  *         description: No Response Message Property
  *       404:
- *         description: User not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - User not found
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error
  */
+
 /**
  * @swagger
  * /user/all-packages:
@@ -206,9 +228,10 @@
  *                   - "Pediatrician visits"
  *                   - "Emergency support"
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error
  */
-
 
 /**
  * @swagger
@@ -252,16 +275,11 @@
  *                 - "11:30 AM - 12:30 PM"
  *                 - "03:00 PM - 04:00 PM"
  *       404:
- *         description: Care Package not found
- *         content:
- *           application/json:
- *             example:
- *               message: "Care Package not found"
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Care Package not found
  *       500:
- *         description: Server error
- *         content:
- *           application/json:
- *             example:
- *               message: "Server error"
- *               error: "Internal server error details"
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error
  */

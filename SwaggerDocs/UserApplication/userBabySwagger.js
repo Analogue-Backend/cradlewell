@@ -1,4 +1,4 @@
- // Baby
+// Baby
 /**
  * @swagger
  * tags:
@@ -38,17 +38,25 @@
  *         birthWeight:
  *           type: string
  *           example: "3.2"
+ *         birthWeightUnit:
+ *           type: string
+ *           example: "kg"
  *         height:
  *           type: string
  *           example: "50"
+ *         heightUnit:
+ *           type: string
+ *           example: "cm"
  *         headCircumference:
  *           type: string
  *           example: "34"
+ *         headCircumferenceUnit:
+ *           type: string
+ *           example: "cm"
  *         feeding:
- *           type: array
- *           items:
- *             type: string
- *           example: ["Breastfeeding", "Formula"]
+ *           type: string
+ *           enum: [Breastfeeding, Formula, Mixed]
+ *           example: "Breastfeeding"
  *         vaccine:
  *           type: string
  *           example: "BCG"
@@ -56,7 +64,9 @@
  *           type: array
  *           items:
  *             type: string
- *           example: ["Healthy"]
+ *           example: ["Healthy", "Healthy"]
+ *           style: form
+ *           explode: true
  *         hasMedicalHistory:
  *           type: boolean
  *           example: true
@@ -89,8 +99,11 @@
  *               - dob
  *               - gender
  *               - birthWeight
+ *               - birthWeightUnit
  *               - height
+ *               - heightUnit
  *               - headCircumference
+ *               - headCircumferenceUnit
  *               - feeding
  *               - vaccine
  *               - healthStatus
@@ -115,23 +128,35 @@
  *               birthWeight:
  *                 type: string
  *                 example: "3.2"
+ *               birthWeightUnit:
+ *                 type: string
+ *                 example: "kg"
  *               height:
  *                 type: string
  *                 example: "50"
+ *               heightUnit:
+ *                 type: string
+ *                 example: "cm"
  *               headCircumference:
  *                 type: string
  *                 example: "34"
+ *               headCircumferenceUnit:
+ *                 type: string
+ *                 example: "cm"
  *               feeding:
  *                 type: string
- *                 description: Comma-separated values
- *                 example: "Breastfeeding,Formula"
+ *                 enum: [Breastfeeding, Formula, Mixed]
+ *                 example: "Breastfeeding"
  *               vaccine:
  *                 type: string
  *                 example: "BCG"
  *               healthStatus:
- *                 type: string
- *                 description: Comma-separated values
- *                 example: "Healthy"
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                 example: ["Healthy"]
+ *                 style: form
+ *                 explode: true
  *               hasMedicalHistory:
  *                 type: boolean
  *                 example: true
@@ -146,16 +171,25 @@
  *     responses:
  *       200:
  *         description: Baby added successfully
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Baby'
  *       400:
- *         description: Validation error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Validation error
+ *           - Medical history files are required
+ *           - Invalid file format or size
  *       401:
- *         description: Unauthorized
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Unauthorized
+ *       404:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - User not found
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Failed to add baby
+ *           - Server error
  */
 
 /**
@@ -168,17 +202,20 @@
  *       - userAuth: []
  *     responses:
  *       200:
- *         description: List of babies
- *         content:
- *           application/json:
- *             schema:
- *               type: array
- *               items:
- *                 $ref: '#/components/schemas/Baby'
+ *         description: Babies fetched successfully
  *       401:
- *         description: Unauthorized
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Unauthorized
+ *       404:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - No baby found
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Failed to fetch babies
+ *           - Server error
  */
 
 /**
@@ -198,17 +235,20 @@
  *         description: Baby ID
  *     responses:
  *       200:
- *         description: Baby details
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Baby'
- *       404:
- *         description: Baby not found
+ *         description: Baby details fetched successfully
  *       401:
- *         description: Unauthorized
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Unauthorized
+ *       404:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Baby not found
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Failed to fetch baby
+ *           - Server error
  */
 
 /**
@@ -252,21 +292,35 @@
  *               birthWeight:
  *                 type: string
  *                 example: "3.5"
+ *               birthWeightUnit:
+ *                 type: string
+ *                 example: "kg"
  *               height:
  *                 type: string
  *                 example: "52"
+ *               heightUnit:
+ *                 type: string
+ *                 example: "cm"
  *               headCircumference:
  *                 type: string
  *                 example: "35"
+ *               headCircumferenceUnit:
+ *                 type: string
+ *                 example: "cm"
  *               feeding:
  *                 type: string
+ *                 enum: [Breastfeeding, Formula, Mixed]
  *                 example: "Formula"
  *               vaccine:
  *                 type: string
  *                 example: "DTP"
  *               healthStatus:
- *                 type: string
- *                 example: "Healthy"
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                 example: ["Healthy", "Allergic to milk"]
+ *                 style: form
+ *                 explode: true
  *               hasMedicalHistory:
  *                 type: boolean
  *                 example: false
@@ -281,12 +335,23 @@
  *     responses:
  *       200:
  *         description: Baby updated successfully
- *       404:
- *         description: Baby not found
  *       401:
- *         description: Unauthorized
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Unauthorized
+ *       403:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Unauthorized or Baby not found
+ *       404:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Baby not found
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Failed to update baby
+ *           - Server error
  */
 
 /**
@@ -299,36 +364,14 @@
  *       - userAuth: []
  *     responses:
  *       200:
- *         description: Successfully fetched review tags
- *         content:
- *           application/json:
- *             examples:
- *               success:
- *                 summary: Tags found
- *                 value:
- *                   message: "Review tags fetched successfully"
- *                   data:
- *                     - _id: "66bf324f1a2cde0021a4f5a7"
- *                       name: "Politeness"
- *                       createdAt: "2025-08-10T10:22:15.123Z"
- *                       updatedAt: "2025-08-10T10:22:15.123Z"
- *                     - _id: "66bf324f1a2cde0021a4f5a8"
- *                       name: "Punctuality"
- *                       createdAt: "2025-08-10T10:25:11.987Z"
- *                       updatedAt: "2025-08-10T10:25:11.987Z"
- *               empty:
- *                 summary: No tags available
- *                 value:
- *                   success: true
- *                   message: "No review tags available"
- *                   data: []
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Review tags fetched successfully
+ *           - No review tags available
  *       500:
- *         description: Internal server error
- *         content:
- *           application/json:
- *             example:
- *               success: false
- *               message: "Internal server error"
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Internal server error
  */
 
 /**
@@ -349,12 +392,17 @@
  *     responses:
  *       200:
  *         description: Baby deleted successfully
- *       404:
- *         description: Baby not found
  *       401:
- *         description: Unauthorized
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Unauthorized
+ *       404:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Baby not found
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Failed to delete baby
+ *           - Server error
  */
-
-
