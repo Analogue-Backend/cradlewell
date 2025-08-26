@@ -3,79 +3,18 @@
   div.dt-buttons {
     margin-bottom: 10px;
   }
-
-  .toggle-button {
-    padding: 10px 20px;
-    border: none;
-    border-radius: 5px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background-color 0.3s ease, color 0.3s ease;
-    outline: none;
-  }
-
-  .toggle-button.freeze {
-    background-color: #dc3545;
-    color: white;
-  }
-
-  .toggle-button.freeze:hover {
-    background-color: #c82333;
-  }
-
-  .toggle-button.unfreeze {
-    background-color: #28a745;
-    color: white;
-  }
-
-  .toggle-button.unfreeze:hover {
-    background-color: #218838;
-  }
-
-  .kyc-status {
-    padding: 2px 4px;
-    border-radius: 3px;
-    font-weight: bold;
-    display: inline-block;
-  }
-
-  .kyc-verified {
-    color: #155724;
-    background-color: #d4edda;
-    border: 1px solid #c3e6cb;
-  }
-
-  .kyc-not-verified {
-    color: #721c24;
-    background-color: #f8d7da;
-    border: 1px solid #f5c6cb;
-  }
-
-  .kyc-pending {
-    color: #856404;
-    background-color: #fff3cd;
-    border: 1px solid #ffeeba;
-  }
-
-  /* Modal styles */
-  .modal-content {
-    border-radius: 10px;
-  }
-
-  .modal-header {
-    border-bottom: 1px solid #dee2e6;
-  }
-
-  .modal-footer {
-    border-top: 1px solid #dee2e6;
-  }
-
-  .verify-btn {
-    cursor: pointer;
-    color: #007bff;
-    text-decoration: underline;
-  }
+  .toggle-button { padding: 10px 20px; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background-color 0.3s ease, color 0.3s ease; outline: none; }
+  .toggle-button.freeze { background-color: #dc3545; color: white; }
+  .toggle-button.freeze:hover { background-color: #c82333; }
+  .toggle-button.unfreeze { background-color: #28a745; color: white; }
+  .toggle-button.unfreeze:hover { background-color: #218838; }
+  .kyc-status { padding: 2px 4px; border-radius: 3px; font-weight: bold; display: inline-block; }
+  .kyc-verified { color: #155724; background-color: #d4edda; border: 1px solid #c3e6cb; }
+  .kyc-not-verified { color: #721c24; background-color: #f8d7da; border: 1px solid #f5c6cb; }
+  .kyc-pending { color: #856404; background-color: #fff3cd; border: 1px solid #ffeeba; }
+  .modal-content { border-radius: 10px; }
+  .modal-header { border-bottom: 1px solid #dee2e6; }
+  .modal-footer { border-top: 1px solid #dee2e6; }
 </style>
 
 <title>Pending Slot Change Requests</title>
@@ -144,7 +83,54 @@
   </div>
 </div>
 
-<!-- Approve and Reject Modals remain unchanged -->
+
+<!-- ✅ Approve Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1" role="dialog" aria-labelledby="approveModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Approve Slot Change</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form id="approveForm" method="POST">
+        <div class="modal-body">
+          <p>Are you sure you want to approve this slot change request?</p>
+          <p><b>New Slot: </b><span id="approveNewSlot"></span></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success">Approve</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ❌ Reject Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1" role="dialog" aria-labelledby="rejectModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Reject Slot Change</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form id="rejectForm" method="POST">
+        <div class="modal-body">
+          <p>Are you sure you want to reject this slot change request?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Reject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 
 <script>
 $(document).ready(function () {
@@ -166,8 +152,6 @@ $(document).ready(function () {
 
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-<!-- DataTables Buttons JS and dependencies -->
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>

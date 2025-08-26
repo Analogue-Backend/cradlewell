@@ -56,6 +56,7 @@ exports.approveSlotChange = async (req, res) => {
 
     const { requestid } = req.params;
     const { primaryNurse, backupNurse } = req.body;
+    console.log("requestid",requestid)
     // SlotAssignment
     const request = await SlotChangeRequest.findById(requestid)
       .populate('subscriptionId');
