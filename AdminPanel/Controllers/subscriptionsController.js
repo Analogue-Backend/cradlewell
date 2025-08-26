@@ -91,6 +91,14 @@ exports.viewSubscriptionAndAssignNurse = async (req, res) => {
     req.flash("error", "Subscription not found");
     return res.redirect("/admin/allSubscriptions");
   }
+//for local delete purpose
+  //  const nurseId = "68a809264bc1ba6eb1c7b900"; 
+  //   const timeSlot = "3:00PM - 7:00PM";
+  //   await Booking.updateMany(
+  //     { nurseId, "bookings.timeSlot": timeSlot },
+  //     { $pull: { bookings: { timeSlot } } }
+  //   );
+
 
   res.render("assignNurse", {
     subscription,
@@ -183,7 +191,7 @@ exports.assignNurseToSlot = async (req, res) => {
       // console.log("Created new booking:", nurseBooking);
     } else {
       nurseBooking.bookings.push(...bookingData);
-      console.log("Updated existing booking:", nurseBooking);
+     
     }
 
     await nurseBooking.save();
@@ -300,17 +308,22 @@ exports.getAvailableNurses = async (req, res) => {
         nurses: []
       });
     }
-
+    console.log("nurses", nurses);
     return res.status(200).json({
       flashMessage: "Available nurses fetched successfully",
       nurses
     });
+
 
   } catch (err) {
     console.error("Available nurse error:", err);
     return res.status(500).json({ flashMessage: "Something went wrong, please try again later" });
   }
 };
+
+
+
+
 
 
 

@@ -1,9 +1,9 @@
 const request = require('supertest');
-const { createTestApp } = require('../../setUpTestApp'); // adjust path as needed
-const UserSubscription = require('../../../Models/UserSubscriptionModel'); // adjust path as needed
-const app = createTestApp();
-const paymentController = require('../../../UserApplication/Controllers/paymentController'); // adjust path as needed
+const { createTestApp } = require('../../setUpTestApp');
+const UserSubscription = require('../../../Models/UserSubscriptionModel');
+const paymentController = require('../../../UserApplication/Controllers/paymentController');
 
+const app = createTestApp();
 app.post('/pauseSubscriptionStatus', paymentController.pauseSubscription);
 
 jest.mock('../../../Models/UserSubscriptionModel');
@@ -28,7 +28,7 @@ describe('POST /pauseSubscriptionStatus', () => {
     jest.clearAllMocks();
   });
 
-  it('should return 400 if invalid input', async () => {
+test('should return 400 if invalid input', async () => {
     const response = await request(app)
       .post('/pauseSubscriptionStatus')
       .set('userId', userId)
@@ -38,7 +38,7 @@ describe('POST /pauseSubscriptionStatus', () => {
     expect(response.body.message).toBe('Invalid pause request. Select up to 3 dates.');
   });
 
-  it('should return 404 if subscription not found', async () => {
+  test('should return 404 if subscription not found', async () => {
     UserSubscription.findOne.mockResolvedValue(null);
 
     const response = await request(app)
@@ -50,7 +50,7 @@ describe('POST /pauseSubscriptionStatus', () => {
     expect(response.body.message).toBe('Subscription not found');
   });
 
-  it('should add new pauseDates and extend endDate', async () => {
+  test('should add new pauseDates and extend endDate', async () => {
     UserSubscription.findOne.mockResolvedValue(mockSubscription);
 
     const response = await request(app)
@@ -64,7 +64,7 @@ describe('POST /pauseSubscriptionStatus', () => {
     expect(response.body.addedPauseDates.length).toBe(2);
   });
 
-  it('should return 500 on error', async () => {
+  test('should return 500 on error', async () => {
     UserSubscription.findOne.mockRejectedValue(new Error('DB error'));
 
     const response = await request(app)

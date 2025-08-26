@@ -1,0 +1,43 @@
+name: careCradle
+
+on:
+  push:
+    branches: [staging]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.7.0
+        with:
+          ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
+
+      - name: Deploy to EC2
+        run: |
+          ssh -o StrictHostKeyChecking=no root@${{ secrets.EC2_HOST }} << 'EOF'
+            set -e
+            cd /var/www/cradlewell/staging-careCradle
+
+            echo "👉 Resetting repo"
+            git fetch origin staging
+            git reset --hard origin/staging
+            git clean -fd
+
+            echo "👉 Installing dependencies"
+            npm ci --omit=staging
+
+            echo "👉 Running build (if any)"
+            if npm run | grep -q " build"; then
+              npm run build
+            fi
+
+            echo "👉 Restarting with PM2"
+            pm2 startOrReload ecosystem.config.js --env development || pm2 start      ecosystem.config.js --env staging
+            pm2 save&&
+            npm install swagger-ui-express swagger-jsdoc --save
+          EOF

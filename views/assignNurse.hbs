@@ -6,7 +6,7 @@
       <h4 class="mb-0">Assign Nurse to {{subscription.userId.profile.fullName}}</h4>
     </div>
     <div class="card-body">
-      
+
       <!-- Subscription Info -->
       <div class="row mb-4">
         <div class="col-md-4">
@@ -44,11 +44,14 @@
               <option value="">Select Backup Nurse</option>
             </select>
             <small class="form-text text-muted">
-              The Backup Nurse will automatically cover if the Primary Nurse applies for leave.  
+              The Backup Nurse will automatically cover if the Primary Nurse applies for leave.
               Otherwise, you must assign one manually on Request Arises.
             </small>
           </div>
         </div>
+
+        <!-- Hidden field for selected slot -->
+        <input type="hidden" name="selectedSlot" id="selectedSlot">
 
         <!-- Action Buttons -->
         <div class="d-flex justify-content-between mt-4">
@@ -65,7 +68,8 @@
 </div>
 
 <!-- No Nurse Available Modal -->
-<div class="modal fade" id="noNurseModal" tabindex="-1" role="dialog" aria-labelledby="noNurseModalLabel" aria-hidden="true">
+<div class="modal fade" id="noNurseModal" tabindex="-1" role="dialog" aria-labelledby="noNurseModalLabel"
+  aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content border-0 shadow">
       <div class="modal-header bg-danger text-white">
@@ -77,9 +81,9 @@
         </button>
       </div>
       <div class="modal-body">
-        <p>No nurses are available for the selected time slot 
-          <strong>({{subscription.selectedTimeSlot}})</strong> between 
-          <strong>{{formatDate subscription.startDate}}</strong> and 
+        <p>No nurses are available for the selected time slot
+          <strong>({{subscription.selectedTimeSlot}})</strong> between
+          <strong>{{formatDate subscription.startDate}}</strong> and
           <strong>{{formatDate subscription.endDate}}</strong>.
         </p>
         <p>Possible actions:</p>
@@ -127,28 +131,56 @@
         if (nurse && nurse._id && nurse.profile?.fullName) {
           const specialization = nurse.profile.specialization || "No Specialization";
 
-          // check if booked for the selected slot
-          const isBooked = nurse.bookedSlots?.some(slot =>
-            slot.timeSlot === timeSlot && slot.status === "booked"
-          );
+          // Create optgroups for this nurse
+          const availableGroup = document.createElement("optgroup");
+          availableGroup.label = `${nurse.profile.fullName} (${specialization}) - 🟢 Available Slots`;
 
-          const statusBadge = isBooked
-            ? " 🔴 Booked"
-            : " 🟢 Available";
+          const bookedGroup = document.createElement("optgroup");
+          bookedGroup.label = `${nurse.profile.fullName} (${specialization}) - 🔴 Booked Slots`;
 
-          const times = (nurse.availableTimes && nurse.availableTimes.length > 0) 
-            ? nurse.availableTimes.join(", ") 
-            : "No Available Times";
+          // Loop through nurse slots
+          (nurse.availableTimes || []).forEach(time => {
+            const isBooked = nurse.bookedSlots?.some(slot =>
+              slot.timeSlot === time && slot.status === "booked"
+            );
 
-          const optionText = `${nurse.profile.fullName} (${specialization}) - [${times}] ${statusBadge}`;
-          const option = document.createElement("option");
-          option.value = nurse._id;
-          option.textContent = optionText;
+            const option = document.createElement("option");
+            option.value = nurse._id;   // keep nurse id
+            option.dataset.slot = time; // store slot in dataset
+            option.textContent = `${time} ${isBooked ? "❌ Booked" : "✅ Available"}`;
 
-          primary.appendChild(option.cloneNode(true));
-          backup.appendChild(option);
+            if (isBooked) {
+              option.disabled = true;
+              bookedGroup.appendChild(option);
+            } else {
+              availableGroup.appendChild(option);
+            }
+          });
+
+          if (availableGroup.children.length > 0) {
+            primary.appendChild(availableGroup.cloneNode(true));
+            backup.appendChild(availableGroup);
+          }
+          if (bookedGroup.children.length > 0) {
+            primary.appendChild(bookedGroup.cloneNode(true));
+            backup.appendChild(bookedGroup);
+          }
         }
       });
+
+      // 🔑 Update hidden field when option changes
+      function attachSlotListener(selectEl) {
+        selectEl.addEventListener("change", (e) => {
+          const selectedOption = e.target.options[e.target.selectedIndex];
+          if (selectedOption && selectedOption.dataset.slot) {
+            document.getElementById("selectedSlot").value = selectedOption.dataset.slot;
+          }
+        });
+      }
+
+      attachSlotListener(primary);
+      attachSlotListener(backup);
+
     } catch (err) {
       console.error("Fetch nurses error:", err);
       assignButton.disabled = true;
