@@ -8,7 +8,7 @@ exports.addBaby = async (req, res) => {
   try {
 
     const userId = req.userId;
-    const {
+    let {
       name,
       dob,
       age,
@@ -26,6 +26,10 @@ exports.addBaby = async (req, res) => {
       hasMedicalHistory,
       note,
     } = req.body;
+
+    if (healthStatus && !Array.isArray(healthStatus)) {
+      healthStatus = [healthStatus];
+    }
 
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
@@ -203,8 +207,11 @@ exports.editBaby = async (req, res) => {
       age: req.body.age,
       gender: req.body.gender,
       birthWeight: req.body.birthWeight,
+      birthWeightUnit : req.body.birthWeightUnit,
       height: req.body.height,
+      heightUnit : req.body.heightUnit,
       headCircumference: req.body.headCircumference,
+      headCircumferenceUnit : req.body.headCircumferenceUnit,
       feeding: req.body.feeding,
       vaccine: req.body.vaccine,
       healthStatus: req.body.healthStatus,

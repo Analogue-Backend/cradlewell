@@ -42,7 +42,7 @@ const loginAdmin = async (req, res) => {
             return res.redirect("/admin/login");
         }
         const isMatch = await bcrypt.compare(password, admin.password);
-        console.log(admin.password)
+      
         if (!isMatch) {
             req.flash("error", "Invalid login credentials. Please try again");
             return res.redirect("/admin/login");

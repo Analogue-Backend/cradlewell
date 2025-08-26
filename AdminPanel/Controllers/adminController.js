@@ -58,6 +58,7 @@ exports.dashboard = async function (req, res) {
   const recentNurses = await Nurse.find()
     .sort({ createdAt: -1 })
     .limit(1);
+    
 
   const nurseRecentActivity = recentNurses.map(nurse => ({
     title: 'New Nurse Registered',
@@ -72,17 +73,16 @@ exports.dashboard = async function (req, res) {
   const recentSubscriptions = await userSubscription.find()
     .sort({ createdAt: -1 })
     .limit(1)
-    .populate('userId', 'profile.fullName');
+    .populate('userId', 'profile.fullName')
+    .populate('carePackageId', 'name');
 
-const subscriptionsRecentActivity = recentSubscriptions.map(userSubscriptions => ({
-  title: `${userSubscriptions.userId?.profile?.fullName || 'User'} subscribed to ${userSubscriptions.packageId?.packageName || 'a package'}`,
-  description: '', // you can leave empty or add extra details
-  icon: 'fas fa-clipboard-list',
-  color: 'info',
-  createdAt: userSubscriptions.createdAt
-}));
-
-
+  const subscriptionsRecentActivity = recentSubscriptions.map(userSubscriptions => ({
+    title: `${userSubscriptions.userId?.profile?.fullName || 'User'} subscribed to `,
+    description: `${userSubscriptions.carePackageId?.name || 'a package'}`,
+    icon: 'fas fa-clipboard-list',
+    color: 'info',
+    createdAt: userSubscriptions.createdAt
+  }));
 
   const videoConsultationRequest = await videoConsultationRequests.find()
     .sort({ createdAt: -1 })
@@ -172,6 +172,7 @@ exports.adminProfile = async (req, res) => {
 };
 
 exports.updateProfile = async (req, res) => {
+
   try {
     const adminId = req.params.id;
 
