@@ -19,6 +19,12 @@ exports.upsertProfile = async (req, res) => {
         if (!user) {
             return res.status(404).json({ message: "User not found" });
         }
+        
+         if (user.phoneNumber === emergencyContactNumber) {
+            return res.status(400).json({
+                message: "Emergency contact number cannot be the same as your registered phone number",
+            });
+        }
 
         // ✅ Validations
         const validations = [

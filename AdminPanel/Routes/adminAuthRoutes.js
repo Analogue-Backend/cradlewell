@@ -101,7 +101,7 @@ router.post('/slotChangeRequests/reject/:requestid', isAdmin, slotChangeRequests
 
 router.get('/leaveRequests',isAdmin,SickLeaveRequestsController.getCasualLeaveRequests);
 router.get('/deleteleaveRequests/:casualLeaveRequestId',isAdmin,SickLeaveRequestsController.deleteCasualLeaveRequests);
-router.post("/casual-leave-requests/assign-nurse/:slotAssignmentId",SickLeaveRequestsController.assignCasualLeaveReplacementNurse)
+router.post("/casual-leave-requests/approve/:leaveRequestId",SickLeaveRequestsController.approveLeaveRequest)
 router.get(
   "/casual-leave-requests/available-nurses/:slotId/:dateId",
   isAdmin,

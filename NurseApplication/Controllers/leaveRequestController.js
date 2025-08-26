@@ -117,15 +117,15 @@ exports.applyCasualLeave = async (req, res) => {
             userId: slot.userId,        // keep actual userId
             fullName: slot.fullName,
             dateId,
-           slotAssignmentId: slot._id,  
+            slotAssignmentId: slot._id,  
             date: dateEntry.date,
             reason,
             status: "pending"
         });
         await leaveRequest.save();
         if (!dateEntry.backupNurse) {
-            return res.status(400).json({
-                message: "No backup nurse available to assign for this slot."
+            return res.status(200).json({
+                message: "No backup nurse available to assign for this slot.Request send to Admin"
             })
         };
 

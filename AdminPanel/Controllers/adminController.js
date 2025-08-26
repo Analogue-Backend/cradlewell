@@ -74,13 +74,14 @@ exports.dashboard = async function (req, res) {
     .limit(1)
     .populate('userId', 'profile.fullName');
 
-  const subscriptionsRecentActivity = recentSubscriptions.map(userSubscriptions => ({
-    title: 'Subscription Request',
-    description: userSubscriptions.userId?.profile?.fullName || '',
-    icon: 'fas fa-clipboard-list',
-    color: 'info',
-    createdAt: userSubscriptions.createdAt
-  }));
+const subscriptionsRecentActivity = recentSubscriptions.map(userSubscriptions => ({
+  title: `${userSubscriptions.userId?.profile?.fullName || 'User'} subscribed to ${userSubscriptions.packageId?.packageName || 'a package'}`,
+  description: '', // you can leave empty or add extra details
+  icon: 'fas fa-clipboard-list',
+  color: 'info',
+  createdAt: userSubscriptions.createdAt
+}));
+
 
 
   const videoConsultationRequest = await videoConsultationRequests.find()
