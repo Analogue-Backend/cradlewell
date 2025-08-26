@@ -1,12 +1,5 @@
 /**
  * @swagger
- * tags:
- *   name: User-Reviews
- *   description: Manage nurse slots, bookings, OTPs, and reviews
- */
-
-/**
- * @swagger
  * /user/add-review/{dateId}:
  *   post:
  *     summary: Submit a review for a nurse booking
@@ -40,20 +33,21 @@
  *                 example: "The nurse was professional and punctual."
  *     responses:
  *       200:
- *         description: Review submitted successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: Review submitted successfully.
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Review submitted successfully
+ *           - Review updated successfully
  *       400:
- *         description: Missing required fields
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Rating and reviewText are required
  *       404:
- *         description: SlotAssignment or date not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Date not found in any slot assignment
+ *           - Date entry not found
  *       500:
- *         description: Internal server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Internal server error while submitting review
  */
-

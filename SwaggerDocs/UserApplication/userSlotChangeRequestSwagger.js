@@ -11,7 +11,7 @@
  *   post:
  *     summary: Request a slot change
  *     tags: [User-Slot-Change]
-*     security:
+ *     security:
  *       - userAuth: []
  *     requestBody:
  *       required: true
@@ -34,11 +34,20 @@
  *               newTimeSlot: "10:00 AM - 11:00 AM"
  *     responses:
  *       200:
- *         description: Slot change request submitted successfully
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Slot change request submitted for admin approval
  *       400:
- *         description: Invalid request (e.g. same slot chosen)
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Invalid request (e.g., same slot chosen)
+ *           - New slot is same as current slot
  *       404:
- *         description: Subscription not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Subscription not found
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error
  */

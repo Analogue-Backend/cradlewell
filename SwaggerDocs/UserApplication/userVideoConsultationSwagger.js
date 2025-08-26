@@ -11,7 +11,7 @@
  *   post:
  *     summary: Request a new video consultation
  *     tags: [User-Video-Consultation]
-*     security:
+ *     security:
  *       - userAuth: []
  *     requestBody:
  *       required: true
@@ -40,16 +40,17 @@
  *                 example: "10:30 AM"
  *     responses:
  *       201:
- *         description: Video consultation requested successfully
- *         content:
- *           application/json:
- *             example:
- *               success: true
- *               message: Video consultation requested successfully
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Video consultation requested successfully
  *       400:
- *         description: Missing required fields
+ *         description: |
+ *           It can be any one of these responses:
+ *           - All fields are required
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error
  */
 
 /**
@@ -58,22 +59,19 @@
  *   get:
  *     summary: Get all video consultation requests for logged-in user
  *     tags: [User-Video-Consultation]
-*     security:
+ *     security:
  *       - userAuth: []
  *     responses:
  *       200:
- *         description: List of video consultations
- *         content:
- *           application/json:
- *             example:
- *               success: true
- *               consultations:
- *                 - doctorName: "Dr. Priya"
- *                   zoomLink: "https://zoom.us/j/1234567890"
- *                   date: "2025-08-18"
- *                   time: "11:00 AM"
+ *         description: |
+ *           It can be any one of these responses:
+ *           - List of approved video consultations
  *       404:
- *         description: No consultations found for this user
+ *         description: |
+ *           It can be any one of these responses:
+ *           - No consultations found for this user
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error
  */
