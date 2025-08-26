@@ -27,10 +27,17 @@ exports.addBaby = async (req, res) => {
       note,
     } = req.body;
 
-    if (healthStatus && !Array.isArray(healthStatus)) {
-      healthStatus = [healthStatus];
+    // if (healthStatus && !Array.isArray(healthStatus)) {
+    //   healthStatus = [healthStatus];
+    // }
+    if (healthStatus && typeof healthStatus === "string") {
+    try {
+        healthStatus = JSON.parse(healthStatus); // convert JSON string to array
+    } catch (e) {
+        return res.status(400).json({ message: "Invalid healthStatus format" });
     }
-
+}
+        
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
 

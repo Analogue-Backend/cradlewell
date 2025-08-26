@@ -57,8 +57,7 @@ exports.dashboard = async function (req, res) {
 
   const recentNurses = await Nurse.find()
     .sort({ createdAt: -1 })
-    .limit(1);
-    
+    .limit(1)
 
   const nurseRecentActivity = recentNurses.map(nurse => ({
     title: 'New Nurse Registered',
