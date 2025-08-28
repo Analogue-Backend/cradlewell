@@ -1,10 +1,10 @@
 const express = require('express');
 const swaggerJsdoc = require('swagger-jsdoc');
 const swaggerUi = require('swagger-ui-express');
-const path = require('path');
+// const path = require('path');
 const dotenv = require("dotenv").config({path:'.env'});
 const cors = require("cors");
-var path = require("path");
+const path = require("path");
 const router = express.Router();
 
 //  options - USER 
