@@ -43,7 +43,11 @@
  *                   type: string
  *                   example: "123456"
  *       400:
- *         description: Invalid phone number or already registered
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Phone number is required
+ *           - This phone number is already registered as a user
+ *           - Invalid Phone Number Format
  *       500:
  *         description: Internal server error
  */
@@ -70,7 +74,7 @@
  *                 example: "123456"
  *     responses:
  *       200:
- *         description: OTP verified successfully
+ *         description: OTP sent successfully
  *         content:
  *           application/json:
  *             schema:
@@ -80,7 +84,10 @@
  *                   type: string
  *                   example: "OTP verified"
  *       400:
- *         description: Invalid or missing OTP
+ *         description: |
+ *           It can be any one of these responses:
+ *           - OTP is required
+ *           - Invalid format
  *       404:
  *         description: Nurse not found
  *       500:

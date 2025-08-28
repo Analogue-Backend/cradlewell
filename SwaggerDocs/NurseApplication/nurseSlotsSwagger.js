@@ -4,6 +4,7 @@
  *   name: Nurse-Slots
  *   description: Nurse profile, slot, and document management
  */
+
 /**
  * @swagger
  * /nurse/get-today-slots:
@@ -16,7 +17,7 @@
  *       200:
  *         description: Today’s slots retrieved
  *       500:
- *         description: Internal server error while fetching today’s slots
+ *         description: Failed to fetch today’s slots
  */
 
 /**
@@ -31,7 +32,7 @@
  *       200:
  *         description: Tomorrow’s slots retrieved
  *       500:
- *         description: Internal server error while fetching tomorrow’s slots
+ *         description: Something went wrong
  */
 
 /**
@@ -46,7 +47,7 @@
  *       200:
  *         description: Upcoming slots retrieved
  *       500:
- *         description: Internal server error while fetching tomorrow’s slots
+ *         description: Failed to fetch upcoming slots
  */
 
 /**
@@ -61,5 +62,5 @@
  *       200:
  *         description: Past slots retrieved
  *       500:
- *         description: Internal server error while fetching tomorrow’s slots
+ *         description: Failed to fetch previous slots
  */
