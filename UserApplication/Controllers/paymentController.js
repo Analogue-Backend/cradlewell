@@ -1,3 +1,5 @@
+const dotenv = require("dotenv").config();
+
 const UserSubscription = require("../../Models/UserSubscriptionModel");
 const Razorpay = require("razorpay");
 const crypto = require("crypto");
@@ -5,14 +7,17 @@ const UserModel = require("../../Models/UserModel");
 const CarePackages = require("../../Models/CarePackageModel");
 
 const razorpay = new Razorpay({
-  key_id: 'rzp_test_HsQvSfQkRqaNWN',
-  key_secret: 'DmJEesW997kI4EuRR0Rtdh30',
+  key_id: process.env.RAZORPAY_KEY_ID,
+  key_secret: process.env.RAZORPAY_SECRET,
+  // key_id: 'rzp_test_HsQvSfQkRqaNWN',
+  // key_secret: 'DmJEesW997kI4EuRR0Rtdh30',
 });
 
 //subscribe to package
 exports.subscribeToPackage = async (req, res) => {
   try {
-    const userId = req.userId;
+    const userId = req.userId ;
+    // const userId = req.userId || req.body.userId;
     const { carePackageId, selectedTimeSlot, startDate, babyId, isTrial, duration } = req.body;
 
     if (!carePackageId || !selectedTimeSlot || !babyId || !startDate) {
@@ -48,7 +53,7 @@ exports.subscribeToPackage = async (req, res) => {
 
       price = Number(duration) === 15 ? Math.floor(carePackage.price / 2) : carePackage.price;
 
-      endDate.setDate(parsedStartDate.getDate() + Number(duration) - 1); 
+      endDate.setDate(parsedStartDate.getDate() + Number(duration) - 1);
     }
 
     const amountInPaise = price * 100;
@@ -57,7 +62,7 @@ exports.subscribeToPackage = async (req, res) => {
       userId,
       carePackageId,
       selectedTimeSlot,
-      packageName: carePackage.name, 
+      packageName: carePackage.name,
       babyId,
       isTrial,
       startDate: parsedStartDate,
@@ -66,7 +71,7 @@ exports.subscribeToPackage = async (req, res) => {
       paymentStatus: isTrial ? "paid" : "pending",
       amountPaid: isTrial ? 0 : amountInPaise,
     });
-   await newSubscription.save();
+    await newSubscription.save();
 
     if (isTrial) {
       return res.status(200).json({ message: "Trial Activated", subscription: newSubscription });
@@ -82,17 +87,20 @@ exports.subscribeToPackage = async (req, res) => {
       receipt: `receipt_${Date.now()}`,
     });
 
+
     newSubscription.razorpayOrderId = razorpayOrder.id;
     await newSubscription.save();
 
     return res.status(200).json({
       message: "Payment Required",
       subscriptionId: newSubscription._id,
-      key_id: razorpay.key_id,
+      key_id: process.env.RAZORPAY_KEY_ID,
       orderId: razorpayOrder.id,
       amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
     });
+
+    
   } catch (error) {
     console.error("Subscription Error:", error);
     return res.status(500).json({ message: "Subscription failed", error: error.message });
@@ -109,12 +117,13 @@ exports.verifySubscriptionPayment = async (req, res) => {
       subscriptionId,
     } = req.body;
 
-    const generatedSignature = crypto
-      .createHmac("sha256", razorpay.key_secret)
-      .update(razorpay_order_id + "|" + razorpay_payment_id)
-      .digest("hex");
+    console.log("rest 2")
+    const sign = razorpay_order_id + "|" + razorpay_payment_id;
+    const expectedSign = crypto.createHmac('sha256', process.env.RAZORPAY_SECRET).update(sign).digest('hex');
+    console.log("expectedSign      ", expectedSign);
+    console.log("razorpay_signature", razorpay_signature);
 
-    if (generatedSignature !== razorpay_signature) {
+    if (expectedSign !== razorpay_signature) {
       return res.status(400).json({ message: "Invalid signature" });
     }
 
@@ -175,10 +184,10 @@ exports.getSubscriptionStatus = async (req, res) => {
       // Count paused days within subscription period
       const daysPaused = subscription.pauseDates
         ? subscription.pauseDates.filter((pauseDate) => {
-            const d = new Date(pauseDate);
-            d.setHours(0, 0, 0, 0);
-            return d >= startDate && d <= endDate;
-          }).length
+          const d = new Date(pauseDate);
+          d.setHours(0, 0, 0, 0);
+          return d >= startDate && d <= endDate;
+        }).length
         : 0;
 
       // Remaining days from TODAY
@@ -302,6 +311,7 @@ exports.pauseSubscription = async (req, res) => {
     return res.status(500).json({ message: "Internal server error" });
   }
 };
+
 
 
 

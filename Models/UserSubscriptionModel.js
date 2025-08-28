@@ -15,14 +15,20 @@ const userSubscriptionSchema = new mongoose.Schema({
 
   paymentStatus: { type: String, enum: ["pending", "paid"], default: "pending" },
   amountPaid: { type: Number, default: 0 },
-  amountInRupees:{type:Number},
+  amountInRupees: { type: Number },
 
   razorpayOrderId: { type: String },
   razorpayPaymentId: { type: String },
 
   subscribedAt: { type: Date },
-  isNurseAssigned:{type: Boolean, default: false},
-  pauseDates: [{ type: Date }],
+  isNurseAssigned: { type: Boolean, default: false },
+  pauseDates: [{
+    date: { type: Date, required: true },
+    reason: { type: String, required: true }
+  }],
+
+
+
 
   expiresAt: { type: Date }
 }, { timestamps: true });

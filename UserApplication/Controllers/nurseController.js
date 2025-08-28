@@ -34,11 +34,13 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
       }
     })
       .populate("dates.primaryNurse", "profile.fullName profile.experience profile.image phoneNumber")
+      .populate({
+        path: "subscriptionId",
+        model: "UserSubscription",
+        select: "isTrial"
+      })
       .populate("babyId", "name");
 
-    if (!slots || slots.length === 0) {
-      return res.status(404).json({ message: "No bookings for today", data: [] });
-    }
 
     // Extract today's slot (if any)
     const result = slots.map(slot => {
@@ -59,13 +61,11 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
         service: slot.packageName || "N/A",
         experience: `+${todaySlot?.primaryNurse?.profile?.experience || 0}`,
         timeSlot: todaySlot?.timeSlot || "N/A",
-        phone: todaySlot?.primaryNurse?.phoneNumber || "N/A"
+        phone: todaySlot?.primaryNurse?.phoneNumber || "N/A",
+        isTrial: slot.subscriptionId?.isTrial || false
       };
     }).filter(Boolean); // remove nulls (paused or missing slots)
 
-    if (result.length === 0) {
-      return res.status(404).json({ message: "No bookings for today", data: [] });
-    }
 
     return res.status(200).json({
       message: "Today's nurse booking",

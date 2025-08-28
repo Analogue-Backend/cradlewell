@@ -1,4 +1,5 @@
 const express = require("express");
+const router = express.Router();
 const dotenv = require("dotenv").config();
 const cors = require("cors");
 var path = require("path");
@@ -97,6 +98,9 @@ app.use("/nurse", nurseRouter);
 
 // app.use("/user", usersRoutes);
 app.get("/", adminAuthController.index)
+
+
+
 
 
 app.use((req, res) => {
