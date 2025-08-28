@@ -15,6 +15,7 @@ const adminAuthController = require("./AdminPanel/Controllers/adminAuthControlle
 const nurseRouter = require("./NurseApplication/Routes/nurseRouter.js")
 const swaggerRouter = require("./Config/swagger.js");
 const { initHelper } = require("./utils/registerHelpers.js");
+const { isAdmin } = require("./middlewares/auth.js");
 
 
 connectDatabase();
@@ -88,7 +89,7 @@ app.get("/", (req, res) => {
 
 
 //SwaggerRouter
-app.use('/', swaggerRouter);
+app.use('/swagger',isAdmin,swaggerRouter);
 
 app.use("/user", userRouter)
 app.use("/admin", adminAuthRoutes);
