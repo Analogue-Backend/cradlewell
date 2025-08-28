@@ -31,45 +31,46 @@
  *           description: Profile photo
  *         document:
  *           type: array
+ *           description: Supporting documents (multiple allowed)
  *           items:
  *             type: string
  *             format: binary
- *           description: Supporting documents (multiple allowed)
  *         fullName:
  *           type: string
- *           example: "Charan Yadav"
+ *           example: Charan Yadav
  *         email:
  *           type: string
  *           format: email
- *           example: "charan@analogue.com"
+ *           example: charan@analogue.com
  *         aadhaarNumber:
  *           type: string
- *           example: "123412341234"
+ *           example: 123412341234
  *         gender:
  *           type: string
  *           enum: [Male, Female, Other]
+ *           example: Male
  *         dob:
  *           type: string
  *           format: date
- *           example: "14/05/1990"
+ *           example: 1990-05-14
  *         qualification:
  *           type: string
- *           example: "B.Sc Nursing"
+ *           example: B.Sc Nursing
  *         specialization:
  *           type: string
- *           example: "Pediatrics"
+ *           example: Pediatrics
  *         experience:
  *           type: string
- *           example: "5 years"
+ *           example: 5 years
  *         preferredWorkingHours:
  *           type: string
- *           example: "4 hours"
+ *           example: 4 hours
  *         address:
  *           type: string
- *           example: "123, Green Street, Bangalore"
+ *           example: 123, Green Street, Bangalore
  *         time:
  *           type: string
- *           example: "10:00 AM - 03:00 PM"
+ *           example: 10:00 AM - 03:00 PM
  */
 
 /**
@@ -88,13 +89,21 @@
  *             $ref: '#/components/schemas/NurseProfile'
  *     responses:
  *       200:
- *         description: Nurse profile created successfully
+ *         description: Your details have been submitted successfully.
  *       400:
- *         description: Validation error or missing required fields
+ *         description: |
+ *           It can be any one of these responses:
+ *             - Validation error or missing required fields
+ *             - Image is required
+ *             - Error uploading image
+ *             - Document is required
  *       404:
  *         description: Nurse not found
  *       500:
- *         description: Internal server error while creating profile
+ *         description: |
+ *           It can be any one of these responses:
+ *             - Error creating profile
+ *             - Error uploading document
  */
 
 /**
@@ -111,13 +120,14 @@
  *         required: true
  *         schema:
  *           type: string
+ *         example: 4 hours
  *     responses:
  *       200:
  *         description: Time slots retrieved successfully
  *       404:
  *         description: No time slots found for the given duration
  *       500:
- *         description: Internal server error while fetching time slots
+ *         description: Internal server error
  */
 
 /**
@@ -136,13 +146,16 @@
  *             $ref: '#/components/schemas/NurseProfile'
  *     responses:
  *       200:
- *         description: Nurse profile updated successfully
+ *         description: Profile updated successfully
  *       400:
- *         description: Validation error or missing required fields
+ *         description: |
+ *           It can be any one of these responses:
+ *             - Validation error or missing required fields
+ *             - Image is required
  *       404:
  *         description: Nurse not found
  *       500:
- *         description: Internal server error while updating profile
+ *         description: Error updating profile
  */
 
 /**
@@ -155,11 +168,11 @@
  *       - nurseAuth: []
  *     responses:
  *       200:
- *         description: Nurse data retrieved
+ *         description: Nurse data retrieved successfully
  *       404:
  *         description: Nurse not found
  *       500:
- *         description: Internal server error while fetching nurse profile
+ *         description: Error fetching nurse profile
  */
 
 /**
@@ -173,11 +186,12 @@
  *     responses:
  *       200:
  *         description: Documents retrieved successfully
- *       400:
+ *       404:
  *         description: Nurse not found
  *       500:
- *         description: Internal server error while fetching documents
+ *         description: Internal server error
  */
+
 /**
  * @swagger
  * /nurse/delete-nurse-docs:
@@ -204,9 +218,12 @@
  *       200:
  *         description: Document deleted successfully
  *       400:
- *         description: Invalid request (missing or invalid index)
+ *         description: Invalid document index
  *       404:
- *         description: Nurse or document not found
+ *         description: |
+ *           It can be any one of these responses:
+ *             - Nurse not found
+ *             - No documents found for this nurse
  *       500:
  *         description: Error deleting document
  */
@@ -221,8 +238,7 @@
  *       - nurseAuth: []
  *     responses:
  *       200:
- *         description: Summary data retrieved
+ *         description: Summary data retrieved successfully
  *       500:
- *         description: Internal server error while fetching summary card
+ *         description: Internal server error
  */
-

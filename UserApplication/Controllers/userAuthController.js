@@ -63,7 +63,7 @@ otpVerification: async (req, res) => {
     user.isVerified = true;
     await user.save();
 
-    return res.status(200).json({ message: "OTP verified successfully" });
+    return res.status(200).json({ message: "OTP verified successfully",isProfileSubmitted : user.profile.isProfileSubmitted});
 
   } catch (error) {
     return res.status(500).json({

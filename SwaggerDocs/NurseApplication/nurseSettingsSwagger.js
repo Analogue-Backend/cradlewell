@@ -2,10 +2,10 @@
  * @swagger
  * tags:
  *   name: Nurse-Settings
- *   description: APIs related to nurse settings.
+ *   description: APIs related to nurse settings
  */
 
-/** 
+/**
  * @swagger
  * /nurse/get-settings:
  *   get:
@@ -18,32 +18,45 @@
  *         description: Support settings fetched successfully
  *         content:
  *           application/json:
- *             example:
- *               emailSupport: "support@analogue.com"
- *               contactSupport: "+91-9876543210"
- *               emergencyHotline: "108"
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 emailSupport:
+ *                   type: string
+ *                   example: support@analogue.com
+ *                 contactSupport:
+ *                   type: string
+ *                   example: +91-9876543210
+ *                 emergencyHotline:
+ *                   type: string
+ *                   example: 108
  *       404:
  *         description: Settings not found
  *       500:
- *         description: Internal server error while fetching settings
+ *         description: Internal server error
  */
-/** 
+
+/**
  * @swagger
  * /nurse/get-sos-number:
  *   get:
- *     summary: Get SoS settings
+ *     summary: Get SOS settings
  *     tags: [Nurse-Settings]
  *     security:
  *       - nurseAuth: []
  *     responses:
  *       200:
- *         description: No Response Message Property
+ *         description: SOS number fetched successfully
  *         content:
  *           application/json:
- *             example:
- *               emergencyHotline: "9347491679"
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 emergencyHotline:
+ *                   type: string
+ *                   example: 9347491679
  *       404:
  *         description: Settings not found
  *       500:
- *         description: Server Error
+ *         description: Internal server error
  */

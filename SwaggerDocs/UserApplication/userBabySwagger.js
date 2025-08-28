@@ -61,12 +61,8 @@
  *           type: string
  *           example: "BCG"
  *         healthStatus:
- *           type: array
- *           items:
- *             type: string
- *           example: ["Healthy", "Healthy"]
- *           style: form
- *           explode: true
+ *           type: string
+ *           example: "[Other,Other]"
  *         hasMedicalHistory:
  *           type: boolean
  *           example: true
@@ -151,12 +147,8 @@
  *                 type: string
  *                 example: "BCG"
  *               healthStatus:
- *                 type: array
- *                 items:
- *                   type: string
- *                 example: ["Healthy"]
- *                 style: form
- *                 explode: true
+ *                 type: string
+ *                 example: "[Other,Other]"
  *               hasMedicalHistory:
  *                 type: boolean
  *                 example: true
@@ -315,12 +307,8 @@
  *                 type: string
  *                 example: "DTP"
  *               healthStatus:
- *                 type: array
- *                 items:
- *                   type: string
- *                 example: ["Healthy", "Allergic to milk"]
- *                 style: form
- *                 explode: true
+ *                 type: string
+ *                 example: "[Other,Other]"
  *               hasMedicalHistory:
  *                 type: boolean
  *                 example: false

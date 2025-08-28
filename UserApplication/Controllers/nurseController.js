@@ -54,6 +54,7 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
       }
 
       return {
+        subscriptionId: slot.subscriptionId || null,
         dateId: todaySlot?._id || null,
         nurseName: todaySlot?.primaryNurse?.profile?.fullName || "N/A",
         nurseImage: todaySlot?.primaryNurse?.profile?.image || "N/A",

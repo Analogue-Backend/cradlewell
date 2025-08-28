@@ -27,19 +27,18 @@
  *               subscriptionId:
  *                 type: string
  *                 description: Subscription ID linked to the slot
+ *                 example: "64f1c2f5a93b7d001234abcd"
  *               dateId:
  *                 type: string
  *                 description: ID of the specific date entry in the slot
+ *                 example: "64f1c2f5a93b7d001234efgh"
  *               reviewText:
  *                 type: string
  *                 description: Review content provided by the nurse
- *             example:
- *               subscriptionId: "64f1c2f5a93b7d001234abcd"
- *               dateId: "64f1c2f5a93b7d001234efgh"
- *               reviewText: "The baby Parent Anwar was Rude"
+ *                 example: "The baby Parent Anwar was Rude"
  *     responses:
  *       200:
- *         description: Review added successfully
+ *         description: Review successfully submitted
  *         content:
  *           application/json:
  *             schema:
@@ -49,9 +48,16 @@
  *                   type: string
  *                   example: You are successfully submitted!
  *       400:
- *         description: Missing required fields or review already exists
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Missing required fields
+ *           - Review already exists for this date
  *       404:
- *         description: Slot, date, or user not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - User not found
+ *           - Date not found
+ *           - Slot not found
  *       500:
  *         description: Internal server error
  */
@@ -66,7 +72,7 @@
  *       - nurseAuth: []
  *     responses:
  *       200:
- *         description: Successfully fetched nurse's average rating
+ *         description: Successfully fetched nurse's reviews
  *         content:
  *           application/json:
  *             schema:
@@ -77,7 +83,7 @@
  *                   description: Average rating (2 decimal places)
  *                   example: "4.25"
  *       400:
- *         description: Nurse ID missing in request
+ *         description: Nurse ID is required
  *       404:
  *         description: No reviews found for this nurse
  *       500:

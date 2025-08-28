@@ -1,11 +1,11 @@
-//phase 2 implementation for nurse routes 
+// phase 2 implementation for nurse routes
+
 /**
  * @swagger
  * tags:
  *   name: Nurse-Checkin-Checkout
  *   description: Nurse profile, slot, and document management
  */
-
 
 /**
  * @swagger
@@ -54,19 +54,24 @@
  *       401:
  *         description: Invalid OTP
  *       403:
- *         description: Early or late check-in detected but no reason provided
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Early check-in detected.Please provide a reason.
+ *           - Late check-in detected.Please provide a reason.
  *       404:
- *         description: Slot or date entry not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - No matching slot found.
+ *           - Date entry not found.
  *       409:
  *         description: Already checked in
  *       500:
  *         description: Internal server error
  */
 
-
 /**
  * @swagger
- * /nurse/check-out: 
+ * /nurse/check-out:
  *   post:
  *     summary: Validate OTP for nurse checkout
  *     tags: [Nurse-Checkin-Checkout]
@@ -107,13 +112,19 @@
  *       200:
  *         description: Checkout successful
  *       400:
- *         description: Missing required parameters
+ *         description: Missing parameters
  *       401:
- *         description: Invalid OTP provided
+ *         description: Invalid OTP
  *       403:
- *         description: Early or late checkout without reason
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Early checkout detected.Please provide a earlyReason
+ *           - Late checkout detected.Please provide a lateReason
  *       404:
- *         description: Slot or date entry not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Slot not found
+ *           - Date entry not found
  *       409:
  *         description: Already checked out
  *       500:
@@ -143,16 +154,18 @@
  *                 example: "64d8c8b2a85c6f3b6f94d3e1"
  *     responses:
  *       200:
- *         description: Checkout OTP successfully generated.
+ *         description: Checkout OTP generated.
  *       400:
- *         description: Missing dateId in request body.
+ *         description: Missing dateId.
  *       404:
- *         description: Slot assignment or date entry not found.
- *   
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Slot or date entry not found.
+ *           - Date entry not found in slot.
  *       500:
  *         description: Internal server error
- *   
  */
+
 /**
  * @swagger
  * /nurse/force-checkin:
@@ -195,9 +208,15 @@
  *       400:
  *         description: Missing required fields
  *       404:
- *         description: Slot or date not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Slot not found
+ *           - Date not found
  *       409:
  *         description: Already checked in
  *       500:
- *         description: Selfie upload failed or server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Selfie upload failed 
+ *           - Internal Server Error
  */

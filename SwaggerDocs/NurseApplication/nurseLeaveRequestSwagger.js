@@ -31,11 +31,22 @@
  *                 example: "64da1234b3f4e2a5c3456789"
  *     responses:
  *       200:
- *         description: Sick leave applied successfully
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Sick leave applied successfully
+ *           - No backup nurse available. Sick leave request sent to Admin.
  *       400:
- *         description: Invalid request
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Missing required fileds
+ *           - Sick leave cannot be applied after check-in or check-out is completed.
+ *           - Cannot apply sick leave after the slot has started.
+ *           - Sick leave can only be applied at least 2 hours before the slot starts.
  *       404:
- *         description: Slot or date not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Slot not found
+ *           - Date not found
  *       500:
  *         description: Internal server error
  */
@@ -70,11 +81,20 @@
  *                 example: "Tomorrow My Collegue Jagadeesh Marriage"
  *     responses:
  *       200:
- *         description: Casual leave applied successfully
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Casual leave applied successfully
+ *           - No backup nurse available to assign for this slot.Request send to Admin
  *       400:
- *         description: Invalid request
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Invalid request
+ *           - Slot not found
  *       404:
- *         description: Slot or date not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Date not found
+ *           - Slot not found
  *       500:
  *         description: Internal server error
  */

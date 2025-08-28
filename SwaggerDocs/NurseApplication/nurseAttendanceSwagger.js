@@ -1,10 +1,10 @@
-
 /**
  * @swagger
  * tags:
  *   name: Nurse-Attendance
  *   description: APIs related to nurse attendance
  */
+
 /**
  * @swagger
  * /nurse/attendance:
@@ -39,7 +39,7 @@
  *       401:
  *         description: Unauthorized - nurse not authenticated
  *       500:
- *         description: Internal server error while fetching attendance
+ *         description: Failed to fetch previous slots
  */
 
 /**
@@ -64,6 +64,5 @@
  *       401:
  *         description: Unauthorized - nurse not authenticated
  *       500:
- *         description: Internal server error while fetching reminders
- *         
+ *         description: Something went wrong
  */

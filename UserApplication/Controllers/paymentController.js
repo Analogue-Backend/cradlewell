@@ -200,8 +200,9 @@ exports.getSubscriptionStatus = async (req, res) => {
       const daysLeft = Math.max(remainingDays - daysPaused, 0);
 
       return {
+        subscriptionId : subscription._id,
         carePackage: subscription.carePackageId?.name || "N/A",
-        hours: subscription.carePackageId?.duration || 0,
+        hours: subscription.carePackageId?.d1uration || 0,
         timeSlot: subscription.selectedTimeSlot,
         babyName: subscription.babyId?.name || "Unnamed",
         daysPaused,
