@@ -250,26 +250,32 @@
         }
 
         .recent-activity {
-    background: #fff;
-    border-radius: 6px;           /* smaller corners */
-    padding: 0.6rem 0.8rem;       /* reduced padding */
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05); /* lighter shadow */
-}
+            background: #fff;
+            border-radius: 6px;
+            /* smaller corners */
+            padding: 0.6rem 0.8rem;
+            /* reduced padding */
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+            /* lighter shadow */
+        }
 
         .chart-container:hover,
         .recent-activity:hover {
             box-shadow: var(--shadow-md);
         }
 
-       .chart-container h4,
-.recent-activity h4 {
-    font-weight: 600;
-    color: var(--medical-blue);
-    margin-bottom: 0.6rem;   /* reduced from 1rem */
-    font-size: 0.95rem;      /* slightly smaller */
-    position: relative;
-    padding-bottom: 0.3rem;  /* reduced */
-}
+        .chart-container h4,
+        .recent-activity h4 {
+            font-weight: 600;
+            color: var(--medical-blue);
+            margin-bottom: 0.6rem;
+            /* reduced from 1rem */
+            font-size: 0.95rem;
+            /* slightly smaller */
+            position: relative;
+            padding-bottom: 0.3rem;
+            /* reduced */
+        }
 
         .chart-container h4::after,
         .recent-activity h4::after {
@@ -284,46 +290,54 @@
         }
 
         /* Activity Feed */
-      activity-item {
-    display: flex;
-    flex-direction: column;
-    padding: 0.4rem 0;            /* reduced padding */
-    border-bottom: 1px solid #f0f0f0;
-}
+        activity-item {
+            display: flex;
+            flex-direction: column;
+            padding: 0.4rem 0;
+            /* reduced padding */
+            border-bottom: 1px solid #f0f0f0;
+        }
 
-.activity-item:last-child {
-    border-bottom: none;
-}
+        .activity-item:last-child {
+            border-bottom: none;
+        }
 
-.activity-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.2rem;        /* reduced spacing */
-}
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.2rem;
+            /* reduced spacing */
+        }
 
-.activity-header span {
-    font-size: 0.85rem;           /* smaller text */
-    font-weight: 500;
-    color: #333;
-}
+        .activity-header span {
+            font-size: 0.85rem;
+            /* smaller text */
+            font-weight: 500;
+            color: #333;
+        }
 
-.activity-header i {
-    font-size: 0.85rem;           /* smaller icon */
-    margin-right: 4px;            /* reduced spacing */
-}
+        .activity-header i {
+            font-size: 0.85rem;
+            /* smaller icon */
+            margin-right: 4px;
+            /* reduced spacing */
+        }
 
-.activity-time {
-    font-size: 0.7rem;            /* smaller timestamp */
-    color: #999;
-    white-space: nowrap;
-}
+        .activity-time {
+            font-size: 0.7rem;
+            /* smaller timestamp */
+            color: #999;
+            white-space: nowrap;
+        }
 
-.activity-description {
-    font-size: 0.8rem;            /* smaller description text */
-    color: #555;
-    margin-left: 1rem;             /* slightly smaller indent */
-}
+        .activity-description {
+            font-size: 0.8rem;
+            /* smaller description text */
+            color: #555;
+            margin-left: 1rem;
+            /* slightly smaller indent */
+        }
 
         /* Badges */
         .badge-medical {
@@ -466,12 +480,13 @@
             /* Sky Blue */
             --card-color-dark: #0a95b5;
         }
-      .sravani {
-        display: block !important;
-  height: 180px !important;
-  width: 314px !important;
-  box-sizing: border-box !important;
-}
+
+        .sravani {
+            display: block !important;
+            height: 180px !important;
+            width: 314px !important;
+            box-sizing: border-box !important;
+        }
     </style>
 </head>
 
@@ -570,7 +585,7 @@
                         <div class="card-body1">
                             <i class="fas fa-head-side-mask card-icon"></i>
                             <p class="card-value">{{casualLeaveRequestsCount}}</p>
-                            <h5 class="card-title">Casual-Leave Requests</h5>
+                            <h5 class="card-title">Leave Requests</h5>
                             <p class="card-text">Scheduled today</p>
                         </div>
                         <div class="card-footer">
@@ -658,30 +673,30 @@
     </div>
 
     <div class="row mt-3">
-       <div class="col-lg-6">
-    <div class="chart-container">
-        <h4>User vs Nurse</h4>
-        <div class="chart-wrapper">
-            <canvas id="sravani"></canvas>
-        </div>
-    </div>
-</div>
         <div class="col-lg-6">
-            <div class="recent-activity">
-  <h4>Recent Activity</h4>
-  {{#each recentActivity}}
-    <div class="activity-item">
-      <div class="d-flex justify-content-between">
-        <span><i class="{{this.icon}} text-{{this.color}} me-2"></i> {{this.title}}</span>
-        <span class="activity-time">{{this.createdAt}}</span>
-      </div>
-      <p class="mb-0 mt-1">{{this.description}}</p>
-    </div>
-  {{/each}}
-</div>
-
+            <div class="chart-container">
+                <h4>User vs Nurse</h4>
+                <div class="chart-wrapper">
+                    <canvas id="sravani"></canvas>
+                </div>
             </div>
         </div>
+        <div class="col-lg-6">
+            <div class="recent-activity">
+                <h4>Recent Activity</h4>
+                {{#each recentActivity}}
+                <div class="activity-item">
+                    <div class="d-flex justify-content-between">
+                        <span><i class="{{this.icon}} text-{{this.color}} me-2"></i> {{this.title}}</span>
+                        <span class="activity-time">{{this.createdAt}}</span>
+                    </div>
+                    <p class="mb-0 mt-1">{{this.description}}</p>
+                </div>
+                {{/each}}
+            </div>
+
+        </div>
+    </div>
     </div>
     </div>
 
@@ -691,123 +706,123 @@
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-   <script>
-    const dailyVisits = {{{ dailyVisitsJSON }}};
+    <script>
+        const dailyVisits = {{{ dailyVisitsJSON }}};
 
-    // Convert to map for easy lookup
-    const dailyMap = {};
-    dailyVisits.forEach(d => dailyMap[d._id] = d.count);
+        // Convert to map for easy lookup
+        const dailyMap = {};
+        dailyVisits.forEach(d => dailyMap[d._id] = d.count);
 
-    const today = new Date();
+        const today = new Date();
 
-    // --- Helper: format date as YYYY-MM-DD in local timezone
-    function formatDateLocal(date) {
-        return date.getFullYear() + "-" +
-            String(date.getMonth() + 1).padStart(2, '0') + "-" +
-            String(date.getDate()).padStart(2, '0');
-    }
-
-    // --- Daily (last 7 days)
-    const dailyLabels = [];
-    const dailyData = [];
-    for (let i = 6; i >= 0; i--) {
-        const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
-        const dateStr = formatDateLocal(day);
-        dailyLabels.push(day.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }));
-        dailyData.push(dailyMap[dateStr] || 0);
-    }
-
-    // --- Weekly (last 4 weeks)
-    function getWeekNumber(d) {
-        const date = new Date(d.getTime());
-        date.setHours(0, 0, 0, 0);
-        date.setDate(date.getDate() + 4 - (date.getDay() || 7));
-        const yearStart = new Date(date.getFullYear(), 0, 1);
-        return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
-    }
-
-    const weeklyLabels = [];
-    const weeklyData = [];
-    for (let i = 3; i >= 0; i--) {  // last 4 weeks
-        const refDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i * 7);
-        const weekKey = `Week ${getWeekNumber(refDay)}`;
-        let sum = 0;
-        for (let j = 0; j < 7; j++) { // sum each week’s days
-            const d = new Date(refDay.getFullYear(), refDay.getMonth(), refDay.getDate() - j);
-            const dateStr = formatDateLocal(d);
-            sum += dailyMap[dateStr] || 0;
-        }
-        weeklyLabels.push(weekKey);
-        weeklyData.push(sum);
-    }
-
-    // --- Monthly (last 6 months)
-    const monthlyLabels = [];
-    const monthlyData = [];
-    for (let i = 5; i >= 0; i--) { // last 6 months
-        const monthDate = new Date(today.getFullYear(), today.getMonth() - i, 1);
-        const monthKey = monthDate.toLocaleString('en-GB', { month: 'short', year: 'numeric' });
-        let sum = 0;
-
-        // iterate over each day in that month
-        const daysInMonth = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
-        for (let d = 1; d <= daysInMonth; d++) {
-            const dateStr = formatDateLocal(new Date(monthDate.getFullYear(), monthDate.getMonth(), d));
-            sum += dailyMap[dateStr] || 0;
+        // --- Helper: format date as YYYY-MM-DD in local timezone
+        function formatDateLocal(date) {
+            return date.getFullYear() + "-" +
+                String(date.getMonth() + 1).padStart(2, '0') + "-" +
+                String(date.getDate()).padStart(2, '0');
         }
 
-        monthlyLabels.push(monthKey);
-        monthlyData.push(sum);
-    }
+        // --- Daily (last 7 days)
+        const dailyLabels = [];
+        const dailyData = [];
+        for (let i = 6; i >= 0; i--) {
+            const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+            const dateStr = formatDateLocal(day);
+            dailyLabels.push(day.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }));
+            dailyData.push(dailyMap[dateStr] || 0);
+        }
 
-    // --- Chart.js
-    const ctx = document.getElementById('lineChart').getContext('2d');
-    let lineChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: dailyLabels,
-            datasets: [{
-                label: 'User Subscriptions',
-                data: dailyData,
-                borderColor: 'blue',
-                backgroundColor: 'rgba(0,0,255,0.2)',
-                fill: true,
-                tension: 0.4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        precision: 0,
-                        callback: function (value) {
-                            return Number(value);
+        // --- Weekly (last 4 weeks)
+        function getWeekNumber(d) {
+            const date = new Date(d.getTime());
+            date.setHours(0, 0, 0, 0);
+            date.setDate(date.getDate() + 4 - (date.getDay() || 7));
+            const yearStart = new Date(date.getFullYear(), 0, 1);
+            return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+        }
+
+        const weeklyLabels = [];
+        const weeklyData = [];
+        for (let i = 3; i >= 0; i--) {  // last 4 weeks
+            const refDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i * 7);
+            const weekKey = `Week ${getWeekNumber(refDay)}`;
+            let sum = 0;
+            for (let j = 0; j < 7; j++) { // sum each week’s days
+                const d = new Date(refDay.getFullYear(), refDay.getMonth(), refDay.getDate() - j);
+                const dateStr = formatDateLocal(d);
+                sum += dailyMap[dateStr] || 0;
+            }
+            weeklyLabels.push(weekKey);
+            weeklyData.push(sum);
+        }
+
+        // --- Monthly (last 6 months)
+        const monthlyLabels = [];
+        const monthlyData = [];
+        for (let i = 5; i >= 0; i--) { // last 6 months
+            const monthDate = new Date(today.getFullYear(), today.getMonth() - i, 1);
+            const monthKey = monthDate.toLocaleString('en-GB', { month: 'short', year: 'numeric' });
+            let sum = 0;
+
+            // iterate over each day in that month
+            const daysInMonth = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = formatDateLocal(new Date(monthDate.getFullYear(), monthDate.getMonth(), d));
+                sum += dailyMap[dateStr] || 0;
+            }
+
+            monthlyLabels.push(monthKey);
+            monthlyData.push(sum);
+        }
+
+        // --- Chart.js
+        const ctx = document.getElementById('lineChart').getContext('2d');
+        let lineChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: dailyLabels,
+                datasets: [{
+                    label: 'User Subscriptions',
+                    data: dailyData,
+                    borderColor: 'blue',
+                    backgroundColor: 'rgba(0,0,255,0.2)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0,
+                            callback: function (value) {
+                                return Number(value);
+                            }
                         }
                     }
                 }
             }
-        }
-    });
+        });
 
-    function updateChart(view) {
-        if (view === 'weekly') {
-            lineChart.data.labels = weeklyLabels;
-            lineChart.data.datasets[0].data = weeklyData;
-        } else if (view === 'monthly') {
-            lineChart.data.labels = monthlyLabels;
-            lineChart.data.datasets[0].data = monthlyData;
-        } else {
-            lineChart.data.labels = dailyLabels;
-            lineChart.data.datasets[0].data = dailyData;
+        function updateChart(view) {
+            if (view === 'weekly') {
+                lineChart.data.labels = weeklyLabels;
+                lineChart.data.datasets[0].data = weeklyData;
+            } else if (view === 'monthly') {
+                lineChart.data.labels = monthlyLabels;
+                lineChart.data.datasets[0].data = monthlyData;
+            } else {
+                lineChart.data.labels = dailyLabels;
+                lineChart.data.datasets[0].data = dailyData;
+            }
+            lineChart.update();
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(view).classList.add('active');
         }
-        lineChart.update();
-        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-        document.getElementById(view).classList.add('active');
-    }
-</script>
+    </script>
 
     <script>
         //DoughnutChart - Appointment Types
@@ -845,44 +860,44 @@
 });
 
 
-    new Chart(document.getElementById('sravani'), {
-    type: 'bar',
-    data: {
-        labels: ['Users', 'Nurses','Babies'],
-        datasets: [{
-            label: 'Count',
-            data: [{{userCount}}, {{nurseCount}},{{babyCount}}],
+        new Chart(document.getElementById('sravani'), {
+            type: 'bar',
+            data: {
+                labels: ['Users', 'Nurses', 'Babies'],
+                datasets: [{
+                    label: 'Count',
+                    data: [{{ userCount }}, {{ nurseCount }},{{ babyCount }}],
             backgroundColor: [
-                'rgba(95, 71, 255, 0.7)', // Medical blue for users
-                'rgba(40, 167, 69, 0.7)' ,
-                     'rgba(255, 193, 7, 0.7)' // Medical green for nurses
-            ],
+            'rgba(95, 71, 255, 0.7)', // Medical blue for users
+            'rgba(40, 167, 69, 0.7)',
+            'rgba(255, 193, 7, 0.7)' // Medical green for nurses
+        ],
             borderColor: [
-                'rgba(95, 71, 255, 1)',
-                'rgba(40, 167, 69, 1)',
-                    'rgba(255, 193, 7, 1)'
-            ],
+            'rgba(95, 71, 255, 1)',
+            'rgba(40, 167, 69, 1)',
+            'rgba(255, 193, 7, 1)'
+        ],
             borderWidth: 1,
-            barThickness:90,
+            barThickness: 90,
         }]
     },
-    options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-            legend: {
-                display: false
-            }
-        },
-        scales: {
-            y: {
-                beginAtZero: true,
-                ticks: {
-                    precision: 0
+            options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
                 }
             }
         }
-    }
 });
 
         // Update date and time in real-time

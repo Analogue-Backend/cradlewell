@@ -67,6 +67,23 @@ exports.dashboard = async function (req, res) {
     createdAt: nurse.createdAt
   }));
 
+  const recentNurseLeaveRequests = await LeaveRequests.find()
+    .sort({ createdAt: -1 })
+    .limit(1)
+    .populate('nurseId', 'profile.fullName');
+
+  // Map leave request into activity format
+  const nurseLeaveRecentActivity = recentNurseLeaveRequests.map(leave => ({
+    title: leave.type === 'sick'
+      ? 'Nurse Sick Leave Request'
+      : 'Nurse Casual Leave Request',
+    description: leave.nurseId?.profile?.fullName || 'Nurse',
+    icon: leave.type === 'sick'
+      ? 'fas fa-notes-medical'   // sick leave icon
+      : 'fas fa-umbrella-beach', // casual leave icon
+    color: leave.type === 'sick' ? 'danger' : 'warning',
+    createdAt: leave.createdAt
+  }));
 
 
   const recentSubscriptions = await userSubscription.find()
@@ -116,7 +133,8 @@ exports.dashboard = async function (req, res) {
     ...nurseRecentActivity,
     ...subscriptionsRecentActivity,
     ...videoRecentActivity,
-    ...slotChangeRecentActivity
+    ...slotChangeRecentActivity,
+    ...nurseLeaveRecentActivity
   ];
 
   recentActivity.sort((a, b) => b.createdAt - a.createdAt);
