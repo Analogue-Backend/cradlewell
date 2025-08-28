@@ -27,9 +27,9 @@ exports.addBaby = async (req, res) => {
       note,
     } = req.body;
 
-    // if (healthStatus && !Array.isArray(healthStatus)) {
-    //   healthStatus = [healthStatus];
-    // }
+    if (healthStatus && !Array.isArray(healthStatus)) {
+     healthStatus = healthStatus.replace(/([a-zA-Z]+)/g, '"$1"');
+    }
     if (healthStatus && typeof healthStatus === "string") {
     try {
         healthStatus = JSON.parse(healthStatus); 
