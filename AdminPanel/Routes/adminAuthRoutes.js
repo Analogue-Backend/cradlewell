@@ -14,6 +14,7 @@ const cancelSubscriptionRequests = require("../../AdminPanel/Controllers/cancelS
 const slotChangeRequestsController = require("../../AdminPanel/Controllers/slotChangeRequests");
 const calander = require("../../AdminPanel/Controllers/calander")
 const { isAdmin } = require("../../middlewares/auth");
+const testController = require("../Controllers/testController");
 // --- Auth --
 router
   .post("/register-admin", adminAuthController.registerAdmin)
@@ -118,6 +119,9 @@ router.get("/nurses/calendar",calander.getNurseCalander);
 
 
 
+
+
+router.get("/test", testController.renderTestPage)
 
 
 

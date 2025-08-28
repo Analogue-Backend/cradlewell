@@ -3,6 +3,7 @@ const Baby = require("../../Models/BabyModel");
 const User = require("../../Models/UserModel")
 const ReviewTag = require("../../Models/reviewTag");
 const validation = require("../../middlewares/validation");
+const UserSubscription = require("../../Models/UserSubscriptionModel")
 
 exports.addBaby = async (req, res) => {
   try {
@@ -166,14 +167,34 @@ exports.getUserBabies = async (req, res) => {
       });
     }
 
-    res.status(200).json({ babies });
+    // Fetch subscription info for each baby
+    const babiesWithPackageInfo = await Promise.all(
+      babies.map(async (baby) => {
+        const subscription = await UserSubscription.findOne({
+          babyId: baby._id,
+          paymentStatus: "paid"
+        }).sort({ createdAt: -1 });
+
+        const babyData = baby.toObject();
+
+        // If subscription found, add package name
+        if (subscription) {
+          babyData.subscribedPackageName = subscription.packageName;
+        }
+
+        return babyData;
+      })
+    );
+
+    return res.status(200).json({ babies: babiesWithPackageInfo });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       message: "Failed to fetch babies",
       error: error.message,
     });
   }
 };
+
 
 
 

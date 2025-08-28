@@ -146,8 +146,12 @@ exports.editNurseProfile = async (req, res) => {
       address,
       time,
     } = req.body;
+  
+
 
     const file = req.files ? req.files.image : null;
+    console.log("file",file)
+   
     const document = req.files ? req.files.document : null;
 
     const nurse = await NurseModel.findById(nurseId);
@@ -165,9 +169,11 @@ exports.editNurseProfile = async (req, res) => {
     }
 
     let imagePath = nurse.profile.image;
+    console.log("file",file)
     if (file) {
       imagePath = await updateFileUpload(file, "nurseProfiles");
     }
+    console.log("imagePath",imagePath);
      if (!file) {
       return res.status(400).json({ message: "Image is required" });
     }
@@ -175,6 +181,7 @@ exports.editNurseProfile = async (req, res) => {
     if (document) {
       documentPaths = await updateFileUpload(document, "nurseDocuments");
     }
+    console.log(imagePath)
 
     nurse.profile = {
       image: imagePath,
@@ -193,6 +200,7 @@ exports.editNurseProfile = async (req, res) => {
     };
 
     await nurse.save();
+    console.log(nurse);
     res.status(200).json({ message: "Profile updated successfully" });
   } catch (error) {
     console.error("Error updating nurse profile:", error);

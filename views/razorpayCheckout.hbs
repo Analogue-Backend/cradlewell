@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+    {{>header}}
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Subscribe & Pay with Razorpay</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+  <h2>Test Subscription Form (Static Data)</h2>
+  <form id="subscription-form">
+    <label>User ID:</label><br />
+    <input type="text" name="userId" id="userId" value="68a2e9ad20b679f8433e6947" /><br />
+
+    <label>Care Package ID:</label><br />
+    <input type="text" name="carePackageId" id="carePackageId" value="68637b9445f4aa5fcd3af7e1" readonly /><br />
+
+    <label>Selected Time Slot:</label><br />
+    <input type="text" name="selectedTimeSlot" id="selectedTimeSlot" value="10:00 AM - 11:00 AM" readonly /><br />
+
+    <label>Start Date:</label><br />
+    <input type="date" name="startDate" id="startDate" value="2025-09-01" readonly /><br />
+
+    <label>Baby ID:</label><br />
+    <input type="text" name="babyId" id="babyId" value="68a2ea7e82bd792966319bc9" readonly /><br />
+
+    <label>Is Trial:</label><br />
+    <select name="isTrial" id="isTrial" disabled>
+      <option value="false" selected>No</option>
+    </select><br />
+
+    <label>Duration:</label><br />
+    <input type="number" name="duration" id="duration" value="30" readonly /><br />
+
+    <button type="button" id="create-order-btn">Create Order & Pay</button>
+  </form>
+
+  <hr />
+
+  <!-- Razorpay Payment Verification Form (hidden) -->
+  <form id="payment-verification-form" method="POST" action="/user/verify-payment" style="display:none;">
+    <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id" />
+    <input type="hidden" name="razorpay_order_id" id="razorpay_order_id" />
+    <input type="hidden" name="razorpay_signature" id="razorpay_signature" />
+    <input type="hidden" name="subscriptionId" id="subscriptionId" />
+  </form>
+
+  <script>
+    document.getElementById('create-order-btn').addEventListener('click', async function () {
+      // Collect form data
+      const payload = {
+        userId: document.getElementById('userId').value,
+        carePackageId: document.getElementById('carePackageId').value,
+        selectedTimeSlot: document.getElementById('selectedTimeSlot').value,
+        startDate: document.getElementById('startDate').value,
+        babyId: document.getElementById('babyId').value,
+        isTrial: document.getElementById('isTrial').value === 'true',
+        duration: Number(document.getElementById('duration').value),
+      };
+
+      try {
+        const res = await fetch('/user/subscribe-to-package', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          alert(data.message || "Subscription creation failed");
+          return;
+        }
+
+        if (data.message === "Trial Activated") {
+          alert("Trial activated successfully! No payment needed.");
+          return;
+        }
+
+        // Open Razorpay checkout
+        const options = {
+          key: data.key_id,
+          amount: data.amount,
+          currency: data.currency,
+          name: "CareCradle",
+          description: "Subscription Payment",
+          order_id: data.orderId,
+          handler: function (response) {
+            // On payment success, submit payment verification form
+            document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+            document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+            document.getElementById('razorpay_signature').value = response.razorpay_signature;
+            document.getElementById('subscriptionId').value = data.subscriptionId;
+            document.getElementById('payment-verification-form').submit();
+          },
+          theme: {
+            color: "#528FF0"
+          }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+
+      } catch (err) {
+        alert('Error creating subscription: ' + err.message);
+      }
+    });
+  </script>
+</body>
+</html>

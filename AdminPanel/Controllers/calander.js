@@ -1,35 +1,58 @@
 const Nurse = require("../../Models/NurseModel");
 const Booking = require("../../Models/Booking");
 
-// Get all nurses with calendar
-exports. getNurseCalander = async (req, res) => {
+// Get only nurses who have bookings with their calendar (optimized)
+exports.getNurseCalander = async (req, res) => {
   try {
-    const nurses = await Nurse.find().select("profile.fullName profile.image");
-
-    // Fetch bookings for each nurse
-    const nurseCalendars = await Promise.all(
-      nurses.map(async (nurse) => {
-        const bookings = await Booking.find({ nurseId: nurse._id });
-        return {
-          nurseId: nurse._id,
-          fullName: nurse.profile.fullName,
-          image: nurse.profile.image,
-          bookings: bookings.flatMap((b) =>
-            b.bookings.map((bk) => ({
-              date: bk.date,
-              timeSlot: bk.timeSlot,
-              status: bk.status,
-            }))
-          ),
-        };
-      })
-    );
-
+    // Use aggregation to get nurses with their bookings in a single query
+    const nurseCalendars = await Booking.aggregate([
+      {
+        // Unwind the bookings array to work with individual booking objects
+        $unwind: "$bookings"
+      },
+      {
+        // Group by nurseId and collect all bookings
+        $group: {
+          _id: "$nurseId",
+          bookings: {
+            $push: {
+              date: "$bookings.date",
+              timeSlot: "$bookings.timeSlot",
+              status: "$bookings.status"
+            }
+          }
+        }
+      },
+      {
+        // Lookup nurse details
+        $lookup: {
+          from: "nurses", // Make sure this matches your Nurse collection name
+          localField: "_id",
+          foreignField: "_id",
+          as: "nurse"
+        }
+      },
+      {
+        // Unwind nurse array (should be single document)
+        $unwind: "$nurse"
+      },
+      {
+        // Project the final structure
+        $project: {
+          nurseId: "$_id",
+          fullName: "$nurse.profile.fullName",
+          image: "$nurse.profile.image",
+          bookings: "$bookings"
+        }
+      },
+      {
+        // Sort by nurse name for consistent ordering
+        $sort: { fullName: 1 }
+      }
+    ]);
     res.render("nurseCalendar", { nurseCalendars });
   } catch (error) {
-    console.error(error);
+    console.error("Error fetching nurse calendars:", error);
     res.status(500).send("Error fetching nurse calendars");
   }
 };
-
-
