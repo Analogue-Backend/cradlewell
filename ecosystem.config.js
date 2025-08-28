@@ -8,7 +8,7 @@ module.exports = {
       watch: false,
       env_development: {
         NODE_ENV: "staging",
-        PORT: 8002
+        PORT: 8001
       }
     }
   ]
