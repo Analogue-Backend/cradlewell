@@ -1,6 +1,4 @@
-
-//updsted code
-//User Payment
+// User Payment
 /**
  * @swagger
  * tags:
@@ -57,15 +55,30 @@
  *             duration: 30
  *     responses:
  *       200:
- *         description: Subscription created successfully or payment required
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Subscription created successfully
+ *           - Payment required
  *       400:
- *         description: Bad request (missing fields, invalid duration, etc.)
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Missing required fields
+ *           - Invalid duration (must be 15 or 30 days)
+ *           - Trial already used
+ *           - Amount exceeds Razorpay limit of ₹5,00,000
  *       403:
- *         description: KYC not verified
+ *         description: |
+ *           It can be any one of these responses:
+ *           - KYC verification is required to subscribe
  *       404:
- *         description: User or care package not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - User not found
+ *           - Care Package not found
  *       500:
- *         description: Subscription failed
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Subscription failed
  */
 
 /**
@@ -105,11 +118,18 @@
  *       200:
  *         description: Payment verified successfully
  *       400:
- *         description: Invalid signature or payment already verified
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Invalid signature
+ *           - Payment already verified
  *       404:
- *         description: Subscription not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Subscription not found
  *       500:
- *         description: Payment verification failed
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Payment verification failed
  */
 
 /**
@@ -124,9 +144,13 @@
  *       200:
  *         description: List of active subscriptions
  *       404:
- *         description: No active subscriptions found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - No active subscriptions found
  *       500:
- *         description: Failed to fetch subscription status
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Failed to fetch subscription status
  */
 
 /**
@@ -141,7 +165,11 @@
  *       200:
  *         description: List of paused dates
  *       404:
- *         description: No active subscriptions found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - No active subscriptions found
  *       500:
- *         description: Failed to fetch paused days
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Failed to fetch paused days
  */

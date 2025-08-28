@@ -1,14 +1,3 @@
-
-
-// User Nurse Slot  APIs
-
-/**
- * @swagger
- * tags:
- *   name: User-Slots
- *   description: Manage nurse slots, bookings, OTPs, and reviews
- */
-
 /**
  * @swagger
  * /user/get-nurse-slots:
@@ -19,11 +8,18 @@
  *       - userAuth: []
  *     responses:
  *       200:
- *         description: Successfully retrieved all nurse slots
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Successfully retrieved all nurse slots
+ *           - Response contains an array of all slot assignments for the user
  *       404:
- *         description: No slots found for the user
+ *         description: |
+ *           It can be any one of these responses:
+ *           - No slots found for the user
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error occurred while fetching nurse slots
  */
 
 /**
@@ -36,10 +32,16 @@
  *       - userAuth: []
  *     responses:
  *       200:
- *         description: Successfully retrieved today's bookings
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Successfully retrieved today's bookings
+ *           - Response contains details of all slots booked for today including nurse info
  *       404:
- *         description: No bookings found for today
+ *         description: |
+ *           It can be any one of these responses:
+ *           - No bookings found for today
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error occurred while fetching today's bookings
  */
-

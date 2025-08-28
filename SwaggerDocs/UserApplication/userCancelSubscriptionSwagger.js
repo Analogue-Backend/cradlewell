@@ -2,7 +2,7 @@
  * @swagger
  * tags:
  *   name: User-Subscription
- *   description: APIs for subscription
+ *   description: APIs for subscription management, cancellation, and pausing
  */
 
 /**
@@ -29,32 +29,48 @@
  *               subscriptionId: "64d7f9b123abc67890def123"
  *     responses:
  *       200:
- *         description: Cancellation request submitted
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Cancellation request submitted
  *       400:
- *         description: Cancellation request already pending
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Cancellation request already pending
  *       404:
- *         description: Subscription not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Subscription not found
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error
  */
 
 /**
  * @swagger
  * /user/subscription-status:
  *   get:
- *     summary: Get Subscription Status
+ *     summary: Get the current subscription status
  *     tags: [User-Subscription]
  *     security:
  *       - userAuth: []
  *     responses:
  *       200:
- *         description: Subscription Status Message
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Subscription status message with days left
  *       400:
- *         description: Subscription has no expiry date
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Subscription has no expiry date
  *       404:
- *         description: No active Subscription found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - No active subscription found
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error
  */
 
 /**
@@ -63,7 +79,7 @@
  *   post:
  *     summary: Pause a subscription for specific dates
  *     tags: [User-Subscription]
-*     security:
+ *     security:
  *       - userAuth: []
  *     parameters:
  *       - in: path
@@ -71,7 +87,7 @@
  *         required: true
  *         schema:
  *           type: string
- *         description: Subscription ID
+ *         description: ID of the subscription
  *     requestBody:
  *       required: true
  *       content:
@@ -91,11 +107,23 @@
  *               pauseDates: ["2025-08-20", "2025-08-22"]
  *     responses:
  *       200:
- *         description: Subscription paused successfully
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Subscription paused successfully
+ *           - Pause dates applied with new end date
  *       400:
- *         description: Invalid pause dates or already paused
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Pause dates are required
+ *           - You can only pause up to 3 dates
+ *           - No valid pause dates within subscription period
+ *           - All provided dates are already paused
  *       404:
- *         description: Subscription not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Subscription not found
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Server error
  */

@@ -1,12 +1,5 @@
 /**
  * @swagger
- * tags:
- *   name: User-Checkin-Checkout
- *   description: Manage nurse slots, bookings, OTPs, and reviews
- */
-
-/**
- * @swagger
  * /user/get-checkout-otp/{dateId}:
  *   get:
  *     summary: Get checkout OTP for a specific booking date
@@ -22,13 +15,23 @@
  *         description: ID of the date entry in the booking
  *     responses:
  *       200:
- *         description: Successfully retrieved checkout OTP
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Successfully retrieved checkout OTP
+ *           - Response contains checkout OTP for the requested date
  *       400:
- *         description: Missing dateId
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Missing dateId
  *       404:
- *         description: Slot or date not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Slot with the specified date not found
+ *           - Date entry not found in slot
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Internal server error while fetching checkout OTP
  */
 
 /**
@@ -48,11 +51,21 @@
  *         description: ID of the date entry in the booking
  *     responses:
  *       200:
- *         description: Successfully retrieved checkin OTP
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Successfully retrieved checkin OTP
+ *           - Response contains checkin OTP for the requested date
  *       400:
- *         description: Missing dateId
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Missing dateId
  *       404:
- *         description: Slot or date not found
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Slot with the specified date not found
+ *           - Date entry not found in slot
  *       500:
- *         description: Server error
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Internal server error while fetching checkin OTP
  */
