@@ -88,6 +88,7 @@ exports.subscribeToPackage = async (req, res) => {
     return res.status(200).json({
       message: "Payment Required",
       subscriptionId: newSubscription._id,
+      key_id: razorpay.key_id,
       orderId: razorpayOrder.id,
       amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
