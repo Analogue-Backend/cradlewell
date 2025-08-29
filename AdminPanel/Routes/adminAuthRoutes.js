@@ -94,8 +94,7 @@ router.post('/video-consultations/reject/:id',isAdmin, videoConsultations.reject
 router.get('/cancelSubscriptionRequests', isAdmin, cancelSubscriptionRequests.getCancelSubscriptionRequests);
 router.post("/cancel-subscription/:id/approve",isAdmin,cancelSubscriptionRequests.approveRequest);
 router.post("/cancel-subscription/:id/reject", isAdmin, cancelSubscriptionRequests.rejectRequest);
-router.get("/videoConsultationSlots", videoConsultations.getVideoConsultationSlots);
-router.post("/videoConsultationSlots", videoConsultations.postVideoConsultationSlots);
+
 
 
 
@@ -121,7 +120,11 @@ router.get("/sick-leave-requests/available-nurses/:slotId/:dateId", SickLeaveReq
 router.get("/nurses/calendar",calander.getNurseCalander);
 
 
-
+// Video Consultation Slots Routes
+router.get('/videoConsultationSlots', videoConsultations.getVideoConsultationSlots);
+router.post('/videoConsultationSlots', videoConsultations.createVideoConsultationSlots);
+router.post('/updateVideoConsultationSlots', videoConsultations.updateVideoConsultationSlots);
+router.post('/deleteVideoConsultationSlots', videoConsultations.deleteVideoConsultationSlots);
 
 
 router.get("/test", testController.renderTestPage)

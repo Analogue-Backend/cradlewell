@@ -1,16 +1,33 @@
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 
-const slotSchema = new mongoose.Schema({
-  date: {
-    type: Date,
-    required: true
+const timeSlotSchema = new mongoose.Schema({
+  startTime: {
+    type: String,
+    required: true,
+    match: /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/ // Validates time format HH:MM
   },
-  slots: [
-    {
-      startTime: { type: String }, 
-    //   isBooked: { type: Boolean, default: false } 
-    }
-  ]
+
 });
 
-module.exports = mongoose.model("ConsultationSlot", slotSchema);
+const videoConsultationSlotSchema = new mongoose.Schema({
+  date: {
+    type: Date,
+    required: true,
+    unique: true
+  },
+  timeSlots: [timeSlotSchema]
+}, {
+  timestamps: true
+});
+
+// Index for faster queries by date
+videoConsultationSlotSchema.index({ date: 1 });
+
+// Virtual for checking if slot is in the past
+videoConsultationSlotSchema.virtual('isPast').get(function() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return this.date < today;
+});
+
+module.exports = mongoose.model('VideoConsultationSlot', videoConsultationSlotSchema);
