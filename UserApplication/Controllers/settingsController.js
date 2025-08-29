@@ -87,45 +87,124 @@ exports.getYogaAccess = async (req, res) => {
 };
 
 
-exports.getCurrentPlan = async (req, res) => {
+
+exports.getCurrentPlans = async (req, res) => {
   try {
-    const userId = req.userId; 
-    const slot = await SlotAssignment.findOne({ userId })
-      .sort({ createdAt: -1 })
-      .populate({ path: "subscriptionId", model: UserSubscription });
+    const userId = req.userId;
 
-    if (!slot) {
-      return res.status(404).json({ message: "No active plan found" });
+    // fetch all paid subscriptions for the user
+    const subscriptions = await UserSubscription.find({
+      userId,
+      paymentStatus: "paid",
+    })
+      .populate("carePackageId")
+      .populate("babyId");
+
+    if (!subscriptions || subscriptions.length === 0) {
+      return res.status(404).json({ message: "No subscriptions found" });
     }
 
-    const subscription = slot.subscriptionId;
-    if (!subscription) {
-      return res.status(404).json({ message: "Subscription details not found" });
-    }
-    if(subscription.expiresAt < new Date()) {
-      return res.status(404).json({ message: "Subscription has expired" });
-    }
-    subscription.status = "Active";
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-    const DaysLeft = Math.ceil((subscription.expiresAt - new Date()) / (1000 * 60 * 60 * 24));
-    subscription.daysLeft = DaysLeft;
+    // helper for ordinal dates (16th, 21st, etc.)
+    const getOrdinal = (day) => {
+      if (day > 3 && day < 21) return day + "th";
+      switch (day % 10) {
+        case 1: return day + "st";
+        case 2: return day + "nd";
+        case 3: return day + "rd";
+        default: return day + "th";
+      }
+    };
 
-    res.json({
-      packageName: slot.packageName,
-      timeSlot: slot.timeSlot,
-      daysLeft: DaysLeft,
-      subscriptionId: subscription._id,
-      
-      price: subscription.amountPaid/100 || "₹0",
-      status: subscription.status || "Inactive",
+    const result = subscriptions.map((subscription) => {
+      const startDate = new Date(subscription.startDate);
+      const endDate = subscription.endDate ? new Date(subscription.endDate) : null;
 
+      startDate.setHours(0, 0, 0, 0);
+      if (endDate) endDate.setHours(0, 0, 0, 0);
+
+      // --- VALID pause dates ---
+      const validPauseDates = subscription.pauseDates
+        ? subscription.pauseDates.filter((pause) => {
+            const d = new Date(pause.date);
+            d.setHours(0, 0, 0, 0);
+            return d >= startDate && endDate && d <= endDate;
+          })
+        : [];
+
+      const daysPaused = validPauseDates.length;
+
+      // --- Group pauseDates into ranges ---
+      const sortedDates = validPauseDates
+        .map((p) => new Date(p.date))
+        .sort((a, b) => a - b);
+
+      const pauseRanges = [];
+      let rangeStart = null;
+      let prevDate = null;
+
+      for (let d of sortedDates) {
+        if (!rangeStart) {
+          rangeStart = d;
+        } else if (prevDate && (d - prevDate) / (1000 * 60 * 60 * 24) > 1) {
+          pauseRanges.push([rangeStart, prevDate]);
+          rangeStart = d;
+        }
+        prevDate = d;
+      }
+      if (rangeStart) pauseRanges.push([rangeStart, prevDate]);
+
+      // Format ranges (16th - 18th, 22nd, etc.)
+      const pauseDaysFormatted = pauseRanges.map(([start, end]) => {
+        const startDay = getOrdinal(start.getDate());
+        const endDay = getOrdinal(end.getDate());
+        return startDay === endDay ? startDay : `${startDay} - ${endDay}`;
+      });
+
+      // Remaining days
+      const remainingDays =
+        endDate && today <= endDate
+          ? Math.floor((endDate - today) / (1000 * 60 * 60 * 24)) + 1
+          : 0;
+
+      // Adjust for pause
+      const daysLeft = Math.max(remainingDays - daysPaused, 0);
+      const status = endDate && endDate < today ? "Expired" : "Active";
+
+      return {
+        subscriptionId: subscription._id,
+        babyName: subscription.babyId?.name || "Unnamed",
+        carePackage: subscription.carePackageId?.name || subscription.packageName || "N/A",
+        hours: subscription.carePackageId?.duration || subscription.duration || 0,
+        timeSlot: subscription.selectedTimeSlot,
+        isTrial: subscription.isTrial,
+        startDate: subscription.startDate,
+        endDate: subscription.endDate,
+        daysPaused,
+        pauseDates: validPauseDates,     
+        pauseRanges: pauseDaysFormatted, 
+        daysLeft,
+        price: subscription.amountInRupees || subscription.amountPaid / 100 || 0,
+        paymentStatus: subscription.paymentStatus,
+        pauseButton: subscription.pauseButton,
+        status,
+      };
     });
 
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error" });
+    return res.status(200).json({ subscriptions: result });
+  } catch (error) {
+    console.error("Subscription status error:", error.message);
+    return res.status(500).json({
+      message: "Failed to fetch subscription status",
+      error: error.message,
+    });
   }
 };
+
+
+
 
 
 

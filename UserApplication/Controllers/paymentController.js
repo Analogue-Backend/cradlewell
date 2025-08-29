@@ -5,6 +5,7 @@ const Razorpay = require("razorpay");
 const crypto = require("crypto");
 const UserModel = require("../../Models/UserModel");
 const CarePackages = require("../../Models/CarePackageModel");
+const CarePackageModel = require("../../Models/CarePackageModel");
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -16,7 +17,7 @@ const razorpay = new Razorpay({
 //subscribe to package
 exports.subscribeToPackage = async (req, res) => {
   try {
-    const userId = req.userId ;
+    const userId = req.userId;
     // const userId = req.userId || req.body.userId;
     const { carePackageId, selectedTimeSlot, startDate, babyId, isTrial, duration } = req.body;
 
@@ -73,6 +74,7 @@ exports.subscribeToPackage = async (req, res) => {
     });
     await newSubscription.save();
 
+
     if (isTrial) {
       return res.status(200).json({ message: "Trial Activated", subscription: newSubscription });
     }
@@ -89,6 +91,7 @@ exports.subscribeToPackage = async (req, res) => {
 
 
     newSubscription.razorpayOrderId = razorpayOrder.id;
+
     await newSubscription.save();
 
     return res.status(200).json({
@@ -99,8 +102,9 @@ exports.subscribeToPackage = async (req, res) => {
       amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
     });
+   
 
-    
+
   } catch (error) {
     console.error("Subscription Error:", error);
     return res.status(500).json({ message: "Subscription failed", error: error.message });
@@ -114,8 +118,11 @@ exports.verifySubscriptionPayment = async (req, res) => {
       razorpay_order_id,
       razorpay_payment_id,
       razorpay_signature,
-      subscriptionId,
+      carePackageId,
     } = req.body;
+    const userId = req.userId;
+    console.log(razorpay_order_id)
+    
 
     console.log("rest 2")
     const sign = razorpay_order_id + "|" + razorpay_payment_id;
@@ -127,8 +134,18 @@ exports.verifySubscriptionPayment = async (req, res) => {
       return res.status(400).json({ message: "Invalid signature" });
     }
 
-    const subscription = await UserSubscription.findById(subscriptionId);
-    if (!subscription) return res.status(404).json({ message: "Subscription not found" });
+    const Package = await CarePackageModel.findById(carePackageId);
+    if (!Package) return res.status(404).json({ message: "Package not found" });
+
+    const subscription = await UserSubscription.findOne({
+      userId,
+      carePackageId,
+    });
+
+    if (!subscription)
+      return res
+        .status(404)
+        .json({ message: "Aleady Subscriped written by swarna" });
 
     if (subscription.paymentStatus === "paid") {
       return res.status(400).json({ message: "Payment already verified" });
@@ -183,28 +200,33 @@ exports.getSubscriptionStatus = async (req, res) => {
 
       // Count paused days within subscription period
       const daysPaused = subscription.pauseDates
-        ? subscription.pauseDates.filter((pauseDate) => {
-          const d = new Date(pauseDate);
+        ? subscription.pauseDates.filter((pause) => {
+          const d = new Date(pause.date); // 👈 fix here
           d.setHours(0, 0, 0, 0);
           return d >= startDate && d <= endDate;
         }).length
         : 0;
+
+
 
       // Remaining days from TODAY
       const remainingDays =
         today <= endDate
           ? Math.floor((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)) + 1
           : 0;
+     
 
       // Subtract paused days from remaining
       const daysLeft = Math.max(remainingDays - daysPaused, 0);
 
       return {
-        subscriptionId : subscription._id,
+        subscriptionId: subscription._id,
         carePackage: subscription.carePackageId?.name || "N/A",
-        hours: subscription.carePackageId?.d1uration || 0,
+        hours: subscription.carePackageId?.duration || 0,
         timeSlot: subscription.selectedTimeSlot,
         babyName: subscription.babyId?.name || "Unnamed",
+        isTrial: subscription.isTrial,
+        startDate: subscription.startDate,
         daysPaused,
         daysLeft,
       };
@@ -220,32 +242,41 @@ exports.getSubscriptionStatus = async (req, res) => {
   }
 };
 
-// Get Paused Days Details
 exports.getPausedDays = async (req, res) => {
   try {
-    const userId = req.userId;
+    const { subscriptionId } = req.params; // 👈 get subscriptionId from URL param
 
+    if (!subscriptionId) {
+      return res.status(400).json({ message: "Subscription ID is required" });
+    }
+
+    // 🔍 fetch subscription by ID
     const subscription = await UserSubscription.findOne({
-      userId,
+      _id: subscriptionId,
       paymentStatus: "paid",
     });
 
     if (!subscription) {
-      return res.status(404).json({ message: "No active subscription found" });
+      return res.status(404).json({ message: "Subscription not found" });
     }
 
-    // Format pause dates nicely
-    const pauseDetails = subscription.pauseDates.map(date => ({
-      pausedOn: new Date(date).toLocaleDateString("en-GB", {
+    // pauseDates is an array of objects: { date, reason }
+    const pauseDatesArray = subscription.pauseDates || [];
+
+    const pauseDetails = pauseDatesArray.map(pause => ({
+      pausedOn: new Date(pause.date).toLocaleDateString("en-GB", {
         day: "2-digit",
         month: "long",
         year: "numeric",
       }),
+      reason: pause.reason || "No reason provided",
     }));
 
     return res.status(200).json({
-      totalPausedDays: subscription.pauseDates.length,
+      subscriptionId: subscription._id,
+      totalPausedDays: pauseDatesArray.length,
       pauseDetails,
+      canPauseMore: pauseDatesArray.length < 3, // 👈 check if pause allowed
     });
   } catch (error) {
     console.error("Paused days error:", error.message);
@@ -259,58 +290,10 @@ exports.getPausedDays = async (req, res) => {
 
 
 
-exports.pauseSubscription = async (req, res) => {
-  try {
-    const userId = req.userId;
-    const { subscriptionId, pauseDates, reason } = req.body;
 
-    if (!subscriptionId || !Array.isArray(pauseDates) || pauseDates.length === 0 || pauseDates.length > 3) {
-      return res.status(400).json({ message: "Invalid pause request. Select up to 3 dates." });
-    }
 
-    const parsedDates = pauseDates.map(date => new Date(date));
 
-    const subscription = await UserSubscription.findOne({
-      _id: subscriptionId,
-      userId,
-      paymentStatus: "paid",
-    });
 
-    if (!subscription) {
-      return res.status(404).json({ message: "Subscription not found" });
-    }
-
-    // Filter out duplicates
-    const newPauseDates = parsedDates.filter(date =>
-      !subscription.pauseDates?.some(d => new Date(d).toDateString() === date.toDateString())
-    );
-
-    // Append new pause dates and reasons
-    subscription.pauseDates = [...(subscription.pauseDates || []), ...newPauseDates];
-
-    if (!subscription.pauseReasons) subscription.pauseReasons = [];
-    newPauseDates.forEach(date => {
-      subscription.pauseReasons.push({ date, reason });
-    });
-
-    // Extend subscription end date
-    if (subscription.endDate) {
-      subscription.endDate = new Date(subscription.endDate.getTime() + newPauseDates.length * 24 * 60 * 60 * 1000);
-    }
-
-    await subscription.save();
-
-    return res.status(200).json({
-      message: "Pause request submitted successfully",
-      addedPauseDates: newPauseDates,
-      extendedEndDate: subscription.endDate,
-    });
-
-  } catch (error) {
-    console.error("Error in pauseSubscription:", error);
-    return res.status(500).json({ message: "Internal server error" });
-  }
-};
 
 
 

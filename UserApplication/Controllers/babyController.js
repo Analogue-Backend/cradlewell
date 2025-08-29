@@ -28,16 +28,16 @@ exports.addBaby = async (req, res) => {
       note,
     } = req.body;
 
-    if (healthStatus && !Array.isArray(healthStatus)) {
-     healthStatus = healthStatus.replace(/([a-zA-Z]+)/g, '"$1"');
-    }
-    if (healthStatus && typeof healthStatus === "string") {
-    try {
-        healthStatus = JSON.parse(healthStatus); 
-    } catch (e) {
-        return res.status(400).json({ message: "Invalid healthStatus format" });
-    }
-}
+//     if (healthStatus && !Array.isArray(healthStatus)) {
+//      healthStatus = healthStatus.replace(/([a-zA-Z]+)/g, '"$1"');
+//     }
+//     if (healthStatus && typeof healthStatus === "string") {
+//     try {
+//         healthStatus = JSON.parse(healthStatus); 
+//     } catch (e) {
+//         return res.status(400).json({ message: "Invalid healthStatus format" });
+//     }
+// }
         
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
@@ -74,20 +74,20 @@ exports.addBaby = async (req, res) => {
       validation.isIn(headCircumferenceUnit, ["cm"]),
       validation.isIn(feeding, ["Breastfeeding", "Formula", "Mixed"]),
       validation.validateString(vaccine, 1, 50),
-      Array.isArray(healthStatus)
-        ? healthStatus.every(h =>
-          [
-            "Full-term healthy baby",
-            "Preterm healthy baby",
-            "Low birth weight baby",
-            "Normal birth weight baby",
-            "Preterm baby",
-            "Other"
-          ].includes(h)
-        )
-          ? null
-          : "Invalid health status"
-        : "Health status must be an array",
+      // Array.isArray(healthStatus)
+      //   ? healthStatus.every(h =>
+      //     [
+      //       "Full-term healthy baby",
+      //       "Preterm healthy baby",
+      //       "Low birth weight baby",
+      //       "Normal birth weight baby",
+      //       "Preterm baby",
+      //       "Other"
+      //     ].includes(h)
+      //   )
+      //     ? null
+      //     : "Invalid health status"
+      //   : "Health status must be an array",
 
       validation.isBoolean(hasMedicalHistory),
       note ? validation.validateString(note, 0, 500) : null,

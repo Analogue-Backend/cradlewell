@@ -1,0 +1,3122 @@
+{
+	"info": {
+		"_postman_id": "e8cdfc9a-75df-46c2-ba14-0557f9e568a0",
+		"name": "CradleWell",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "44704079",
+		"_collection_link": "https://svarna.postman.co/workspace/CradleWell~21dda79a-b22d-4e0c-a785-966afa1c5d45/collection/44704079-e8cdfc9a-75df-46c2-ba14-0557f9e568a0?action=share&source=collection_link&creator=44704079"
+	},
+	"item": [
+		{
+			"name": "USER",
+			"item": [
+				{
+					"name": "USER AUTH",
+					"item": [
+						{
+							"name": "LOGIN",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Response status code is 200\", function () {\r",
+											"    pm.expect(pm.response.code).to.eql(200);\r",
+											"});\r",
+											"\r",
+											"pm.test(\"Response time is less than 200ms\", function () {\r",
+											"    pm.expect(pm.response.responseTime).to.be.below(200);\r",
+											"});\r",
+											"\r",
+											"pm.test(\"Response has the required fields\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData).to.have.all.keys('message', 'token', 'otp');\r",
+											"});\r",
+											"\r",
+											"pm.test(\"Token is a non-empty string\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData.token).to.exist.and.to.be.a('string').and.to.have.lengthOf.at.least(1, \"Token should not be empty\");\r",
+											"});\r",
+											"\r",
+											"pm.test(\"OTP is a valid format\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.have.property('otp');\r",
+											"    pm.expect(responseData.otp).to.match(/^\\d{6}$/, \"OTP must be a 6-digit numeric string\");\r",
+											"});\r",
+											"\r",
+											"// Combine existing tests and save the token to an environment variable\r",
+											"var responseData = pm.response.json();\r",
+											"\r",
+											"pm.test(\"Validate response attributes and save token\", function () {\r",
+											"    pm.expect(pm.response.code).to.eql(200);\r",
+											"    pm.expect(pm.response.responseTime).to.be.below(200);\r",
+											"    pm.expect(responseData).to.be.an('object').and.to.have.all.keys('message', 'token', 'otp');\r",
+											"    pm.expect(responseData.token).to.exist.and.to.be.a('string').and.to.have.lengthOf.at.least(1, \"Token should not be empty\");\r",
+											"    pm.expect(responseData.otp).to.match(/^\\d{6}$/, \"OTP must be a 6-digit numeric string\");\r",
+											"    \r",
+											"    // Save the token to an environment variable\r",
+											"    pm.environment.set(\"authToken\", responseData.token);\r",
+											"});\r",
+											"var responseData = pm.response.json();\r",
+											"\r",
+											"// Test to check that the response data length is greater than 0\r",
+											"pm.test(\"Response data length must be greater than zero\", function () {\r",
+											"    pm.expect(responseData.message.length).to.be.greaterThan(0, \"Message should not be empty\");\r",
+											"    pm.expect(responseData.token.length).to.be.greaterThan(0, \"Token should not be empty\");\r",
+											"    pm.expect(responseData.otp.length).to.be.greaterThan(0, \"OTP should not be empty\");\r",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "phoneNumber",
+											"value": "6303755548",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/login",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"login"
+									]
+								},
+								"description": "## User Login Endpoint\n\nThis endpoint allows users to log in to the system using their phone number. It is a POST request that requires the user's phone number as part of the form-data payload.\n\n### Request\n\n- **URL**: `http://localhost:8002/user/login`\n    \n- **Method**: POST\n    \n\n#### Request Body Parameters\n\n- **phoneNumber** (text): The user's phone number used for authentication.\n    \n\n### Response\n\nUpon a successful login, the API responds with a JSON object containing the following fields:\n\n- **message**: A string that may contain additional information about the login attempt.\n    \n- **token**: A string representing the authentication token issued to the user upon successful login.\n    \n- **otp**: A string that may contain a one-time password for further verification, if applicable.\n    \n\n### Important Notes\n\n- Ensure that the phone number provided is registered in the system.\n    \n- The response will include an authentication token that should be used for subsequent requests to protected endpoints.\n    \n- Handle the response appropriately to manage user sessions and authentication states."
+							},
+							"response": []
+						},
+						{
+							"name": "VERIFY OTP",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Response status code is 200\", function () {\r",
+											"    pm.expect(pm.response.code).to.equal(200);\r",
+											"});\r",
+											"\r",
+											"pm.test(\"Response has a message field\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData).to.have.property('message');\r",
+											"});\r",
+											"\r",
+											"pm.test(\"Message is a non-empty string\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.message).to.exist.and.to.be.a('string').and.to.have.lengthOf.at.least(1, \"Value should not be empty\");\r",
+											"});\r",
+											"\r",
+											"pm.test(\"Response time is less than 200ms\", function () {\r",
+											"    pm.expect(pm.response.responseTime).to.be.below(200);\r",
+											"});\r",
+											"\r",
+											"pm.test(\"Response content type is application/json\", function () {\r",
+											"    pm.expect(pm.response.headers.get('Content-Type')).to.include(\"application/json\");\r",
+											"});\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "otp",
+											"value": "1234",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/verify-otp",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"verify-otp"
+									]
+								},
+								"description": "## Verify OTP Endpoint\n\nThis endpoint is used to verify a one-time password (OTP) submitted by the user. It is typically called after the user has received an OTP via SMS or email and needs to confirm their identity.\n\n### Request\n\n- **Method**: POST\n    \n- **URL**: `http://localhost:8002/user/verify-otp`\n    \n- **Content-Type**: `application/x-www-form-urlencoded` or `multipart/form-data`\n    \n\n#### Parameters\n\n- **otp** (string, required): The one-time password that the user received. This should be provided as plain text.\n    \n\n### Response\n\n- **Status Code**: 200\n    \n- **Content-Type**: `application/json`\n    \n\n#### Response Structure\n\n- **message** (string): A message indicating the result of the OTP verification. In this case, the response body is empty, but it may contain additional information in other scenarios.\n    \n\n### Example Request\n\n``` plaintext\nPOST /user/verify-otp\nContent-Type: application/x-www-form-urlencoded\notp=123456\n\n ```\n\n### Example Response\n\n``` json\n{\n  \"message\": \"\"\n}\n\n ```\n\nThis endpoint is crucial for ensuring that users can securely verify their identity using OTPs."
+							},
+							"response": []
+						},
+						{
+							"name": "RESEND OTP",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Response status code is 200\", function () {\r",
+											"    pm.expect(pm.response.code).to.equal(200);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response time is less than 200ms\", function () {\r",
+											"    pm.expect(pm.response.responseTime).to.be.below(200);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response has the required fields\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData).to.have.all.keys('message', 'otp');\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"OTP is a non-negative integer\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.have.property('otp');\r",
+											"    pm.expect(responseData.otp).to.be.a('number').and.to.be.at.least(0);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Message is a non-empty string\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.message).to.exist.and.to.be.a('string').and.to.have.lengthOf.at.least(1, \"Value should not be empty\");\r",
+											"});\r",
+											"\r",
+											"pm.test(\"Response content type is application/json\", function () {\r",
+											"    pm.expect(pm.response.headers.get('Content-Type')).to.include(\"application/json\");\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"OTP is a positive integer if generated successfully\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.otp).to.exist.and.to.be.a('number').and.to.be.above(0, \"OTP should be a positive integer\");\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"The message indicates success or failure of the OTP resend operation\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.message).to.exist.and.to.be.a('string').and.to.have.lengthOf.at.least(1, \"Message should not be empty\");\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response body structure is valid and contains the expected keys\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData).to.have.all.keys('message', 'otp');\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response time is less than 300ms\", function () {\r",
+											"    pm.expect(pm.response.responseTime).to.be.below(300);\r",
+											"});\r",
+											"\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/user/resend-otp",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"resend-otp"
+									]
+								},
+								"description": "## Resend OTP Endpoint\n\nThis endpoint allows users to request a new One-Time Password (OTP) to be sent to their registered contact method. It is typically used in scenarios where the user has not received the initial OTP or needs a new one for verification purposes.\n\n### Request\n\n- **Method**: POST\n    \n- **URL**: `http://localhost:8002/user/resend-otp`\n    \n\n#### Request Parameters\n\nThe request body should include the following parameters:\n\n- **user_id** (text): The unique identifier of the user requesting the OTP.\n    \n- **contact_method** (text): The method through which the OTP should be sent (e.g., email, SMS).\n    \n\n### Response\n\nUpon a successful request, the server will respond with a JSON object containing:\n\n- **message** (string): A message indicating the status of the OTP resend request. This may be empty or provide additional context.\n    \n- **otp** (integer): The newly generated OTP that has been sent to the user. This will be a numeric value.\n    \n\n### Notes\n\n- Ensure that the user_id and contact_method are valid and correspond to a registered user to successfully receive the OTP.\n    \n- The response status code will be 200 for successful requests. Other status codes may indicate errors or issues with the request."
+							},
+							"response": []
+						},
+						{
+							"name": "CREATE PROFILE",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Response message is a non-empty string indicating success\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.message).to.exist.and.to.be.a('string').and.to.have.lengthOf.above(0, \"Message should not be empty\");\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response time is less than 200ms\", function () {\r",
+											"    pm.expect(pm.response.responseTime).to.be.below(200);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response Content-Type is application/json\", function () {\r",
+											"    pm.expect(pm.response.headers.get('Content-Type')).to.include(\"application/json\");\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Request Body Parameters Are Correctly Handled\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData).to.have.property('message').that.is.a('string');\r",
+											"});\r",
+											"\r",
+											"\r",
+											"\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "fullName",
+											"value": "Swarna UserOne",
+											"type": "text"
+										},
+										{
+											"key": "emergencyContactNumber",
+											"value": "6789567843",
+											"type": "text"
+										},
+										{
+											"key": "aadharCardPanCard",
+											"value": "310284118219",
+											"type": "text"
+										},
+										{
+											"key": "address",
+											"value": "Platinum City , Nadergul ",
+											"type": "text"
+										},
+										{
+											"key": "email",
+											"value": "chswarna94@gmail.com",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/create-profile",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"create-profile"
+									]
+								},
+								"description": "## Create User Profile\n\nThis endpoint allows the creation of a new user profile by submitting relevant user information. The request must be made using the HTTP POST method to the specified URL.\n\n### Request Body Parameters\n\nThe request body should be formatted as `form-data` and must include the following parameters:\n\n- **fullName** (string): The full name of the user.\n    \n- **emergencyContactNumber** (string): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (string): The user's Aadhar card or PAN card number.\n    \n- **address** (string): The residential address of the user.\n    \n- **email** (string): The email address of the user.\n    \n\n### Response\n\nUpon a successful request, the server will respond with a status code of `200` and a JSON object containing a message. The structure of the response body is as follows:\n\n``` json\n{\n  \"message\": \"\"\n}\n\n ```\n\nThis response indicates that the user profile has been successfully created. No additional information is provided in the message field."
+							},
+							"response": []
+						},
+						{
+							"name": "GET PROFILE",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Response status code is 200\", function () {\r",
+											"    pm.expect(pm.response.code).to.equal(200);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response time is less than 200ms\", function () {\r",
+											"    pm.expect(pm.response.responseTime).to.be.below(200);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response Content-Type is application/json\", function () {\r",
+											"    pm.expect(pm.response.headers.get('Content-Type')).to.include(\"application/json\");\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Validate the profile object structure and required fields\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"\r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.profile).to.be.an('object').that.is.not.empty;\r",
+											"\r",
+											"    pm.expect(responseData.profile).to.have.all.keys('fullName', 'emergencyContactNumber', 'aadharCardPanCard', 'address', 'email', 'isKycVerified', 'isProfileSubmitted');\r",
+											"\r",
+											"    pm.expect(responseData.profile.fullName).to.be.a('string');\r",
+											"    pm.expect(responseData.profile.emergencyContactNumber).to.be.a('string');\r",
+											"    pm.expect(responseData.profile.aadharCardPanCard).to.be.a('string');\r",
+											"    pm.expect(responseData.profile.address).to.be.a('string');\r",
+											"    pm.expect(responseData.profile.email).to.be.a('string').that.matches(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/, \"Invalid email format\");\r",
+											"    pm.expect(responseData.profile.isKycVerified).to.be.a('boolean');\r",
+											"    pm.expect(responseData.profile.isProfileSubmitted).to.be.a('boolean');\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Email should be in a valid format\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.profile).to.exist;\r",
+											"    pm.expect(responseData.profile.email).to.exist.and.to.match(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/, \"Email format is invalid\");\r",
+											"});\r",
+											"\r",
+											"pm.test(\"Response includes the required headers for CORS\", function () {\r",
+											"    pm.expect(pm.response.headers.has(\"Access-Control-Allow-Origin\")).to.be.true;\r",
+											"    pm.expect(pm.response.headers.has(\"Access-Control-Allow-Methods\")).to.be.true;\r",
+											"    pm.expect(pm.response.headers.has(\"Access-Control-Allow-Headers\")).to.be.true;\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Validate that 'isKycVerified' is a boolean value\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.profile).to.exist;\r",
+											"    pm.expect(responseData.profile.isKycVerified).to.be.a('boolean');\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Validate that 'isProfileSubmitted' is a boolean value\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.profile).to.exist.and.to.be.an('object');\r",
+											"    pm.expect(responseData.profile.isProfileSubmitted).to.exist.and.to.be.a('boolean');\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"The kycTimeSlot should be either a string or null\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.profile).to.exist;\r",
+											"    pm.expect(responseData.profile.kycTimeSlot).to.satisfy(function(value) {\r",
+											"        return typeof value === 'string' || value === null;\r",
+											"    }, \"kycTimeSlot must be a string or null\");\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"KYC Verification Date should be in a valid date format or null\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    const kycVerificationDate = responseData.profile.kycVerificationDate;\r",
+											"\r",
+											"    pm.expect(kycVerificationDate).to.satisfy(function(date) {\r",
+											"        return date === null || !isNaN(Date.parse(date));\r",
+											"    }, \"KYC Verification Date must be a valid date format or null\");\r",
+											"});\r",
+											"\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/user/get-profile",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"get-profile"
+									]
+								},
+								"description": "## Get User Profile\n\nThis endpoint retrieves the profile information of the authenticated user. It is typically used to fetch user details such as name, contact information, and verification status.\n\n### Request\n\n- **Method**: GET\n    \n- **URL**: `http://localhost:8002/user/get-profile`\n    \n\n### Response\n\nUpon a successful request, the server responds with a status code of `200` and a JSON object containing the user's profile information. The structure of the response body is as follows:\n\n``` json\n{\n  \"profile\": {\n    \"fullName\": \"\",                     // The full name of the user\n    \"emergencyContactNumber\": \"\",       // The emergency contact number of the user\n    \"aadharCardPanCard\": \"\",            // The user's Aadhar or PAN card information\n    \"address\": \"\",                       // The address of the user\n    \"email\": \"\",                         // The email address of the user\n    \"isKycVerified\": true,              // Indicates if the KYC (Know Your Customer) process is verified\n    \"isProfileSubmitted\": true,         // Indicates if the user has submitted their profile\n    \"kycTimeSlot\": \"\",                  // The time slot for KYC verification (if applicable)\n    \"kycVerificationDate\": \"\"           // The date when KYC verification was completed (if applicable)\n  }\n}\n\n ```\n\n### Notes\n\n- The response will contain empty strings for fields that have not been filled out by the user.\n    \n- The boolean values indicate the user's KYC verification and profile submission status."
+							},
+							"response": []
+						},
+						{
+							"name": "EDIT USER PROFILE",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Response status code is 200\", function () {\r",
+											"    pm.expect(pm.response.code).to.equal(200);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response time is less than 200ms\", function () {\r",
+											"    pm.expect(pm.response.responseTime).to.be.below(200);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response Content-Type is application/json\", function () {\r",
+											"    pm.expect(pm.response.headers.get('Content-Type')).to.include(\"application/json\");\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Validate the profile object structure and required fields\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"\r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.profile).to.be.an('object').that.is.not.empty;\r",
+											"\r",
+											"    pm.expect(responseData.profile).to.have.all.keys('fullName', 'emergencyContactNumber', 'aadharCardPanCard', 'address', 'email', 'isKycVerified', 'isProfileSubmitted');\r",
+											"\r",
+											"    pm.expect(responseData.profile.fullName).to.be.a('string');\r",
+											"    pm.expect(responseData.profile.emergencyContactNumber).to.be.a('string');\r",
+											"    pm.expect(responseData.profile.aadharCardPanCard).to.be.a('string');\r",
+											"    pm.expect(responseData.profile.address).to.be.a('string');\r",
+											"    pm.expect(responseData.profile.email).to.be.a('string').that.matches(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/, \"Invalid email format\");\r",
+											"    pm.expect(responseData.profile.isKycVerified).to.be.a('boolean');\r",
+											"    pm.expect(responseData.profile.isProfileSubmitted).to.be.a('boolean');\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Email should be in a valid format\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.profile).to.exist;\r",
+											"    pm.expect(responseData.profile.email).to.exist.and.to.match(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/, \"Email format is invalid\");\r",
+											"});\r",
+											"\r",
+											"pm.test(\"Response includes the required headers for CORS\", function () {\r",
+											"    pm.expect(pm.response.headers.has(\"Access-Control-Allow-Origin\")).to.be.true;\r",
+											"    pm.expect(pm.response.headers.has(\"Access-Control-Allow-Methods\")).to.be.true;\r",
+											"    pm.expect(pm.response.headers.has(\"Access-Control-Allow-Headers\")).to.be.true;\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Validate that 'isKycVerified' is a boolean value\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.profile).to.exist;\r",
+											"    pm.expect(responseData.profile.isKycVerified).to.be.a('boolean');\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Validate that 'isProfileSubmitted' is a boolean value\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.profile).to.exist.and.to.be.an('object');\r",
+											"    pm.expect(responseData.profile.isProfileSubmitted).to.exist.and.to.be.a('boolean');\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"The kycTimeSlot should be either a string or null\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.profile).to.exist;\r",
+											"    pm.expect(responseData.profile.kycTimeSlot).to.satisfy(function(value) {\r",
+											"        return typeof value === 'string' || value === null;\r",
+											"    }, \"kycTimeSlot must be a string or null\");\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"KYC Verification Date should be in a valid date format or null\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    const kycVerificationDate = responseData.profile.kycVerificationDate;\r",
+											"\r",
+											"    pm.expect(kycVerificationDate).to.satisfy(function(date) {\r",
+											"        return date === null || !isNaN(Date.parse(date));\r",
+											"    }, \"KYC Verification Date must be a valid date format or null\");\r",
+											"});\r",
+											"\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/user/get-profile",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"get-profile"
+									]
+								},
+								"description": "## Get User Profile\n\nThis endpoint retrieves the profile information of the authenticated user. It is typically used to fetch user details such as name, contact information, and verification status.\n\n### Request\n\n- **Method**: GET\n    \n- **URL**: `http://localhost:8002/user/get-profile`\n    \n\n### Response\n\nUpon a successful request, the server responds with a status code of `200` and a JSON object containing the user's profile information. The structure of the response body is as follows:\n\n``` json\n{\n  \"profile\": {\n    \"fullName\": \"\",                     // The full name of the user\n    \"emergencyContactNumber\": \"\",       // The emergency contact number of the user\n    \"aadharCardPanCard\": \"\",            // The user's Aadhar or PAN card information\n    \"address\": \"\",                       // The address of the user\n    \"email\": \"\",                         // The email address of the user\n    \"isKycVerified\": true,              // Indicates if the KYC (Know Your Customer) process is verified\n    \"isProfileSubmitted\": true,         // Indicates if the user has submitted their profile\n    \"kycTimeSlot\": \"\",                  // The time slot for KYC verification (if applicable)\n    \"kycVerificationDate\": \"\"           // The date when KYC verification was completed (if applicable)\n  }\n}\n\n ```\n\n### Notes\n\n- The response will contain empty strings for fields that have not been filled out by the user.\n    \n- The boolean values indicate the user's KYC verification and profile submission status."
+							},
+							"response": []
+						},
+						{
+							"name": "KYC STATUS",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Response status code is 200\", function () {\r",
+											"    pm.expect(pm.response.code).to.equal(200);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response has the required fields\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData).to.have.all.keys('message');\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response time is less than 200ms\", function () {\r",
+											"    pm.expect(pm.response.responseTime).to.be.below(200);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Validate the response schema\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"\r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData).to.have.all.keys('message');\r",
+											"    pm.expect(responseData.message).to.be.a('string');\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Message is a string type\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.message).to.be.a('string');\r",
+											"});\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/user/kyc-status",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"kyc-status"
+									]
+								},
+								"description": "# KYC Status Endpoint\n\nThis endpoint retrieves the Know Your Customer (KYC) status for a specific user.\n\n## Request\n\n- **Method**: `GET`\n    \n- **Endpoint**: `http://localhost:8002/user/kyc-status`\n    \n\n### Parameters\n\n- **User Identifier**: The endpoint requires a user identifier in the URL path to specify which user's KYC status is being requested.\n    \n\n## Response\n\n- **Status Code**: `200 OK`\n    \n- **Content-Type**: `application/json`\n    \n\n### Response Body\n\nThe response will return a JSON object with the following structure:\n\n``` json\n{\n  \"message\": \"\"\n}\n\n ```\n\nThe `message` field will provide information regarding the KYC status, which may be empty or contain relevant details based on the user's KYC status."
+							},
+							"response": []
+						},
+						{
+							"name": "HOME BANNERS",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Response status code is 200\", function () {\r",
+											"    pm.expect(pm.response.code).to.equal(200);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response has the required fields\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData).to.have.all.keys('message');\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response time is less than 200ms\", function () {\r",
+											"    pm.expect(pm.response.responseTime).to.be.below(200);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Validate the response schema\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"\r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData).to.have.all.keys('message');\r",
+											"    pm.expect(responseData.message).to.be.a('string');\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Message is a string type\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.message).to.be.a('string');\r",
+											"});\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/user/get-home-banners",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"get-home-banners"
+									]
+								},
+								"description": "# KYC Status Endpoint\n\nThis endpoint retrieves the Know Your Customer (KYC) status for a specific user.\n\n## Request\n\n- **Method**: `GET`\n    \n- **Endpoint**: `http://localhost:8002/user/kyc-status`\n    \n\n### Parameters\n\n- **User Identifier**: The endpoint requires a user identifier in the URL path to specify which user's KYC status is being requested.\n    \n\n## Response\n\n- **Status Code**: `200 OK`\n    \n- **Content-Type**: `application/json`\n    \n\n### Response Body\n\nThe response will return a JSON object with the following structure:\n\n``` json\n{\n  \"message\": \"\"\n}\n\n ```\n\nThe `message` field will provide information regarding the KYC status, which may be empty or contain relevant details based on the user's KYC status."
+							},
+							"response": []
+						},
+						{
+							"name": "SET KYC SLOT",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"kycVerificationDate\": \"2025-08-03\",\r\n  \"kycTimeSlot\": \"10:00 AM - 11:00 AM\"\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/set-kyc-slot",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"set-kyc-slot"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "USER BABIES",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Response status code is 200\", function () {\r",
+											"    pm.expect(pm.response.code).to.equal(200);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response is of type application/json\", function () {\r",
+											"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Validate the schema of the babies object\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.babies).to.be.an('array').that.is.not.empty;\r",
+											"\r",
+											"    responseData.babies.forEach(baby => {\r",
+											"        pm.expect(baby).to.be.an('object');\r",
+											"        pm.expect(baby).to.have.all.keys('_id', 'userId', 'name', 'dob', 'age', 'gender', 'birthWeight', 'height', 'headCircumference', 'feeding', 'vaccine', 'healthStatus', 'hasMedicalHistory', 'medicalHistoryFiles', 'note', '__v');\r",
+											"        \r",
+											"        pm.expect(baby._id).to.be.a('string');\r",
+											"        pm.expect(baby.userId).to.be.a('string');\r",
+											"        pm.expect(baby.name).to.be.a('string');\r",
+											"        pm.expect(baby.dob).to.be.a('string'); // Assuming date is in string format\r",
+											"        pm.expect(baby.age).to.be.a('number');\r",
+											"        pm.expect(baby.gender).to.be.a('string');\r",
+											"        pm.expect(baby.birthWeight).to.be.a('string'); // Assuming weight is in string format\r",
+											"        pm.expect(baby.height).to.be.a('string'); // Assuming height is in string format\r",
+											"        pm.expect(baby.headCircumference).to.be.a('string'); // Assuming circumference is in string format\r",
+											"        pm.expect(baby.feeding).to.be.a('string');\r",
+											"        pm.expect(baby.vaccine).to.be.a('string');\r",
+											"        pm.expect(baby.healthStatus).to.be.an('array');\r",
+											"        pm.expect(baby.hasMedicalHistory).to.be.a('boolean');\r",
+											"        pm.expect(baby.medicalHistoryFiles).to.be.an('array');\r",
+											"        pm.expect(baby.note).to.be.a('string');\r",
+											"        pm.expect(baby.__v).to.be.a('number');\r",
+											"    });\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response time is less than 200ms\", function () {\r",
+											"    pm.expect(pm.response.responseTime).to.be.below(200);\r",
+											"});\r",
+											"\r",
+											"pm.test(\"Each baby object has required fields\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.babies).to.be.an('array').that.is.not.empty;\r",
+											"\r",
+											"    responseData.babies.forEach(baby => {\r",
+											"        pm.expect(baby).to.have.all.keys(\r",
+											"            '_id', \r",
+											"            'userId', \r",
+											"            'name', \r",
+											"            'dob', \r",
+											"            'age', \r",
+											"            'gender', \r",
+											"            'birthWeight', \r",
+											"            'height', \r",
+											"            'headCircumference', \r",
+											"            'feeding', \r",
+											"            'vaccine', \r",
+											"            'healthStatus', \r",
+											"            'hasMedicalHistory', \r",
+											"            'note', \r",
+											"            '__v'\r",
+											"        );\r",
+											"    });\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response time is less than 200ms\", function () {\r",
+											"    pm.expect(pm.response.responseTime).to.be.below(200);\r",
+											"});\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/user/user-babies",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"user-babies"
+									]
+								},
+								"description": "## Get User Babies\n\nThis endpoint retrieves a list of babies associated with a specific user. It is designed to provide detailed information about each baby, including their personal details and health status.\n\n### Request\n\n- **Method**: GET\n    \n- **URL**: `http://localhost:8002/user/user-babies`\n    \n\n### Response\n\n- **Status Code**: 200 OK\n    \n- **Content-Type**: application/json\n    \n\n#### Response Body\n\nThe response will contain a JSON object with the following structure:\n\n``` json\n{\n  \"babies\": [\n    {\n      \"_id\": \"string\",               // Unique identifier for the baby\n      \"userId\": \"string\",            // Identifier for the user to whom the baby belongs\n      \"name\": \"string\",              // Name of the baby\n      \"dob\": \"string\",               // Date of birth of the baby\n      \"age\": \"string\",               // Age of the baby\n      \"gender\": \"string\",            // Gender of the baby\n      \"birthWeight\": \"string\",       // Birth weight of the baby\n      \"height\": \"string\",            // Height of the baby\n      \"headCircumference\": \"string\", // Head circumference of the baby\n      \"feeding\": \"string\",           // Feeding details\n      \"vaccine\": \"string\",           // Vaccine details\n      \"healthStatus\": [\"string\"],    // Array of health status descriptions\n      \"hasMedicalHistory\": true,     // Indicates if the baby has a medical history\n      \"medicalHistoryFiles\": [],      // Array of medical history file references\n      \"note\": \"string\",              // Additional notes\n      \"__v\": 0                       // Version key\n    }\n  ]\n}\n\n ```\n\n### Notes\n\n- The `healthStatus` field is an array that can contain multiple entries to represent various health conditions.\n    \n- The `medicalHistoryFiles` field can include references to files related to the baby's medical history.\n    \n- Ensure that the user is authenticated to access this endpoint, as it retrieves user-specific data."
+							},
+							"response": []
+						},
+						{
+							"name": "CREATE ORDER",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"carePackageId\": \"68637b9445f4aa5fcd3af7e1\",\r\n  \"selectedTimeSlot\": \"7:00 AM - 11:00 AM\",\r\n  \"startDate\": \"2025-07-24\",\r\n  \"babyId\": \"687e2d3241473ff285532309\",\r\n  \"isTrial\": false,\r\n  \"duration\": 15\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/subscribe-to-package",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"subscribe-to-package"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "VERIFY ORDER",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "subscriptionId",
+											"value": "68a81bd8195cb7a1ed6c9435",
+											"type": "text"
+										},
+										{
+											"key": "orderId",
+											"value": "order_R8IVe874uthm3T",
+											"type": "text"
+										},
+										{
+											"key": "razorpay_payment_id",
+											"value": "pay_Kf89asdd89asd",
+											"type": "text"
+										},
+										{
+											"key": "razorpay_signature",
+											"value": "97d024c4d0b9f28f9aeb8aba14e9fd054457586babf5835041691072b9ce5224",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/verify-payment",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"verify-payment"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "SUBSCRIPTION STATUS",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/user/user-subscription-status",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"user-subscription-status"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "PAUSED DATES",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/user/user-subscription-status",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"user-subscription-status"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GET-YOGA-SESSIONS",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/user/yoga-access",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"yoga-access"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "ENROLL VIDEO CONSULTATION",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "subscriptionId",
+											"value": "689ac8c3ad86edaeb60b3cc1",
+											"type": "text"
+										},
+										{
+											"key": "babyId",
+											"value": "689ac78ead86edaeb60b3cbc",
+											"type": "text"
+										},
+										{
+											"key": "date",
+											"value": "14-08-2025",
+											"type": "text"
+										},
+										{
+											"key": "time",
+											"value": "10:30AM",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/enroll-videoconsultation",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"enroll-videoconsultation"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "VIDEO CONSULTATION REQUESTS",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/user/video-consultation-requests",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"video-consultation-requests"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GET-USER-CURRENT-PLAN",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/user/user-current-plan",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"user-current-plan"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "CANCEL SUBSCRIPTION",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "subscriptionId",
+											"value": "689dcd7c658c89cfbef54aad",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/cancel-subscription",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"cancel-subscription"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "SLOT CHANGE REQUEST",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "subscriptionId",
+											"value": "689dcd7c658c89cfbef54aad",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/cancel-subscription",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"cancel-subscription"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "PAUSE SUBSCRIPTION",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "subscriptionId",
+											"value": "689dcd7c658c89cfbef54aad",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/cancel-subscription",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"cancel-subscription"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "REMAINDER DAYS",
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "subscriptionId",
+											"value": "689dcd7c658c89cfbef54aad",
+											"type": "text",
+											"disabled": true
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/subscription-status",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"subscription-status"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "ADMIN",
+					"item": [
+						{
+							"name": "CREATE ADMIN",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "PACKAGES",
+					"item": [
+						{
+							"name": "GET ALL PACKAGES",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/user/all-packages",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"all-packages"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GET SLOTS BY PACKAGE ID",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "BABY DATA",
+					"item": [
+						{
+							"name": "ADD BABY",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER_2}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "name",
+											"value": "SwarnaTwoBabyOne",
+											"type": "text"
+										},
+										{
+											"key": "dob",
+											"value": "2025-01-12",
+											"type": "text"
+										},
+										{
+											"key": "age",
+											"value": "2 Months",
+											"type": "text"
+										},
+										{
+											"key": "gender",
+											"value": "Male",
+											"type": "text"
+										},
+										{
+											"key": "birthWeight",
+											"value": "3 kgs",
+											"type": "text"
+										},
+										{
+											"key": "height",
+											"value": "51 cm",
+											"type": "text"
+										},
+										{
+											"key": "headCircumference",
+											"value": "35 cm",
+											"type": "text"
+										},
+										{
+											"key": "feeding",
+											"value": "mixed",
+											"type": "text"
+										},
+										{
+											"key": "vaccine",
+											"value": "Hep B",
+											"type": "text"
+										},
+										{
+											"key": "healthStatus",
+											"value": "Full-term healthy baby",
+											"type": "text"
+										},
+										{
+											"key": "hasMedicalHistory",
+											"value": "true",
+											"type": "text"
+										},
+										{
+											"key": "medicalHistoryFiles",
+											"type": "file",
+											"src": "/C:/Users/ch.swarna/Downloads/pdf.pdf"
+										},
+										{
+											"key": "note",
+											"value": "First dose complted",
+											"description": "not required",
+											"type": "text"
+										},
+										{
+											"key": "aadharNumber",
+											"value": "301284118219",
+											"description": "not required",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/add-baby",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"add-baby"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GET BABY BY ID",
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "babyId",
+											"value": "686b85e0f4bd0da990b3e1fb",
+											"type": "text",
+											"disabled": true
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/baby/686b85e0f4bd0da990b3e1fb",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"baby",
+										"686b85e0f4bd0da990b3e1fb"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "EDIT BABY",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"name\": \"Arya\",\r\n  \"dob\": \"2023-06-01\",\r\n  \"age\": 1,\r\n  \"gender\": \"Female\",\r\n  \"birthWeight\": \"3.1kg\",\r\n  \"height\": \"49cm\",\r\n  \"headCircumference\": \"34cm\",\r\n  \"feeding\": \"Breastfeeding\",\r\n  \"vaccine\": \"BCG\",\r\n  \"healthStatus\": \"Healthy\",\r\n  \"hasMedicalHistory\": false,\r\n  \"medicalHistoryFiles\": [],\r\n  \"note\": \"Updated data\"\r\n}\r\n",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/baby/edit/687638bdfc9f823c452eded1",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"baby",
+										"edit",
+										"687638bdfc9f823c452eded1"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "DELETE BABY",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "DELETE",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": []
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/baby/delete/687e2442a1c67c3ad9759bca",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"baby",
+										"delete",
+										"687e2442a1c67c3ad9759bca"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GET HELATH TAGS",
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": []
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/health-tags",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"health-tags"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Nurse slots(not for integration or testing)",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{SWARNA_USER}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "fullName",
+									"value": "Swarna UserOne",
+									"type": "text"
+								},
+								{
+									"key": "emergencyContactNumber",
+									"value": "6789567843",
+									"type": "text"
+								},
+								{
+									"key": "aadharCardPanCard",
+									"value": "310284118219",
+									"type": "text"
+								},
+								{
+									"key": "address",
+									"value": "Platinum City , Nadergul ",
+									"type": "text"
+								},
+								{
+									"key": "email",
+									"value": "chswarna94@gmail.com",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://localhost:8002/user/get-nurse-slots",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8002",
+							"path": [
+								"user",
+								"get-nurse-slots"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "YOUR TODAY BOOKINGS",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{SWARNA_USER}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8002/user/your-today-bookings",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8002",
+							"path": [
+								"user",
+								"your-today-bookings"
+							]
+						},
+						"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+					},
+					"response": []
+				},
+				{
+					"name": "GET CHECKOUT OTP",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{SWARNA_USER}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "dateId",
+									"value": "6889c3e1e8f3969507734076",
+									"type": "text",
+									"disabled": true
+								}
+							]
+						},
+						"url": {
+							"raw": "http://localhost:8002/user/get-checkout-otp/6889c3e1e8f3969507734076",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8002",
+							"path": [
+								"user",
+								"get-checkout-otp",
+								"6889c3e1e8f3969507734076"
+							]
+						},
+						"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+					},
+					"response": []
+				},
+				{
+					"name": "GET CHECKIN-OTP",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{SWARNA_USER}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "dateId",
+									"value": "6889c3e1e8f3969507734076",
+									"type": "text",
+									"disabled": true
+								}
+							]
+						},
+						"url": {
+							"raw": "http://localhost:8002/user/get-checkin-otp/6892e68a3dcba9469ab51f54",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8002",
+							"path": [
+								"user",
+								"get-checkin-otp",
+								"6892e68a3dcba9469ab51f54"
+							]
+						},
+						"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+					},
+					"response": []
+				},
+				{
+					"name": "ADD REVIEW",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{SWARNA_USER}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "dateId",
+									"value": "6889c3e1e8f3969507734076",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "rating",
+									"value": "3",
+									"type": "text"
+								},
+								{
+									"key": "reviewText",
+									"value": "good",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://localhost:8002/user/add-review/6889c3e1e8f3969507734075/6889c3e1e8f3969507734076",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8002",
+							"path": [
+								"user",
+								"add-review",
+								"6889c3e1e8f3969507734075",
+								"6889c3e1e8f3969507734076"
+							]
+						},
+						"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+					},
+					"response": []
+				},
+				{
+					"name": "GET SETTINGS",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{SWARNA_USER}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8002/user/get-settings",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8002",
+							"path": [
+								"user",
+								"get-settings"
+							]
+						},
+						"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+					},
+					"response": []
+				},
+				{
+					"name": "GET NEED HELP",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{SWARNA_USER}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8002/user/get-needhelp",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8002",
+							"path": [
+								"user",
+								"get-needhelp"
+							]
+						},
+						"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "NURSE",
+			"item": [
+				{
+					"name": "NURSE AUTH",
+					"item": [
+						{
+							"name": "LOGIN",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "phoneNumber",
+											"value": "7896789890",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/nurse/login",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"login"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "VERIFY OTP",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_NURSE}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "otp",
+											"value": "8263",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/nurse/verify-otp",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"verify-otp"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "CREATE PROFILE",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_NURSE}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "fullName",
+											"value": "Swarna Nurse ONE",
+											"type": "text"
+										},
+										{
+											"key": "email",
+											"value": "chswarna94@gmail.com",
+											"type": "text"
+										},
+										{
+											"key": "aadhaarNumber",
+											"value": "310484118219",
+											"type": "text"
+										},
+										{
+											"key": "gender",
+											"value": "Female",
+											"type": "text"
+										},
+										{
+											"key": "dob",
+											"value": "16/06/2001",
+											"type": "text"
+										},
+										{
+											"key": "qualification",
+											"value": "Nursing",
+											"type": "text"
+										},
+										{
+											"key": "specialization",
+											"value": "carelite",
+											"type": "text"
+										},
+										{
+											"key": "experience",
+											"value": "2",
+											"description": "NUMBER EVVU PAKKANAA YEARS ANI PETTAKU",
+											"type": "text"
+										},
+										{
+											"key": "preferredWorkingHours",
+											"value": "4",
+											"description": "4 ANI EVVU PAKKANA HRS ANI PETTAKU",
+											"type": "text"
+										},
+										{
+											"key": "address",
+											"value": "hyderabad",
+											"type": "text"
+										},
+										{
+											"key": "document",
+											"type": "file",
+											"src": "/C:/Users/ch.swarna/Downloads/pdf.pdf"
+										},
+										{
+											"key": "image",
+											"type": "file",
+											"src": "/C:/Users/ch.swarna/Downloads/girl bg.jpg"
+										},
+										{
+											"key": "time",
+											"value": "7:00 AM - 11:00 AM",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/nurse/create-nurse-profile",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"create-nurse-profile"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GET-TIME-SLOTS",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_NURSE}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/nurse/get-time-slots/4",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"get-time-slots",
+										"4"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "EDIT NURSE PROFILE",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_NURSE}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "fullName",
+											"value": "Swarna Nurse",
+											"type": "text"
+										},
+										{
+											"key": "email",
+											"value": "chswarna94@gmail.com",
+											"type": "text"
+										},
+										{
+											"key": "aadhaarNumber",
+											"value": "310484118219",
+											"type": "text"
+										},
+										{
+											"key": "gender",
+											"value": "Female",
+											"type": "text"
+										},
+										{
+											"key": "dob",
+											"value": "16/06/2001",
+											"type": "text"
+										},
+										{
+											"key": "qualification",
+											"value": "Nursing",
+											"type": "text"
+										},
+										{
+											"key": "specialization",
+											"value": "carelite",
+											"type": "text"
+										},
+										{
+											"key": "experience",
+											"value": "2",
+											"type": "text"
+										},
+										{
+											"key": "preferredWorkingHours",
+											"value": "mornings",
+											"type": "text"
+										},
+										{
+											"key": "address",
+											"value": "hyderabad",
+											"type": "text"
+										},
+										{
+											"key": "document",
+											"type": "file",
+											"src": "/C:/Users/ch.swarna/Downloads/pdf.pdf"
+										},
+										{
+											"key": "image",
+											"type": "file",
+											"src": "/C:/Users/ch.swarna/Downloads/girl bg.jpg"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/nurse/edit-nurse-profile",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"edit-nurse-profile"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GET NURSE PROFILE",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_NURSE}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/nurse/get-nurse",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"get-nurse"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GET NURSE REVIEWS",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_NURSE}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/nurse/get-nurse",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"get-nurse"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "TOMMOROW REMINDERS",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{NURSE L}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/nurse/get-nurse-tomorrow-reminders",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"get-nurse-tomorrow-reminders"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "SLOTS",
+					"item": [
+						{
+							"name": "SUMMARY CARD",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						},
+						{
+							"name": "TODAYS SLOTS",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_NURSE}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/nurse/get-today-slots",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"get-today-slots"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "TOMMOROW SLOTS",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{NURSE K}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/nurse/get-tommorow-slots",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"get-tommorow-slots"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GET-UPCOMMING SLOTS",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_NURSE}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/nurse/get-today-slots",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"get-today-slots"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GET PREVIOUS SLOTS",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_NURSE}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/nurse/get-past-slots",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"get-past-slots"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "CHECK-IN",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_NURSE}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "subscriptionId",
+											"value": "689052076bd1228ba6d22666",
+											"type": "text"
+										},
+										{
+											"key": "otp",
+											"value": "9248",
+											"type": "text"
+										},
+										{
+											"key": "dateId",
+											"value": "689053966bd1228ba6d226e4",
+											"type": "text"
+										},
+										{
+											"key": "lateReason",
+											"value": "doctore appointment",
+											"description": "if differ in 10 min in checkin lately",
+											"type": "text"
+										},
+										{
+											"key": "earlyReason",
+											"value": "",
+											"description": "if differ in 10 min checkin early",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/nurse/check-in",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"check-in"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "CHECK-OUT",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{NURSE L}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "subscriptionId",
+											"value": "689ac8c3ad86edaeb60b3cc1",
+											"type": "text"
+										},
+										{
+											"key": "otp",
+											"value": "7629",
+											"type": "text"
+										},
+										{
+											"key": "dateId",
+											"value": "689acc12ad86edaeb60b3d36",
+											"type": "text"
+										},
+										{
+											"key": "earlyReason",
+											"value": "Personal Isuuses",
+											"type": "text",
+											"disabled": true
+										},
+										{
+											"key": "lateReason",
+											"value": "TOO RAINS",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/nurse/check-out",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"check-out"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GENERATE CHECKOUT OTP",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_USER}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "dateId",
+											"value": "6889c3e1e8f3969507734076",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/user/generate-checkout-otp",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"user",
+										"generate-checkout-otp"
+									]
+								},
+								"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+							},
+							"response": []
+						},
+						{
+							"name": "FORCE CHECKIN",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{NURSE 2}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "dateId",
+											"value": "6889c3e1e8f3969507734076",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/nurse/force-checkin",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"force-checkin"
+									]
+								},
+								"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+							},
+							"response": []
+						},
+						{
+							"name": "SICK LEAVE",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{NURSE 2}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "dateId",
+											"value": "6889c3e1e8f3969507734076",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/nurse/force-checkin",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"force-checkin"
+									]
+								},
+								"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+							},
+							"response": []
+						},
+						{
+							"name": "CASUAL LEAVE",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{NURSE 2}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "dateId",
+											"value": "6889c3e1e8f3969507734076",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/nurse/force-checkin",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"force-checkin"
+									]
+								},
+								"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+							},
+							"response": []
+						},
+						{
+							"name": "ADD USER REVIEWS",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{NURSE 2}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "dateId",
+											"value": "6889c3e1e8f3969507734076",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/nurse/add-user-review",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"add-user-review"
+									]
+								},
+								"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+							},
+							"response": []
+						},
+						{
+							"name": "GET NURSE DOCUMENTS",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_NURSE}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/nurse/get-nurse-docs",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"get-nurse-docs"
+									]
+								},
+								"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+							},
+							"response": []
+						},
+						{
+							"name": "DELETE NURSE DOCS",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{NURSE K}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "formdata",
+									"formdata": [
+										{
+											"key": "documentIndex",
+											"value": "0",
+											"type": "text"
+										}
+									]
+								},
+								"url": {
+									"raw": "http://localhost:8002/nurse/delete-nurse-docs",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"delete-nurse-docs"
+									]
+								},
+								"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+							},
+							"response": []
+						},
+						{
+							"name": "ATTENDANCE",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{SWARNA_NURSE}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/nurse/get-nurse-docs",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"get-nurse-docs"
+									]
+								},
+								"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+							},
+							"response": []
+						},
+						{
+							"name": "GET SETTINGS",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{NURSE K}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/nurse/get-settings",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"get-settings"
+									]
+								},
+								"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+							},
+							"response": []
+						},
+						{
+							"name": "GET SOS NUMBER",
+							"request": {
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{NURSE K}}",
+											"type": "string"
+										}
+									]
+								},
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8002/nurse/get-sos-number",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8002",
+									"path": [
+										"nurse",
+										"get-sos-number"
+									]
+								},
+								"description": "## Endpoint: Get Today's Bookings\n\nThis endpoint retrieves the bookings for the current day associated with a specific user. It requires certain user details to be provided in the request body to fetch the relevant booking information.\n\n### Request\n\n**Method:** GET  \n**URL:** `http://localhost:8002/user/your-today-bookings`\n\n#### Request Body Parameters\n\nThe request body should be sent as form-data and includes the following parameters:\n\n- **fullName** (text): The full name of the user making the request.\n    \n- **emergencyContactNumber** (text): The emergency contact number for the user.\n    \n- **aadharCardPanCard** (text): The Aadhar or PAN card number for identification.\n    \n- **address** (text): The residential address of the user.\n    \n- **email** (text): The email address of the user.\n    \n\n### Response\n\nOn successful execution, the API will return a response with the following structure:\n\n- **Status:** 200 OK\n    \n- **Content-Type:** application/json\n    \n\n#### Response Body\n\n``` json\n{\n  \"message\": \"\",\n  \"data\": [\n    {\n      \"babyName\": \"\",\n      \"packageName\": \"\",\n      \"timeSlot\": \"\",\n      \"nurse\": {\n        \"name\": \"\",\n        \"experience\": \"\",\n        \"phone\": \"\"\n      }\n    }\n  ]\n}\n\n ```\n\n- **message**: A string that may contain additional information about the request, typically empty in successful responses.\n    \n- **data**: An array of booking objects, each containing:\n    \n    - **babyName**: The name of the baby associated with the booking.\n        \n    - **packageName**: The name of the service package booked.\n        \n    - **timeSlot**: The scheduled time for the booking.\n        \n    - **nurse**: An object containing details of the assigned nurse, including:\n        \n        - **name**: The name of the nurse.\n            \n        - **experience**: The experience level of the nurse.\n            \n        - **phone**: The contact number of the nurse.\n            \n\nThis endpoint is useful for users to quickly access their bookings for the day, ensuring they have all necessary details at hand."
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "SWARNA_USER",
+			"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OGEyZTlhZDIwYjY3OWY4NDMzZTY5NDciLCJ0b2tlblR5cGUiOiJ1c2VyIiwiaWF0IjoxNzU1NTA3MTE3LCJleHAiOjE3ODY5NTY3MTd9.BfC5s_9y2rv4S88l6pdBBgpUkxF-I2xwoAzx0sq6Vfk"
+		},
+		{
+			"key": "NURSE  ONE",
+			"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OGE4MDkyNjRiYzFiYTZlYjFjN2I5MDAiLCJ0b2tlblR5cGUiOiJudXJzZSIsImlhdCI6MTc1NjE4Mzk2OCwiZXhwIjoxNzg3NjMzNTY4fQ.4GKGd6mYrsUoZzVQucDz7IkIuwmyWzU7Pm-itIoFKGI"
+		},
+		{
+			"key": "NURSE TWO",
+			"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OGE4NDQyYTY4YTRhYTA0NDU2NDMxNGMiLCJ0b2tlblR5cGUiOiJudXJzZSIsImlhdCI6MTc1NTg1Nzk2MiwiZXhwIjoxNzg3MzA3NTYyfQ.SjV7Cg9uNMvIsTBfY5CV8Tdl6s65m3TzKpaaKHIZ1sY"
+		},
+		{
+			"key": "NURSE S",
+			"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OGExZTJjMzExMTQxZGY5YzRlNjIwMGIiLCJ0b2tlblR5cGUiOiJudXJzZSIsImlhdCI6MTc1NTQzOTgxMSwiZXhwIjoxNzg2ODg5NDExfQ.bTjDP_IaT24VwWa4EsNv2phJopgkkr4IrhEBEc6J9VE"
+		}
+	]
+}

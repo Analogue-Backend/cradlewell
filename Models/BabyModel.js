@@ -19,18 +19,10 @@ const babySchema = new mongoose.Schema({
   headCircumference: { type: Number, required: true },
   headCircumferenceUnit: { type: String, enum: ["cm"], default: "cm" },
 
-  feeding: { type: String, enum: ["Breastfeeding", "Formula", "Mixed"] },
+  feeding: { type: String},
   vaccine: { type: String },
   healthStatus: [{
-    type: String,
-    enum: [
-      "Full-term healthy baby",
-      "Preterm healthy baby",
-      "Low birth weight baby",
-      "Normal birth weight baby",
-      "Preterm baby",
-      "Other"
-    ]
+    type: String
   }],
 
   hasMedicalHistory: { type: Boolean, default: false },

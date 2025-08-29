@@ -46,7 +46,7 @@ router
   .post("/subscribe-to-package", authenticated, paymentController.subscribeToPackage)
   .post("/verify-payment", authenticated, paymentController.verifySubscriptionPayment)
   .get("/user-subscription-status",authenticated,paymentController.getSubscriptionStatus)
-  .get("/paused-dates", authenticated, paymentController.getPausedDays);
+  .get("/paused-dates/:subscriptionId", authenticated, paymentController.getPausedDays);
 
   router
     .get("/get-nurse-slots",authenticated,nurseController.getAllUserSlots)// not for integration
@@ -60,7 +60,7 @@ router
     .get("/get-settings", authenticated, settingsController.getSettings)
     .get("/get-needhelp", authenticated, settingsController.getNeedHelp)
     .get("/yoga-access", authenticated, settingsController.getYogaAccess)
-    .get("/user-current-plan", authenticated, settingsController.getCurrentPlan);
+    .get("/user-current-plan", authenticated, settingsController.getCurrentPlans);
 
     router
     .post("/enroll-videoconsultation", authenticated, videoConsultation.makeVideoConsultation)

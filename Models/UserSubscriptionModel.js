@@ -26,11 +26,9 @@ const userSubscriptionSchema = new mongoose.Schema({
     date: { type: Date, required: true },
     reason: { type: String, required: true }
   }],
+  pauseButton: { type: Boolean, default: true },
 
-
-
-
-  expiresAt: { type: Date }
+expiresAt: { type: Date }
 }, { timestamps: true });
 
 module.exports = mongoose.model("UserSubscription", userSubscriptionSchema);
