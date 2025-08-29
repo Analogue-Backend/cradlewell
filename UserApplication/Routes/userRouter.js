@@ -10,6 +10,7 @@ const videoConsultation  = require('../Controllers/videoConsultations');
 const cancelSubscription = require('../Controllers/cancelSubscription');
 const slotChangeRequest = require('../Controllers/slotChangeRequests');
 const pauseSubscription  = require('../Controllers/pauseSubscription');
+const VideoConsultationSlots = require("../Controllers/videoConsultationTimeSlots");
 
 const router = express.Router();
 
@@ -68,7 +69,8 @@ router
     .post("/cancel-subscription", authenticated, cancelSubscription.requestCancelSubscription)
     .get("/subscription-status", authenticated, cancelSubscription.getSubscriptionStatus)
     .post("/slotchange-request", authenticated, slotChangeRequest.requestSlotChange)
-    .post("/pause-subscription/:subscriptionId", authenticated, pauseSubscription.pauseSubscription);
+    .post("/pause-subscription/:subscriptionId", authenticated, pauseSubscription.pauseSubscription)
+    .get("/video-consultation-slots", authenticated,VideoConsultationSlots.getVideoConsultationSlots);;
 
 
 module.exports = router;

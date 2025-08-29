@@ -414,6 +414,7 @@
             border-radius: 20px;
             padding: 4px 12px;
             transition: all 0.2s;
+            font-size: 0.8rem;
         }
 
         .filter-btn.active,
@@ -486,6 +487,194 @@
             height: 180px !important;
             width: 314px !important;
             box-sizing: border-box !important;
+        }
+
+        /* Nurse Calendar Styles */
+        .stats .stat-card {
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .nurses-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .nurse-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #e9ecef;
+        }
+
+        .nurse-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .nurse-header {
+            display: flex;
+            align-items: center;
+        }
+
+        .nurse-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            margin-right: 15px;
+            overflow: hidden;
+        }
+
+        .nurse-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .nurse-info {
+            flex: 1;
+        }
+
+        .nurse-name {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 16px;
+        }
+
+        .nurse-stats {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .booking-count {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Calendar Styles */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .calendar-cell {
+            background: white;
+            min-height: 80px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .calendar-cell.header {
+            min-height: 40px;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .calendar-cell.other-month {
+            background: #f8fafc;
+            color: #cbd5e1;
+        }
+
+        .day-number {
+            font-weight: 500;
+            margin-bottom: 4px;
+            font-size: 12px;
+        }
+
+        .booking-indicator {
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin-bottom: 2px;
+            text-align: center;
+        }
+
+        /* Status colors */
+        .bg-booked {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .bg-sick-leave {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .bg-casual-leave {
+            background: #fffbeb;
+            color: #d97706;
+        }
+
+        .bg-paused {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .nurses-list {
+                grid-template-columns: 1fr;
+            }
+
+            .calendar-cell {
+                min-height: 60px;
+                padding: 4px;
+            }
+
+            .day-number {
+                font-size: 10px;
+            }
+
+            .booking-indicator {
+                font-size: 8px;
+                padding: 1px 2px;
+            }
         }
     </style>
 </head>
@@ -640,7 +829,84 @@
                     </div>
                 </a>
             </div>
+        </div>
 
+        <!-- Nurse Schedules Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center"
+                        style="background-color:#5F47FF;color:white;">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i> Nurse Schedules
+                        </h5>
+                        <span class="badge bg-light text-primary">
+                            {{nurseCalendars.length}} Nurses Active
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats mb-4">
+                            <div class="row">
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stat-card bg-light">
+                                        <div class="stat-number text-primary">{{nurseCalendars.length}}</div>
+                                        <div class="stat-label">Active Nurses</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stat-card bg-light">
+                                        <div class="stat-number text-info">{{totalBookings}}</div>
+                                        <div class="stat-label">Total Bookings</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stat-card bg-light">
+                                        <div class="stat-number text-warning">{{onLeave}}</div>
+                                        <div class="stat-label">On Leave/Paused</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stat-card bg-light">
+                                        <div class="stat-number text-success">{{activeBookings}}</div>
+                                        <div class="stat-label">Active Bookings</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nurses-list">
+                            {{#each nurseCalendars}}
+                            <div class="nurse-card"
+                                onclick="openNurseCalendar('{{this.nurseId}}', '{{this.fullName}}')">
+                                <div class="nurse-header">
+                                    <div class="nurse-avatar">
+                                        {{#if this.image}}
+                                        <img src="{{this.image}}" alt="{{this.fullName}}">
+                                        {{else}}
+                                        {{getInitials this.fullName}}
+                                        {{/if}}
+                                    </div>
+                                    <div class="nurse-info">
+                                        <div class="nurse-name">{{this.fullName}}</div>
+                                        <div class="nurse-stats">{{this.bookings.length}} bookings</div>
+                                        <small class="text-muted d-block mt-1">📅 Tap to open calendar</small>
+                                    </div>
+
+                                    <div class="booking-count">{{this.bookings.length}}</div>
+                                </div>
+                            </div>
+                            {{/each}}
+                        </div>
+
+                        {{#unless nurseCalendars.length}}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-times text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">No nurses with bookings found</p>
+                        </div>
+                        {{/unless}}
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="row mt-3">
@@ -670,34 +936,82 @@
                 </div>
             </div>
         </div>
-    </div>
 
-    <div class="row mt-3">
-        <div class="col-lg-6">
-            <div class="chart-container">
-                <h4>User vs Nurse</h4>
-                <div class="chart-wrapper">
-                    <canvas id="sravani"></canvas>
-                </div>
-            </div>
-        </div>
-        <div class="col-lg-6">
-            <div class="recent-activity">
-                <h4>Recent Activity</h4>
-                {{#each recentActivity}}
-                <div class="activity-item">
-                    <div class="d-flex justify-content-between">
-                        <span><i class="{{this.icon}} text-{{this.color}} me-2"></i> {{this.title}}</span>
-                        <span class="activity-time">{{this.createdAt}}</span>
+        <div class="row mt-3">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h4>User vs Nurse</h4>
+                    <div class="chart-wrapper">
+                        <canvas id="sravani"></canvas>
                     </div>
-                    <p class="mb-0 mt-1">{{this.description}}</p>
                 </div>
-                {{/each}}
             </div>
-
+            <div class="col-lg-6">
+                <div class="recent-activity">
+                    <h4>Recent Activity</h4>
+                    {{#each recentActivity}}
+                    <div class="activity-item">
+                        <div class="d-flex justify-content-between">
+                            <span><i class="{{this.icon}} text-{{this.color}} me-2"></i> {{this.title}}</span>
+                            <span class="activity-time">{{this.createdAt}}</span>
+                        </div>
+                        <p class="mb-0 mt-1">{{this.description}}</p>
+                    </div>
+                    {{/each}}
+                </div>
+            </div>
         </div>
     </div>
-    </div>
+
+    <!-- Calendar Modal -->
+    <div class="modal fade" id="calendarModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <div class="d-flex align-items-center">
+                            <div class="nurse-avatar me-3" id="modal-avatar"></div>
+                            <span id="modal-nurse-name"></span>
+                        </div>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="calendar-nav d-flex justify-content-between align-items-center mb-3">
+                        <button class="btn btn-outline-primary btn-sm" onclick="changeMonth(-1)">
+                            <i class="fas fa-chevron-left me-1"></i> Previous
+                        </button>
+                        <div class="month-year fw-bold" id="current-month-year"></div>
+                        <button class="btn btn-outline-primary btn-sm" onclick="changeMonth(1)">
+                            Next <i class="fas fa-chevron-right ms-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="calendar-grid" id="calendar-grid">
+                        <!-- Calendar will be generated here -->
+                    </div>
+
+                    <div class="legend d-flex justify-content-center gap-3 mt-3 flex-wrap">
+                        <div class="legend-item d-flex align-items-center">
+                            <div class="legend-dot bg-booked me-2"></div>
+                            <span class="small">Booked</span>
+                        </div>
+                        <div class="legend-item d-flex align-items-center">
+                            <div class="legend-dot bg-sick-leave me-2"></div>
+                            <span class="small">Sick Leave</span>
+                        </div>
+                        <div class="legend-item d-flex align-items-center">
+                            <div class="legend-dot bg-casual-leave me-2"></div>
+                            <span class="small">Casual Leave</span>
+                        </div>
+                        <div class="legend-item d-flex align-items-center">
+                            <div class="legend-dot bg-paused me-2"></div>
+                            <span class="small">Paused</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     {{> footer}}
@@ -707,6 +1021,148 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
+        // Get data from server
+        const nurseCalendars = {{{ json nurseCalendars }}};
+
+        let currentNurse = null;
+        let currentDate = new Date();
+
+        // Calculate stats
+        function calculateStats() {
+            let totalBookings = 0;
+            let onLeave = 0;
+            let activeBookings = 0;
+
+            nurseCalendars.forEach(nurse => {
+                totalBookings += nurse.bookings.length;
+                nurse.bookings.forEach(booking => {
+                    if (booking.status === 'sick-leave' || booking.status === 'casual-leave' || booking.status === 'paused') {
+                        onLeave++;
+                    } else if (booking.status === 'booked') {
+                        activeBookings++;
+                    }
+                });
+            });
+
+            document.getElementById('total-bookings').textContent = totalBookings;
+            document.getElementById('on-leave').textContent = onLeave;
+            document.getElementById('available').textContent = activeBookings;
+        }
+
+        function openNurseCalendar(nurseId, nurseName) {
+            currentNurse = nurseCalendars.find(n => n.nurseId === nurseId);
+            if (!currentNurse) return;
+
+            // Set modal title
+            document.getElementById('modal-nurse-name').textContent = nurseName;
+
+            // Set avatar
+            const modalAvatar = document.getElementById('modal-avatar');
+            if (currentNurse.image) {
+                modalAvatar.innerHTML = `<img src="${currentNurse.image}" alt="${nurseName}" class="rounded-circle" style="width: 45px; height: 45px; object-fit: cover;">`;
+            } else {
+                modalAvatar.innerHTML = `<div class="rounded-circle d-flex align-items-center justify-content-center bg-primary text-white" style="width: 45px; height: 45px; font-weight: 600;">${getInitials(nurseName)}</div>`;
+            }
+
+            // Generate calendar
+            generateCalendar();
+
+            // Show modal using Bootstrap
+            const calendarModal = new bootstrap.Modal(document.getElementById('calendarModal'));
+            calendarModal.show();
+        }
+
+        function closeModal() {
+            const calendarModal = bootstrap.Modal.getInstance(document.getElementById('calendarModal'));
+            calendarModal.hide();
+        }
+
+        function changeMonth(direction) {
+            currentDate.setMonth(currentDate.getMonth() + direction);
+            generateCalendar();
+        }
+
+        function generateCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            // Update month/year display
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            document.getElementById('current-month-year').textContent = `${monthNames[month]} ${year}`;
+
+            const calendarGrid = document.getElementById('calendar-grid');
+            calendarGrid.innerHTML = '';
+
+            // Add weekday headers
+            const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            weekdays.forEach(day => {
+                const cell = document.createElement('div');
+                cell.className = 'calendar-cell header';
+                cell.textContent = day;
+                calendarGrid.appendChild(cell);
+            });
+
+            // Get first day of month and number of days
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDay = firstDay.getDay();
+
+            // Add previous month days
+            const prevMonth = new Date(year, month - 1, 0);
+            for (let i = startingDay - 1; i >= 0; i--) {
+                const day = prevMonth.getDate() - i;
+                const cell = document.createElement('div');
+                cell.className = 'calendar-cell other-month';
+                cell.innerHTML = `<div class="day-number">${day}</div>`;
+                calendarGrid.appendChild(cell);
+            }
+
+            // Add current month days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const cell = document.createElement('div');
+                cell.className = 'calendar-cell';
+                cell.innerHTML = `<div class="day-number">${day}</div>`;
+
+                // Check for bookings on this day
+                const currentDateStr = new Date(year, month, day).toISOString().split('T')[0];
+                const dayBookings = currentNurse.bookings.filter(booking => {
+                    const bookingDate = new Date(booking.date).toISOString().split('T')[0];
+                    return bookingDate === currentDateStr;
+                });
+
+                dayBookings.forEach(booking => {
+                    const indicator = document.createElement('div');
+                    indicator.className = `booking-indicator bg-${booking.status}`;
+                    indicator.textContent = booking.timeSlot;
+                    indicator.title = `${booking.status} - ${booking.timeSlot}`;
+                    cell.appendChild(indicator);
+                });
+
+                calendarGrid.appendChild(cell);
+            }
+
+            // Fill remaining cells with next month days
+            const totalCells = calendarGrid.children.length;
+            const remainingCells = 42 - totalCells; // 6 rows × 7 days = 42 cells
+            for (let day = 1; day <= remainingCells; day++) {
+                const cell = document.createElement('div');
+                cell.className = 'calendar-cell other-month';
+                cell.innerHTML = `<div class="day-number">${day}</div>`;
+                calendarGrid.appendChild(cell);
+            }
+        }
+
+        function getInitials(name) {
+            return name.split(' ').map(n => n[0]).join('').toUpperCase();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            calculateStats();
+        });
+
+        // Dashboard Charts
         const dailyVisits = {{{ dailyVisitsJSON }}};
 
         // Convert to map for easy lookup
@@ -747,7 +1203,7 @@
             const refDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i * 7);
             const weekKey = `Week ${getWeekNumber(refDay)}`;
             let sum = 0;
-            for (let j = 0; j < 7; j++) { // sum each week’s days
+            for (let j = 0; j < 7; j++) { // sum each week's days
                 const d = new Date(refDay.getFullYear(), refDay.getMonth(), refDay.getDate() - j);
                 const dateStr = formatDateLocal(d);
                 sum += dailyMap[dateStr] || 0;
@@ -822,9 +1278,7 @@
             document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
             document.getElementById(view).classList.add('active');
         }
-    </script>
 
-    <script>
         //DoughnutChart - Appointment Types
         new Chart(document.getElementById('doughnutChart'), {
             type: 'doughnut',

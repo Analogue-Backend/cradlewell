@@ -1,6 +1,7 @@
 const bcrypt = require("bcrypt");
 const moment = require('moment')
 const Admin = require("../../Models/AdminModel");
+const Booking = require("../../Models/Booking");
 const User = require("../../Models/UserModel");
 const Baby = require("../../Models/BabyModel");
 const Nurse = require('../../Models/NurseModel');
@@ -12,136 +13,180 @@ const slotChangeRequest = require("../../Models/SlotChangeRequest");
 const BabyModel = require("../../Models/BabyModel");
 
 exports.dashboard = async function (req, res) {
-  const userCount = await User.countDocuments();
-  const nurseCount = await Nurse.countDocuments();
-  const babyCount = await BabyModel.countDocuments();
-  const userSubscriptionsCount = await userSubscription.countDocuments();
-  const kycRequests = await User.countDocuments({ "profile.isProfileSubmitted": true, "profile.isKycVerified": false });
-  const kycVerifiedUsers = await User.countDocuments({ "profile.isKycVerified": true });
-  const casualLeaveRequestsCount = await LeaveRequests.countDocuments();
-  const videoConsultationRequestsCount = await videoConsultationRequests.countDocuments();
-  const subscriptionDeleteRequestsCount = await subscriptionDeleteRequests.countDocuments();
-  const slotChangeRequestCount = await slotChangeRequest.countDocuments();
-
-  const { name } = req.session.admin;
-
-  const today = new Date();
-  const sevenDaysAgo = new Date();
-  sevenDaysAgo.setDate(today.getDate() - 29);
-
-  const visitsPerDay = await userSubscription.aggregate([
-    {
-      $match: { subscribedAt: { $gte: sevenDaysAgo } }
-    },
-    {
-      $group: {
-        _id: { $dateToString: { format: "%Y-%m-%d", date: "$subscribedAt" } },
-        count: { $sum: 1 }
-      }
-    },
-    { $sort: { "_id": 1 } }
-  ]);
-  console.log("dailyVisits from backend:", visitsPerDay);
-
-  const recentUsers = await User.find()
-    .sort({ createdAt: -1 })
-    .limit(1);
-
-  const userRecentActivity = recentUsers.map(user => ({
-    title: 'New User Registered',
-    description: user.profile?.fullName || user.phoneNumber,
-    icon: 'fas fa-user-plus',
-    color: 'success',
-    createdAt: user.createdAt
-  }));
-
-  const recentNurses = await Nurse.find()
-    .sort({ createdAt: -1 })
-    .limit(1)
-
-  const nurseRecentActivity = recentNurses.map(nurse => ({
-    title: 'New Nurse Registered',
-    description: nurse.profile?.fullName || nurse.phoneNumber,
-    icon: 'fas fa-user-nurse',
-    color: 'primary',
-    createdAt: nurse.createdAt
-  }));
-
-  const recentNurseLeaveRequests = await LeaveRequests.find()
-    .sort({ createdAt: -1 })
-    .limit(1)
-    .populate('nurseId', 'profile.fullName');
-
-  // Map leave request into activity format
-  const nurseLeaveRecentActivity = recentNurseLeaveRequests.map(leave => ({
-    title: leave.type === 'sick'
-      ? 'Nurse Sick Leave Request'
-      : 'Nurse Casual Leave Request',
-    description: leave.nurseId?.profile?.fullName || 'Nurse',
-    icon: leave.type === 'sick'
-      ? 'fas fa-notes-medical'   // sick leave icon
-      : 'fas fa-umbrella-beach', // casual leave icon
-    color: leave.type === 'sick' ? 'danger' : 'warning',
-    createdAt: leave.createdAt
-  }));
-
-
-  const recentSubscriptions = await userSubscription.find()
-    .sort({ createdAt: -1 })
-    .limit(1)
-    .populate('userId', 'profile.fullName')
-    .populate('carePackageId', 'name');
-
-  const subscriptionsRecentActivity = recentSubscriptions.map(userSubscriptions => ({
-    title: `${userSubscriptions.userId?.profile?.fullName || 'User'} subscribed to `,
-    description: `${userSubscriptions.carePackageId?.name || 'a package'}`,
-    icon: 'fas fa-clipboard-list',
-    color: 'info',
-    createdAt: userSubscriptions.createdAt
-  }));
-
-  const videoConsultationRequest = await videoConsultationRequests.find()
-    .sort({ createdAt: -1 })
-    .limit(1)
-    .populate('userId', 'profile.fullName');
-
-  const videoRecentActivity = videoConsultationRequest.map(videoConsultationRequest => ({
-    title: 'Video Consultation Request',
-    description: videoConsultationRequest.userId?.profile?.fullName || '',
-    icon: 'fas fa-video',
-    color: 'primary',
-    createdAt: videoConsultationRequest.createdAt
-  }));
-
-
-  const SlotChangesrequests = await slotChangeRequest.find()
-    .sort({ createdAt: -1 })
-    .limit(1)
-    .populate('userId', 'profile.fullName');
-
-  const slotChangeRecentActivity = SlotChangesrequests.map(slotChangeRequest => ({
-    title: 'Slot Change Request',
-    description: slotChangeRequest.userId?.profile?.fullName || '',
-    icon: 'fas fa-clock-rotate-left',
-    color: 'warning',
-    createdAt: slotChangeRequest.createdAt
-  }));
-
-
-  let recentActivity = [
-    ...userRecentActivity,
-    ...nurseRecentActivity,
-    ...subscriptionsRecentActivity,
-    ...videoRecentActivity,
-    ...slotChangeRecentActivity,
-    ...nurseLeaveRecentActivity
-  ];
-
-  recentActivity.sort((a, b) => b.createdAt - a.createdAt);
-
-
-
   try {
+    // Get all the counts
+    const userCount = await User.countDocuments();
+    const nurseCount = await Nurse.countDocuments();
+    const babyCount = await BabyModel.countDocuments();
+    const userSubscriptionsCount = await userSubscription.countDocuments();
+    const kycRequests = await User.countDocuments({ "profile.isProfileSubmitted": true, "profile.isKycVerified": false });
+    const kycVerifiedUsers = await User.countDocuments({ "profile.isKycVerified": true });
+    const casualLeaveRequestsCount = await LeaveRequests.countDocuments();
+    const videoConsultationRequestsCount = await videoConsultationRequests.countDocuments();
+    const subscriptionDeleteRequestsCount = await subscriptionDeleteRequests.countDocuments();
+    const slotChangeRequestCount = await slotChangeRequest.countDocuments();
+
+    const { name } = req.session.admin;
+
+    // Get daily visits data
+    const today = new Date();
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(today.getDate() - 29);
+
+    const visitsPerDay = await userSubscription.aggregate([
+      {
+        $match: { subscribedAt: { $gte: sevenDaysAgo } }
+      },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$subscribedAt" } },
+          count: { $sum: 1 }
+        }
+      },
+      { $sort: { "_id": 1 } }
+    ]);
+
+    // Get nurse calendars with bookings
+    const nurseCalendars = await Booking.aggregate([
+      {
+        $unwind: "$bookings"
+      },
+      {
+        $group: {
+          _id: "$nurseId",
+          bookings: {
+            $push: {
+              date: "$bookings.date",
+              timeSlot: "$bookings.timeSlot",
+              status: "$bookings.status"
+            }
+          }
+        }
+      },
+      {
+        $lookup: {
+          from: "nurses",
+          localField: "_id",
+          foreignField: "_id",
+          as: "nurse"
+        }
+      },
+      {
+        $unwind: "$nurse"
+      },
+      {
+        $project: {
+          nurseId: "$_id",
+          fullName: "$nurse.profile.fullName",
+          image: "$nurse.profile.image",
+          bookings: "$bookings"
+        }
+      },
+      {
+        $sort: { fullName: 1 }
+      }
+    ]);
+
+    // Calculate nurse calendar stats
+    let totalBookings = 0;
+    let onLeave = 0;
+    let activeBookings = 0;
+    
+    nurseCalendars.forEach(nurse => {
+      totalBookings += nurse.bookings.length;
+      nurse.bookings.forEach(booking => {
+        if (booking.status === 'sick-leave' || booking.status === 'casual-leave' || booking.status === 'paused') {
+          onLeave++;
+        } else if (booking.status === 'booked') {
+          activeBookings++;
+        }
+      });
+    });
+
+    // Get recent activity
+    const recentUsers = await User.find().sort({ createdAt: -1 }).limit(1);
+    const userRecentActivity = recentUsers.map(user => ({
+      title: 'New User Registered',
+      description: user.profile?.fullName || user.phoneNumber,
+      icon: 'fas fa-user-plus',
+      color: 'success',
+      createdAt: user.createdAt
+    }));
+
+    const recentNurses = await Nurse.find().sort({ createdAt: -1 }).limit(1);
+    const nurseRecentActivity = recentNurses.map(nurse => ({
+      title: 'New Nurse Registered',
+      description: nurse.profile?.fullName || nurse.phoneNumber,
+      icon: 'fas fa-user-nurse',
+      color: 'primary',
+      createdAt: nurse.createdAt
+    }));
+
+    const recentNurseLeaveRequests = await LeaveRequests.find()
+      .sort({ createdAt: -1 })
+      .limit(1)
+      .populate('nurseId', 'profile.fullName');
+    
+    const nurseLeaveRecentActivity = recentNurseLeaveRequests.map(leave => ({
+      title: leave.type === 'sick' ? 'Nurse Sick Leave Request' : 'Nurse Casual Leave Request',
+      description: leave.nurseId?.profile?.fullName || 'Nurse',
+      icon: leave.type === 'sick' ? 'fas fa-notes-medical' : 'fas fa-umbrella-beach',
+      color: leave.type === 'sick' ? 'danger' : 'warning',
+      createdAt: leave.createdAt
+    }));
+
+    const recentSubscriptions = await userSubscription.find()
+      .sort({ createdAt: -1 })
+      .limit(1)
+      .populate('userId', 'profile.fullName')
+      .populate('carePackageId', 'name');
+    
+    const subscriptionsRecentActivity = recentSubscriptions.map(userSubscriptions => ({
+      title: `${userSubscriptions.userId?.profile?.fullName || 'User'} subscribed to `,
+      description: `${userSubscriptions.carePackageId?.name || 'a package'}`,
+      icon: 'fas fa-clipboard-list',
+      color: 'info',
+      createdAt: userSubscriptions.createdAt
+    }));
+
+    const videoConsultationRequest = await videoConsultationRequests.find()
+      .sort({ createdAt: -1 })
+      .limit(1)
+      .populate('userId', 'profile.fullName');
+    
+    const videoRecentActivity = videoConsultationRequest.map(videoConsultationRequest => ({
+      title: 'Video Consultation Request',
+      description: videoConsultationRequest.userId?.profile?.fullName || '',
+      icon: 'fas fa-video',
+      color: 'primary',
+      createdAt: videoConsultationRequest.createdAt
+    }));
+
+    const SlotChangesrequests = await slotChangeRequest.find()
+      .sort({ createdAt: -1 })
+      .limit(1)
+      .populate('userId', 'profile.fullName');
+    
+    const slotChangeRecentActivity = SlotChangesrequests.map(slotChangeRequest => ({
+      title: 'Slot Change Request',
+      description: slotChangeRequest.userId?.profile?.fullName || '',
+      icon: 'fas fa-clock-rotate-left',
+      color: 'warning',
+      createdAt: slotChangeRequest.createdAt
+    }));
+
+    let recentActivity = [
+      ...userRecentActivity,
+      ...nurseRecentActivity,
+      ...subscriptionsRecentActivity,
+      ...videoRecentActivity,
+      ...slotChangeRecentActivity,
+      ...nurseLeaveRecentActivity
+    ];
+
+    recentActivity.sort((a, b) => b.createdAt - a.createdAt);
+
+    // Render the dashboard with all data
     return res.render('dashboard', {
       userCount,
       nurseCount,
@@ -156,6 +201,10 @@ exports.dashboard = async function (req, res) {
       name,
       dailyVisitsJSON: JSON.stringify(visitsPerDay),
       recentActivity,
+      nurseCalendars: JSON.parse(JSON.stringify(nurseCalendars)), // Ensure it's a plain object
+      totalBookings,
+      onLeave,
+      activeBookings,
       success: req.flash('success'),
       error: req.flash('error'),
     });
