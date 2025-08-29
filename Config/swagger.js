@@ -1,7 +1,6 @@
 const express = require('express');
 const swaggerJsdoc = require('swagger-jsdoc');
 const swaggerUi = require('swagger-ui-express');
-// const path = require('path');
 const dotenv = require("dotenv").config({path:'.env'});
 const cors = require("cors");
 const path = require("path");
@@ -93,7 +92,7 @@ const nurseSwaggerSpec = swaggerJsdoc(nurseSwaggerOptions);
 
 //User Swagger docs
 router.use(
-  '/swagger-api-docs/user',
+  '/user',
   swaggerUi.serveFiles(userSwaggerSpec),
   swaggerUi.setup(userSwaggerSpec, {
     swaggerOptions: {
@@ -107,7 +106,7 @@ router.use(
 
 // Nurse Swagger docs
 router.use(
-  '/swagger-api-docs/nurse',
+  '/nurse',
   swaggerUi.serveFiles(nurseSwaggerSpec),
   swaggerUi.setup(nurseSwaggerSpec, {
     swaggerOptions: {
