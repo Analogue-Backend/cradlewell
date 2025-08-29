@@ -94,6 +94,9 @@ router.post('/video-consultations/reject/:id',isAdmin, videoConsultations.reject
 router.get('/cancelSubscriptionRequests', isAdmin, cancelSubscriptionRequests.getCancelSubscriptionRequests);
 router.post("/cancel-subscription/:id/approve",isAdmin,cancelSubscriptionRequests.approveRequest);
 router.post("/cancel-subscription/:id/reject", isAdmin, cancelSubscriptionRequests.rejectRequest);
+router.get("/videoConsultationSlots", videoConsultations.getVideoConsultationSlots);
+router.post("/videoConsultationSlots", videoConsultations.postVideoConsultationSlots);
+
 
 
 // --- Slot Change Requests ---
