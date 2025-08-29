@@ -13,7 +13,7 @@ exports.getAllVideoConsultationRequests = async (req, res) => {
   } catch (error) {
     console.error("Error fetching video consultations:", error);
     req.flash('error', 'Failed to fetch video consultations');
-    res.redirect('/admin/dashboard');
+    return res.redirect('/admin/dashboard');
   }
 };
 
@@ -25,20 +25,17 @@ exports.approveVideoConsultation = async (req, res) => {
     const doctorImage = req.files ? req.files.doctorImage : null;
 
     if (!zoomLink || !doctorName) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Zoom link and doctor name are required.' 
-      });
+      req.flash('error_msg', 'Zoom link and doctor name are required');
+      return res.redirect("/admin/videoConsultationRequests");
     }
 
     if (!doctorImage) {
-      return res.status(400).json({ 
-        success: false, 
-        message: 'Doctor image is required.' 
-      });
+      req.flash('error_msg', 'Doctor Image is required');
+      return res.redirect("/admin/videoConsultationRequests");
     }
 
     const doctorImagePath = await handleFileUpload(doctorImage, "DoctorImages");
+
     await videoConsultations.findByIdAndUpdate(id, {
       status: 'approved',
       zoomLink,
@@ -46,16 +43,15 @@ exports.approveVideoConsultation = async (req, res) => {
       doctorImage: doctorImagePath
     });
 
-    res.json({ success: true, message: 'Video consultation approved successfully.' });
+    req.flash('success_msg', 'Video consultation approved successfully.');
+    return res.redirect("/admin/videoConsultationRequests");
+
   } catch (error) {
     console.error('Error approving consultation:', error);
-    res.status(500).json({ 
-      success: false, 
-      message: 'Internal server error' 
-    });
+    req.flash('error_msg', 'Internal Server Error');
+    return res.redirect("/admin/videoConsultationRequests");
   }
 };
-
 
 exports.rejectVideoConsultation = async (req, res) => {
   try {
@@ -68,13 +64,17 @@ exports.rejectVideoConsultation = async (req, res) => {
     );
 
     if (!updated) {
-      return res.status(404).json({ success: false, message: "Consultation not found" });
+      req.flash("error_msg", "Consultation not found");
+      return res.redirect("/admin/videoConsultationRequests");
     }
 
-    res.json({ success: true, message: "Video consultation rejected successfully" });
+    req.flash("success_msg", "Video consultation rejected successfully.");
+    return res.redirect("/admin/videoConsultationRequests");
+
   } catch (error) {
     console.error("Error rejecting consultation:", error);
-    res.status(500).json({ success: false, message: "Failed to reject consultation" });
+    req.flash("error_msg", "Failed to reject consultation");
+    return res.redirect("/admin/videoConsultationRequests");
   }
 };
 
