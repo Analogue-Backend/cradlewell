@@ -168,23 +168,24 @@ exports.getUserBabies = async (req, res) => {
     }
 
     // Fetch subscription info for each baby
-    const babiesWithPackageInfo = await Promise.all(
-      babies.map(async (baby) => {
-        const subscription = await UserSubscription.findOne({
-          babyId: baby._id,
-          paymentStatus: "paid"
-        }).sort({ createdAt: -1 });
+   const babiesWithPackageInfo = await Promise.all(
+  babies.map(async (baby) => {
+    const subscription = await UserSubscription.findOne({
+      babyId: baby._id,
+      paymentStatus: "paid"
+    }).sort({ createdAt: -1 });
 
-        const babyData = baby.toObject();
+    const babyData = baby.toObject();
 
-        // If subscription found, add package name
-        if (subscription) {
-          babyData.subscribedPackageName = subscription.packageName;
-        }
+    // If subscription found, add package name and subId
+    if (subscription) {
+      babyData.subscribedPackageName = subscription.packageName;
+      babyData.subscriptionId = subscription._id; // ✅ add subId here
+    }
 
-        return babyData;
-      })
-    );
+    return babyData;
+  })
+);
 
     return res.status(200).json({ babies: babiesWithPackageInfo });
   } catch (error) {

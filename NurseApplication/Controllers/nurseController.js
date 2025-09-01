@@ -18,9 +18,7 @@ exports.createNurseProfile = async (req, res) => {
       preferredWorkingHours,
       address,
       time,
-
-
-    } = req.body;
+   } = req.body;
 
     const nurse = await NurseModel.findById(nurseId);
     if (!nurse) return res.status(404).json({ message: "Nurse not found" })
@@ -39,6 +37,7 @@ exports.createNurseProfile = async (req, res) => {
 
     let imagePath;
     const image = req?.files?.image;
+    console.log(image);
 
     if (!image) {
       return res.status(400).json({ message: "Image is required" });

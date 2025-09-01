@@ -191,6 +191,20 @@
             animation: shine 2s ease infinite;
         }
 
+  .stat-card {
+            background: linear-gradient(135deg, #a8edea, #fed6e3) !important;
+            border-radius: 15px;
+            padding: 0px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        
+
+
         @keyframes shine {
             0% {
                 left: -50%;
@@ -489,23 +503,28 @@
             box-sizing: border-box !important;
         }
 
-        /* Nurse Calendar Styles */
-        .stats .stat-card {
-            border-radius: 8px;
-            padding: 15px;
-            text-align: center;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    .badge {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f) !important;
+            color: #ff6b6b !important;
+            border-radius: 25px;
+            padding: 8px 16px;
+            font-weight: 600;
+            align-items: end;
         }
 
-        .stat-number {
-            font-size: 24px;
+           .stat-number {
+            font-size: 1.5rem;
             font-weight: 700;
-            margin-bottom: 5px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .stat-label {
-            font-size: 12px;
-            color: #6c757d;
+            font-weight: 600;
+            color: #555;
+            margin-top: 5px;
         }
 
         .nurses-list {
@@ -517,7 +536,7 @@
         .nurse-card {
             background: white;
             border-radius: 8px;
-            padding: 20px;
+            padding: 15px;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
             cursor: pointer;
             transition: all 0.2s ease;
@@ -554,30 +573,43 @@
             object-fit: cover;
         }
 
-        .nurse-info {
+    .nurse-info {
             flex: 1;
         }
 
         .nurse-name {
-            font-weight: 600;
-            color: #1e293b;
-            font-size: 16px;
+            font-size: 1.0rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
         }
 
         .nurse-stats {
-            font-size: 12px;
-            color: #64748b;
-            margin-top: 2px;
+            color: #666;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .booking-count {
-            background: #dbeafe;
-            color: #1d4ed8;
-            padding: 4px 8px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 500;
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 8px 20px rgba(116, 185, 255, 0.4);
         }
+        
 
         /* Calendar Styles */
         .calendar-grid {
@@ -840,7 +872,7 @@
                         <h5 class="mb-0">
                             <i class="fas fa-calendar-alt me-2"></i> Nurse Schedules
                         </h5>
-                        <span class="badge bg-light text-primary">
+                        <span class="badge">
                             {{nurseCalendars.length}} Nurses Active
                         </span>
                     </div>
@@ -848,25 +880,25 @@
                         <div class="stats mb-4">
                             <div class="row">
                                 <div class="col-md-3 col-6 mb-3">
-                                    <div class="stat-card bg-light">
+                                    <div class="stat-card ">
                                         <div class="stat-number text-primary">{{nurseCalendars.length}}</div>
                                         <div class="stat-label">Active Nurses</div>
                                     </div>
                                 </div>
                                 <div class="col-md-3 col-6 mb-3">
-                                    <div class="stat-card bg-light">
+                                    <div class="stat-card ">
                                         <div class="stat-number text-info">{{totalBookings}}</div>
                                         <div class="stat-label">Total Bookings</div>
                                     </div>
                                 </div>
                                 <div class="col-md-3 col-6 mb-3">
-                                    <div class="stat-card bg-light">
+                                    <div class="stat-card ">
                                         <div class="stat-number text-warning">{{onLeave}}</div>
                                         <div class="stat-label">On Leave/Paused</div>
                                     </div>
                                 </div>
                                 <div class="col-md-3 col-6 mb-3">
-                                    <div class="stat-card bg-light">
+                                    <div class="stat-card ">
                                         <div class="stat-number text-success">{{activeBookings}}</div>
                                         <div class="stat-label">Active Bookings</div>
                                     </div>

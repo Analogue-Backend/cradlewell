@@ -39,7 +39,8 @@ router
  .get("/attendance", nurseAuthenticated, nurseAttendanceController.getAttendance)
  .get("/get-nurse-tomorrow-reminders", nurseAuthenticated, nurseAttendanceController.getNurseTomorrowReminders)
  .get("/get-settings", nurseAuthenticated, SettingsController.getNeedHelp)
- .get("/get-sos-number",nurseAuthenticated,SettingsController.getSosNumber);
+ .get("/get-sos-number",nurseAuthenticated,SettingsController.getSosNumber)
+ .get("/get-nurse-leaves",nurseAuthenticated,nurseAttendanceController.getNurseLeavesHistory);
 
  
 module.exports = router;

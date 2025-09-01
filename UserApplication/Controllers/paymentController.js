@@ -6,6 +6,7 @@ const crypto = require("crypto");
 const UserModel = require("../../Models/UserModel");
 const CarePackages = require("../../Models/CarePackageModel");
 const CarePackageModel = require("../../Models/CarePackageModel");
+const BabyModel = require("../../Models/BabyModel");
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -30,6 +31,25 @@ exports.subscribeToPackage = async (req, res) => {
 
     if (user.profile.isKycVerified !== true) {
       return res.status(403).json({ message: "KYC verification is required to subscribe" });
+    }
+
+       const baby = await BabyModel.findOne({ _id: babyId, userId });
+    if (!baby) {
+      return res.status(404).json({ message: "Baby not found or does not belong to user" });
+    }
+
+       //  Prevent multiple active subscriptions for the same baby
+    const existingActiveSubscription = await UserSubscription.findOne({
+      babyId,
+      endDate: { $gte: new Date() },
+      paymentStatus: { $nin: ["failed", "cancelled"] }
+    });
+
+    if (existingActiveSubscription) {
+      return res.status(400).json({
+        message: "This baby already has an active subscription",
+        activeSubscriptionId: existingActiveSubscription._id
+      });
     }
 
     const carePackage = await CarePackages.findById(carePackageId);
