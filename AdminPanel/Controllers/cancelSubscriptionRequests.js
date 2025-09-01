@@ -2,15 +2,17 @@ const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteReque
 const UserSubscription = require("../../Models/UserSubscriptionModel")
 exports.getCancelSubscriptionRequests = async (req, res) => {
   try {
-    const requests = await subscriptionDeleteRequests.find()
-      .populate({
-        path: 'subscriptionId',
-        select:'packageName selectedTimeSlot startDate endDate'
-      })
-      .populate({
-        path: 'userId',
-        select: 'profile.fullName phoneNumber email' 
-      });
+    const requests = await subscriptionDeleteRequests.find({})
+    .populate({
+      path: 'subscriptionId',
+      select:'packageName selectedTimeSlot startDate endDate'
+    })
+    .populate({
+      path: 'userId',
+      select: 'profile.fullName phoneNumber email' 
+    });
+    
+
   res.render('cancelSubscriptionRequests', {
       requests,
       success: req.flash('success'),

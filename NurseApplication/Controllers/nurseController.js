@@ -211,7 +211,7 @@ exports.getNurseDocuments = async (req, res) => {
   try {
     const nurseId = req.nurseId;
     const nurse = await NurseModel.findById(nurseId);
-    console.log(nurse)
+  
     if (!nurse) {
       return res.status(400).json({ message: "Nurse Not Found" })
     }
