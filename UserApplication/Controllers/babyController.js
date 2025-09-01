@@ -140,31 +140,35 @@ exports.getUserBabies = async (req, res) => {
     if (!babies || babies.length === 0) {
       return res.status(404).json({
         message: "No baby found",
+        count: 0,
       });
     }
 
     // Fetch subscription info for each baby
-   const babiesWithPackageInfo = await Promise.all(
-  babies.map(async (baby) => {
-    const subscription = await UserSubscription.findOne({
-      babyId: baby._id,
-      paymentStatus: "paid"
-    }).sort({ createdAt: -1 });
+    const babiesWithPackageInfo = await Promise.all(
+      babies.map(async (baby) => {
+        const subscription = await UserSubscription.findOne({
+          babyId: baby._id,
+          paymentStatus: "paid",
+        }).sort({ createdAt: -1 });
 
-    const babyData = baby.toObject();
+        const babyData = baby.toObject();
 
-    // If subscription found, add package name and subId
-    if (subscription) {
-      babyData.subscribedPackageName = subscription.packageName;
-      babyData.subscriptionId = subscription._id; // ✅ add subId here
-      babyData.packageId = subscription.carePackageId
-    }
+        // If subscription found, add package name and subId
+        if (subscription) {
+          babyData.subscribedPackageName = subscription.packageName;
+          babyData.subscriptionId = subscription._id; // ✅ add subId here
+          babyData.packageId = subscription.carePackageId;
+        }
 
-    return babyData;
-  })
-);
+        return babyData;
+      })
+    );
 
-    return res.status(200).json({ babies: babiesWithPackageInfo });
+    return res.status(200).json({
+      count: babiesWithPackageInfo.length, 
+      babies: babiesWithPackageInfo,
+    });
   } catch (error) {
     return res.status(500).json({
       message: "Failed to fetch babies",
@@ -172,8 +176,6 @@ exports.getUserBabies = async (req, res) => {
     });
   }
 };
-
-
 
 
 exports.getBabyById = async (req, res) => {

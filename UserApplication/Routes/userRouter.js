@@ -55,7 +55,8 @@ router
    
     .get("/get-checkout-otp/:dateId",authenticated,nurseController.getCheckOutOtp)
     .get("/get-checkin-otp/:dateId",authenticated,nurseController.getCheckInOtp)
-    .post("/add-review/:dateId",authenticated,nurseController.giveReview);
+    .post("/add-review/:dateId",authenticated,nurseController.giveReview)
+    .get("/get-nurse-ratings",authenticated,nurseController.getNurseReviews);
 
     router
     .get("/get-settings", authenticated, settingsController.getSettings)

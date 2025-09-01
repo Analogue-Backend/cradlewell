@@ -1,3 +1,4 @@
+const BabyModel = require("../../Models/BabyModel");
 const CarePackages = require("../../Models/CarePackageModel");
 const HomeBanners = require("../../Models/HomeBanners");
 const User = require("../../Models/UserModel")
@@ -67,21 +68,24 @@ exports.upsertProfile = async (req, res) => {
 
 
 exports.getUserProfile = async (req, res) => {
-    try {
-        const userId = req.userId;
-        const user = await User.findById(userId);
+  try {
+    const userId = req.userId;
+    const user = await User.findById(userId);
 
-        if (!user)
-            return res.status(404).json({ message: "User not found" });
+    if (!user)
+      return res.status(404).json({ message: "User not found" });
 
-        return res.status(200).json({
-            profile: user.profile,
-            phoneNumber: user.phoneNumber,
-        });
-    } catch (error) {
-        console.error("Error in getUserProfile:", error);
-        res.status(500).json({ message: "Error fetching profile" });
-    }
+    const babiesCount = await BabyModel.countDocuments({ userId });
+
+    return res.status(200).json({
+      profile: user.profile,
+      phoneNumber: user.phoneNumber,
+      babiesCount, 
+    });
+  } catch (error) {
+    console.error("Error in getUserProfile:", error);
+    res.status(500).json({ message: "Error fetching profile" });
+  }
 };
 
 

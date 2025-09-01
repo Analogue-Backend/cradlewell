@@ -1,6 +1,7 @@
+const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
 const SlotAssignment = require("../../Models/SlotAssignmentModel")
 const moment = require('moment');
-
+const mongoose = require("mongoose");
 exports.getAllUserSlots = async (req, res) => {
   try {
     const userId = req.userId;
@@ -63,6 +64,9 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
         timeSlot: todaySlot?.timeSlot || "N/A",
         phone: todaySlot?.primaryNurse?.phoneNumber || "N/A",
         checkInOtp:todaySlot?.checkInOtp,
+        checkOutOtp:todaySlot?.checkOutOtp,
+        isCheckInCompleted:todaySlot?.isCheckInCompleted,
+        isCheckoutCompleted:todaySlot?.isCheckoutCompleted,
         isTrial: slot.subscriptionId?.isTrial || false
       };
     }).filter(Boolean); // remove nulls (paused or missing slots)
@@ -170,6 +174,42 @@ exports.giveReview = async (req, res) => {
     return res.status(500).json({ message: "Internal server error." });
   }
 };
+
+exports.getNurseReviews = async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    if (!userId) {
+      return res.status(400).json({ message: "User ID is required" });
+    }
+
+    const result = await SlotAssignmentModel.aggregate([
+      { $unwind: "$dates" },
+      {
+        $match: {
+          "dates.primaryNurse": new mongoose.Types.ObjectId(userId),
+          "dates.rating": { $ne: null }
+        }
+      },
+      {
+        $group: {
+          _id: null,
+          averageRating: { $avg: "$dates.rating" }
+        }
+      }
+    ]);
+
+    // If no reviews, return 0 instead of 404
+    const averageRating = result.length ? result[0].averageRating.toFixed(2) : 0;
+
+    return res.status(200).json({ averageRating });
+
+  } catch (error) {
+    console.error("Error fetching nurse average rating:", error);
+    return res.status(500).json({ message: "Internal server error", error: error.message });
+  }
+};
+
 
 
 
