@@ -2,6 +2,7 @@ const SlotAssignment = require('../../Models/SlotAssignmentModel');
 const moment = require('moment');
 const UserSubscription = require("../../Models/UserSubscriptionModel")
 const { generateOtp } = require("../../middlewares/handlers");
+const leaveRequest = require('../../Models/leaveRequest');
 
 
 exports.getSummaryCard = async (req, res) => {
@@ -64,8 +65,8 @@ exports.getTodaysSlots = async (req, res) => {
   try {
     const nurseId = req.nurseId;
 
-    const todayStart = moment().startOf('day').toDate();
-    const todayEnd = moment().endOf('day').toDate();
+    const todayStart = moment().startOf("day").toDate();
+    const todayEnd = moment().endOf("day").toDate();
 
     // Get slots for today where the nurse is the primary nurse
     const nurseSlots = await SlotAssignment.find({
@@ -73,36 +74,65 @@ exports.getTodaysSlots = async (req, res) => {
         $elemMatch: {
           date: { $gte: todayStart, $lte: todayEnd },
           primaryNurse: nurseId,
-          
-        }
-      }
+        },
+      },
     })
-      .populate('userId', 'profile phoneNumber')
+      .populate("userId", "profile phoneNumber")
       .lean();
 
-    const userIds = nurseSlots.map(slot => slot.userId?._id).filter(Boolean);
+    const userIds = nurseSlots.map((slot) => slot.userId?._id).filter(Boolean);
 
     // Fetch subscriptions for these users
     const subscriptions = await UserSubscription.find({
       userId: { $in: userIds },
-      paymentStatus: "paid"
-    }).select('_id userId').lean();
+      paymentStatus: "paid",
+    })
+      .select("_id userId")
+      .lean();
 
     const subscriptionMap = {};
-    subscriptions.forEach(sub => {
+    subscriptions.forEach((sub) => {
       subscriptionMap[sub.userId.toString()] = sub._id;
     });
 
+    // ✅ Fetch leave requests for today's nurse slots
+    const dateIds = nurseSlots.flatMap((slot) =>
+      slot.dates
+        .filter(
+          (dateObj) =>
+            moment(dateObj.date).isBetween(todayStart, todayEnd, null, "[]") &&
+            String(dateObj.primaryNurse) === String(nurseId)
+        )
+        .map((dateObj) => dateObj._id)
+    );
+
+    const leaveRequests = await leaveRequest.find({
+      nurseId,
+      dateId: { $in: dateIds },
+    })
+      .select("dateId status")
+      .lean();
+    
+
+    const leaveMap = {};
+    leaveRequests.forEach((leave) => {
+      leaveMap[leave.dateId.toString()] = leave.status;
+    });
+
+    console.log(leaveRequests)
+
     // Prepare response
-    const todaySlots = nurseSlots.flatMap(slot => {
-      const todayDateEntry = slot.dates.find(dateObj =>
-        moment(dateObj.date).isBetween(todayStart, todayEnd, null, '[]') &&
-        String(dateObj.primaryNurse) === String(nurseId)
+    const todaySlots = nurseSlots.flatMap((slot) => {
+      const todayDateEntry = slot.dates.find(
+        (dateObj) =>
+          moment(dateObj.date).isBetween(todayStart, todayEnd, null, "[]") &&
+          String(dateObj.primaryNurse) === String(nurseId)
       );
 
       if (!todayDateEntry) return [];
 
       const userIdStr = slot.userId?._id?.toString();
+
       return {
         userName: slot.userId?.profile?.fullName || "N/A",
         packageName: slot.packageName || "N/A",
@@ -111,25 +141,26 @@ exports.getTodaysSlots = async (req, res) => {
         dateId: todayDateEntry._id || null,
         address: slot.userId?.profile?.address || "Address not available",
         phoneNumber: slot.userId?.phoneNumber || null,
-        subscriptionId: subscriptionMap[userIdStr] || null
+        subscriptionId: subscriptionMap[userIdStr] || null,
+        status: leaveMap[todayDateEntry._id.toString()] || 'null', // ✅ attach leave status
       };
     });
 
     return res.status(200).json({
       success: true,
       todaySlots,
-      count: todaySlots.length
+      count: todaySlots.length,
     });
-
   } catch (error) {
     console.error("Error fetching today's slots:", error);
     return res.status(500).json({
       success: false,
       message: "Failed to fetch today's slots",
-      error: error.message
+      error: error.message,
     });
   }
 };
+
 
 
 exports.getTomorrowSlots = async (req, res) => {

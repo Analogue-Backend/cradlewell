@@ -18,62 +18,61 @@ exports.createNurseProfile = async (req, res) => {
       preferredWorkingHours,
       address,
       time,
-
-
     } = req.body;
 
-    const nurse = await NurseModel.findById(nurseId);
-    if (!nurse) return res.status(404).json({ message: "Nurse not found" })
-    const validations = [
-      validation.requiredFeilds({ fullName, aadhaarNumber, gender, dob, qualification, specialization, experience, preferredWorkingHours, address, time }),
-      validation.validEmail(email),
-      validation.validateName(fullName),
-      validation.validateDOB(dob),
-      validation.validateAddress(address),
-      validation.isValidAadhaarOrPanCard(aadhaarNumber)
 
-    ];
-    for (const error of validations) {
-      if (error) return res.status(400).json({ message: error });
+    // ✅ Check nurse exists
+    const nurse = await NurseModel.findById(nurseId);
+    if (!nurse) {
+      return res.status(404).json({ message: "Nurse not found" });
     }
 
+    // ✅ Upload profile image
     let imagePath;
     const image = req?.files?.image;
-
     if (!image) {
-      return res.status(400).json({ message: "Image is required" });
-    }
-    if (image) {
-      imagePath = await handleFileUpload(image, "nurseProfiles");
-      if (!imagePath) {
-        return res.status(400).json({ message: "Error uploading image" })
-      }
+      return res.status(401).json({ message: "Image is required" });
     }
 
+    imagePath = await handleFileUpload(image, "nurseProfiles");
+    if (!imagePath) {
+      return res.status(402).json({ message: "Error uploading image" });
+    }
+
+
+    // ✅ Upload documents
     let documentPaths = [];
-    const documents = req?.files?.document;
-    if (!documents || (Array.isArray(documents) && documents.length === 0)) {
-      return res.status(400).json({ message: "Document is required" });
-    }
-    const documentArray = Array.isArray(documents) ? documents : [documents];
-    for (const doc of documentArray) {
-      const path = await handleFileUpload(doc, "nurseDocuments");
-      if (!path) {
-        return res.status(500).json({ message: "Error uploading document" });
-      }
-      documentPaths.push(path);
+    const documents = req?.files?.document || [];
+   
+    if (!documents) {
+      return res.status(403).json({ message: "Document is required" });
     }
 
-     let timeArray = time;
-    if (typeof time === 'string') {
+    const documentArray = Array.isArray(documents) ? documents : [documents];
+    const docs = await Promise.all(
+      documentArray.map(async (doc) => {
+        return await handleFileUpload(doc, "nurseDocuments");
+      })
+    );
+
+    if (!docs || docs.length === 0) {
+      return res.status(412).json({ message: "Error uploading documents" });
+    }
+
+    // ✅ Assign uploaded document paths
+    documentPaths = docs;
+
+    // ✅ Handle time input (make sure it's array)
+    let timeArray = time;
+    if (typeof time === "string") {
       try {
         timeArray = JSON.parse(time);
       } catch (e) {
-        timeArray = [time]; // Fallback to array with single value
+        timeArray = [time]; // fallback if single string
       }
     }
 
-
+    // ✅ Save profile details
     nurse.profile = {
       image: imagePath,
       fullName,
@@ -86,15 +85,16 @@ exports.createNurseProfile = async (req, res) => {
       experience,
       preferredWorkingHours,
       address,
-      time:timeArray,
-      document: documentPaths
+      time: timeArray,
+      document: documentPaths,
     };
+
     await nurse.save();
-    res.json({ message: "Your Deatils are Submitted" })
+
+    res.status(200).json({ message: "Your Details are Submitted" });
   } catch (error) {
     console.log("Error creating nurseProfile", error);
-    res.status(500).json({ message: "Error creating Profile" });
-
+    res.status(500).json({ message: "Error creating Profile", error: error.message });
   }
 };
 
@@ -146,19 +146,27 @@ exports.editNurseProfile = async (req, res) => {
       address,
       time,
     } = req.body;
-  
 
-
-    const file = req.files ? req.files.image : null;
-    console.log("file",file)
-   
-    const document = req.files ? req.files.document : null;
-
+    // ✅ Find nurse
     const nurse = await NurseModel.findById(nurseId);
-    if (!nurse) return res.status(404).json({ message: "Nurse not found" });
+    if (!nurse) {
+      return res.status(404).json({ message: "Nurse not found" });
+    }
 
+    // ✅ Validate fields (optional, if validation utils exist)
     const validations = [
-      validation.requiredFeilds({ fullName, aadhaarNumber, gender, dob, qualification, specialization, experience, preferredWorkingHours, address, document, time }),
+      validation.requiredFeilds({
+        fullName,
+        aadhaarNumber,
+        gender,
+        dob,
+        qualification,
+        specialization,
+        experience,
+        preferredWorkingHours,
+        address,
+        time,
+      }),
       validation.validEmail(email),
       validation.validateName(fullName),
       validation.validateDOB(dob),
@@ -168,21 +176,40 @@ exports.editNurseProfile = async (req, res) => {
       if (error) return res.status(400).json({ message: error });
     }
 
-    let imagePath = nurse.profile.image;
-    console.log("file",file)
+    // ✅ Handle profile image
+    let imagePath = nurse.profile?.image || null;
+    const file = req?.files?.image;
     if (file) {
       imagePath = await updateFileUpload(file, "nurseProfiles");
     }
-    console.log("imagePath",imagePath);
-     if (!file) {
-      return res.status(400).json({ message: "Image is required" });
-    }
-    let documentPaths = nurse.profile.document;
-    if (document) {
-      documentPaths = await updateFileUpload(document, "nurseDocuments");
-    }
-    console.log(imagePath)
 
+    // ✅ Handle documents (support multiple uploads)
+    let documentPaths = nurse.profile?.document || [];
+    const documents = req?.files?.document || [];
+    if (documents) {
+      const documentArray = Array.isArray(documents) ? documents : [documents];
+      const docs = await Promise.all(
+        documentArray.map(async (doc) => {
+          return await updateFileUpload(doc, "nurseDocuments");
+        })
+      );
+
+      if (docs && docs.length > 0) {
+        documentPaths = [...documentPaths, ...docs];
+      }
+    }
+
+    // ✅ Handle time
+    let timeArray = time;
+    if (typeof time === "string") {
+      try {
+        timeArray = JSON.parse(time);
+      } catch (e) {
+        timeArray = [time]; // fallback if plain string
+      }
+    }
+
+    // ✅ Update profile
     nurse.profile = {
       image: imagePath,
       fullName,
@@ -195,24 +222,28 @@ exports.editNurseProfile = async (req, res) => {
       experience,
       preferredWorkingHours,
       address,
-      time,
+      time: timeArray,
       document: documentPaths,
     };
 
     await nurse.save();
-    console.log(nurse);
-    res.status(200).json({ message: "Profile updated successfully" });
+
+    res.status(200).json({
+      message: "Profile updated successfully",
+      profile: nurse.profile,
+    });
   } catch (error) {
     console.error("Error updating nurse profile:", error);
-    res.status(500).json({ message: "Error updating profile" });
+    res.status(500).json({ message: "Error updating profile", error: error.message });
   }
 };
+
 
 exports.getNurseDocuments = async (req, res) => {
   try {
     const nurseId = req.nurseId;
     const nurse = await NurseModel.findById(nurseId);
-    console.log(nurse)
+  
     if (!nurse) {
       return res.status(400).json({ message: "Nurse Not Found" })
     }

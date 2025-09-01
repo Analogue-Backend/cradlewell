@@ -7,7 +7,6 @@ const yogaController = require("../../AdminPanel/Controllers/yogaController")
 const nurseController = require("../../AdminPanel/Controllers/nurseController")
 const subscriptionsController = require("../../AdminPanel/Controllers/subscriptionsController");
 const SickLeaveRequestsController = require("../Controllers/LeaveRequestsController");
-const reviewtagController = require("../../AdminPanel/Controllers/reviewTagsController")
 const settingsController = require('../../AdminPanel/Controllers/settingsController')
 const videoConsultations = require("../../AdminPanel/Controllers/videoConsultationRequests");
 const cancelSubscriptionRequests = require("../../AdminPanel/Controllers/cancelSubscriptionRequests");
@@ -71,10 +70,7 @@ router.get("/available-nurses", isAdmin, subscriptionsController.getAvailableNur
 router.get("/Nurse/:id", isAdmin, nurseController.viewNurseDetails)
 
 
-router.get('/review-tags',isAdmin, reviewtagController.renderReviewTagsPage);
-router.post('/review-tags/add', isAdmin, reviewtagController.addTag);
-router.post('/review-tags/edit/:id', isAdmin, reviewtagController.editTag);
-router.get('/review-tags/delete/:id', isAdmin, reviewtagController.deleteTag);
+
 
 //settings
 router.get('/settings', settingsController.allSettings)

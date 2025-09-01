@@ -108,9 +108,7 @@ exports.applySickLeave = async (req, res) => {
 exports.applyCasualLeave = async (req, res) => {
     try {
         const { subscriptionId, dateId, reason } = req.body;
-
-
-        if (!subscriptionId || !dateId || !reason) {
+    if (!subscriptionId || !dateId || !reason) {
             return res.status(400).json({ message: "Slot not found" })
         }
         const slot = await SlotAssignment.findOne({ subscriptionId });
@@ -133,6 +131,7 @@ exports.applyCasualLeave = async (req, res) => {
             slotAssignmentId: slot._id,
             date: dateEntry.date,
             reason,
+            type:'casual',
             status: "pending"
         });
         await leaveRequest.save();

@@ -27,18 +27,7 @@ exports.addBaby = async (req, res) => {
       hasMedicalHistory,
       note,
     } = req.body;
-
-//     if (healthStatus && !Array.isArray(healthStatus)) {
-//      healthStatus = healthStatus.replace(/([a-zA-Z]+)/g, '"$1"');
-//     }
-//     if (healthStatus && typeof healthStatus === "string") {
-//     try {
-//         healthStatus = JSON.parse(healthStatus); 
-//     } catch (e) {
-//         return res.status(400).json({ message: "Invalid healthStatus format" });
-//     }
-// }
-        
+ 
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
 
@@ -74,20 +63,7 @@ exports.addBaby = async (req, res) => {
       validation.isIn(headCircumferenceUnit, ["cm"]),
       validation.isIn(feeding, ["Breastfeeding", "Formula", "Mixed"]),
       validation.validateString(vaccine, 1, 50),
-      // Array.isArray(healthStatus)
-      //   ? healthStatus.every(h =>
-      //     [
-      //       "Full-term healthy baby",
-      //       "Preterm healthy baby",
-      //       "Low birth weight baby",
-      //       "Normal birth weight baby",
-      //       "Preterm baby",
-      //       "Other"
-      //     ].includes(h)
-      //   )
-      //     ? null
-      //     : "Invalid health status"
-      //   : "Health status must be an array",
+   
 
       validation.isBoolean(hasMedicalHistory),
       note ? validation.validateString(note, 0, 500) : null,
@@ -168,23 +144,25 @@ exports.getUserBabies = async (req, res) => {
     }
 
     // Fetch subscription info for each baby
-    const babiesWithPackageInfo = await Promise.all(
-      babies.map(async (baby) => {
-        const subscription = await UserSubscription.findOne({
-          babyId: baby._id,
-          paymentStatus: "paid"
-        }).sort({ createdAt: -1 });
+   const babiesWithPackageInfo = await Promise.all(
+  babies.map(async (baby) => {
+    const subscription = await UserSubscription.findOne({
+      babyId: baby._id,
+      paymentStatus: "paid"
+    }).sort({ createdAt: -1 });
 
-        const babyData = baby.toObject();
+    const babyData = baby.toObject();
 
-        // If subscription found, add package name
-        if (subscription) {
-          babyData.subscribedPackageName = subscription.packageName;
-        }
+    // If subscription found, add package name and subId
+    if (subscription) {
+      babyData.subscribedPackageName = subscription.packageName;
+      babyData.subscriptionId = subscription._id; // ✅ add subId here
+      babyData.packageId = subscription.carePackageId
+    }
 
-        return babyData;
-      })
-    );
+    return babyData;
+  })
+);
 
     return res.status(200).json({ babies: babiesWithPackageInfo });
   } catch (error) {

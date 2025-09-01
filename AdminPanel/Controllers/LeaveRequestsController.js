@@ -339,7 +339,7 @@ exports.approveLeaveRequest = async (req, res) => {
     }
 
     await newNurseBookingDoc.save()
-    res.flash( "success", "Leave approved, replacement nurse booked successfully" );
+    req.flash( "success", "Leave approved, replacement nurse booked successfully" );
     res.redirect("/admin/leaveRequests")
   } catch (error) {
     console.error("Error approving leave:", error);
@@ -347,7 +347,7 @@ exports.approveLeaveRequest = async (req, res) => {
   }
 };
 
- exports.deleteCasualLeaveRequests = async (req, res) => {
+exports.deleteCasualLeaveRequests = async (req, res) => {
   try {
     const { casualLeaveRequestId } = req.params;
     if (!casualLeaveRequestId || !mongoose.Types.ObjectId.isValid(casualLeaveRequestId)) {
