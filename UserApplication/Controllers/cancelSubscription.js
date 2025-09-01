@@ -15,10 +15,11 @@ exports.requestCancelSubscription = async (req, res) => {
       subscriptionId,
       status: "pending"
     });
+    console.log(existingRequest);
     if (existingRequest) {
       return res.status(400).json({ success: false, message: "Cancellation request already pending" });
     }
-
+    console.log(subscriptionId,userId);
     await SubscriptionDeleteRequest.create({
       subscriptionId,
       userId,

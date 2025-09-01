@@ -62,6 +62,7 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
         experience: `+${todaySlot?.primaryNurse?.profile?.experience || 0}`,
         timeSlot: todaySlot?.timeSlot || "N/A",
         phone: todaySlot?.primaryNurse?.phoneNumber || "N/A",
+        checkInOtp:todaySlot?.checkInOtp,
         isTrial: slot.subscriptionId?.isTrial || false
       };
     }).filter(Boolean); // remove nulls (paused or missing slots)
