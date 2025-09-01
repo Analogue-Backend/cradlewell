@@ -99,7 +99,7 @@
  *               - razorpay_order_id
  *               - razorpay_payment_id
  *               - razorpay_signature
- *               - subscriptionId
+ *               - carePackageId
  *             properties:
  *               razorpay_order_id:
  *                 type: string
@@ -107,16 +107,16 @@
  *                 type: string
  *               razorpay_signature:
  *                 type: string
- *               subscriptionId:
+ *               carePackageId:
  *                 type: string
  *           example:
  *             razorpay_order_id: "order_My8xQ7wKljqPpN"
  *             razorpay_payment_id: "pay_My8zJkL8wKQjvT"
  *             razorpay_signature: "b1946ac92492d2347c6235b4d2611184"
- *             subscriptionId: "64ba0ee5297a7a2f04a1d24a"
+ *             carePackageId: "64ba0ee5297a7a2f04a1d24a"
  *     responses:
  *       200:
- *         description: Payment verified successfully
+ *         description: Payment verified and subscription activated
  *       400:
  *         description: |
  *           It can be any one of these responses:
@@ -125,7 +125,8 @@
  *       404:
  *         description: |
  *           It can be any one of these responses:
- *           - Subscription not found
+ *           - Package not found
+ *           - Aleady Subsciped written by swarna
  *       500:
  *         description: |
  *           It can be any one of these responses:
@@ -155,19 +156,28 @@
 
 /**
  * @swagger
- * /user/paused-dates:
+ * /user/paused-dates/{subscriptionId}:
  *   get:
  *     summary: Get the user's Paused Dates
  *     tags: [User-Payment]
  *     security:
  *       - userAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: subscriptionId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Provide Subscription ID.
+ *         example: "64ba0ee5297a7a2f04a1d24a"
  *     responses:
  *       200:
  *         description: List of paused dates
  *       404:
  *         description: |
  *           It can be any one of these responses:
- *           - No active subscriptions found
+ *           - Subscription not found
+ *           - Subscription ID is required
  *       500:
  *         description: |
  *           It can be any one of these responses:

@@ -75,3 +75,34 @@
  *           It can be any one of these responses:
  *           - Server error
  */
+
+/**
+ * @swagger
+ * /user/video-consultation-slots:
+ *   get:
+ *     summary: Get all video consultation slots for logged-in user
+ *     tags: [User-Video-Consultation]
+ *     security:
+ *       - userAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: date
+ *         schema:
+ *           type: string
+ *           format: date
+ *         description: Optional. Filter slots for a specific date (YYYY-MM-DD).
+ *         example: "2025-08-29"
+ *     responses:
+ *       200:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - List of video consultation slots
+ *       404:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - No consultations slots found
+ *       500:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Failed to fetch consultation slots
+ */

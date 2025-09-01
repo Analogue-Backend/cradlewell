@@ -2,7 +2,7 @@
  * @swagger
  * /user/get-nurse-slots:
  *   get:
- *     summary: Get all nurse slots for the logged-in user
+ *     summary: Get all nurse slots for the logged-in user (Not For Frontend Integration)
  *     tags: [User-Slots]
  *     security:
  *       - userAuth: []

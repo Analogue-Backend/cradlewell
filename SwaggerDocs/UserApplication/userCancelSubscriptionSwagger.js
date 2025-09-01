@@ -88,6 +88,7 @@
  *         schema:
  *           type: string
  *         description: ID of the subscription
+ *         example: "64ba0ee5297a7a2f04a1d24a"
  *     requestBody:
  *       required: true
  *       content:
@@ -96,6 +97,7 @@
  *             type: object
  *             required:
  *               - pauseDates
+ *               - reason
  *             properties:
  *               pauseDates:
  *                 type: array
@@ -103,8 +105,11 @@
  *                   type: string
  *                   format: date
  *                 description: Dates to pause (max 3)
+ *               reason:
+ *                type: string
  *             example:
  *               pauseDates: ["2025-08-20", "2025-08-22"]
+ *               reason: "Family travel"
  *     responses:
  *       200:
  *         description: |
@@ -115,13 +120,15 @@
  *         description: |
  *           It can be any one of these responses:
  *           - Pause dates are required
- *           - You can only pause up to 3 dates
- *           - No valid pause dates within subscription period
- *           - All provided dates are already paused
+ *           - Pause reason is required
+ *           - Pause limit reached (3 days max)
+ *           - No new valid pause dates to add
  *       404:
  *         description: |
  *           It can be any one of these responses:
+ *           - Slot assignment not found
  *           - Subscription not found
+ *           - No nurse assigned to this subscription
  *       500:
  *         description: |
  *           It can be any one of these responses:
