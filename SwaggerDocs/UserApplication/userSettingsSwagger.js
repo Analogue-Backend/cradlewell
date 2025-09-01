@@ -92,11 +92,9 @@
  *       404:
  *         description: |
  *           It can be any one of these responses:
- *           - No active plan found
- *           - Subscription details not found
- *           - Subscription has expired
+ *           - No subscriptions found
  *       500:
  *         description: |
  *           It can be any one of these responses:
- *           - Server error
+ *           - Failed to fetch subscription status
  */

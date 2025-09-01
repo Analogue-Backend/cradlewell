@@ -55,7 +55,6 @@
  *           example: "cm"
  *         feeding:
  *           type: string
- *           enum: [Breastfeeding, Formula, Mixed]
  *           example: "Breastfeeding"
  *         vaccine:
  *           type: string
@@ -141,7 +140,6 @@
  *                 example: "cm"
  *               feeding:
  *                 type: string
- *                 enum: [Breastfeeding, Formula, Mixed]
  *                 example: "Breastfeeding"
  *               vaccine:
  *                 type: string
@@ -301,7 +299,6 @@
  *                 example: "cm"
  *               feeding:
  *                 type: string
- *                 enum: [Breastfeeding, Formula, Mixed]
  *                 example: "Formula"
  *               vaccine:
  *                 type: string
