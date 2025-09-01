@@ -245,6 +245,7 @@ exports.getSubscriptionStatus = async (req, res) => {
         hours: subscription.carePackageId?.duration || 0,
         timeSlot: subscription.selectedTimeSlot,
         babyName: subscription.babyId?.name || "Unnamed",
+        
         isTrial: subscription.isTrial,
         startDate: subscription.startDate,
         daysPaused,

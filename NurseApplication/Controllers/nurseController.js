@@ -36,7 +36,7 @@ exports.createNurseProfile = async (req, res) => {
     }
 
     let imagePath;
-    const image = req?.files?.image;
+    const image = req.files?.image;
     console.log(image);
 
     if (!image) {
