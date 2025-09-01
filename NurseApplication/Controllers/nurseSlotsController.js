@@ -139,6 +139,8 @@ exports.getTodaysSlots = async (req, res) => {
         timeSlot: todayDateEntry.timeSlot || "N/A",
         date: todayDateEntry.date || null,
         dateId: todayDateEntry._id || null,
+        isCheckInCompleted: todayDateEntry.isCheckInCompleted,
+        isCheckoutCompleted:todayDateEntry.isCheckoutCompleted,
         address: slot.userId?.profile?.address || "Address not available",
         phoneNumber: slot.userId?.phoneNumber || null,
         subscriptionId: subscriptionMap[userIdStr] || null,
@@ -400,7 +402,7 @@ exports.validateCheckInOtp = async (req, res) => {
     // Step 2: Early or late check-in
     if (diffInMinutes < -10) {
       if (!earlyReason) {
-        return res.status(403).json({
+        return res.status(201).json({
           message: "Early check-in detected. Please provide a reason.",
           earlyCheckIn: true
         });
@@ -409,7 +411,7 @@ exports.validateCheckInOtp = async (req, res) => {
       dateEntry.earlyCheckInReason = earlyReason;
     } else if (diffInMinutes > 10) {
       if (!lateReason) {
-        return res.status(403).json({
+        return res.status(202).json({
           message: "Late check-in detected. Please provide a reason.",
           lateCheckIn: true
         });
@@ -447,7 +449,7 @@ exports.validateCheckInOtp = async (req, res) => {
 exports.validateCheckoutOtp = async (req, res) => {
   try {
     const { subscriptionId, dateId, otp, earlyReason, lateReason } = req.body;
-
+   console.log(req.body);
     if (!subscriptionId || !dateId || !otp) {
       return res.status(400).json({ message: "Missing parameters." });
     }
@@ -456,6 +458,7 @@ exports.validateCheckoutOtp = async (req, res) => {
     if (!slot) {
       return res.status(404).json({ message: "Slot not found." });
     }
+   
 
     const dateEntry = slot.dates.id(dateId);
     if (!dateEntry) {
@@ -490,7 +493,7 @@ exports.validateCheckoutOtp = async (req, res) => {
     if (diffInMinutes < -10) {
       // More than 10 min early
       if (!earlyReason) {
-        return res.status(403).json({
+        return res.status(201).json({
           message: "Early checkout detected. Please provide a earlyReason.",
           earlyCheckOut: true
         });
@@ -500,7 +503,7 @@ exports.validateCheckoutOtp = async (req, res) => {
     } else if (diffInMinutes > 10) {
       // More than 10 min late
       if (!lateReason) {
-        return res.status(403).json({
+        return res.status(202).json({
           message: "Late checkout detected. Please provide a lateReason.",
           lateCheckOut: true
         });
@@ -568,6 +571,7 @@ exports.validateCheckoutOtp = async (req, res) => {
 exports.generateCheckoutOtp = async (req, res) => {
   try {
     const { dateId } = req.body;
+    console.log(dateId)
     if (!dateId) {
       return res.status(400).json({ message: "Missing dateId." });
     }
