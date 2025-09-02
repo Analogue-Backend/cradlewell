@@ -37,18 +37,18 @@ jobs:
             fi
 
             echo "👉 Stopping & removing old container (if exists)"
-            docker stop dev-careCradle || true
-            docker rm dev-careCradle || true
+            docker stop staging-careCradle || true
+            docker rm staging-careCradle || true
 
             echo "👉 Removing old image (if exists)"
-            docker rmi dev:latest || true
+            docker rmi staging:latest || true
 
             echo "👉 Building new Docker image"
-            docker build -t dev:latest .
+            docker build -t staging:latest .
 
             echo "👉 Running new container"
             docker run -d \
-              --name dev-careCradle \
-              -p 8001:8001 \
-              dev:latest
+              --name staging-careCradle \
+              -p 8002:8002 \
+              staging:latest
           EOF
