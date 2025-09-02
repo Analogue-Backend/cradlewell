@@ -98,3 +98,25 @@
  *       500:
  *         description: Internal server error
  */
+
+
+/**
+ * @swagger
+ * /nurse/get-nurse-leaves:
+ *   get:
+ *     summary: get list of nurse leaves
+ *     tags: [Nurse-Leave-Request]
+ *     security:
+ *       - nurseAuth: []
+ *     responses:
+ *       200:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Nurse leaves fetched
+ *       400:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Nurse ID is required
+ *       500:
+ *         description: Failed to fetch nurse leaves history
+ */
