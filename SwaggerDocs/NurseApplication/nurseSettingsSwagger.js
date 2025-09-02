@@ -58,5 +58,5 @@
  *       404:
  *         description: Settings not found
  *       500:
- *         description: Internal server error
+ *         description: Server error
  */

@@ -53,16 +53,19 @@
  *         description: Missing parameters
  *       401:
  *         description: Invalid OTP
- *       403:
- *         description: |
- *           It can be any one of these responses:
- *           - Early check-in detected.Please provide a reason.
- *           - Late check-in detected.Please provide a reason.
  *       404:
  *         description: |
  *           It can be any one of these responses:
- *           - No matching slot found.
+ *           - No matching slot found for this nurse.
  *           - Date entry not found.
+ *       201:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Early check-in detected.Please provide a reason.
+ *       202:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Late check-in detected.Please provide a reason.
  *       409:
  *         description: Already checked in
  *       500:
@@ -115,11 +118,14 @@
  *         description: Missing parameters
  *       401:
  *         description: Invalid OTP
- *       403:
+ *       201:
  *         description: |
  *           It can be any one of these responses:
  *           - Early checkout detected.Please provide a earlyReason
- *           - Late checkout detected.Please provide a lateReason
+ *       202:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Late checkout detected.Please provide a lateReason.
  *       404:
  *         description: |
  *           It can be any one of these responses:

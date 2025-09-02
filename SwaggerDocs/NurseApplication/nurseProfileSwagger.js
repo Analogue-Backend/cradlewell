@@ -89,21 +89,26 @@
  *             $ref: '#/components/schemas/NurseProfile'
  *     responses:
  *       200:
- *         description: Your details have been submitted successfully.
+ *         description: Your details are submitted.
  *       400:
  *         description: |
  *           It can be any one of these responses:
  *             - Validation error or missing required fields
- *             - Image is required
- *             - Error uploading image
  *             - Document is required
+ *       401:
+ *         description: Image is required.
+ *       402:
+ *         description: Error uploading image.
+ *       403:
+ *         description: Document is required.
  *       404:
  *         description: Nurse not found
+ *       412:
+ *         description: Error uploading document
  *       500:
  *         description: |
  *           It can be any one of these responses:
  *             - Error creating profile
- *             - Error uploading document
  */
 
 /**
