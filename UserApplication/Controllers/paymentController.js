@@ -89,7 +89,7 @@ exports.subscribeToPackage = async (req, res) => {
       startDate: parsedStartDate,
       endDate,
       duration: isTrial ? 1 : Number(duration),
-      paymentStatus: isTrial ? "verified" : "pending",
+      paymentStatus: isTrial ? "paid" : "pending",
       amountPaid: isTrial ? 0 : amountInPaise,
     });
     await newSubscription.save();
@@ -166,9 +166,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
         .status(404)
         .json({ message: "Aleady Subscriped written by swarna" });
 
-    if (subscription.paymentStatus === "pending") {
-      return res.status(400).json({ message: "Payment already verified" });
-    }
+  
 
     subscription.paymentStatus = "paid";
     subscription.razorpayPaymentId = razorpay_payment_id;
