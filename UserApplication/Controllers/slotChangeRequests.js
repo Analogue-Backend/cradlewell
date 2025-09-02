@@ -9,15 +9,22 @@ exports.requestSlotChange = async (req, res) => {
     const subscription = await UserSubscriptionModel.findById(subscriptionId);
     if (!subscription) return res.status(404).json({ message: "Subscription not found" });
 
-   if (subscription.selectedTimeSlot === newTimeSlot) {
+    // ❌ Already disabled further changes
+    if (!subscription.canUpdateSlot) {
+      return res.status(400).json({ message: "You have already updated your slot 2 times. Further changes are not allowed." });
+    }
+
+    // ❌ Same slot check
+    if (subscription.selectedTimeSlot === newTimeSlot) {
       return res.status(400).json({ message: "New slot is same as current slot" });
     }
-   await SlotChangeRequest.create({
+
+    // ✅ Create request
+    await SlotChangeRequest.create({
       subscriptionId,
       userId,
       oldTimeSlot: subscription.selectedTimeSlot,
       newTimeSlot,
-      
     });
 
     return res.status(200).json({ message: "Slot change request submitted for admin approval" });
@@ -26,3 +33,5 @@ exports.requestSlotChange = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+
+

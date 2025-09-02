@@ -5,45 +5,58 @@ const { generateOtp } = require("../../middlewares/handlers");
 const leaveRequest = require('../../Models/leaveRequest');
 
 
+function parseDuration(durationStr) {
+  if (!durationStr) return 0;
+  const hoursMatch = durationStr.match(/(\d+)h/);
+  const minutesMatch = durationStr.match(/(\d+)m/);
+  const hours = hoursMatch ? parseInt(hoursMatch[1]) : 0;
+  const minutes = minutesMatch ? parseInt(minutesMatch[1]) : 0;
+  return hours * 60 + minutes;
+}
+
+// ✅ Helper: 150 -> "2h 30m"
+function formatDuration(totalMinutes) {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours}h ${minutes}m`;
+}
+
 exports.getSummaryCard = async (req, res) => {
   const nurseId = req.nurseId;
-  const today = moment().startOf('day');
-  const tomorrow = moment(today).add(1, 'day');
+  const today = moment().startOf("day");
+  const tomorrow = moment(today).add(1, "day");
 
   try {
     // Fetch all slots for this nurse
     const slots = await SlotAssignment.find({
-      $or: [
-        { "dates.primaryNurse": nurseId }
-      ]
+      "dates.primaryNurse": nurseId
     });
 
     let todayAppointments = 0;
     let todayAttendanceMinutes = 0;
     let weeklyAttendanceMinutes = 0;
 
-    const weekStart = moment().startOf('isoWeek');
-    const weekEnd = moment().endOf('isoWeek');
+    const weekStart = moment().startOf("isoWeek");
+    const weekEnd = moment().endOf("isoWeek");
 
     slots.forEach(slot => {
       slot.dates.forEach(dateEntry => {
         const date = moment(dateEntry.date);
 
-        // Only count slots that have both checkin and checkout done
-        const isCompleted = dateEntry.isCheckInCompleted && dateEntry.isCheckoutCompleted;
+        if (!date.isValid()) return;
 
-        // Parse duration from timeSlot (e.g., "7:00 AM - 11:00 AM")
-        const [startStr, endStr] = dateEntry.timeSlot?.split(" - ") || [];
-        const start = moment(startStr, "h:mm A");
-        const end = moment(endStr, "h:mm A");
-        const duration = end.diff(start, "minutes");
+        const isCompleted =
+          dateEntry.isCheckInCompleted && dateEntry.isCheckoutCompleted;
+
+        // ✅ Use timeServed instead of parsing timeSlot
+        const duration = parseDuration(dateEntry.timeServed);
 
         if (date.isSame(today, "day")) {
           todayAppointments++;
           if (isCompleted) todayAttendanceMinutes += duration;
         }
 
-        if (isCompleted && date.isBetween(weekStart, weekEnd, null, '[]')) {
+        if (isCompleted && date.isBetween(weekStart, weekEnd, null, "[]")) {
           weeklyAttendanceMinutes += duration;
         }
       });
@@ -51,10 +64,9 @@ exports.getSummaryCard = async (req, res) => {
 
     return res.status(200).json({
       todaySlotCount: todayAppointments,
-      attendanceHoursToday: `${(todayAttendanceMinutes / 60).toFixed(1)} hrs`,
-      attendanceHoursThisWeek: `${(weeklyAttendanceMinutes / 60).toFixed(1)} hrs`
+      attendanceHoursToday: formatDuration(todayAttendanceMinutes),
+      attendanceHoursThisWeek: formatDuration(weeklyAttendanceMinutes)
     });
-
   } catch (err) {
     console.error("Error in getSummaryCard:", err);
     return res.status(500).json({ error: "Internal server error" });

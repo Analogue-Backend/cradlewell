@@ -2,6 +2,8 @@ const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
 const SlotAssignment = require("../../Models/SlotAssignmentModel")
 const moment = require('moment');
 const mongoose = require("mongoose");
+const Nurse = require("../../Models/NurseModel")
+
 exports.getAllUserSlots = async (req, res) => {
   try {
     const userId = req.userId;
@@ -34,7 +36,7 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
         }
       }
     })
-      .populate("dates.primaryNurse", "profile.fullName profile.experience profile.image phoneNumber")
+      .populate("dates.primaryNurse", "profile.fullName profile.experience profile.image phoneNumber averageRating")
       .populate({
         path: "subscriptionId",
         model: "UserSubscription",
@@ -42,6 +44,7 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
       })
       .populate("babyId", "name");
 
+ 
 
     // Extract today's slot (if any)
     const result = slots.map(slot => {
@@ -146,6 +149,8 @@ exports.getCheckInOtp = async (req, res) => {
   }
 };
 
+
+
 exports.giveReview = async (req, res) => {
   try {
     const { dateId } = req.params;
@@ -155,6 +160,7 @@ exports.giveReview = async (req, res) => {
       return res.status(400).json({ message: "Rating and reviewText are required." });
     }
 
+    // Find slot assignment by dateId
     const slotAssignment = await SlotAssignment.findOne({ "dates._id": dateId });
     if (!slotAssignment) {
       return res.status(404).json({ message: "Date not found in any slot assignment." });
@@ -164,16 +170,41 @@ exports.giveReview = async (req, res) => {
     if (!dateItem) {
       return res.status(404).json({ message: "Date not found." });
     }
+
+    // Save review
     dateItem.rating = rating;
     dateItem.reviewText = reviewText;
     await slotAssignment.save();
 
-    return res.status(200).json({ message: "Review submitted successfully." });
+    // ✅ Recalculate nurse's average rating
+    if (dateItem.primaryNurse) {
+      const nurseId = dateItem.primaryNurse;
+
+      // Aggregate ratings for this nurse across all slot assignments
+      const result = await SlotAssignment.aggregate([
+        { $unwind: "$dates" },
+        { $match: { "dates.primaryNurse": new mongoose.Types.ObjectId(nurseId), "dates.rating": { $ne: null } } },
+        { $group: { _id: null, averageRating: { $avg: "$dates.rating" } } }
+      ]);
+
+      const avgRating = result.length > 0 ? result[0].averageRating.toFixed(2) : "0.00";
+
+      // Update nurse's profile with latest avg rating
+      await Nurse.findByIdAndUpdate(
+        nurseId,
+        { averageRating: avgRating },
+        { new: true }
+      );
+    }
+
+    return res.status(200).json({ message: "Review submitted successfully and nurse rating updated." });
+
   } catch (error) {
     console.error("Review submission error:", error);
     return res.status(500).json({ message: "Internal server error." });
   }
 };
+
 
 exports.getNurseReviews = async (req, res) => {
   try {
@@ -198,6 +229,7 @@ exports.getNurseReviews = async (req, res) => {
         }
       }
     ]);
+    console.log(result)
 
     // If no reviews, return 0 instead of 404
     const averageRating = result.length ? result[0].averageRating.toFixed(2) : 0;

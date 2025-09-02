@@ -555,6 +555,8 @@
                     indicator.textContent = booking.timeSlot;
                     indicator.title = `${booking.status} - ${booking.timeSlot}`;
                     cell.appendChild(indicator);
+
+                    
                 });
                 
                 calendarGrid.appendChild(cell);
@@ -587,6 +589,6 @@
         document.addEventListener('DOMContentLoaded', function() {
             calculateStats();
         });
-    </script>
+    </script> 
 </body>
 </html>

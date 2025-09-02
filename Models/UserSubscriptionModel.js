@@ -27,6 +27,8 @@ const userSubscriptionSchema = new mongoose.Schema({
     reason: { type: String, required: true }
   }],
   pauseButton: { type: Boolean, default: true },
+ updateSlotCount: { type: Number, default: 0 },
+canUpdateSlot: { type: Boolean, default: true },
 
 expiresAt: { type: Date }
 }, { timestamps: true });

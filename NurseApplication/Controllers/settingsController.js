@@ -35,3 +35,22 @@ exports.getSosNumber = async (req,res) =>{
   }
   
 };
+
+exports.getSettings =  async (req, res) => {
+  try {
+    const settings = await Settings.findOne(); 
+
+    if (!settings) {
+      return res.status(404).json({ success: false, message: "Settings not found" });
+    }
+
+    res.status(200).json({
+      termsAndConditions: settings.termsAndConditions,
+      privacyPolicy: settings.exchangePolicy,
+    });
+
+  } catch (error) {
+    console.error("Error fetching settings:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};

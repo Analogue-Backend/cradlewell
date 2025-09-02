@@ -89,7 +89,7 @@ exports.subscribeToPackage = async (req, res) => {
       startDate: parsedStartDate,
       endDate,
       duration: isTrial ? 1 : Number(duration),
-      paymentStatus: isTrial ? "paid" : "pending",
+      paymentStatus: isTrial ? "verified" : "pending",
       amountPaid: isTrial ? 0 : amountInPaise,
     });
     await newSubscription.save();
@@ -113,6 +113,7 @@ exports.subscribeToPackage = async (req, res) => {
     newSubscription.razorpayOrderId = razorpayOrder.id;
 
     await newSubscription.save();
+    console.log(razorpayOrder);
 
     return res.status(200).json({
       message: "Payment Required",
@@ -122,10 +123,7 @@ exports.subscribeToPackage = async (req, res) => {
       amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
     });
-   
-
-
-  } catch (error) {
+     } catch (error) {
     console.error("Subscription Error:", error);
     return res.status(500).json({ message: "Subscription failed", error: error.message });
   }
@@ -161,13 +159,14 @@ exports.verifySubscriptionPayment = async (req, res) => {
       userId,
       carePackageId,
     });
+    console.log("subscription",subscription)
 
     if (!subscription)
       return res
         .status(404)
         .json({ message: "Aleady Subscriped written by swarna" });
 
-    if (subscription.paymentStatus === "paid") {
+    if (subscription.paymentStatus === "pending") {
       return res.status(400).json({ message: "Payment already verified" });
     }
 

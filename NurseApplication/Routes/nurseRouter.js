@@ -40,6 +40,7 @@ router
  .get("/get-nurse-tomorrow-reminders", nurseAuthenticated, nurseAttendanceController.getNurseTomorrowReminders)
  .get("/get-settings", nurseAuthenticated, SettingsController.getNeedHelp)
  .get("/get-sos-number",nurseAuthenticated,SettingsController.getSosNumber)
+ .get("/get-policies",nurseAuthenticated,SettingsController.getSettings)
  .get("/get-nurse-leaves",nurseAuthenticated,nurseAttendanceController.getNurseLeavesHistory);
 
  

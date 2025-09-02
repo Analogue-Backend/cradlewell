@@ -70,13 +70,13 @@ exports.approveSlotChange = async (req, res) => {
     const slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId: subscription._id });
 
     // res.status(200).json({SlotAssignmentModel:await SlotAssignmentModel.findOne({subscriptionId:subscription._id})})
-    // 1️⃣ Remove future assignments
+    //  Remove future assignments
     await SlotAssignmentModel.updateOne(
       { subscriptionId: subscription._id },
       { $pull: { dates: { date: { $gte: today } } } }
     );
 
-    // 2️⃣ Assign new nurses for future dates
+    //  Assign new nurses for future dates
     const startDate = today;
     const endDate = subscription.endDate;
     const primaryNurseData = await NurseModel.findById(primaryNurse);
@@ -103,15 +103,18 @@ exports.approveSlotChange = async (req, res) => {
     await slotAssignment.save()
 
 
-    // 3️⃣ Update subscription slot
+    //  Update subscription slot
     subscription.selectedTimeSlot = request.newTimeSlot;
+    subscription.updateSlotCount = (subscription.updateSlotCount || 0) + 1;
+    if (subscription.updateSlotCount >= 2) {
+      subscription.canUpdateSlot = false;
+    }
     await subscription.save();
 
-    // 4️⃣ Remove request
+    //  Remove request
     await SlotChangeRequest.findByIdAndDelete(requestid);
 
     req.flash("success", "Slot change approved and nurses reassigned!");
-    // res.redirect("/admin/slotChangeRequests");
     res.redirect(`/admin/subscription/${subscription._id}`);
   } catch (err) {
     console.error("Approve error:", err);

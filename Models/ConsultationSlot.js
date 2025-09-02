@@ -12,8 +12,7 @@ const timeSlotSchema = new mongoose.Schema({
 const videoConsultationSlotSchema = new mongoose.Schema({
   date: {
     type: Date,
-    required: true,
-    unique: true
+    required: true
   },
   timeSlots: [timeSlotSchema]
 }, {

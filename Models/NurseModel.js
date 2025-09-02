@@ -19,6 +19,7 @@ const nurseSchema = new mongoose.Schema({
     address: { type: String },
     document: [{ type: String }],
   },
+  averageRating:{type : String},
 }, { timestamps: true });
 
 module.exports = mongoose.model("Nurse", nurseSchema);
