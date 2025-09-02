@@ -31,7 +31,8 @@ exports.getUserVideoConsultations = async (req, res) => {
 
     const consultations = await videoConsultations
       .find({ userId, status: "approved" }) 
-      .select('doctorName zoomLink date time')
+      .select('doctorName zoomLink date time doctorImage')
+      .populate("babyId", "name") 
       .sort({ date: -1, time: -1 });
 
     if (!consultations || consultations.length === 0) {

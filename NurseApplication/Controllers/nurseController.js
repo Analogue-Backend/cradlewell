@@ -87,7 +87,9 @@ exports.createNurseProfile = async (req, res) => {
       address,
       time: timeArray,
       document: documentPaths,
+       isProfileSubmitted: true,
     };
+
 
     await nurse.save();
 

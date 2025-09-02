@@ -54,7 +54,7 @@ exports.getSubscriptionStatus = async (req, res) => {
     }
 
     // Check if subscription has endDate or expiresAt
-    const endDate = subscription.endDate || subscription.expiresAt;
+    const endDate = subscription.endDate;
 
     if (!endDate) {
       return res.status(400).json({
@@ -65,9 +65,9 @@ exports.getSubscriptionStatus = async (req, res) => {
 
     const today = moment();
     const expiryDate = moment(endDate);
+   
     const diffDays = expiryDate.diff(today, "days");
-
-    let statusMessage = "";
+     let statusMessage = "";
     if (diffDays < 0) {
       statusMessage = `Your subscription has expired`;
     } else if (diffDays === 0) {

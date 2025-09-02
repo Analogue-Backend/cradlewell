@@ -113,7 +113,7 @@ exports.subscribeToPackage = async (req, res) => {
     newSubscription.razorpayOrderId = razorpayOrder.id;
 
     await newSubscription.save();
-    console.log(razorpayOrder);
+   
 
     return res.status(200).json({
       message: "Payment Required",
@@ -139,10 +139,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
       carePackageId,
     } = req.body;
     const userId = req.userId;
-    console.log(razorpay_order_id)
-    
-
-    console.log("rest 2")
+ 
     const sign = razorpay_order_id + "|" + razorpay_payment_id;
     const expectedSign = crypto.createHmac('sha256', process.env.RAZORPAY_SECRET).update(sign).digest('hex');
     console.log("expectedSign      ", expectedSign);
@@ -159,8 +156,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
       userId,
       carePackageId,
     });
-    console.log("subscription",subscription)
-
+   
     if (!subscription)
       return res
         .status(404)
@@ -208,12 +204,17 @@ exports.getSubscriptionStatus = async (req, res) => {
       const startDate = new Date(subscription.startDate);
       const endDate = new Date(subscription.endDate);
 
+      console.log(startDate);
+      console.log(endDate)
+
       startDate.setHours(0, 0, 0, 0);
       endDate.setHours(0, 0, 0, 0);
 
       // Calculate total days (from start → end)
       const totalDays =
         Math.floor((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+
+        console.log("totalDays",totalDays)
 
       // Count paused days within subscription period
       const daysPaused = subscription.pauseDates
@@ -224,6 +225,7 @@ exports.getSubscriptionStatus = async (req, res) => {
         }).length
         : 0;
 
+ console.log("daysPaused",daysPaused)
 
 
       // Remaining days from TODAY
@@ -232,9 +234,10 @@ exports.getSubscriptionStatus = async (req, res) => {
           ? Math.floor((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)) + 1
           : 0;
      
-
+ console.log("remainingDays",remainingDays)
       // Subtract paused days from remaining
       const daysLeft = Math.max(remainingDays - daysPaused, 0);
+ console.log("daysLeft",daysLeft)
 
       return {
         subscriptionId: subscription._id,

@@ -18,6 +18,7 @@ const nurseSchema = new mongoose.Schema({
     time:[{ type: String}],
     address: { type: String },
     document: [{ type: String }],
+   isProfileSubmitted: { type: Boolean, default: false },
   },
   averageRating:{type : String},
 }, { timestamps: true });

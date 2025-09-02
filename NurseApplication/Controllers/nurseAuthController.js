@@ -61,7 +61,7 @@ module.exports = {
       nurse.otp = null; 
       await nurse.save();
 
-      return res.status(200).json({ message: "OTP verified successfully" });
+      return res.status(200).json({ message: "OTP verified successfully",isProfileSubmitted:nurse.profile.isProfileSubmitted});
     } catch (error) {
       console.error("OTP verification error:", error);
       return res.status(500).json({ message: "Internal Server Error" });
@@ -71,7 +71,9 @@ module.exports = {
   resendOtp: async (req, res) => {
     try {
       const nurseId = req.nurseId;
+      console.log(nurseId)
       const nurse = await NurseModel.findById(nurseId);
+      console.log(nurse)
 
       if (!nurse) return res.status(404).json({ message: "Nurse not found" });
 
