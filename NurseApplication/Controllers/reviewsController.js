@@ -45,7 +45,7 @@ exports.addReviewToUser = async (req, res) => {
 exports.getNurseReviews = async (req, res) => {
   try {
     const nurseId = req.nurseId; 
-    console.log(nurseId)
+    console.log(nurseId);
 
     if (!nurseId) {
       return res.status(400).json({ message: "Nurse ID is required" });
@@ -68,13 +68,15 @@ exports.getNurseReviews = async (req, res) => {
     ]);
 
     if (!result.length) {
-      return res.status(404).json({ message: "No reviews found for this nurse" });
+      // ✅ No reviews → send 0 instead of 404
+      return res.status(200).json({ averageRating: 0 });
     }
 
-    return res.status(200).json({ averageRating: result[0].averageRating.toFixed(2) });
+    return res.status(200).json({ averageRating: Number(result[0].averageRating.toFixed(2)) });
 
   } catch (error) {
     console.error("Error fetching nurse average rating:", error);
     return res.status(500).json({ message: "Internal server error", error: error.message });
   }
 };
+

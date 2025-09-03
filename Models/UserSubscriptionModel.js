@@ -13,7 +13,7 @@ const userSubscriptionSchema = new mongoose.Schema({
   startDate: { type: Date, required: true },
   endDate: { type: Date },
 
-  paymentStatus: { type: String, enum: ["pending", "paid"], default: "pending" },
+  paymentStatus: { type: String, enum: ["pending", "paid","cancelled"], default: "pending" },
   amountPaid: { type: Number, default: 0 },
   amountInRupees: { type: Number },
 

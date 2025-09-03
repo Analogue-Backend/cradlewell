@@ -26,6 +26,7 @@ login: async (req, res) => {
     user.authtoken = token;
     user.isVerified = false;
     await user.save();
+    console.log(user)
 
     const response = {
       message: "OTP sent successfully",
@@ -42,8 +43,7 @@ return res.status(200).json(response);
 otpVerification: async (req, res) => {
   try {
     const { otp } = req.body;
-    const userId = req.userId;
-
+      const userId = req.userId;
     if (!otp) {
       return res.status(400).json({ message: "OTP is required" });
     }

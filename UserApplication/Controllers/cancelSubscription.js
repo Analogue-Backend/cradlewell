@@ -1,3 +1,4 @@
+const CarePackageModel = require("../../Models/CarePackageModel");
 const UserSubscription = require("../../Models/UserSubscriptionModel");
 const SubscriptionDeleteRequest = require("../../Models/subscriptionDeleteRequests");
 
@@ -35,6 +36,82 @@ exports.requestCancelSubscription = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
+
+// exports.upgradeSubscription = async (req, res) => {
+//   try {
+//     const userId = req.userId;
+//     const { oldSubscriptionId, carePackageId, newDuration, babyId, selectedTimeSlot, startDate } = req.body;
+
+//     if (!carePackageId || !babyId || !selectedTimeSlot || !startDate || !newDuration) {
+//       return res.status(400).json({ message: "Missing required fields" });
+//     }
+
+//     if (![15, 30].includes(Number(newDuration))) {
+//       return res.status(400).json({ message: "Invalid duration. Must be 15 or 30 days" });
+//     }
+
+//     // Cancel old subscription
+//     const oldSub = await UserSubscription.findOne({ _id: oldSubscriptionId, userId });
+//     if (!oldSub) return res.status(404).json({ message: "Old subscription not found" });
+
+//     oldSub.paymentStatus = "cancelled";
+//     oldSub.cancelledAt = new Date();
+//     await oldSub.save();
+
+//     // Get care package details
+//     const carePackage = await CarePackageModel.findById(carePackageId);
+//     if (!carePackage) return res.status(404).json({ message: "Care Package not found" });
+
+//     const parsedStartDate = new Date(startDate);
+//     let endDate = new Date(parsedStartDate);
+//     endDate.setDate(parsedStartDate.getDate() + Number(newDuration) - 1);
+
+//     // Full price for upgrade (always new subscription)
+//     const price = Number(newDuration) === 15 ? Math.floor(carePackage.price / 2) : carePackage.price;
+//     const amountInPaise = price * 100;
+
+//     const newSubscription = new UserSubscription({
+//       userId,
+//       carePackageId,
+//       babyId,
+//       selectedTimeSlot,
+//       packageName: carePackage.name,
+//       startDate: parsedStartDate,
+//       endDate,
+//       duration: Number(newDuration),
+//       paymentStatus: "pending",
+//       amountPaid: amountInPaise,
+//     });
+//     await newSubscription.save();
+
+//     // Create Razorpay order
+//     if (amountInPaise > 5000000) {
+//       return res.status(400).json({ message: "Amount exceeds Razorpay limit of ₹5,00,000" });
+//     }
+
+//     const razorpayOrder = await razorpay.orders.create({
+//       amount: amountInPaise,
+//       currency: "INR",
+//       receipt: `upgrade_${Date.now()}`,
+//     });
+
+//     newSubscription.razorpayOrderId = razorpayOrder.id;
+//     await newSubscription.save();
+
+//     return res.status(200).json({
+//       message: "Upgrade initiated, payment required",
+//       newSubscriptionId: newSubscription._id,
+//       key_id: process.env.RAZORPAY_KEY_ID,
+//       orderId: razorpayOrder.id,
+//       amount: razorpayOrder.amount,
+//       currency: razorpayOrder.currency,
+//     });
+//   } catch (error) {
+//     console.error("Upgrade Error:", error);
+//     return res.status(500).json({ message: "Upgrade failed", error: error.message });
+//   }
+// };
+
 
 
 const moment = require("moment"); 

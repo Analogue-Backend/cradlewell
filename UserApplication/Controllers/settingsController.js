@@ -203,6 +203,10 @@ exports.getCurrentPlans = async (req, res) => {
   }
 };
 
+exports.deleteAccount = async(req,res)=>{
+
+}
+
 
 
 
