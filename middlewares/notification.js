@@ -24,14 +24,18 @@ if (!admin.apps.length) {
 exports.sendPushNotification = async (userId, fcmToken, fcmTokenType, title, body, data, babyName) => {
   try {
     if (!fcmToken || !fcmTokenType) {
-      console.log("Missing token or token type");
+      console.log("Missing token or token type", { fcmToken, fcmTokenType });
       return;
     }
 
-    const type = fcmToken.toLowerCase();
+    const type = fcmTokenType.toLowerCase();
 
     if (type === "android") {
-      const message = { notification: { title, body }, data, fcmToken };
+      const message = {
+        notification: { title, body },
+        data,
+        token: fcmToken, // fixed here
+      };
       const response = await admin.messaging().send(message);
       console.log("Android Notification sent:", response);
     } else if (type === "ios") {
@@ -47,8 +51,17 @@ exports.sendPushNotification = async (userId, fcmToken, fcmTokenType, title, bod
     }
 
     // Store notification
-    await notifications.create({ userId, fcmToken,fcmTokenType, title, body, data, babyName });
+    await notifications.create({
+      userId,
+      fcmToken,
+      fcmTokenType,
+      title,
+      body,
+      data,
+      babyName,
+    });
   } catch (error) {
     console.log("Error sending notification:", error);
   }
 };
+
