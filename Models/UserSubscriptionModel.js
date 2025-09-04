@@ -13,7 +13,7 @@ const userSubscriptionSchema = new mongoose.Schema({
   startDate: { type: Date, required: true },
   endDate: { type: Date },
 
-  paymentStatus: { type: String, enum: ["pending", "paid","cancelled"], default: "pending" },
+  paymentStatus: { type: String, enum: ["pending", "paid", "cancelled"], default: "pending" },
   amountPaid: { type: Number, default: 0 },
   amountInRupees: { type: Number },
 
@@ -27,10 +27,12 @@ const userSubscriptionSchema = new mongoose.Schema({
     reason: { type: String, required: true }
   }],
   pauseButton: { type: Boolean, default: true },
- updateSlotCount: { type: Number, default: 0 },
-canUpdateSlot: { type: Boolean, default: true },
+  updateSlotCount: { type: Number, default: 0 },
+  canUpdateSlot: { type: Boolean, default: true },
+  canUpdateNurseVisit: { type: Boolean, default: true  },
+  canUpdateNurseVisitCount:{ type: Number, default: 0 },
 
-expiresAt: { type: Date }
+  expiresAt: { type: Date }
 }, { timestamps: true });
 
 module.exports = mongoose.model("UserSubscription", userSubscriptionSchema);

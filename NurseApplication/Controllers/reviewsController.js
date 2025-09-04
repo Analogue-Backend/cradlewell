@@ -5,18 +5,18 @@ const mongoose = require("mongoose");
 exports.addReviewToUser = async (req, res) => {
   try {
     const nurseId = req.nurseId;
-    console.log("first:",nurseId)
     const { subscriptionId, dateId, reviewText } = req.body;
-    console.log("second:",subscriptionId,dateId,reviewText)
 
-    if (!subscriptionId || !dateId || !reviewText ) {
+    if (!subscriptionId || !dateId || !reviewText) {
       return res.status(400).json({ message: "Missing required fields." });
     }
-   const slot = await SlotAssignmentModel.findOne({ subscriptionId }).populate("userId");
+
+    const slot = await SlotAssignmentModel.findOne({ subscriptionId }).populate("userId");
     if (!slot) {
       return res.status(404).json({ message: "Slot not found." });
     }
-   const dateEntry = slot.dates.id(dateId);
+
+    const dateEntry = slot.dates.id(dateId);
     if (!dateEntry) {
       return res.status(404).json({ message: "Date not found." });
     }
@@ -24,19 +24,23 @@ exports.addReviewToUser = async (req, res) => {
     if (dateEntry.review) {
       return res.status(400).json({ message: "Review already exists for this date." });
     }
-   const user = await UserModel.findById(slot.userId);
+
+    const user = await UserModel.findById(slot.userId);
     if (!user) {
       return res.status(404).json({ message: "User not found." });
     }
-  user.nurseReviews.push({
+
+    user.nurseReviews.push({
       nurseId,
       reviewText,
       reviewDate: new Date(),
     });
 
-    dataEntry.isReviewSubmitted = true;
+    // ✅ Fix: use dateEntry
+    dateEntry.isReviewSubmitted = true;
 
     await user.save();
+    await slot.save(); // ✅ save slot to persist isReviewSubmitted
 
     return res.status(200).json({ message: "You are successfully submitted!" });
   } catch (error) {
@@ -44,6 +48,7 @@ exports.addReviewToUser = async (req, res) => {
     return res.status(500).json({ message: "Internal server error." });
   }
 };
+
 
 exports.getNurseReviews = async (req, res) => {
   try {

@@ -220,6 +220,7 @@ exports.getSubscriptionStatus = async (req, res) => {
       const daysLeft = Math.max(remainingDays - daysPaused, 0);
   return {
         subscriptionId: subscription._id,
+        carePackageId:subscription.carePackageId._id,
         carePackage: subscription.carePackageId?.name || "N/A",
         hours: subscription.carePackageId?.duration || 0,
         timeSlot: subscription.selectedTimeSlot,
@@ -227,6 +228,9 @@ exports.getSubscriptionStatus = async (req, res) => {
         babyId: subscription.babyId._id,
         isTrial: subscription.isTrial,
         startDate: subscription.startDate,
+        isNurseAssigned:subscription.isNurseAssigned,
+        canUpdateNurseVisit:subscription.canUpdateNurseVisit,
+        canUpdateNurseVisitCount:subscription.canUpdateNurseVisitCount,
         daysPaused,
         daysLeft,
       };

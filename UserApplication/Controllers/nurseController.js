@@ -35,7 +35,7 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
       .populate({
         path: "subscriptionId",
         model: "UserSubscription",
-        select: "isTrial"
+        select: "isTrial isNurseAssigned"
       })
       .populate("babyId", "name");
      const result = slots.map(slot => {
@@ -60,7 +60,8 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
         isCheckInCompleted:todaySlot?.isCheckInCompleted,
         isCheckoutCompleted:todaySlot?.isCheckoutCompleted,
         isTrial: slot.subscriptionId?.isTrial || false,
-         averageRating: todaySlot?.primaryNurse?.averageRating || "0"
+        isNurseAssigned:slot.subscriptionId?.isNurseAssigned,
+        averageRating: todaySlot?.primaryNurse?.averageRating || "0"
       };
     }).filter(Boolean);
    return res.status(200).json({

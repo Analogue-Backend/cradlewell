@@ -25,30 +25,46 @@ exports.approveVideoConsultation = async (req, res) => {
     const doctorImage = req.files ? req.files.doctorImage : null;
 
     if (!zoomLink || !doctorName) {
-      req.flash('error', 'Zoom link and doctor name are required');
+      req.flash("error", "Zoom link and doctor name are required");
       return res.redirect("/admin/videoConsultationRequests");
     }
 
     if (!doctorImage) {
-      req.flash('error', 'Doctor Image is required');
+      req.flash("error", "Doctor Image is required");
       return res.redirect("/admin/videoConsultationRequests");
     }
 
     const doctorImagePath = await handleFileUpload(doctorImage, "DoctorImages");
 
-    await videoConsultations.findByIdAndUpdate(id, {
-      status: 'approved',
-      zoomLink,
-      doctorName,
-      doctorImage: doctorImagePath
-    });
+    const consultation = await videoConsultations
+      .findByIdAndUpdate(
+        id,
+        { status: "approved", zoomLink, doctorName, doctorImage: doctorImagePath },
+        { new: true }
+      )
+      .populate("userId", "fcmToken fcmTokenType babyName");
 
-    req.flash('success', 'Video consultation approved successfully.');
+    if (!consultation) {
+      req.flash("error", "Consultation not found");
+      return res.redirect("/admin/videoConsultationRequests");
+    }
+
+    // Send notification
+    await sendPushNotification(
+      consultation.userId._id,
+      consultation.userId.fcmToken,
+      consultation.userId.fcmTokenType,
+      "Video Consultation Approved",
+      `Your consultation for baby ${consultation.userId.babyName} has been approved.`,
+      { consultationId: consultation._id, status: "approved" },
+      consultation.userId.babyName
+    );
+
+    req.flash("success", "Video consultation approved successfully.");
     return res.redirect("/admin/videoConsultationRequests");
-
   } catch (error) {
-    console.error('Error approving consultation:', error);
-    req.flash('error', 'Internal Server Error');
+    console.error("Error approving consultation:", error);
+    req.flash("error", "Internal Server Error");
     return res.redirect("/admin/videoConsultationRequests");
   }
 };
@@ -81,6 +97,8 @@ exports.rejectVideoConsultation = async (req, res) => {
 
 
 const VideoConsultationSlot = require('../../Models/ConsultationSlot');
+const UserModel = require("../../Models/UserModel");
+const { sendPushNotification } = require("../../middlewares/notification");
 
 // Get all video consultation slots
 exports.getVideoConsultationSlots = async (req, res) => {

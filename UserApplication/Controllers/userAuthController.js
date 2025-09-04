@@ -6,7 +6,9 @@ const validation = require("../../middlewares/validation")
 module.exports = {
   login: async (req, res) => {
     try {
-      const { phoneNumber } = req.body;
+      const { phoneNumber,fcmToken ,fcmTokenType } = req.body;
+      console.log(fcmToken);
+      console.log(fcmTokenType);
       if (!phoneNumber) return res.status(400).json({ message: "Phone Number is required" });
       const phoneValidation = validation.isValidPhoneNumber(phoneNumber);
       if (phoneValidation) return res.status(400).json({ message: phoneValidation });
@@ -20,8 +22,9 @@ module.exports = {
       user.otp = otp;
       user.authtoken = token;
       user.isVerified = false;
+      user.fcmToken=fcmToken;
+      user.fcmTokenType=fcmTokenType;
       await user.save();
-      console.log(user)
       const response = { message: "OTP sent successfully", token, otp, };
       return res.status(200).json(response);
     } catch (error) {

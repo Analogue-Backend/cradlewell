@@ -24,7 +24,8 @@ const userSchema = new mongoose.Schema({
   }],
 
   isVerified: { type: Boolean, default: false },
- 
+ fcmTokenType:{type:String},
+ fcmToken:{type:String},
   createdAt: { type: Date, default: Date.now },
 });
 

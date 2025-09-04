@@ -19,7 +19,7 @@ router
  router
  .post("/create-nurse-profile",nurseAuthenticated,nurseController.createNurseProfile)
  .get("/get-time-slots/:preferredWorkingHours",nurseAuthenticated,nurseController.getTimeSlotsByDuration)
- .post("/edit-nurse-profile",nurseAuthenticated,nurseController.editNurseProfile)
+ .patch("/edit-nurse-profile",nurseAuthenticated,nurseController.editNurseProfile)
  .get("/get-nurse",nurseAuthenticated,nurseController.getNurseProfile)
  .get("/get-nurse-docs",nurseAuthenticated,nurseController.getNurseDocuments)
  .post("/delete-nurse-docs",nurseAuthenticated,nurseController.deleteNurseDocument)
@@ -32,6 +32,7 @@ router
  .post("/check-out",nurseAuthenticated,nurseSlotsController.validateCheckoutOtp)
  .post("/generate-checkout-otp",nurseAuthenticated,nurseSlotsController.generateCheckoutOtp)
  .post("/force-checkin",nurseAuthenticated,forceCheckinsController.forceCheckin)
+ .post("/force-checkout",nurseAuthenticated,forceCheckinsController.forceCheckOut)
  .post("/add-user-review",nurseAuthenticated,reviewsController.addReviewToUser)
  .get("/get-nurse-reviews",nurseAuthenticated,reviewsController.getNurseReviews)
  .post("/apply-sick-leave",nurseAuthenticated,leaveRequestController.applySickLeave)
