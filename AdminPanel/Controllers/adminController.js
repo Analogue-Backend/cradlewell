@@ -19,7 +19,7 @@ exports.dashboard = async function (req, res) {
     const nurseCount = await Nurse.countDocuments();
     const babyCount = await BabyModel.countDocuments();
     const userSubscriptionsCount = await userSubscription.countDocuments();
-    const kycRequests = await User.countDocuments({ "profile.isProfileSubmitted": true, "profile.isKycVerified": false });
+    const kycRequests = await User.countDocuments({ "profile.isKycVerified": false });
     const kycVerifiedUsers = await User.countDocuments({ "profile.isKycVerified": true });
     const casualLeaveRequestsCount = await LeaveRequests.countDocuments();
     const videoConsultationRequestsCount = await videoConsultationRequests.countDocuments();
@@ -208,6 +208,7 @@ exports.dashboard = async function (req, res) {
       success: req.flash('success'),
       error: req.flash('error'),
     });
+   
   } catch (error) {
     console.error('Error rendering dashboard:', error.message, error.stack);
     req.flash('error', 'An unexpected error occurred. Please try again.');
