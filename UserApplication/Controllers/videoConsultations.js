@@ -28,7 +28,6 @@ exports.makeVideoConsultation = async (req, res) => {
 exports.getUserVideoConsultations = async (req, res) => {
   try {
     const userId = req.userId;
-
     const consultations = await videoConsultations
       .find({ userId, status: "approved" }) 
       .select('doctorName zoomLink date time doctorImage')
@@ -38,9 +37,7 @@ exports.getUserVideoConsultations = async (req, res) => {
     if (!consultations || consultations.length === 0) {
       return res.status(404).json({ success: false, message: "No consultations found for this user" });
     }
-   
-
-    res.status(200).json({ success: true, consultations });
+   res.status(200).json({ success: true, consultations });
   } catch (error) {
     console.error("Error fetching user video consultations:", error);
     res.status(500).json({ success: false, message: "Server error" });

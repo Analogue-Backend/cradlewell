@@ -25,12 +25,12 @@ exports.approveVideoConsultation = async (req, res) => {
     const doctorImage = req.files ? req.files.doctorImage : null;
 
     if (!zoomLink || !doctorName) {
-      req.flash('error_msg', 'Zoom link and doctor name are required');
+      req.flash('error', 'Zoom link and doctor name are required');
       return res.redirect("/admin/videoConsultationRequests");
     }
 
     if (!doctorImage) {
-      req.flash('error_msg', 'Doctor Image is required');
+      req.flash('error', 'Doctor Image is required');
       return res.redirect("/admin/videoConsultationRequests");
     }
 
@@ -43,12 +43,12 @@ exports.approveVideoConsultation = async (req, res) => {
       doctorImage: doctorImagePath
     });
 
-    req.flash('success_msg', 'Video consultation approved successfully.');
+    req.flash('success', 'Video consultation approved successfully.');
     return res.redirect("/admin/videoConsultationRequests");
 
   } catch (error) {
     console.error('Error approving consultation:', error);
-    req.flash('error_msg', 'Internal Server Error');
+    req.flash('error', 'Internal Server Error');
     return res.redirect("/admin/videoConsultationRequests");
   }
 };
@@ -64,16 +64,16 @@ exports.rejectVideoConsultation = async (req, res) => {
     );
 1
     if (!updated) {
-      req.flash("error_msg", "Consultation not found");
+      req.flash("error", "Consultation not found");
       return res.redirect("/admin/videoConsultationRequests");
     }
 
-    req.flash("success_msg", "Video consultation rejected successfully.");
+    req.flash("success", "Video consultation rejected successfully.");
     return res.redirect("/admin/videoConsultationRequests");
 
   } catch (error) {
     console.error("Error rejecting consultation:", error);
-    req.flash("error_msg", "Failed to reject consultation");
+    req.flash("error", "Failed to reject consultation");
     return res.redirect("/admin/videoConsultationRequests");
   }
 };

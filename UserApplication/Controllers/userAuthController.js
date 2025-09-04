@@ -4,128 +4,86 @@ const { generateToken } = require("../../middlewares/auth")
 const validation = require("../../middlewares/validation")
 
 module.exports = {
-login: async (req, res) => {
-  try {
-    const { phoneNumber } = req.body;
-    
-    if (!phoneNumber) return res.status(400).json({ message: "Phone Number is required" });
-
-    const phoneValidation = validation.isValidPhoneNumber(phoneNumber);
-    if (phoneValidation) return res.status(400).json({ message: phoneValidation });
-
-    let user = await User.findOne({ phoneNumber });
-    if (!user) {
-      user = new User({ phoneNumber });
+  login: async (req, res) => {
+    try {
+      const { phoneNumber } = req.body;
+      if (!phoneNumber) return res.status(400).json({ message: "Phone Number is required" });
+      const phoneValidation = validation.isValidPhoneNumber(phoneNumber);
+      if (phoneValidation) return res.status(400).json({ message: phoneValidation });
+      let user = await User.findOne({ phoneNumber });
+      if (!user) {
+        user = new User({ phoneNumber });
+      }
+      let otp = generateOtp();
+      if (phoneNumber === "6303755548") otp = "1234";
+      const token = generateToken(user._id, "user");
+      user.otp = otp;
+      user.authtoken = token;
+      user.isVerified = false;
+      await user.save();
+      console.log(user)
+      const response = { message: "OTP sent successfully", token, otp, };
+      return res.status(200).json(response);
+    } catch (error) {
+      return res.status(500).json({ message: "Internal Server Error", error: error.message });
     }
-
-    let otp = generateOtp();
-    if (phoneNumber === "6303755548") otp = "1234";
-
-    const token = generateToken(user._id,"user");
-    user.otp = otp;
-    user.authtoken = token;
-    user.isVerified = false;
-    await user.save();
-    console.log(user)
-
-    const response = {
-      message: "OTP sent successfully",
-      token,
-      otp,
-    };
-return res.status(200).json(response);
-  } catch (error) {
-    return res.status(500).json({ message: "Internal Server Error", error: error.message });
-  }
-},
+  },
 
 
-otpVerification: async (req, res) => {
-  try {
-    const { otp } = req.body;
+  otpVerification: async (req, res) => {
+    try {
+      const { otp } = req.body;
       const userId = req.userId;
-    if (!otp) {
-      return res.status(400).json({ message: "OTP is required" });
+      if (!otp) return res.status(400).json({ message: "OTP is required" });
+      const user = await User.findById(userId);
+      if (!user) return res.status(404).json({ message: "User not found" });
+      if (user.isVerified) return res.status(400).json({ message: "User Otp already verified" });
+      if (String(user.otp) !== String(otp)) {
+        return res.status(400).json({ message: "Please Enter valid OTP" });
+      }
+     user.isVerified = true;
+      await user.save();
+      return res.status(200).json({ message: "OTP verified successfully", isProfileSubmitted: user.profile.isProfileSubmitted });
+    } catch (error) {
+      return res.status(500).json({message: "Internal Server Error",error: error.message, });
     }
+  },
 
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-    if(user.isVerified) {
-      return res.status(400).json({ message: "User Otp already verified" });
-    }
-
-    if (String(user.otp) !== String(otp)) {
-      return res.status(400).json({ message: "Please Enter valid OTP" });
-    }
-
-    user.isVerified = true;
-    await user.save();
-
-    return res.status(200).json({ message: "OTP verified successfully",isProfileSubmitted : user.profile.isProfileSubmitted});
-
-  } catch (error) {
-    return res.status(500).json({
-      message: "Internal Server Error",
-      error: error.message,
-    });
-  }
-},
-
- resendOtp: async (req, res) => {
+  resendOtp: async (req, res) => {
     try {
       const userId = req.userId;
-
-      if (!userId) {
-        return res.status(401).json({ message: "Token is required" });
-      }
-
-      const user = await User.findById(userId);
+      if (!userId) return res.status(401).json({ message: "Token is required" });
+     const user = await User.findById(userId);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
-
-      let otp = generateOtp();
+    let otp = generateOtp();
       // if (user.phoneNumber === "6303755548") {
       //   otp = "1234"; // swarna mobile number 
       // }
-
       user.otp = otp;
       await user.save();
-
-    return res.status(200).json({message : "OTP resent successfully",otp});
+      return res.status(200).json({ message: "OTP resent successfully", otp });
     } catch (error) {
-      return res.status(500).json({
-        message: "Internal Server Error",
-        error: error.message,
-      });
+      return res.status(500).json({message: "Internal Server Error",error: error.message,});
     }
   },
 
   logout: async (req, res) => {
-        try {
-            const userId = req.userId;
-            if (!userId) {
-                return res.status(400).json({ message: "User not logged in" });
-            }
-
-            const user = await User.findById(userId);
-            if (!user) {
-                return res.status(404).json({ message: "User not found" });
-            }
-
-
-            user.authtoken = null;
-            user.otp = null;
-
-            await user.save();
-
-            res.clearCookie("token");
-            return res.status(200).json({ message: "User logged out successfully" });
-        } catch (error) {
-            return res.status(500).json({ message: "Internal Server Error", error: error.message });
-        }
-    },
+    try {
+      const userId = req.userId;
+      if (!userId)
+        return res.status(400).json({ message: "User not logged in" });
+      const user = await User.findById(userId);
+      if (!user)  return res.status(404).json({ message: "User not found" });
+      user.authtoken = null;
+      user.otp = null;
+     await user.save();
+     res.clearCookie("token");
+      return res.status(200).json({ message: "User logged out successfully" });
+    } catch (error) {
+      return res.status(500).json({ message: "Internal Server Error", error: error.message });
+    }
+  },
 
 };

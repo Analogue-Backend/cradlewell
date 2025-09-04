@@ -47,34 +47,27 @@ exports.getNeedHelp = async (req, res) => {
 exports.getYogaAccess = async (req, res) => {
   try {
     const userId = req.userId;
-
- 
     const subscription = await UserSubscription.findOne({
       userId,
       endDate: { $gte: new Date() }, 
       paymentStatus: "paid"
     }).populate("carePackageId", "yogaEnabled");
-
-    if (!subscription) {
+   if (!subscription) {
       return res.status(403).json({ success: false, message: "No active subscription found" });
     }
-
     if (!subscription.carePackageId.yogaEnabled) {
       return res.status(403).json({ success: false, message: "Yoga not available in your package" });
     }
-
     const today = new Date().toISOString().split("T")[0]; 
     const yogaSessions = await YogaSessions.find({ date: { $gte: today } }).sort({ date: 1, startTime: 1 });
-
-    if (yogaSessions.length === 0) {
+   if (yogaSessions.length === 0) {
       return res.status(200).json({
         success: true,
         message: "Yoga access granted but no upcoming sessions",
         sessions: []
       });
     }
-
-    return res.status(200).json({
+   return res.status(200).json({
       success: true,
       message: "Yoga access granted",
       sessions: yogaSessions
@@ -91,8 +84,6 @@ exports.getYogaAccess = async (req, res) => {
 exports.getCurrentPlans = async (req, res) => {
   try {
     const userId = req.userId;
-
-    // fetch all paid subscriptions for the user
     const subscriptions = await UserSubscription.find({
       userId,
       paymentStatus: "paid",
@@ -107,7 +98,6 @@ exports.getCurrentPlans = async (req, res) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    // helper for ordinal dates (16th, 21st, etc.)
     const getOrdinal = (day) => {
       if (day > 3 && day < 21) return day + "th";
       switch (day % 10) {
@@ -124,8 +114,6 @@ exports.getCurrentPlans = async (req, res) => {
 
       startDate.setHours(0, 0, 0, 0);
       if (endDate) endDate.setHours(0, 0, 0, 0);
-
-      // --- VALID pause dates ---
       const validPauseDates = subscription.pauseDates
         ? subscription.pauseDates.filter((pause) => {
             const d = new Date(pause.date);
@@ -136,7 +124,6 @@ exports.getCurrentPlans = async (req, res) => {
 
       const daysPaused = validPauseDates.length;
 
-      // --- Group pauseDates into ranges ---
       const sortedDates = validPauseDates
         .map((p) => new Date(p.date))
         .sort((a, b) => a - b);
@@ -155,27 +142,23 @@ exports.getCurrentPlans = async (req, res) => {
         prevDate = d;
       }
       if (rangeStart) pauseRanges.push([rangeStart, prevDate]);
-
-      // Format ranges (16th - 18th, 22nd, etc.)
       const pauseDaysFormatted = pauseRanges.map(([start, end]) => {
         const startDay = getOrdinal(start.getDate());
         const endDay = getOrdinal(end.getDate());
         return startDay === endDay ? startDay : `${startDay} - ${endDay}`;
       });
 
-      // Remaining days
       const remainingDays =
         endDate && today <= endDate
           ? Math.floor((endDate - today) / (1000 * 60 * 60 * 24)) + 1
           : 0;
-
-      // Adjust for pause
       const daysLeft = Math.max(remainingDays - daysPaused, 0);
       const status = endDate && endDate < today ? "Expired" : "Active";
 
       return {
         subscriptionId: subscription._id,
         babyName: subscription.babyId?.name || "Unnamed",
+        babyId:subscription.babyId._id,
         carePackage: subscription.carePackageId?.name || subscription.packageName || "N/A",
         hours: subscription.carePackageId?.duration || subscription.duration || 0,
         timeSlot: subscription.selectedTimeSlot,
@@ -203,9 +186,6 @@ exports.getCurrentPlans = async (req, res) => {
   }
 };
 
-exports.deleteAccount = async(req,res)=>{
-
-}
 
 
 

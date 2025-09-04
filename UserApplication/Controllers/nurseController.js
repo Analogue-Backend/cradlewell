@@ -18,17 +18,12 @@ exports.getAllUserSlots = async (req, res) => {
     return res.status(500).json({ success: false, message: "Server error", error });
   }
 };
-
-
-
 exports.getTodaysUserNurseBooking = async (req, res) => {
   try {
     const userId = req.userId;
-
     const startOfDay = moment().startOf('day').toDate();
     const endOfDay = moment().endOf('day').toDate();
-
-    const slots = await SlotAssignment.find({
+   const slots = await SlotAssignment.find({
       userId,
       dates: {
         $elemMatch: {
@@ -43,20 +38,14 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
         select: "isTrial"
       })
       .populate("babyId", "name");
-
- 
-
-    // Extract today's slot (if any)
-    const result = slots.map(slot => {
+     const result = slots.map(slot => {
       const todaySlot = slot.dates.find(d =>
         moment(d.date).isSame(moment(), 'day')
       );
-
-      // ✅ If today's slot exists but isPaused = true, skip it
+    //  If today's slot exists but isPaused = true, skip it
       if (!todaySlot || todaySlot.isPaused) {
         return null;
       }
-
       return {
         subscriptionId: slot.subscriptionId || null,
         dateId: todaySlot?._id || null,
@@ -70,12 +59,11 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
         checkOutOtp:todaySlot?.checkOutOtp,
         isCheckInCompleted:todaySlot?.isCheckInCompleted,
         isCheckoutCompleted:todaySlot?.isCheckoutCompleted,
-        isTrial: slot.subscriptionId?.isTrial || false
+        isTrial: slot.subscriptionId?.isTrial || false,
+         averageRating: todaySlot?.primaryNurse?.averageRating || "0"
       };
-    }).filter(Boolean); // remove nulls (paused or missing slots)
-
-
-    return res.status(200).json({
+    }).filter(Boolean);
+   return res.status(200).json({
       message: "Today's nurse booking",
       data: result
     });
@@ -91,24 +79,18 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
 exports.getCheckOutOtp = async (req, res) => {
   try {
     const { dateId } = req.params;
-
-    if (!dateId) {
+   if (!dateId) {
       return res.status(400).json({ message: "Missing dateId." });
     }
-
-    const slot = await SlotAssignment.findOne({ "dates._id": dateId });
-
-    if (!slot) {
+   const slot = await SlotAssignment.findOne({ "dates._id": dateId });
+   if (!slot) {
       return res.status(404).json({ message: "Slot with the specified date not found." });
     }
-
     const dateEntry = slot.dates.id(dateId);
-
-    if (!dateEntry) {
+  if (!dateEntry) {
       return res.status(404).json({ message: "Date entry not found in slot." });
     }
-
-    return res.status(200).json({
+  return res.status(200).json({
       success: true,
       message: "Checkout OTP fetched successfully.",
       checkOutOtp: dateEntry.checkOutOtp || null
@@ -123,22 +105,18 @@ exports.getCheckOutOtp = async (req, res) => {
 exports.getCheckInOtp = async (req, res) => {
   try {
     const { dateId } = req.params;
-
     if (!dateId) {
       return res.status(400).json({ message: "Missing dateId." });
     }
-
-    const slot = await SlotAssignment.findOne({ "dates._id": dateId });
-
-    if (!slot) {
+   const slot = await SlotAssignment.findOne({ "dates._id": dateId });
+   if (!slot) {
       return res.status(404).json({ message: "Slot with the specified date not found." });
     }
     const dateEntry = slot.dates.id(dateId);
     if (!dateEntry) {
       return res.status(404).json({ message: "Date entry not found in slot." });
     }
-
-    return res.status(200).json({
+   return res.status(200).json({
       success: true,
       message: "Checkin OTP fetched successfully.",
       checkInOtp: dateEntry.checkInOtp || null
@@ -155,49 +133,46 @@ exports.giveReview = async (req, res) => {
   try {
     const { dateId } = req.params;
     const { rating, reviewText } = req.body;
-
-    if (!rating || !reviewText) {
+   if (!rating || !reviewText) {
       return res.status(400).json({ message: "Rating and reviewText are required." });
     }
-
-    // Find slot assignment by dateId
     const slotAssignment = await SlotAssignment.findOne({ "dates._id": dateId });
     if (!slotAssignment) {
       return res.status(404).json({ message: "Date not found in any slot assignment." });
     }
-
     const dateItem = slotAssignment.dates.id(dateId);
     if (!dateItem) {
       return res.status(404).json({ message: "Date not found." });
     }
-
-    // Save review
     dateItem.rating = rating;
     dateItem.reviewText = reviewText;
     await slotAssignment.save();
 
-    // ✅ Recalculate nurse's average rating
     if (dateItem.primaryNurse) {
       const nurseId = dateItem.primaryNurse;
 
-      // Aggregate ratings for this nurse across all slot assignments
       const result = await SlotAssignment.aggregate([
         { $unwind: "$dates" },
-        { $match: { "dates.primaryNurse": new mongoose.Types.ObjectId(nurseId), "dates.rating": { $ne: null } } },
-        { $group: { _id: null, averageRating: { $avg: "$dates.rating" } } }
+        {
+          $match: {
+            "dates.primaryNurse": new mongoose.Types.ObjectId(nurseId),
+            "dates.rating": { $ne: null }
+          }
+        },
+        {
+          $group: {
+            _id: null,
+            averageRating: { $avg: "$dates.rating" }
+          }
+        }
       ]);
-
       const avgRating = result.length > 0 ? result[0].averageRating.toFixed(2) : "0.00";
-
-      // Update nurse's profile with latest avg rating
-      await Nurse.findByIdAndUpdate(
+       await Nurse.findByIdAndUpdate(
         nurseId,
         { averageRating: avgRating },
         { new: true }
       );
-    }
-
-    return res.status(200).json({ message: "Review submitted successfully and nurse rating updated." });
+    }return res.status(200).json({ message: "Review submitted successfully and nurse rating updated." });
 
   } catch (error) {
     console.error("Review submission error:", error);
@@ -209,12 +184,10 @@ exports.giveReview = async (req, res) => {
 exports.getNurseReviews = async (req, res) => {
   try {
     const userId = req.userId;
-
     if (!userId) {
       return res.status(400).json({ message: "User ID is required" });
     }
-
-    const result = await SlotAssignmentModel.aggregate([
+     const result = await SlotAssignmentModel.aggregate([
       { $unwind: "$dates" },
       {
         $match: {
@@ -229,12 +202,8 @@ exports.getNurseReviews = async (req, res) => {
         }
       }
     ]);
-    console.log(result)
-
-    // If no reviews, return 0 instead of 404
     const averageRating = result.length ? result[0].averageRating.toFixed(2) : 0;
-
-    return res.status(200).json({ averageRating });
+     return res.status(200).json({ averageRating });
 
   } catch (error) {
     console.error("Error fetching nurse average rating:", error);

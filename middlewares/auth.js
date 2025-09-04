@@ -19,7 +19,6 @@ exports.generateToken = (userId, tokenType) => {
 
 // Authentication middleware
 exports.authenticated = async (req, res, next) => {
-  console.log("foidhnogioir")
   try {
     const authHeader = req.headers.authorization;
     if (!authHeader?.startsWith("Bearer ")) {

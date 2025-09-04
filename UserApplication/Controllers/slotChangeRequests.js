@@ -5,21 +5,14 @@ exports.requestSlotChange = async (req, res) => {
   try {
     const userId = req.userId;
     const { subscriptionId, newTimeSlot } = req.body;
-
     const subscription = await UserSubscriptionModel.findById(subscriptionId);
     if (!subscription) return res.status(404).json({ message: "Subscription not found" });
-
-    // ❌ Already disabled further changes
     if (!subscription.canUpdateSlot) {
       return res.status(400).json({ message: "You have already updated your slot 2 times. Further changes are not allowed." });
     }
-
-    // ❌ Same slot check
     if (subscription.selectedTimeSlot === newTimeSlot) {
       return res.status(400).json({ message: "New slot is same as current slot" });
     }
-
-    // ✅ Create request
     await SlotChangeRequest.create({
       subscriptionId,
       userId,

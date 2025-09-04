@@ -14,6 +14,7 @@ const slotChangeRequestsController = require("../../AdminPanel/Controllers/slotC
 const calander = require("../../AdminPanel/Controllers/calander")
 const { isAdmin } = require("../../middlewares/auth");
 const testController = require("../Controllers/testController");
+const deleteAccount = require("../../AdminPanel/Controllers/deleteAccountRequests");
 // --- Auth --
 router
   .post("/register-admin", adminAuthController.registerAdmin)
@@ -121,6 +122,8 @@ router.get('/videoConsultationSlots', videoConsultations.getVideoConsultationSlo
 router.post('/videoConsultationSlots', videoConsultations.createVideoConsultationSlots);
 router.post('/updateVideoConsultationSlots', videoConsultations.updateVideoConsultationSlots);
 router.post('/deleteVideoConsultationSlots', videoConsultations.deleteVideoConsultationSlots);
+router.get('/deleteAccounts',deleteAccount.getAllDeleteAccount)
+router.post('/deleteAccounts/:deleteAccountId',deleteAccount.deleteAccountModelDelete)
 
 
 router.get("/test", testController.renderTestPage)

@@ -11,8 +11,6 @@ const BabyModel = require("../../Models/BabyModel");
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
   key_secret: process.env.RAZORPAY_SECRET,
-  // key_id: 'rzp_test_HsQvSfQkRqaNWN',
-  // key_secret: 'DmJEesW997kI4EuRR0Rtdh30',
 });
 
 //subscribe to package
@@ -33,12 +31,12 @@ exports.subscribeToPackage = async (req, res) => {
       return res.status(403).json({ message: "KYC verification is required to subscribe" });
     }
 
-       const baby = await BabyModel.findOne({ _id: babyId, userId });
+    const baby = await BabyModel.findOne({ _id: babyId, userId });
     if (!baby) {
       return res.status(404).json({ message: "Baby not found or does not belong to user" });
     }
 
-       //  Prevent multiple active subscriptions for the same baby
+    //  Prevent multiple active subscriptions for the same baby
     const existingActiveSubscription = await UserSubscription.findOne({
       babyId,
       endDate: { $gte: new Date() },
@@ -93,28 +91,19 @@ exports.subscribeToPackage = async (req, res) => {
       amountPaid: isTrial ? 0 : amountInPaise,
     });
     await newSubscription.save();
-
-
     if (isTrial) {
       return res.status(200).json({ message: "Trial Activated", subscription: newSubscription });
     }
-
     if (amountInPaise > 5000000) {
       return res.status(400).json({ message: "Amount exceeds Razorpay limit of ₹5,00,000" });
     }
-
     const razorpayOrder = await razorpay.orders.create({
       amount: amountInPaise,
       currency: "INR",
       receipt: `receipt_${Date.now()}`,
     });
-
-
     newSubscription.razorpayOrderId = razorpayOrder.id;
-
     await newSubscription.save();
-   
-
     return res.status(200).json({
       message: "Payment Required",
       subscriptionId: newSubscription._id,
@@ -123,11 +112,12 @@ exports.subscribeToPackage = async (req, res) => {
       amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
     });
-     } catch (error) {
+  } catch (error) {
     console.error("Subscription Error:", error);
     return res.status(500).json({ message: "Subscription failed", error: error.message });
   }
 };
+
 
 
 exports.verifySubscriptionPayment = async (req, res) => {
@@ -139,38 +129,35 @@ exports.verifySubscriptionPayment = async (req, res) => {
       carePackageId,
     } = req.body;
     const userId = req.userId;
- 
     const sign = razorpay_order_id + "|" + razorpay_payment_id;
-    const expectedSign = crypto.createHmac('sha256', process.env.RAZORPAY_SECRET).update(sign).digest('hex');
+    const expectedSign = crypto
+      .createHmac("sha256", process.env.RAZORPAY_SECRET)
+      .update(sign)
+      .digest("hex");
+
     console.log("expectedSign      ", expectedSign);
     console.log("razorpay_signature", razorpay_signature);
-
     if (expectedSign !== razorpay_signature) {
       return res.status(400).json({ message: "Invalid signature" });
     }
-
-    const Package = await CarePackageModel.findById(carePackageId);
-    if (!Package) return res.status(404).json({ message: "Package not found" });
-
+    const carePackage = await CarePackages.findById(carePackageId);
+    if (!carePackage) {
+      return res.status(404).json({ message: "Package not found" });
+    }
     const subscription = await UserSubscription.findOne({
       userId,
       carePackageId,
+      razorpayOrderId: razorpay_order_id,
     });
-   
-    if (!subscription)
-      return res
-        .status(404)
-        .json({ message: "Aleady Subscriped written by swarna" });
 
-  
-
+    if (!subscription) {
+      return res.status(404).json({ message: "Subscription not found" });
+    }
     subscription.paymentStatus = "paid";
     subscription.razorpayPaymentId = razorpay_payment_id;
     subscription.subscribedAt = new Date();
     subscription.expiresAt = subscription.endDate || null;
-
     await subscription.save();
-
     return res.status(200).json({
       message: "Payment verified and subscription activated",
       subscription,
@@ -182,10 +169,10 @@ exports.verifySubscriptionPayment = async (req, res) => {
 };
 
 
+
 exports.getSubscriptionStatus = async (req, res) => {
   try {
     const userId = req.userId;
-
     const subscriptions = await UserSubscription.find({
       userId,
       paymentStatus: "paid",
@@ -214,7 +201,7 @@ exports.getSubscriptionStatus = async (req, res) => {
       const totalDays =
         Math.floor((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
 
-        console.log("totalDays",totalDays)
+      console.log("totalDays", totalDays)
 
       // Count paused days within subscription period
       const daysPaused = subscription.pauseDates
@@ -225,29 +212,19 @@ exports.getSubscriptionStatus = async (req, res) => {
         }).length
         : 0;
 
- console.log("daysPaused",daysPaused)
-
-
-      // Remaining days from TODAY
+      console.log("daysPaused", daysPaused)
       const remainingDays =
         today <= endDate
           ? Math.floor((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)) + 1
           : 0;
-     
- console.log("remainingDays",remainingDays)
-      // Subtract paused days from remaining
       const daysLeft = Math.max(remainingDays - daysPaused, 0);
- console.log("daysLeft",daysLeft)
-
-      return {
+  return {
         subscriptionId: subscription._id,
         carePackage: subscription.carePackageId?.name || "N/A",
         hours: subscription.carePackageId?.duration || 0,
         timeSlot: subscription.selectedTimeSlot,
         babyName: subscription.babyId?.name || "Unnamed",
-
-         babyId: subscription.babyId._id,
-
+        babyId: subscription.babyId._id,
         isTrial: subscription.isTrial,
         startDate: subscription.startDate,
         daysPaused,
@@ -267,23 +244,17 @@ exports.getSubscriptionStatus = async (req, res) => {
 
 exports.getPausedDays = async (req, res) => {
   try {
-    const { subscriptionId } = req.params; // 👈 get subscriptionId from URL param
-
-    if (!subscriptionId) {
+    const { subscriptionId } = req.params;
+   if (!subscriptionId) {
       return res.status(400).json({ message: "Subscription ID is required" });
     }
-
-    // 🔍 fetch subscription by ID
     const subscription = await UserSubscription.findOne({
       _id: subscriptionId,
       paymentStatus: "paid",
     });
-
     if (!subscription) {
       return res.status(404).json({ message: "Subscription not found" });
     }
-
-    // pauseDates is an array of objects: { date, reason }
     const pauseDatesArray = subscription.pauseDates || [];
 
     const pauseDetails = pauseDatesArray.map(pause => ({

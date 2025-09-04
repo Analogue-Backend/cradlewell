@@ -48,7 +48,7 @@ exports.getSummaryCard = async (req, res) => {
         const isCompleted =
           dateEntry.isCheckInCompleted && dateEntry.isCheckoutCompleted;
 
-        // ✅ Use timeServed instead of parsing timeSlot
+        //  Use timeServed instead of parsing timeSlot
         const duration = parseDuration(dateEntry.timeServed);
 
         if (date.isSame(today, "day")) {
@@ -107,7 +107,7 @@ exports.getTodaysSlots = async (req, res) => {
       subscriptionMap[sub.userId.toString()] = sub._id;
     });
 
-    // ✅ Fetch leave requests for today's nurse slots
+    //  Fetch leave requests for today's nurse slots
     const dateIds = nurseSlots.flatMap((slot) =>
       slot.dates
         .filter(
@@ -134,33 +134,37 @@ exports.getTodaysSlots = async (req, res) => {
     console.log(leaveRequests)
 
     // Prepare response
-    const todaySlots = nurseSlots.flatMap((slot) => {
-      const todayDateEntry = slot.dates.find(
-        (dateObj) =>
-          moment(dateObj.date).isBetween(todayStart, todayEnd, null, "[]") &&
-          String(dateObj.primaryNurse) === String(nurseId)
-      );
+  const todaySlots = nurseSlots.flatMap((slot) => {
+  const todayDateEntry = slot.dates.find(
+    (dateObj) =>
+      moment(dateObj.date).isBetween(todayStart, todayEnd, null, "[]") &&
+      String(dateObj.primaryNurse) === String(nurseId)
+  );
 
-      if (!todayDateEntry) return [];
+  if (!todayDateEntry) return [];
 
-      const userIdStr = slot.userId?._id?.toString();
-
-      return {
-        userName: slot.userId?.profile?.fullName || "N/A",
-        packageName: slot.packageName || "N/A",
-        timeSlot: todayDateEntry.timeSlot || "N/A",
-        date: todayDateEntry.date || null,
-        dateId: todayDateEntry._id || null,
-        isCheckInCompleted: todayDateEntry.isCheckInCompleted,
-        isCheckoutCompleted:todayDateEntry.isCheckoutCompleted,
-        address: slot.userId?.profile?.address || "Address not available",
-        phoneNumber: slot.userId?.phoneNumber || null,
-        subscriptionId: subscriptionMap[userIdStr] || null,
-        status: leaveMap[todayDateEntry._id.toString()] || 'null', // ✅ attach leave status
-      };
-    });
-
-    return res.status(200).json({
+  return {
+    userName: slot.userId?.profile?.fullName || "N/A",
+    packageName: slot.packageName || "N/A",
+    timeSlot: todayDateEntry.timeSlot || "N/A",
+    date: todayDateEntry.date || null,
+    dateId: todayDateEntry._id || null,
+    // Take from root, not from `dates`
+    babyId: slot.babyId || null,
+    babyName: slot.babyName || null,
+    isCheckInCompleted: todayDateEntry.isCheckInCompleted,
+    isCheckoutCompleted: todayDateEntry.isCheckoutCompleted,
+    isForceCheckin: todayDateEntry.isForceCheckin,
+    address: slot.userId?.profile?.address || "Address not available",
+    phoneNumber: slot.userId?.phoneNumber || null,
+    checkOutTime: todayDateEntry.checkOutTime || null,
+    // Use directly from slot instead of mapping  dont use userId here
+    subscriptionId: slot.subscriptionId || null,
+    isReviewSubmitted:todayDateEntry.isReviewSubmitted,
+    status: leaveMap[todayDateEntry._id.toString()] || "null",
+  };
+});
+return res.status(200).json({
       success: true,
       todaySlots,
       count: todaySlots.length,
@@ -225,7 +229,8 @@ exports.getTomorrowSlots = async (req, res) => {
         dateId: match._id || null,
         address: slot.userId?.profile?.address || "Address not available",
         phoneNumber: slot.userId?.phoneNumber || null,
-        subscriptionId: subscriptionMap[userIdStr] || null
+        // subscriptionId: subscriptionMap[userIdStr] || null,
+        subscriptionId: slot.subscriptionId || null,
       };
     });
 
@@ -289,7 +294,7 @@ exports.getUpcomingSlots = async (req, res) => {
           dateId: dateObj._id || null,
           address: slot.userId?.profile?.address || "Address not available",
           phoneNumber: slot.userId?.phoneNumber || null,
-          subscriptionId: subscriptionMap[userIdStr] || null
+          subscriptionId: slot.subscriptionId || null,
         }));
     });
 
@@ -363,6 +368,7 @@ exports.validateCheckInOtp = async (req, res) => {
   try {
     const nurseId = req.nurseId; // ensure this is set by middleware
     const { subscriptionId, dateId, otp, earlyReason, lateReason } = req.body;
+   console.log("subscriptionId",subscriptionId)
 
     if (!subscriptionId || !dateId || !otp) {
       return res.status(400).json({ message: "Missing parameters." });
@@ -378,6 +384,7 @@ exports.validateCheckInOtp = async (req, res) => {
         }
       }
     });
+    
 
     if (!slot) {
       return res.status(404).json({ message: "No matching slot found for this nurse." });

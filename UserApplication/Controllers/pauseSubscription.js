@@ -3,9 +3,7 @@ const SlotAssignment = require("../../Models/SlotAssignmentModel");
 const Booking = require("../../Models/Booking")
 const NurseModel = require("../../Models/NurseModel");
 const { generateOtp } = require("../../middlewares/handlers");
-const UserModel = require("../../Models/UserModel");
-const BabyModel = require("../../Models/BabyModel");
-const CarePackageModel = require("../../Models/CarePackageModel");
+
 
 const getDateArray = (start, end) => {
   const dateArray = [];

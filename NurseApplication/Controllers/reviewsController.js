@@ -7,6 +7,7 @@ exports.addReviewToUser = async (req, res) => {
     const nurseId = req.nurseId;
     console.log("first:",nurseId)
     const { subscriptionId, dateId, reviewText } = req.body;
+    console.log("second:",subscriptionId,dateId,reviewText)
 
     if (!subscriptionId || !dateId || !reviewText ) {
       return res.status(400).json({ message: "Missing required fields." });
@@ -32,6 +33,8 @@ exports.addReviewToUser = async (req, res) => {
       reviewText,
       reviewDate: new Date(),
     });
+
+    dataEntry.isReviewSubmitted = true;
 
     await user.save();
 
