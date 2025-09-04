@@ -24,8 +24,7 @@ if (!admin.apps.length) {
 exports.sendPushNotification = async (userId, fcmToken, fcmTokenType, title, body, data, babyName) => {
   try {
     if (!fcmToken || !fcmTokenType) {
-      console.log("Missing token or token type", { fcmToken, fcmTokenType });
-      return;
+      return { success: false, message: "Missing token" };
     }
 
     const type = fcmTokenType.toLowerCase();
@@ -33,35 +32,34 @@ exports.sendPushNotification = async (userId, fcmToken, fcmTokenType, title, bod
     if (type === "android") {
       const message = {
         notification: { title, body },
-        data,
-        token: fcmToken, // fixed here
+        data: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, String(v)])),
+        token: fcmToken,
       };
       const response = await admin.messaging().send(message);
-      console.log("Android Notification sent:", response);
-    } else if (type === "ios") {
-      const note = new apn.Notification();
+      console.log("✅ Android Notification sent:", response);
+
+      await notifications.create({ userId, fcmToken, fcmTokenType, title, body, data, babyName });
+      return { success: true, responseId: response };
+    } 
+    else if (type === "ios") {
+      const note = new apnProvider.Notification();
       note.alert = { title, body };
       note.payload = data;
       note.topic = "com.carecradle.app";
-      await apnProvider.send(note, fcmToken);
-      console.log("iOS Notification sent");
-    } else {
-      console.log("Unidentified token type:", type);
-      return;
-    }
 
-    // Store notification
-    await notifications.create({
-      userId,
-      fcmToken,
-      fcmTokenType,
-      title,
-      body,
-      data,
-      babyName,
-    });
+      const result = await apnProvider.send(note, fcmToken);
+      console.log("✅ iOS Notification sent");
+
+      await notifications.create({ userId, fcmToken, fcmTokenType, title, body, data, babyName });
+      return { success: true, responseId: JSON.stringify(result) };
+    } 
+    else {
+      console.log("❌ Unidentified token type:", type);
+      return { success: false, message: "Invalid token type" };
+    }
   } catch (error) {
-    console.log("Error sending notification:", error);
+    console.error("❌ Error sending notification:", error);
+    return { success: false, message: error.message };
   }
 };
 

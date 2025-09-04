@@ -125,6 +125,9 @@ router.post('/deleteVideoConsultationSlots', videoConsultations.deleteVideoConsu
 router.get('/deleteAccounts',deleteAccount.getAllDeleteAccount)
 router.post('/deleteAccounts/:deleteAccountId',deleteAccount.deleteAccountModelDelete)
 
+router.get('/notifications',adminAuthController.renderNotificationsPage)
+router.post('/send-notification',adminAuthController.sendNotifications)
+
 
 router.get("/test", testController.renderTestPage)
 
