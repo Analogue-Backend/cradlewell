@@ -3,6 +3,7 @@ const Booking = require("../../Models/Booking");
 const UserSubscription = require("../../Models/UserSubscriptionModel");
 const SlotAssignment = require("../../Models/SlotAssignmentModel");
 const DeleteAccount = require("../../Models/deleteAccountModel");
+const BabyModel = require("../../Models/BabyModel");
 
 exports.deleteAccount = async (req, res) => {
   try {
@@ -23,6 +24,7 @@ exports.deleteAccount = async (req, res) => {
     });
     await Promise.all([
       Booking.deleteMany({ nurseId: userId }),
+      BabyModel.deleteMany({ userId }),
       UserSubscription.deleteMany({ userId }),
       SlotAssignment.deleteMany({ userId })
     ]);

@@ -52,6 +52,7 @@ const slotAssignmentSchema = new mongoose.Schema({
 
     rating: { type: Number, min: 1, max: 5 },
     reviewText: { type: String },
+    notificationSent: { type: Boolean, default: false},
   }],
 
 

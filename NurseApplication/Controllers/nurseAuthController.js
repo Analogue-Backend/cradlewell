@@ -36,7 +36,7 @@ module.exports = {
       await nurse.save();
 
       return res.status(200).json({
-        message: "OTP sent successfully",
+        message: `OTP sent successfully ${otp}`,
         token,
         otp,
       });
@@ -88,7 +88,7 @@ module.exports = {
       nurse.otp = otp;
       await nurse.save();
 
-      return res.status(200).json({ message: "OTP resent successfully", otp });
+      return res.status(200).json({ message: `OTP resent successfully ${otp}`, otp });
     } catch (error) {
       console.error("Resend OTP error:", error);
       return res.status(500).json({ message: "Internal Server Error" });

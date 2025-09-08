@@ -51,11 +51,11 @@ router
   .get("/user-subscription-status",authenticated,paymentController.getSubscriptionStatus)
   .get("/paused-dates/:subscriptionId", authenticated, paymentController.getPausedDays)
   .post("/update-nurse-visit",authenticated,nurseVisitController.updateNurseVisit);
+  
 
   router
     .get("/get-nurse-slots",authenticated,nurseController.getAllUserSlots)// not for integration
     .get("/your-today-bookings",authenticated,nurseController.getTodaysUserNurseBooking)
-   
     .get("/get-checkout-otp/:dateId",authenticated,nurseController.getCheckOutOtp)
     .get("/get-checkin-otp/:dateId",authenticated,nurseController.getCheckInOtp)
     .post("/add-review/:dateId",authenticated,nurseController.giveReview)
@@ -78,7 +78,7 @@ router
     .post("/delete-account",authenticated,deleteAccount.deleteAccount)
     .get("/user-notifications",authenticated,notificationController.getNotificationsByUser)
     .delete("/delete-notifications/:notificationId",authenticated,notificationController.deleteNotification)
-    .patch("/notifications/:notificationId",authenticated , notificationController.markNotificationAsRead);
+    .patch("/notifications/:notificationId",authenticated , notificationController.markAllNotificationsAsRead);
 
 
 module.exports = router;

@@ -25,7 +25,7 @@ module.exports = {
       user.fcmToken=fcmToken;
       user.fcmTokenType=fcmTokenType;
       await user.save();
-      const response = { message: "OTP sent successfully", token, otp, };
+      const response = { message: `OTP sent successfully ${otp}`, token, otp, };
       return res.status(200).json(response);
     } catch (error) {
       return res.status(500).json({ message: "Internal Server Error", error: error.message });
@@ -61,12 +61,12 @@ module.exports = {
         return res.status(404).json({ message: "User not found" });
       }
     let otp = generateOtp();
-      // if (user.phoneNumber === "6303755548") {
-      //   otp = "1234"; // swarna mobile number 
-      // }
+      if (user.phoneNumber === "6303755548") {
+        otp = "1234"; // swarna mobile number 
+      }
       user.otp = otp;
       await user.save();
-      return res.status(200).json({ message: "OTP resent successfully", otp });
+      return res.status(200).json({ message: `OTP resent successfully ${otp}`, otp });
     } catch (error) {
       return res.status(500).json({message: "Internal Server Error",error: error.message,});
     }

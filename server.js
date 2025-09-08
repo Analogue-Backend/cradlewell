@@ -17,10 +17,12 @@ const nurseRouter = require("./NurseApplication/Routes/nurseRouter.js")
 const swaggerRouter = require("./Config/swagger.js");
 const { initHelper } = require("./utils/registerHelpers.js");
 const { isAdmin } = require("./middlewares/auth.js");
+const scheduleSlotNotifications = require("./utils/schedulars.js");
 
 
 connectDatabase();
 initHelper();
+scheduleSlotNotifications();
 
 const app = express();
 

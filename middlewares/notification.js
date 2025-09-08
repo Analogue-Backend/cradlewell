@@ -12,14 +12,14 @@ if (!admin.apps.length) {
   });
 }
 
-// const apnProvider = new apn.Provider({
-//   token: {
-//     key: fs.readFileSync(path.join(__dirname, "../pushNotifications/AuthKey_ADD9G493GD_EXPO.p8")),
-//     keyId: "ADD9G493GD",
-//     teamId: "67XH487NTB",
-//   },
-//   production: true,
-// });
+const apnProvider = new apn.Provider({
+  token: {
+    key: fs.readFileSync(path.join(__dirname, "../pushNotification/AuthKey_BYC57T92S3.p8")),
+    keyId: "BYC57T92S3",
+    teamId: "SWKK33P7Q2",
+  },
+  production: true,
+});
 
 
 exports. sendPushNotification = async (userId, fcmToken, fcmTokenType, title, body, data = {}) => {

@@ -139,13 +139,15 @@ exports.getUserBabies = async (req, res) => {
         const subscription = await UserSubscription.findOne({
           babyId: baby._id,
           paymentStatus: "paid",
-        }).sort({ createdAt: -1 });
+        }).sort({ createdAt: -1 })
+        .populate("carePackageId", "pic name");
 
         const babyData = baby.toObject();
         if (subscription) {
           babyData.subscribedPackageName = subscription.packageName;
           babyData.subscriptionId = subscription._id;
-          babyData.packageId = subscription.carePackageId;
+          babyData.packageId = subscription.carePackageId._id;
+           babyData.packagePic = subscription.carePackageId.pic;
         }
         return babyData;
       })

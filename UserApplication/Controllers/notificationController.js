@@ -4,7 +4,6 @@ const mongoose = require("mongoose");
 exports.getNotificationsByUser = async (req, res) => {
   try {
     const userId = req.userId;
-    console.log("User ID from token:", userId);
 
     if (!mongoose.Types.ObjectId.isValid(userId)) {
       return res.status(400).json({ message: "Invalid userId" });
@@ -21,11 +20,7 @@ exports.getNotificationsByUser = async (req, res) => {
       }
     ).sort({ createdAt: -1 });
 
-    if (!notifications.length) {
-      return res.status(404).json({ message: "No notifications found" });
-    }
-
-    const userNotifications = notifications.map(n => ({
+   const userNotifications = notifications.map(n => ({
       id: n._id,                     // include notification id
       title: n.title,
       body: n.body,
@@ -84,38 +79,27 @@ exports.deleteNotification = async (req, res) => {
 
 
 
-exports.markNotificationAsRead = async (req, res) => {
+exports.markAllNotificationsAsRead = async (req, res) => {
   try {
     const userId = req.userId;
-    const { notificationId } = req.params; 
 
     if (!mongoose.Types.ObjectId.isValid(userId)) {
       return res.status(400).json({ message: "Invalid userId" });
     }
-    if (!mongoose.Types.ObjectId.isValid(notificationId)) {
-      return res.status(400).json({ message: "Invalid notificationId" });
-    }
 
-    const updatedNotification = await Notification.findOneAndUpdate(
-      { _id: notificationId, "recipients.userId": userId },
-      { $set: { "recipients.$.read": true } },
-      { new: true }
+    const result = await Notification.updateMany(
+      { "recipients.userId": userId },
+      { $set: { "recipients.$[elem].read": true } },
+      { arrayFilters: [{ "elem.userId": userId }] }
     );
 
-    if (!updatedNotification) {
-      return res.status(404).json({ message: "Notification not found for this user" });
-    }
-
     res.status(200).json({
-      message: "Notification marked as read",
-      notification: {
-        title: updatedNotification.title,
-        body: updatedNotification.body,
-        read: true
-      }
+      message: "All notifications marked as read for this user",
+      modifiedCount: result.modifiedCount
     });
   } catch (err) {
-    console.error("Error marking notification as read:", err.message);
+    console.error("Error marking notifications as read:", err.message);
     res.status(500).json({ message: "Server Error", error: err.message });
   }
 };
+
