@@ -137,8 +137,6 @@ exports.updateFileUpload = async (file, destination, oldFilePath) => {
 };
 
 exports.handleFileUpload = async (file, destination) => {
-  console.log("went to handle")
-  console.log(file);
   if (!file) return null;
 
   const extension = path.extname(file.name);

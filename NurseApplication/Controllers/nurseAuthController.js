@@ -7,7 +7,8 @@ const UserModel = require("../../Models/UserModel");
 module.exports = {
   login: async (req, res) => {
     try {
-      const { phoneNumber } = req.body;
+      const { phoneNumber,fcmToken,fcmTokenType} = req.body;
+      console.log(req.body)
       if (!phoneNumber) return res.status(400).json({ message: "Phone number is required" });
       const phoneValidation = validation.isValidPhoneNumber(phoneNumber);
       if (phoneValidation) return res.status(400).json({ message: phoneValidation });
@@ -30,6 +31,8 @@ module.exports = {
       nurse.otp = otp;
       nurse.authtoken = token;
       nurse.isVerified = false;
+      nurse.fcmToken=fcmToken;
+      nurse.fcmTokenType=fcmTokenType;
       await nurse.save();
 
       return res.status(200).json({

@@ -7,6 +7,8 @@ const CarePackage = require("../../Models/CarePackageModel");
 const { generateOtp } = require("../../middlewares/handlers");
 const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
 const Booking = require("../../Models/Booking");
+const { sendPushNotification } = require("../../middlewares/notification");
+const notificationModel = require("../../Models/notificationModel");
 
 const getDateArray = (start, end) => {
   const dateArray = [];
@@ -195,6 +197,64 @@ exports.assignNurseToSlot = async (req, res) => {
     }
 
     await nurseBooking.save();
+    const title = "Nurse Assignment Update";
+
+    // 🔔 Notify User
+    if (user?.fcmToken && user?.fcmTokenType) {
+      const body = `A nurse (${primaryNurseData?.profile?.fullName || "N/A"}) has been assigned to your care package (${carePackage?.name}).`;
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmToken,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "nurseAssignment", role: "user", subscriptionId }
+      );
+
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "nurseAssignment",
+      });
+    }
+
+    if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType) {
+      const body = `You have been assigned to a new user (${user?.profile?.fullName || "N/A"}) for package (${carePackage?.name}).`;
+      const response = await sendPushNotification(
+        primaryNurseData._id,
+        primaryNurseData.fcmToken,
+        primaryNurseData.fcmTokenType,
+        title,
+        body,
+        { type: "nurseAssignment", role: "nurse", subscriptionId }
+      );
+
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: primaryNurseData._id, // for nurses we store nurseId as userId
+            fcmToken: primaryNurseData.fcmToken,
+            fcmTokenType: primaryNurseData.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "nurseAssignment",
+      });
+    }
 
     req.flash("success", "Nurse assigned successfully!");
     res.redirect("/admin/allSubscriptions");

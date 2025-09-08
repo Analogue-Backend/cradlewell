@@ -21,6 +21,8 @@ const nurseSchema = new mongoose.Schema({
    isProfileSubmitted: { type: Boolean, default: false },
   },
   averageRating:{type : String},
+  fcmToken: { type: String },
+  fcmTokenType: { type: String },
 }, { timestamps: true });
 
 module.exports = mongoose.model("Nurse", nurseSchema);

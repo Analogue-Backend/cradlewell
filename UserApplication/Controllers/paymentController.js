@@ -1,12 +1,12 @@
 const dotenv = require("dotenv").config();
-
 const UserSubscription = require("../../Models/UserSubscriptionModel");
 const Razorpay = require("razorpay");
 const crypto = require("crypto");
 const UserModel = require("../../Models/UserModel");
 const CarePackages = require("../../Models/CarePackageModel");
-const CarePackageModel = require("../../Models/CarePackageModel");
 const BabyModel = require("../../Models/BabyModel");
+const { sendPushNotification } = require("../../middlewares/notification");
+const notificationModel = require("../../Models/notificationModel");
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -92,6 +92,36 @@ exports.subscribeToPackage = async (req, res) => {
     });
     await newSubscription.save();
     if (isTrial) {
+      const title = "🎉 Trial Activated";
+      const body = `Your free trial for 📦 ${carePackage.name} has started on 📅 ${parsedStartDate.toDateString()} ⏰ ${selectedTimeSlot}. Enjoy!`;
+
+      if (user?.fcmToken && user?.fcmTokenType) {
+        const response = await sendPushNotification(
+          user._id,
+          user.fcmToken,
+          user.fcmTokenType,
+          title,
+          body,
+          { type: "trialActivated", role: "user", subscriptionId: newSubscription._id }
+        );
+
+        await notificationModel.create({
+          title,
+          body,
+          recipients: [
+            {
+              userId: user._id,
+              fcmToken: user.fcmToken,
+              fcmTokenType: user.fcmTokenType,
+              responseId: response.responseId || null,
+              read: false,
+            },
+          ],
+          status: response.success ? "sent" : "failed",
+          type: "trialActivated",
+        });
+      }
+
       return res.status(200).json({ message: "Trial Activated", subscription: newSubscription });
     }
     if (amountInPaise > 5000000) {
@@ -158,6 +188,38 @@ exports.verifySubscriptionPayment = async (req, res) => {
     subscription.subscribedAt = new Date();
     subscription.expiresAt = subscription.endDate || null;
     await subscription.save();
+
+    const user = await UserModel.findById(userId);
+
+    if (user && user.fcmToken && user.fcmTokenType) {
+      const title = "Subscription Activated 🎉";
+      const body = `Your subscription for ${carePackage.name} has been activated successfully.`;
+
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmToken,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "subscription" }
+      );
+
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "subscription",
+      });
+    }
     return res.status(200).json({
       message: "Payment verified and subscription activated",
       subscription,

@@ -1,5 +1,7 @@
 const { handleFileUpload } = require("../../middlewares/auth");
 const videoConsultations = require("../../Models/videoConsultations");
+const Notification = require("../../Models/notificationModel");
+const { sendPushNotification } = require("../../middlewares/notification"); 
 
 exports.getAllVideoConsultationRequests = async (req, res) => {
   try {
@@ -42,23 +44,44 @@ exports.approveVideoConsultation = async (req, res) => {
         { status: "approved", zoomLink, doctorName, doctorImage: doctorImagePath },
         { new: true }
       )
-      .populate("userId", "fcmToken fcmTokenType babyName");
+      .populate("userId", "profile.fullName email fcmToken fcmTokenType");
 
     if (!consultation) {
       req.flash("error", "Consultation not found");
       return res.redirect("/admin/videoConsultationRequests");
     }
 
-    // Send notification
-    await sendPushNotification(
-      consultation.userId._id,
-      consultation.userId.fcmToken,
-      consultation.userId.fcmTokenType,
-      "Video Consultation Approved",
-      `Your consultation for baby ${consultation.userId.babyName} has been approved.`,
-      { consultationId: consultation._id, status: "approved" },
-      consultation.userId.babyName
-    );
+    const title = "Video Consultation Approved";
+    const body = `Your consultation with Dr. ${doctorName} has been approved. Please join using the provided Zoom link.`;
+
+    const fcmToken = consultation.userId?.fcmToken;
+    const fcmTokenType = consultation.userId?.fcmTokenType;
+
+    if (fcmToken && fcmTokenType) {
+      const response = await sendPushNotification(
+        consultation.userId._id,
+        fcmToken,
+        fcmTokenType,
+        title,
+        body,
+        { consultationId: consultation._id.toString(), zoomLink }
+      );
+
+      await Notification.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: consultation.userId._id,
+            fcmToken,
+            fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+      });
+    }
 
     req.flash("success", "Video consultation approved successfully.");
     return res.redirect("/admin/videoConsultationRequests");
@@ -68,6 +91,7 @@ exports.approveVideoConsultation = async (req, res) => {
     return res.redirect("/admin/videoConsultationRequests");
   }
 };
+
 
 exports.rejectVideoConsultation = async (req, res) => {
   try {
@@ -97,8 +121,8 @@ exports.rejectVideoConsultation = async (req, res) => {
 
 
 const VideoConsultationSlot = require('../../Models/ConsultationSlot');
-const UserModel = require("../../Models/UserModel");
-const { sendPushNotification } = require("../../middlewares/notification");
+
+
 
 // Get all video consultation slots
 exports.getVideoConsultationSlots = async (req, res) => {

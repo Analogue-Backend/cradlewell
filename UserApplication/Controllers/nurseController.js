@@ -3,6 +3,9 @@ const SlotAssignment = require("../../Models/SlotAssignmentModel")
 const moment = require('moment');
 const mongoose = require("mongoose");
 const Nurse = require("../../Models/NurseModel")
+const { sendPushNotification } = require("../../middlewares/notification");
+const notificationModel = require("../../Models/notificationModel");
+const UserModel = require("../../Models/UserModel");
 
 exports.getAllUserSlots = async (req, res) => {
   try {
@@ -134,21 +137,27 @@ exports.giveReview = async (req, res) => {
   try {
     const { dateId } = req.params;
     const { rating, reviewText } = req.body;
-   if (!rating || !reviewText) {
-      return res.status(400).json({ message: "Rating and reviewText are required." });
+
+    if ( !reviewText) {
+      return res.status(400).json({ message: " ReviewText is required." });
     }
+
     const slotAssignment = await SlotAssignment.findOne({ "dates._id": dateId });
     if (!slotAssignment) {
       return res.status(404).json({ message: "Date not found in any slot assignment." });
     }
+
     const dateItem = slotAssignment.dates.id(dateId);
     if (!dateItem) {
       return res.status(404).json({ message: "Date not found." });
     }
+
+    // ✅ Save rating and review
     dateItem.rating = rating;
     dateItem.reviewText = reviewText;
     await slotAssignment.save();
 
+    // ✅ Update nurse's average rating
     if (dateItem.primaryNurse) {
       const nurseId = dateItem.primaryNurse;
 
@@ -167,19 +176,59 @@ exports.giveReview = async (req, res) => {
           }
         }
       ]);
+
       const avgRating = result.length > 0 ? result[0].averageRating.toFixed(2) : "0.00";
-       await Nurse.findByIdAndUpdate(
+
+      await Nurse.findByIdAndUpdate(
         nurseId,
         { averageRating: avgRating },
         { new: true }
       );
-    }return res.status(200).json({ message: "Review submitted successfully and nurse rating updated." });
+    }
+
+    const user = await UserModel.findById(slotAssignment.userId);
+
+    if (user?.fcmToken && user?.fcmTokenType) {
+      const title = "⭐ Review Submitted";
+      const body = `Thank you for rating your nurse with ${rating}⭐. Your feedback helps us improve 🙏.`;
+
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmToken,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "review", dateId }
+      );
+
+      // ✅ Save notification in DB
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "review",
+      });
+    }
+
+    return res.status(200).json({ 
+      message: "Review submitted successfully, nurse rating updated, and notification sent." 
+    });
 
   } catch (error) {
     console.error("Review submission error:", error);
     return res.status(500).json({ message: "Internal server error." });
   }
 };
+
 
 
 exports.getNurseReviews = async (req, res) => {

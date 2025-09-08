@@ -2,7 +2,10 @@ const { generateOtp } = require("../../middlewares/handlers");
 const NurseModel = require("../../Models/NurseModel");
 const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
 const SlotChangeRequest = require("../../Models/SlotChangeRequest");
-
+const Notification = require("../../Models/notificationModel");
+const { sendPushNotification } = require("../../middlewares/notification");
+const UserModel = require("../../Models/UserModel");
+const notificationModel = require("../../Models/notificationModel");
 
 const getDateArray = (start, end) => {
   const dateArray = [];
@@ -56,7 +59,7 @@ exports.approveSlotChange = async (req, res) => {
 
     const { requestid } = req.params;
     const { primaryNurse, backupNurse } = req.body;
-    console.log("requestid",requestid)
+    console.log("requestid", requestid)
     // SlotAssignment
     const request = await SlotChangeRequest.findById(requestid)
       .populate('subscriptionId');
@@ -110,9 +113,38 @@ exports.approveSlotChange = async (req, res) => {
       subscription.canUpdateSlot = false;
     }
     await subscription.save();
-
     //  Remove request
     await SlotChangeRequest.findByIdAndDelete(requestid);
+    const user = await UserModel.findById(subscription.userId);
+    if (user?.fcmToken && user?.fcmTokenType) {
+      const title = "⏰ Slot Change Approved";
+      const body = `Your slot has been updated to ⏰ ${request.newTimeSlot} starting from 📅 ${today.toDateString()}.`;
+
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmToken,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "slotChangeApproved", role: "user", subscriptionId: subscription._id }
+      );
+
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "slotChangeApproved",
+      });
+    }
 
     req.flash("success", "Slot change approved and nurses reassigned!");
     res.redirect(`/admin/subscription/${subscription._id}`);

@@ -105,7 +105,6 @@ const renderNotificationsPage = async (req, res) => {
   }
 };
 
-
 const sendNotifications = async (req, res) => {
   try {
     const { title, message } = req.body;
@@ -115,9 +114,10 @@ const sendNotifications = async (req, res) => {
       return res.redirect("/admin/notifications");
     }
 
-    const data = { type: "home", title, message };
-
-    const users = await UserModel.find({ fcmToken: { $ne: null } }, "_id phone fcmToken fcmTokenType babyName").lean();
+    const users = await UserModel.find(
+      { fcmToken: { $ne: null } },
+      "_id phone fcmToken fcmTokenType"
+    ).lean();
 
     if (!users.length) {
       req.flash("error", "No users found with valid FCM tokens");
@@ -126,34 +126,35 @@ const sendNotifications = async (req, res) => {
 
     const recipients = [];
 
-    await Promise.all(users.map(async (user) => {
-      const { _id, phone, fcmToken, fcmTokenType, babyName } = user;
+    await Promise.all(
+      users.map(async (user) => {
+        const { _id, phone, fcmToken, fcmTokenType } = user;
 
-      try {
-        const result = await sendPushNotification(
-          _id,
-          fcmToken,
-          fcmTokenType,
-          title,
-          message,
-          data,
-          babyName || ""
-        );
-
-        if (result.success) {
-          recipients.push({
-            userId: _id,
-            phone,
+        try {
+          const result = await sendPushNotification(
+            _id,
             fcmToken,
             fcmTokenType,
-            responseId: result.responseId,
-            read: false,
-          });
+            title,
+            message,
+            {}
+          );
+
+          if (result.success) {
+            recipients.push({
+              userId: _id,
+              phone,
+              fcmToken,
+              fcmTokenType,
+              responseId: result.responseId,
+              read: false,
+            });
+          }
+        } catch (err) {
+          console.error(`❌ Failed to send notification to user ${_id}:`, err);
         }
-      } catch (err) {
-        console.error(`❌ Failed to send notification to user ${_id}:`, err);
-      }
-    }));
+      })
+    );
 
     if (recipients.length > 0) {
       await notifications.create({
@@ -161,11 +162,12 @@ const sendNotifications = async (req, res) => {
         body: message,
         recipients,
         status: "sent",
-        type: "home",
-        data
       });
 
-      req.flash("success", `Notification sent successfully to ${recipients.length} users!`);
+      req.flash(
+        "success",
+        `Notification sent successfully to ${recipients.length} users!`
+      );
     } else {
       req.flash("error", "Notification failed to send to all users");
     }
@@ -176,6 +178,8 @@ const sendNotifications = async (req, res) => {
 
   res.redirect("/admin/notifications");
 };
+
+
 module.exports = {
     registerAdmin,
     index,

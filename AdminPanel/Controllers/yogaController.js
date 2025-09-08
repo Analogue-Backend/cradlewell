@@ -1,7 +1,11 @@
 const YogaSessions = require('../../Models/YogaSessions');
 const CarePackage = require('../../Models/CarePackageModel')
 const { handleFileUpload, deleteFile } = require("../../middlewares/auth");
-
+const Notification = require("../../Models/notificationModel");
+const { sendPushNotification } = require("../../middlewares/notification"); 
+const notificationModel = require('../../Models/notificationModel');
+const UserSubscriptionModel = require('../../Models/UserSubscriptionModel');
+const UserModel = require('../../Models/UserModel');
 // List all sessions
 exports.getAllSessions = async (req, res) => {
   try {
@@ -131,6 +135,48 @@ exports.toggleYogaSession = async (req, res) => {
 
     pkg.yogaEnabled = !pkg.yogaEnabled;
     await pkg.save();
+
+    // ✅ Only send notifications when enabling Yoga
+    if (pkg.yogaEnabled) {
+      const activeSubscriptions = await UserSubscriptionModel.find({
+        carePackageId: packageId,
+        endDate: { $gte: new Date() },
+        paymentStatus: { $nin: ["failed", "cancelled"] }
+      });
+
+      for (const sub of activeSubscriptions) {
+        const user = await UserModel.findById(sub.userId);
+        if (user?.fcmToken && user?.fcmTokenType) {
+          const title = "🧘 Yoga Sessions Enabled";
+          const body = `Great news! Yoga sessions are now available with your package "${pkg.name}".`;
+
+          const response = await sendPushNotification(
+            user._id,
+            user.fcmToken,
+            user.fcmTokenType,
+            title,
+            body,
+            { type: "yogaEnabled", role: "user", subscriptionId: sub._id }
+          );
+
+          await notificationModel.create({
+            title,
+            body,
+            recipients: [
+              {
+                userId: user._id,
+                fcmToken: user.fcmToken,
+                fcmTokenType: user.fcmTokenType,
+                responseId: response.responseId || null,
+                read: false,
+              },
+            ],
+            status: response.success ? "sent" : "failed",
+            type: "yogaEnabled",
+          });
+        }
+      }
+    }
 
     res.status(200).json({
       success: true,

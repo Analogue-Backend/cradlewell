@@ -3,7 +3,9 @@ const moment = require('moment');
 const UserSubscription = require("../../Models/UserSubscriptionModel")
 const { generateOtp } = require("../../middlewares/handlers");
 const leaveRequest = require('../../Models/leaveRequest');
-
+const { sendPushNotification } = require("../../middlewares/notification");
+const notificationModel = require("../../Models/notificationModel");
+const NurseModel = require('../../Models/NurseModel');
 
 function parseDuration(durationStr) {
   if (!durationStr) return 0;
@@ -124,7 +126,7 @@ exports.getTodaysSlots = async (req, res) => {
     })
       .select("dateId status")
       .lean();
-    
+
 
     const leaveMap = {};
     leaveRequests.forEach((leave) => {
@@ -134,37 +136,37 @@ exports.getTodaysSlots = async (req, res) => {
     console.log(leaveRequests)
 
     // Prepare response
-  const todaySlots = nurseSlots.flatMap((slot) => {
-  const todayDateEntry = slot.dates.find(
-    (dateObj) =>
-      moment(dateObj.date).isBetween(todayStart, todayEnd, null, "[]") &&
-      String(dateObj.primaryNurse) === String(nurseId)
-  );
+    const todaySlots = nurseSlots.flatMap((slot) => {
+      const todayDateEntry = slot.dates.find(
+        (dateObj) =>
+          moment(dateObj.date).isBetween(todayStart, todayEnd, null, "[]") &&
+          String(dateObj.primaryNurse) === String(nurseId)
+      );
 
-  if (!todayDateEntry) return [];
+      if (!todayDateEntry) return [];
 
-  return {
-    userName: slot.userId?.profile?.fullName || "N/A",
-    packageName: slot.packageName || "N/A",
-    timeSlot: todayDateEntry.timeSlot || "N/A",
-    date: todayDateEntry.date || null,
-    dateId: todayDateEntry._id || null,
-    // Take from root, not from `dates`
-    babyId: slot.babyId || null,
-    babyName: slot.babyName || null,
-    isCheckInCompleted: todayDateEntry.isCheckInCompleted,
-    isCheckoutCompleted: todayDateEntry.isCheckoutCompleted,
-    isForceCheckin: todayDateEntry.isForceCheckin,
-    address: slot.userId?.profile?.address || "Address not available",
-    phoneNumber: slot.userId?.phoneNumber || null,
-    checkOutTime: todayDateEntry.checkOutTime || null,
-    // Use directly from slot instead of mapping  dont use userId here
-    subscriptionId: slot.subscriptionId || null,
-    isReviewSubmitted:todayDateEntry.isReviewSubmitted,
-    status: leaveMap[todayDateEntry._id.toString()] || "null",
-  };
-});
-return res.status(200).json({
+      return {
+        userName: slot.userId?.profile?.fullName || "N/A",
+        packageName: slot.packageName || "N/A",
+        timeSlot: todayDateEntry.timeSlot || "N/A",
+        date: todayDateEntry.date || null,
+        dateId: todayDateEntry._id || null,
+        // Take from root, not from `dates`
+        babyId: slot.babyId || null,
+        babyName: slot.babyName || null,
+        isCheckInCompleted: todayDateEntry.isCheckInCompleted,
+        isCheckoutCompleted: todayDateEntry.isCheckoutCompleted,
+        isForceCheckin: todayDateEntry.isForceCheckin,
+        address: slot.userId?.profile?.address || "Address not available",
+        phoneNumber: slot.userId?.phoneNumber || null,
+        checkOutTime: todayDateEntry.checkOutTime || null,
+        // Use directly from slot instead of mapping  dont use userId here
+        subscriptionId: slot.subscriptionId || null,
+        isReviewSubmitted: todayDateEntry.isReviewSubmitted,
+        status: leaveMap[todayDateEntry._id.toString()] || "null",
+      };
+    });
+    return res.status(200).json({
       success: true,
       todaySlots,
       count: todaySlots.length,
@@ -368,7 +370,7 @@ exports.validateCheckInOtp = async (req, res) => {
   try {
     const nurseId = req.nurseId; // ensure this is set by middleware
     const { subscriptionId, dateId, otp, earlyReason, lateReason } = req.body;
-   console.log("subscriptionId",subscriptionId)
+    console.log("subscriptionId", subscriptionId)
 
     if (!subscriptionId || !dateId || !otp) {
       return res.status(400).json({ message: "Missing parameters." });
@@ -384,7 +386,7 @@ exports.validateCheckInOtp = async (req, res) => {
         }
       }
     });
-    
+
 
     if (!slot) {
       return res.status(404).json({ message: "No matching slot found for this nurse." });
@@ -448,8 +450,44 @@ exports.validateCheckInOtp = async (req, res) => {
     });
     dateEntry.checkInTime = checkInTimeString;
     dateEntry.isCheckInCompleted = true;
+    dateEntry.isForceCheckin = true; // reset force check-in flag
 
     await slot.save();
+
+    const title = "✅ Check-In Successful";
+    const body = `🙌 You have successfully checked in on 📅 ${dateEntry.date.toDateString()} ⏰ ${dateEntry.timeSlot}.`;
+
+
+    const primaryNurseData = await NurseModel.findById(nurseId);
+
+    if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType) {
+      const response = await sendPushNotification(
+        primaryNurseData._id,
+        primaryNurseData.fcmToken,
+        primaryNurseData.fcmTokenType,
+        title,
+        body,
+        { type: "checkInSuccess", role: "nurse", subscriptionId }
+      );
+
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: primaryNurseData._id, // nurseId saved as userId
+            fcmToken: primaryNurseData.fcmToken,
+            fcmTokenType: primaryNurseData.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "checkInSuccess",
+      });
+    }
+
+
 
     return res.status(200).json({
       message: "Check-in successful.",
@@ -468,7 +506,7 @@ exports.validateCheckInOtp = async (req, res) => {
 exports.validateCheckoutOtp = async (req, res) => {
   try {
     const { subscriptionId, dateId, otp, earlyReason, lateReason } = req.body;
-   console.log(req.body);
+    console.log(req.body);
     if (!subscriptionId || !dateId || !otp) {
       return res.status(400).json({ message: "Missing parameters." });
     }
@@ -477,7 +515,7 @@ exports.validateCheckoutOtp = async (req, res) => {
     if (!slot) {
       return res.status(404).json({ message: "Slot not found." });
     }
-   
+
 
     const dateEntry = slot.dates.id(dateId);
     if (!dateEntry) {
@@ -569,8 +607,38 @@ exports.validateCheckoutOtp = async (req, res) => {
     }
 
     await slot.save();
+    const title = "✅ Checkout Successful";
+    const body = `🎉 Your checkout on 📅 ${dateEntry.date.toDateString()} ⏰ ${dateEntry.timeSlot} was successful!`;
 
-    // Step 4: Response
+    const primaryNurseData = await NurseModel.findById(slot.dates.id(dateId).primaryNurse);
+
+    if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType) {
+      const response = await sendPushNotification(
+        primaryNurseData._id,
+        primaryNurseData.fcmToken,
+        primaryNurseData.fcmTokenType,
+        title,
+        body,
+        { type: "checkOutSuccess", role: "nurse", subscriptionId }
+      );
+
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: primaryNurseData._id,
+            fcmToken: primaryNurseData.fcmToken,
+            fcmTokenType: primaryNurseData.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "checkOutSuccess",
+      });
+    }
+
     return res.status(200).json({
       message: "Checkout successful.",
       checkOutTime: checkOutTimeString,
@@ -589,32 +657,72 @@ exports.validateCheckoutOtp = async (req, res) => {
 
 exports.generateCheckoutOtp = async (req, res) => {
   try {
-    const { dateId } = req.body;
-    console.log(dateId)
-    if (!dateId) {
-      return res.status(400).json({ message: "Missing dateId." });
+    const { dateId, subscriptionId } = req.body; // ✅ include subscriptionId
+    console.log(req.body);
+    if (!dateId || !subscriptionId) {
+      return res.status(400).json({ message: "Missing dateId or subscriptionId." });
     }
-    // Find the slot assignment that contains the date subdocument with this ID
-    const slot = await SlotAssignment.findOne({ "dates._id": dateId });
+
+    // Find slot
+    const slot = await SlotAssignment.findOne({ "dates._id": dateId, subscriptionId });
     if (!slot) {
       return res.status(404).json({ message: "Slot or date entry not found." });
     }
+
     // Find the specific date entry
     const dateEntry = slot.dates.id(dateId);
     if (!dateEntry) {
       return res.status(404).json({ message: "Date entry not found in slot." });
     }
+
     // Generate OTP
     const otp = generateOtp();
-    console.log("Generated OTP:", otp);
     dateEntry.checkOutOtp = otp;
-
-    // Save the updated document
     await slot.save();
+
+    // Fetch user details from subscription
+    const subscription = await UserSubscription.findById(subscriptionId).populate("userId");
+    if (!subscription || !subscription.userId) {
+      return res.status(404).json({ message: "User not found for this subscription." });
+    }
+    const user = subscription.userId;
+
+    const title = "🔑 Checkout OTP";
+    const body = ` OTP: ${otp}`;
+
+
+    // Send push to user
+    if (user?.fcmToken && user?.fcmTokenType) {
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmToken,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "checkoutOtp", role: "user", subscriptionId }
+      );
+
+      // Save notification in DB
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "checkoutOtp",
+      });
+    }
 
     return res.status(200).json({
       success: true,
-      message: "Checkout OTP generated.",
+      message: "Checkout OTP generated & sent to user.",
       otp,
     });
   } catch (error) {
@@ -622,6 +730,7 @@ exports.generateCheckoutOtp = async (req, res) => {
     res.status(500).json({ message: "Internal server error." });
   }
 };
+
 
 
 

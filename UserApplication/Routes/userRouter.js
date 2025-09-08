@@ -13,7 +13,7 @@ const pauseSubscription  = require('../Controllers/pauseSubscription');
 const VideoConsultationSlots = require("../Controllers/videoConsultationTimeSlots");
 const  deleteAccount  = require('../Controllers/deleteAccountController');
 const nurseVisitController = require("../Controllers/nurseVisitController")
-
+const notificationController = require("../Controllers/notificationController");
 const router = express.Router();
 
 // --- Auth ---
@@ -75,7 +75,10 @@ router
     .post("/slotchange-request", authenticated, slotChangeRequest.requestSlotChange)
     .post("/pause-subscription/:subscriptionId", authenticated, pauseSubscription.pauseSubscription)
     .get("/video-consultation-slots", authenticated,VideoConsultationSlots.getVideoConsultationSlots)
-    .post("/delete-account",authenticated,deleteAccount.deleteAccount);
+    .post("/delete-account",authenticated,deleteAccount.deleteAccount)
+    .get("/user-notifications",authenticated,notificationController.getNotificationsByUser)
+    .delete("/delete-notifications/:notificationId",authenticated,notificationController.deleteNotification)
+    .patch("/notifications/:notificationId",authenticated , notificationController.markNotificationAsRead);
 
 
 module.exports = router;

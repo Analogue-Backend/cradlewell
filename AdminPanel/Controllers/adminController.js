@@ -11,6 +11,8 @@ const videoConsultationRequests = require("../../Models/videoConsultations")
 const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteRequests");
 const slotChangeRequest = require("../../Models/SlotChangeRequest");
 const BabyModel = require("../../Models/BabyModel");
+const { sendPushNotification } = require("../../middlewares/notification");
+const notificationModel = require("../../Models/notificationModel");
 
 exports.dashboard = async function (req, res) {
   try {
@@ -91,7 +93,7 @@ exports.dashboard = async function (req, res) {
     let totalBookings = 0;
     let onLeave = 0;
     let activeBookings = 0;
-    
+
     nurseCalendars.forEach(nurse => {
       totalBookings += nurse.bookings.length;
       nurse.bookings.forEach(booking => {
@@ -126,7 +128,7 @@ exports.dashboard = async function (req, res) {
       .sort({ createdAt: -1 })
       .limit(1)
       .populate('nurseId', 'profile.fullName');
-    
+
     const nurseLeaveRecentActivity = recentNurseLeaveRequests.map(leave => ({
       title: leave.type === 'sick' ? 'Nurse Sick Leave Request' : 'Nurse Casual Leave Request',
       description: leave.nurseId?.profile?.fullName || 'Nurse',
@@ -140,7 +142,7 @@ exports.dashboard = async function (req, res) {
       .limit(1)
       .populate('userId', 'profile.fullName')
       .populate('carePackageId', 'name');
-    
+
     const subscriptionsRecentActivity = recentSubscriptions.map(userSubscriptions => ({
       title: `${userSubscriptions.userId?.profile?.fullName || 'User'} subscribed to `,
       description: `${userSubscriptions.carePackageId?.name || 'a package'}`,
@@ -153,7 +155,7 @@ exports.dashboard = async function (req, res) {
       .sort({ createdAt: -1 })
       .limit(1)
       .populate('userId', 'profile.fullName');
-    
+
     const videoRecentActivity = videoConsultationRequest.map(videoConsultationRequest => ({
       title: 'Video Consultation Request',
       description: videoConsultationRequest.userId?.profile?.fullName || '',
@@ -166,7 +168,7 @@ exports.dashboard = async function (req, res) {
       .sort({ createdAt: -1 })
       .limit(1)
       .populate('userId', 'profile.fullName');
-    
+
     const slotChangeRecentActivity = SlotChangesrequests.map(slotChangeRequest => ({
       title: 'Slot Change Request',
       description: slotChangeRequest.userId?.profile?.fullName || '',
@@ -208,7 +210,7 @@ exports.dashboard = async function (req, res) {
       success: req.flash('success'),
       error: req.flash('error'),
     });
-   
+
   } catch (error) {
     console.error('Error rendering dashboard:', error.message, error.stack);
     req.flash('error', 'An unexpected error occurred. Please try again.');
@@ -330,7 +332,6 @@ exports.getKycRequests = async (req, res) => {
 };
 
 
-
 exports.updateKycStatus = async (req, res) => {
   try {
     const { userId, action } = req.body;
@@ -341,14 +342,44 @@ exports.updateKycStatus = async (req, res) => {
       return res.redirect("/admin/kyc-verification");
     }
 
+    let title = "KYC Verification Update";
+    let body = "";
+
     if (action === "accept") {
       user.profile.isKycVerified = true;
+      body = "Your KYC has been verified successfully ✅";
     } else if (action === "reject") {
       user.profile.isKycVerified = false;
+      body = "Your KYC verification has been rejected ❌. Please update your details.";
     }
 
     await user.save();
+    if (user.fcmToken && user.fcmTokenType) {
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmToken,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "kyc", action }
+      );
 
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "kyc",
+      });
+    }
     req.flash("success", `KYC ${action}ed successfully for ${user.profile.fullName}`);
     res.redirect("/admin/allUsers");
   } catch (err) {
@@ -357,3 +388,4 @@ exports.updateKycStatus = async (req, res) => {
     res.redirect("/admin/allUsers");
   }
 };
+
