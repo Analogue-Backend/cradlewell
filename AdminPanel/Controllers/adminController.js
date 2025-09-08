@@ -350,6 +350,7 @@ exports.updateKycStatus = async (req, res) => {
       body = "Your KYC has been verified successfully ✅";
     } else if (action === "reject") {
       user.profile.isKycVerified = false;
+      user.profile.kycRejected = true;
       body = "Your KYC verification has been rejected ❌. Please update your details.";
     }
 
@@ -386,6 +387,24 @@ exports.updateKycStatus = async (req, res) => {
     console.error(err);
     req.flash("error", "Something went wrong");
     res.redirect("/admin/allUsers");
+  }
+};
+
+
+exports.getRejectedKycUsers = async (req, res) => {
+  try {
+    const rejectedUsers = await User.find({ "profile.kycRejected": true });
+    res.render("rejectedKycUsers", {
+      users: rejectedUsers,
+      messages: req.flash("success"),
+      error: req.flash("error"),
+    });
+  } catch (err) {
+   req.flash("error", "Server error while fetching rejected KYC users");
+    res.render("admin/rejectedKycUsers", {
+      users: [],
+      error:" Failed to fetch rejected KYC users",
+    });
   }
 };
 

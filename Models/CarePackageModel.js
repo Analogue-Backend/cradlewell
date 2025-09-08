@@ -14,6 +14,7 @@ const carePackageSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  isEnabled:{ type: Boolean, default: true },
 });
 
 module.exports = mongoose.model('CarePackage', carePackageSchema);

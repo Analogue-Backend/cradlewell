@@ -213,10 +213,7 @@ exports.getSubscriptionStatus = async (req, res) => {
       .populate("carePackageId")
       .populate("babyId");
 
-    if (!subscriptions || subscriptions.length === 0) {
-      return res.status(404).json({ message: "No active subscriptions found" });
-    }
-
+  
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 

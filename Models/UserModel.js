@@ -13,19 +13,20 @@ const userSchema = new mongoose.Schema({
     address: String,
     email: String,
     isKycVerified: { type: Boolean, default: false },
-    isProfileSubmitted : {type :Boolean , default:false},
+    kycRejected: { type: Boolean, default: false },
+    isProfileSubmitted: { type: Boolean, default: false },
     kycVerificationDate: Date,
-    kycTimeSlot: {type: String},
+    kycTimeSlot: { type: String },
   },
-  nurseReviews : [{
+  nurseReviews: [{
     nurseId: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse" },
     reviewText: { type: String },
     reviewDate: { type: Date, default: Date.now }
   }],
 
   isVerified: { type: Boolean, default: false },
- fcmToken: { type: String },
-fcmTokenType: { type: String, enum: ["android", "ios"] },
+  fcmToken: { type: String },
+  fcmTokenType: { type: String, enum: ["android", "ios"] },
 
   createdAt: { type: Date, default: Date.now },
 });

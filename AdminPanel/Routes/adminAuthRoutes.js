@@ -35,7 +35,8 @@ router
 
 
 router.post("/verify-kyc", isAdmin, adminController.updateKycStatus);
-
+router.get("/rejectedKycUsers", isAdmin, adminController.getRejectedKycUsers);
+router.patch("/care-packages/:packageId/toggle", isAdmin, carePackageController.toggleCarePackage);
 
 // --- Care Packages ---
 router
