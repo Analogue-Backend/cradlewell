@@ -78,7 +78,7 @@ router
     .post("/delete-account",authenticated,deleteAccount.deleteAccount)
     .get("/user-notifications",authenticated,notificationController.getNotificationsByUser)
     .delete("/delete-notifications/:notificationId",authenticated,notificationController.deleteNotification)
-    .patch("/notifications/:notificationId",authenticated , notificationController.markAllNotificationsAsRead);
+    .patch("/notifications",authenticated , notificationController.markAllNotificationsAsRead);
 
 
 module.exports = router;

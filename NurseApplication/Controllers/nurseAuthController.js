@@ -12,13 +12,11 @@ module.exports = {
       if (!phoneNumber) return res.status(400).json({ message: "Phone number is required" });
       const phoneValidation = validation.isValidPhoneNumber(phoneNumber);
       if (phoneValidation) return res.status(400).json({ message: phoneValidation });
-
       const userExists = await UserModel.findOne({ phoneNumber });
       if (userExists) {
         return res.status(400).json({ message: "This phone number is already registered as a user." });
       }
-
-      let nurse = await NurseModel.findOne({ phoneNumber });
+     let nurse = await NurseModel.findOne({ phoneNumber });
       if (!nurse) {
         nurse = new NurseModel({ phoneNumber });
       }
@@ -52,18 +50,14 @@ module.exports = {
       const nurseId = req.nurseId;
 
       if (!otp) return res.status(400).json({ message: "OTP is required" });
-
       const nurse = await NurseModel.findById(nurseId);
       if (!nurse) return res.status(404).json({ message: "Nurse not found" });
-
       if (String(nurse.otp) !== String(otp)) {
         return res.status(400).json({ message: "Invalid OTP" });
       }
-
       nurse.isVerified = true;
       nurse.otp = null; 
       await nurse.save();
-
       return res.status(200).json({ message: "OTP verified successfully",isProfileSubmitted:nurse.profile.isProfileSubmitted});
     } catch (error) {
       console.error("OTP verification error:", error);
@@ -77,17 +71,13 @@ module.exports = {
       console.log(nurseId)
       const nurse = await NurseModel.findById(nurseId);
       console.log(nurse)
-
-      if (!nurse) return res.status(404).json({ message: "Nurse not found" });
-
-      let otp = generateOtp();
+     if (!nurse) return res.status(404).json({ message: "Nurse not found" });
+     let otp = generateOtp();
       if (nurse.phoneNumber === "6303755548") {
         otp = "1234";
       }
-
       nurse.otp = otp;
       await nurse.save();
-
       return res.status(200).json({ message: `OTP resent successfully ${otp}`, otp });
     } catch (error) {
       console.error("Resend OTP error:", error);

@@ -122,7 +122,7 @@ exports.forceCheckOut = async (req, res) => {
         user.fcmTokenType,
         title,
         body,
-        { type: "review", subscriptionId: subscriptionId.toString(), dateId: dateId.toString() }
+        { type: "give-review", subscriptionId: subscriptionId.toString(), dateId: dateId.toString() }
       );
 
       await notificationModel.create({
@@ -138,7 +138,7 @@ exports.forceCheckOut = async (req, res) => {
           },
         ],
         status: response?.success ? "sent" : "failed",
-        type: "review",
+        type: "give-review",
         subscriptionId, 
         dateId,          
       });

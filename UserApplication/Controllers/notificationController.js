@@ -88,10 +88,10 @@ exports.markAllNotificationsAsRead = async (req, res) => {
     }
 
     const result = await Notification.updateMany(
-      { "recipients.userId": userId },
-      { $set: { "recipients.$[elem].read": true } },
-      { arrayFilters: [{ "elem.userId": userId }] }
+      { "recipients.userId": new mongoose.Types.ObjectId(userId), "recipients.read": false },
+      { $set: { "recipients.$.read": true } }
     );
+    console.log(result);
 
     res.status(200).json({
       message: "All notifications marked as read for this user",

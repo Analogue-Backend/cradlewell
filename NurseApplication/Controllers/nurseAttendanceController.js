@@ -63,10 +63,7 @@ exports.getAttendance = async (req, res) => {
    
 })
    )
-
-
-
-    return res.status(200).json({
+return res.status(200).json({
       success: true,
       previousSlots,
       count: previousSlots.length

@@ -81,6 +81,8 @@ module.exports = {
       if (!user)  return res.status(404).json({ message: "User not found" });
       user.authtoken = null;
       user.otp = null;
+      user.fcmToken = null;
+      user.fcmTokenType = null;
      await user.save();
      res.clearCookie("token");
       return res.status(200).json({ message: "User logged out successfully" });
