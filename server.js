@@ -23,7 +23,7 @@ const { initAgenda } = require("./agenda/index.js");
 
 connectDatabase();
 initHelper();
-initAgenda();
+initAgenda();//comment
 scheduleSlotNotifications();
 
 const app = express();

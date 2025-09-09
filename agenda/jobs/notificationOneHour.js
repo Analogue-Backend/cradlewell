@@ -1,7 +1,10 @@
+const { sendPushNotification } = require("../../middlewares/notification");
+const notificationModel = require("../../Models/notificationModel");
 const NurseModel = require("../../Models/NurseModel");
 
 module.exports = (agenda) => {
     agenda.define('one hour before', async (job) => {
+        console.log("Notification hitted")
         const { nurseId, subscriptionId } = job.attrs;
         const primaryNurseData = await NurseModel.findById(nurseId);
         const response = await sendPushNotification(
