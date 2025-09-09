@@ -3,6 +3,9 @@ const Notification = require("../../Models/notificationModel");
 const { sendPushNotification } = require("../../middlewares/notification");
 const UserModel = require("../../Models/UserModel");
 const notificationModel = require("../../Models/notificationModel");
+const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
+const { convertUtc } = require("../../util/changeTime");
+const { oneHourBeforeNotification } = require("../../schedule_notification/scheduleNotification");
 
 const getDateArray = (start, end) => {
   const dateArray = [];
@@ -116,33 +119,13 @@ exports.approveSlotChange = async (req, res) => {
     await SlotChangeRequest.findByIdAndDelete(requestid);
     const user = await UserModel.findById(subscription.userId);
     if (user?.fcmToken && user?.fcmTokenType) {
-      const title = "⏰ Slot Change Approved";
-      const body = `Your slot has been updated to ⏰ ${request.newTimeSlot} starting from 📅 ${today.toDateString()}.`;
-
-      const response = await sendPushNotification(
-        user._id,
-        user.fcmToken,
-        user.fcmTokenType,
-        title,
-        body,
-        { type: "slotChangeApproved", role: "user", subscriptionId: subscription._id }
-      );
-
-      await notificationModel.create({
-        title,
-        body,
-        recipients: [
-          {
-            userId: user._id,
-            fcmToken: user.fcmToken,
-            fcmTokenType: user.fcmTokenType,
-            responseId: response.responseId || null,
-            read: false,
-          },
-        ],
-        status: response.success ? "sent" : "failed",
-        type: "slotChangeApproved",
-      });
+      await Promise.all(dateList.map(async (dateTime) => {
+        const dateStr = dateTime.date instanceof Date
+          ? dateTime.date.toISOString().split('T')[0]
+          : dateTime.date.split('T')[0];
+        const notifyTime = convertUtc(dateStr, dateTime.timeSlot);
+        await oneHourBeforeNotification(notifyTime, primaryNurseData?._id, subscription._id, user?._id);
+      }))
     }
 
     req.flash("success", "Slot change approved and nurses reassigned!");
