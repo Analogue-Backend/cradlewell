@@ -734,6 +734,75 @@ exports.generateCheckoutOtp = async (req, res) => {
   }
 };
 
+exports.resendCheckoutOtp = async (req, res) => {
+  try {
+    const { dateId, subscriptionId } = req.body;
+    console.log(req.body);
+
+    if (!dateId || !subscriptionId) {
+      return res.status(400).json({ message: "Missing dateId or subscriptionId." });
+    }
+    const slot = await SlotAssignment.findOne({ "dates._id": dateId, subscriptionId });
+    if (!slot) {
+      return res.status(404).json({ message: "Slot or date entry not found." });
+    }
+    const dateEntry = slot.dates.id(dateId);
+    if (!dateEntry) {
+      return res.status(404).json({ message: "Date entry not found in slot." });
+    }
+    const otp = generateOtp();
+    dateEntry.checkOutOtp = otp;
+    await slot.save();
+
+    const subscription = await UserSubscription.findById(subscriptionId).populate("userId");
+    if (!subscription || !subscription.userId) {
+      return res.status(404).json({ message: "User not found for this subscription." });
+    }
+    const user = subscription.userId;
+
+    const title = "🔁 Resend Checkout OTP";
+    const body = `Your new Checkout OTP is: ${otp}`;
+
+    // Send push notification
+    if (user?.fcmToken && user?.fcmTokenType) {
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmToken,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "checkoutOtpResend", role: "user", subscriptionId }
+      );
+
+      // Save notification in DB
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "checkoutOtpResend",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Checkout OTP resent to user.",
+      otp, 
+    });
+
+  } catch (error) {
+    console.error("Error resending checkout OTP:", error);
+    res.status(500).json({ message: "Internal server error." });
+  }
+};
 
 
 
