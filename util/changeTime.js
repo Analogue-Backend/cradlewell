@@ -8,8 +8,8 @@ function to24Hour(timeStr) {
     return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
 }
 
-console.log(to24Hour("2:00PM"));   // Output: "14:00"
-console.log(to24Hour("2:00 PM"));  // Output: "14:00"
+// console.log(to24Hour("2:00PM"));   // Output: "14:00"
+// console.log(to24Hour("2:00 PM"));  // Output: "14:00"
 
 exports.convertUtc = (date, time) => {
     console.log(date, time);

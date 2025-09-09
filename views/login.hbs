@@ -254,10 +254,8 @@
 
 <body>
     <div class="login-container">
-        <div class="logo-container">
-            <div style="font-size: 40px; color: #5F47FF; margin-bottom: 10px;">
-                <i class="fas fa-baby"></i>
-            </div>
+         <div class="logo-container">
+            <img src="/admin/images/logo.png" alt="Company Logo">
             <h1>ADMIN LOGIN</h1>
         </div>
 
@@ -266,14 +264,14 @@
                 <label for="email">Admin Email</label>
                 <input type="email" id="email" name="email" required placeholder="Enter your admin email">
                 <div class="error-message" id="email-error"></div>
-                <div class="case-sensitive-note">Email is case-sensitive and will be converted to lowercase</div>
+             
             </div>
             <div class="form-group">
                 <label for="password">Password</label>
                 <input type="password" id="password" name="password" required placeholder="Enter your password">
                 <i class="fa-solid fa-eye eye-icon" id="togglePassword"></i>
                 <div class="error-message" id="password-error"></div>
-                <div class="case-sensitive-note">Password is case-sensitive and spaces are not allowed</div>
+                
             </div>
             <button type="submit" class="login-button">LOGIN</button>
         </form>
