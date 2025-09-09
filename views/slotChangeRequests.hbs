@@ -156,15 +156,10 @@
   </div>
 </div>
 
-<<<<<<< HEAD
-<!-- Reject Modal -->
-<div class="modal fade" id="rejectModal" tabindex="-1">
-  <div class="modal-dialog">
-=======
 <!--  Reject Modal -->
-<div class="modal fade" id="rejectModal" tabindex="-1" role="dialog" aria-labelledby="rejectModalLabel" aria-hidden="true">
+<div class="modal fade" id="rejectModal" tabindex="-1" role="dialog" aria-labelledby="rejectModalLabel"
+  aria-hidden="true">
   <div class="modal-dialog" role="document">
->>>>>>> 87692008e7edbb0f3df0ba81dfcb9b303542f9dc
     <div class="modal-content">
       <div class="modal-header text-white" style="background-color: #5F47FF;">
         <h5 class="modal-title">Reject Slot Change</h5>
@@ -187,31 +182,21 @@
 
 
 <script>
-<<<<<<< HEAD
-  $('#approveModal').on('show.bs.modal', function (event) {
-    let button = $(event.relatedTarget);
-    let id = button.data('id');
-    let newSlot = button.data('newslot');
-=======
-$(document).ready(function () {
-  $('#approveModal').on('show.bs.modal', function (event) {
-    const button = $(event.relatedTarget);
-    const id = button.data('id');
-    const newSlot = button.data('newslot');
->>>>>>> 87692008e7edbb0f3df0ba81dfcb9b303542f9dc
-    $('#approveNewSlot').text(newSlot);
-    $('#approveForm').attr('action', '/admin/slotChangeRequests/approve/' + id);
-  });
+  $(document).ready(function () {
+    $('#approveModal').on('show.bs.modal', function (event) {
+      const button = $(event.relatedTarget);
+      const id = button.data('id');
+      const newSlot = button.data('newslot');
+      $('#approveNewSlot').text(newSlot);
+      $('#approveForm').attr('action', '/admin/slotChangeRequests/approve/' + id);
+    });
 
-  $('#rejectModal').on('show.bs.modal', function (event) {
-    const button = $(event.relatedTarget);
-    const id = button.data('id');
-    $('#rejectForm').attr('action', '/admin/slotChangeRequests/reject/' + id);
+    $('#rejectModal').on('show.bs.modal', function (event) {
+      const button = $(event.relatedTarget);
+      const id = button.data('id');
+      $('#rejectForm').attr('action', '/admin/slotChangeRequests/reject/' + id);
+    });
   });
-<<<<<<< HEAD
-=======
-});
->>>>>>> 87692008e7edbb0f3df0ba81dfcb9b303542f9dc
 </script>
 
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
