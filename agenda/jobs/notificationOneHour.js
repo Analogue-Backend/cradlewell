@@ -8,9 +8,9 @@ module.exports = (agenda) => {
         const { nurseId, subscriptionId } = job.attrs;
         const primaryNurseData = await NurseModel.findById(nurseId);
         const response = await sendPushNotification(
-            primaryNurseData._id,
-            primaryNurseData.fcmToken,
-            primaryNurseData.fcmTokenType,
+            primaryNurseData?._id,
+            primaryNurseData?.fcmToken,
+            primaryNurseData?.fcmTokenType,
             title = "Nurse Assignment Update",
             body = `You have been assigned to a new user (${user?.profile?.fullName || "N/A"}) for package (${carePackage?.name}).`,
             { type: "nurseAssignment", role: "nurse", subscriptionId }
@@ -20,10 +20,10 @@ module.exports = (agenda) => {
             body: `You have been assigned to a new user (${user?.profile?.fullName || "N/A"}) for package (${carePackage?.name}).`,
             recipients: [
                 {
-                    userId: primaryNurseData._id,
-                    fcmToken: primaryNurseData.fcmToken,
-                    fcmTokenType: primaryNurseData.fcmTokenType,
-                    responseId: response.responseId || null,
+                    userId: primaryNurseData?._id,
+                    fcmToken: primaryNurseData?.fcmToken,
+                    fcmTokenType: primaryNurseData?.fcmTokenType,
+                    responseId: response?.responseId || null,
                     read: false,
                 },
             ],
