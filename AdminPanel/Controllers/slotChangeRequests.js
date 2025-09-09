@@ -1,11 +1,10 @@
-const { generateOtp } = require("../../middlewares/handlers");
-const NurseModel = require("../../Models/NurseModel");
-const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
 const SlotChangeRequest = require("../../Models/SlotChangeRequest");
 const Notification = require("../../Models/notificationModel");
 const { sendPushNotification } = require("../../middlewares/notification");
 const UserModel = require("../../Models/UserModel");
 const notificationModel = require("../../Models/notificationModel");
+const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
+
 
 const getDateArray = (start, end) => {
   const dateArray = [];
@@ -63,11 +62,13 @@ exports.approveSlotChange = async (req, res) => {
     // SlotAssignment
     const request = await SlotChangeRequest.findById(requestid)
       .populate('subscriptionId');
-    // res.status(200).json(request);
+
     if (!request) {
       req.flash("error", "Request not found.");
       return res.redirect("/admin/slotChangeRequests");
     }
+    console.log("Approve Slot Change Request:", request);
+
     const subscription = request.subscriptionId;
     const today = new Date();
     const slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId: subscription._id });
@@ -82,8 +83,8 @@ exports.approveSlotChange = async (req, res) => {
     //  Assign new nurses for future dates
     const startDate = today;
     const endDate = subscription.endDate;
-    const primaryNurseData = await NurseModel.findById(primaryNurse);
-    const backupNurseData = backupNurse ? await NurseModel.findById(backupNurse) : null;
+    const primaryNurseData = await Nurse.findById(primaryNurse);
+    const backupNurseData = backupNurse ? await Nurse.findById(backupNurse) : null;
 
     const dateList = getDateArray(startDate, endDate).map(date => ({
       date,

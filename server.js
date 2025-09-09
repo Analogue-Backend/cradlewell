@@ -12,16 +12,18 @@ const mongoDBSession = require("connect-mongodb-session")(session);
 const adminAuthRoutes = require("./AdminPanel/Routes/adminAuthRoutes.js");
 const moment = require('moment');
 const userRouter = require("./UserApplication/Routes/userRouter.js");
-const adminAuthController = require("./AdminPanel/Controllers/adminAuthController");
 const nurseRouter = require("./NurseApplication/Routes/nurseRouter.js")
 const swaggerRouter = require("./Config/swagger.js");
 const { initHelper } = require("./utils/registerHelpers.js");
 const { isAdmin } = require("./middlewares/auth.js");
+const adminAuthController = require("./AdminPanel/Controllers/adminAuthController.js");
 const scheduleSlotNotifications = require("./utils/schedulars.js");
+const { initAgenda } = require("./agenda/index.js");
 
 
 connectDatabase();
 initHelper();
+initAgenda();//comment
 scheduleSlotNotifications();
 
 const app = express();
@@ -92,20 +94,20 @@ app.get("/", (req, res) => {
 
 
 //SwaggerRouter
-app.use('/swagger',isAdmin,swaggerRouter);
+app.use('/swagger', isAdmin, swaggerRouter);
 
 app.use("/user", userRouter)
 app.use("/admin", adminAuthRoutes);
 app.use("/nurse", nurseRouter);
 
-// app.use("/user", usersRoutes);
-app.get("/", adminAuthController.index)
+
 
 
 
 
 
 app.use((req, res) => {
+  // Render the 404 page
   res.status(404).render("404", {
     title: "Page Not Found",
     message: "Oops! The page you are looking for does not exist.",
