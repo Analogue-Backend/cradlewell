@@ -164,7 +164,10 @@ exports.getTodaysSlots = async (req, res) => {
         subscriptionId: slot.subscriptionId || null,
         isReviewSubmitted: todayDateEntry.isReviewSubmitted,
         status: leaveMap[todayDateEntry._id.toString()] || "null",
+        latitude: 17.28071211007542, 
+        longitude: 78.54569911913873,
       };
+  
     });
     return res.status(200).json({
       success: true,

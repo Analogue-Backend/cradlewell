@@ -11,6 +11,7 @@ const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require("../../Models/notificationModel");
 
 const getDateArray = (start, end) => {
+
   const dateArray = [];
 
   let currentDate = new Date(start);

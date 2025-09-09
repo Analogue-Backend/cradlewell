@@ -95,10 +95,8 @@ router.post("/cancel-subscription/:id/reject", isAdmin, cancelSubscriptionReques
 
 
 
-
-// --- Slot Change Requests ---
 router.get('/slotChangeRequests', isAdmin, slotChangeRequestsController.getSlotChangeRequests);
-router.post('/slotChangeRequests/approve/:requestid', slotChangeRequestsController.approveSlotChange);
+router.post('/slotChangeRequests/approve/:requestid', isAdmin, slotChangeRequestsController.approveSlotChange);
 router.post('/slotChangeRequests/reject/:requestid', isAdmin, slotChangeRequestsController.rejectSlotChange);
 
 // casual leaves
