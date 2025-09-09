@@ -18,10 +18,12 @@ const { initHelper } = require("./utils/registerHelpers.js");
 const { isAdmin } = require("./middlewares/auth.js");
 const adminAuthController = require("./AdminPanel/Controllers/adminAuthController.js");
 const scheduleSlotNotifications = require("./utils/schedulars.js");
+const { initAgenda } = require("./agenda/index.js");
 
 
 connectDatabase();
 initHelper();
+initAgenda();
 scheduleSlotNotifications();
 
 const app = express();
@@ -92,14 +94,13 @@ app.get("/", (req, res) => {
 
 
 //SwaggerRouter
-app.use('/swagger',isAdmin,swaggerRouter);
+app.use('/swagger', isAdmin, swaggerRouter);
 
 app.use("/user", userRouter)
 app.use("/admin", adminAuthRoutes);
 app.use("/nurse", nurseRouter);
 
-// app.use("/user", usersRoutes);
-app.get("/", adminAuthController.index)
+
 
 
 
