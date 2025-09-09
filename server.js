@@ -16,6 +16,7 @@ const nurseRouter = require("./NurseApplication/Routes/nurseRouter.js")
 const swaggerRouter = require("./Config/swagger.js");
 const { initHelper } = require("./utils/registerHelpers.js");
 const { isAdmin } = require("./middlewares/auth.js");
+const adminAuthController = require("./AdminPanel/Controllers/adminAuthController.js");
 const scheduleSlotNotifications = require("./utils/schedulars.js");
 
 
