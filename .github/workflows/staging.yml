@@ -42,7 +42,7 @@ jobs:
 
             echo "👉 Stopping & removing old container (if exists)"
             docker stop staging || true
-            docker rm staging || true
+            docker rm -f staging || true
 
             echo "👉 Removing old image (if exists)"
             docker rmi staging:latest || true
