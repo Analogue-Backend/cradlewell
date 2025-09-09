@@ -44,7 +44,8 @@ router
  .get("/get-sos-number",nurseAuthenticated,SettingsController.getSosNumber)
  .get("/get-policies",nurseAuthenticated,SettingsController.getSettings)
  .get("/get-nurse-leaves",nurseAuthenticated,nurseAttendanceController.getNurseLeavesHistory)
- .get("/nurse-notifications",nurseAuthenticated,notificationController.getNotificationsByUser);
+ .get("/nurse-notifications",nurseAuthenticated,notificationController.getNotificationsByUser)
+ .post("/resend-checkout",nurseAuthenticated,nurseSlotsController.resendCheckoutOtp);
 
  
 module.exports = router;
