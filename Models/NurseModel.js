@@ -4,6 +4,7 @@ const nurseSchema = new mongoose.Schema({
   phoneNumber: { type: String, unique: true, required: true },
   otp: { type: String },
   isVerified: { type: Boolean, default: false },
+  isApproved: { type: Boolean, default: false },
   profile: {
     image: { type: String },
     fullName: { type: String },

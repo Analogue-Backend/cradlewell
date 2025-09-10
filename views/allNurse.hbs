@@ -93,7 +93,7 @@
               <ol class="float-sm-right"></ol>
             </div>
             <div class="col-sm-12" style="overflow-x: auto;">
-          <table id="example2" class="table table-bordered datatable" style="width: 100%;">
+              <table id="example2" class="table table-bordered datatable" style="width: 100%;">
                 <thead>
                   <tr>
                     <th>S.No</th>
@@ -117,7 +117,21 @@
                   {{#each nurse}}
                   <tr class="odd">
                     <td>{{inc @index}}</td>
-                    <td>{{this.profile.fullName}}</td>
+                    <td>
+                      <div class="d-flex flex-column align-items-start">
+                        <span style="font-weight: bold;">
+                          {{this.profile.fullName}}
+                        </span>
+                        {{#if this.averageRating}}
+                        <span class="text-warning">
+                          ⭐ {{this.averageRating}} / 5
+                        </span>
+                        {{else}}
+                        <span class="text-muted">No Rating</span>
+                        {{/if}}
+                      </div>
+                    </td>
+
                     <td>
                       {{#if this.profile.image}}
                       <img src="{{this.profile.image}}" alt="Profile Image" width="50" height="50"

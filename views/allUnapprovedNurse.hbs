@@ -1,0 +1,221 @@
+{{>header}}
+<style>
+    div.dt-buttons {
+        margin-bottom: 10px;
+    }
+
+    .toggle-button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        outline: none;
+    }
+
+    .toggle-button.freeze {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .toggle-button.freeze:hover {
+        background-color: #c82333;
+    }
+
+    .toggle-button.unfreeze {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .toggle-button.unfreeze:hover {
+        background-color: #218838;
+    }
+
+    .kyc-status {
+        padding: 2px 4px;
+        border-radius: 3px;
+        font-weight: bold;
+        display: inline-block;
+    }
+
+    .kyc-verified {
+        color: #155724;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+    }
+
+    .kyc-not-verified {
+        color: #721c24;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+    }
+
+    .kyc-pending {
+        color: #856404;
+        background-color: #fff3cd;
+        border: 1px solid #ffeeba;
+    }
+
+    /* Modal styles */
+    .modal-content {
+        border-radius: 10px;
+    }
+
+    .modal-header {
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .modal-footer {
+        border-top: 1px solid #dee2e6;
+    }
+
+    .verify-btn {
+        cursor: pointer;
+        color: #007bff;
+        text-decoration: underline;
+    }
+</style>
+
+<title>Nurse</title>
+<div class="row p-2" style="margin: 0px !important;">
+    <div class="col-md-12">
+        <div class="card mt-2" style="border-left: 2px solid black;">
+            <div class="card-header" style="background-color:#5F47FF; color:white;">
+                <h4><b>Nurse</b></h4>
+            </div>
+
+            <div class="card-body p-2">
+                <div id="example1_wrapper">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <ol class="float-sm-right"></ol>
+                        </div>
+                        <div class="col-sm-12" style="overflow-x: auto;">
+                            <table id="example2" class="table table-bordered datatable" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Name</th>
+                                        <th>Profile Pic</th>
+                                        <th>Phone Number</th>
+                                        <th>Email</th>
+                                        <th>AadharCard/PanCard</th>
+                                        <th>Gender</th>
+                                        <th>Qualification</th>
+                                        <th>Experience</th>
+                                        <th>Specilization</th>
+                                        <th>WorkingHours</th>
+                                        <th>Timing</th>
+                                        <th style="width: 80px;">Address</th>
+                                        <th>Documents</th>
+                                        <th class="no-export">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each nurse}}
+                                    <tr class="odd">
+                                        <td>{{inc @index}}</td>
+                                        <td>{{this.profile.fullName}}</td>
+                                        <td>
+                                            {{#if this.profile.image}}
+                                            <img src="{{this.profile.image}}" alt="Profile Image" width="50" height="50"
+                                                style="border-radius: 50%; object-fit: cover;" />
+                                            {{else}}
+                                            <span class="no-image">No Image</span>
+                                            {{/if}}
+                                        </td>
+                                        <td>{{this.phoneNumber}}</td>
+                                        <td>{{#if this.profile.email}}{{this.profile.email}}{{else}}N/A{{/if}}</td>
+                                        <td>{{this.profile.aadhaarNumber}}</td>
+                                        <td>{{this.profile.gender}}</td>
+                                        <td>{{this.profile.qualification}}</td>
+                                        <td>{{this.profile.experience}}</td>
+                                        <td>{{this.profile.specialization}}</td>
+                                        <td>{{this.profile.preferredWorkingHours}} Hrs only</td>
+                                        <td>{{this.profile.time}}</td>
+                                        <td>{{this.profile.address}}</td>
+                                        <td>
+                                            {{#if this.profile.document.length}}
+                                            <div class="document-links">
+                                                {{#each this.profile.document}}
+                                                <a href="{{this}}" target="_blank" class="document-link">
+                                                    <i class="fas fa-file-alt"></i> Document {{inc @index}}
+                                                </a>
+                                                {{/each}}
+                                            </div>
+                                            {{else}}
+                                            <span class="no-documents">No Documents</span>
+                                            {{/if}}
+                                        </td>
+                                        <td>
+                                            <!-- Button to trigger modal -->
+                                            <button type="button" class="btn btn-success btn-sm" data-toggle="modal"
+                                                data-target="#approveModal-{{this._id}}">
+                                                Approve
+                                            </button>
+
+                                            <!-- Modal -->
+                                            <div class="modal fade" id="approveModal-{{this._id}}" tabindex="-1"
+                                                role="dialog" aria-labelledby="approveModalLabel-{{this._id}}"
+                                                aria-hidden="true">
+                                                <div class="modal-dialog modal-dialog-centered" role="document">
+                                                    <div class="modal-content">
+
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title" id="approveModalLabel-{{this._id}}">
+                                                                Confirm Approval</h5>
+                                                            <button type="button" class="close" data-dismiss="modal"
+                                                                aria-label="Close">
+                                                                <span aria-hidden="true">&times;</span>
+                                                            </button>
+                                                        </div>
+
+                                                        <div class="modal-body">
+                                                            Are you sure you want to approve
+                                                            <b>{{this.profile.fullName}}</b> as a nurse?
+                                                        </div>
+
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary"
+                                                                data-dismiss="modal">Cancel</button>
+
+                                                            <form action="/admin/nurse/{{this._id}}/approve"
+                                                                method="POST">
+                                                                <button type="submit" class="btn btn-success">Yes,
+                                                                    Approve</button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<!-- DataTables Buttons JS and dependencies -->
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+
+{{>footer}}

@@ -58,7 +58,7 @@ exports.sendPushNotification = async (
       const note = new apn.Notification();
       note.alert = { title, body };
       note.payload = data;
-      note.topic = "com.carecradle.app";
+      note.topic = "com.aits.carecradle";
 
       const result = await apnProvider.send(note, fcmToken);
       console.log("✅ iOS Notification sent:", result);

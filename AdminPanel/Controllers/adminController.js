@@ -14,6 +14,7 @@ const BabyModel = require("../../Models/BabyModel");
 const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require("../../Models/notificationModel");
 const UserSubscriptionModel = require("../../Models/UserSubscriptionModel");
+const NurseModel = require("../../Models/NurseModel");
 
 exports.dashboard = async function (req, res) {
   try {
@@ -459,6 +460,45 @@ exports.getRejectedKycUsers = async (req, res) => {
       users: [],
       error: " Failed to fetch rejected KYC users",
     });
+  }
+};
+
+
+exports.getNurse = async (req, res) => {
+  try {
+    const nurse = await NurseModel.find({isApproved:false}).lean();
+    return res.render("allUnapprovedNurse", {
+      nurse,
+      success: req.flash("success"),
+      error: req.flash("error"),
+    });
+  } catch (error) {
+    req.flash("error", "Internal server error");
+    return res.redirect("admin/dashboard");
+  }
+};
+
+exports.approveNurse = async (req, res) => {
+  try {
+    const nurseId = req.params.nurseId;
+
+    const nurse = await NurseModel.findByIdAndUpdate(
+      nurseId,
+      { isApproved: true },
+      { new: true }
+    );
+
+    if (!nurse) {
+      req.flash("error", "Nurse not found");
+      return res.redirect("/admin/allUnapprovedNurse");
+    }
+
+    req.flash("success", "Nurse approved successfully");
+    return res.redirect("/admin/allUnapprovedNurse");
+  } catch (error) {
+    console.error(error);
+    req.flash("error", "Failed to approve nurse");
+    return res.redirect("/admin/allUnapprovedNurse");
   }
 };
 
