@@ -138,7 +138,7 @@
 /**
  * @swagger
  * /nurse/edit-nurse-profile:
- *   post:
+ *   patch:
  *     summary: Edit nurse profile
  *     tags: [Nurse-Profile]
  *     security:
