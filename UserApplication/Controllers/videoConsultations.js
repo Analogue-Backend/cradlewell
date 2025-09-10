@@ -34,9 +34,6 @@ exports.getUserVideoConsultations = async (req, res) => {
       .populate("babyId", "name") 
       .sort({ date: -1, time: -1 });
 
-    if (!consultations || consultations.length === 0) {
-      return res.status(404).json({ success: false, message: "No consultations found for this user" });
-    }
    res.status(200).json({ success: true, consultations });
   } catch (error) {
     console.error("Error fetching user video consultations:", error);

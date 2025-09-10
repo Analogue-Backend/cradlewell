@@ -27,6 +27,11 @@ const userSchema = new mongoose.Schema({
   isVerified: { type: Boolean, default: false },
   fcmToken: { type: String },
   fcmTokenType: { type: String, enum: ["android", "ios"] },
+    subscriptionStatus: {
+    type: String,
+    enum: ["inactive", "active", "assigned", "expired"],
+    default: "inactive", // Initially inactive
+  },
 
   createdAt: { type: Date, default: Date.now },
 });

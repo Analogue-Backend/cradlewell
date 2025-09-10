@@ -30,6 +30,7 @@ router
   .post("/updateProfile/:id", isAdmin, adminController.updateProfile)
   .get("/kycRequests", isAdmin, adminController.getKycRequests)
   .get("/allUsers", isAdmin, adminController.getUser)
+  .get("/user/:userId/subscription", isAdmin, adminController.getUserSubscription)
   .get("/user/:userId", isAdmin, adminController.viewUserBabies);
 
 
@@ -95,10 +96,8 @@ router.post("/cancel-subscription/:id/reject", isAdmin, cancelSubscriptionReques
 
 
 
-
-// --- Slot Change Requests ---
 router.get('/slotChangeRequests', isAdmin, slotChangeRequestsController.getSlotChangeRequests);
-router.post('/slotChangeRequests/approve/:requestid', slotChangeRequestsController.approveSlotChange);
+router.post('/slotChangeRequests/approve/:requestid', isAdmin, slotChangeRequestsController.approveSlotChange);
 router.post('/slotChangeRequests/reject/:requestid', isAdmin, slotChangeRequestsController.rejectSlotChange);
 
 // casual leaves
