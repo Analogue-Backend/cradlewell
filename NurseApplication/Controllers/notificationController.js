@@ -21,9 +21,7 @@ exports.getNotificationsByUser = async (req, res) => {
       }
     ).sort({ createdAt: -1 });
 
-    if (!notifications.length) {
-      return res.status(404).json({ message: "No notifications found" });
-    }
+
 
     const userNotifications = notifications.map(n => ({
       id: n._id,                     // include notification id

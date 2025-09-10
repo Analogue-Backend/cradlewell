@@ -13,6 +13,7 @@ const slotChangeRequest = require("../../Models/SlotChangeRequest");
 const BabyModel = require("../../Models/BabyModel");
 const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require("../../Models/notificationModel");
+const UserSubscriptionModel = require("../../Models/UserSubscriptionModel");
 
 exports.dashboard = async function (req, res) {
   try {
@@ -281,18 +282,71 @@ exports.updateProfile = async (req, res) => {
 
 exports.getUser = async (req, res) => {
   try {
-    const users = await User.find({ "profile.isKycVerified": true });
+
+    const users = await User.find({ "profile.isKycVerified": true }).lean();
+    const userIds = users.map(u => u._id);
+    const subscriptions = await UserSubscriptionModel.find({ userId: { $in: userIds } })
+      .populate("carePackageId", "name duration")
+      .lean();
+    const subscriptionsMap = {};
+    subscriptions.forEach(sub => {
+      if (!subscriptionsMap[sub.userId]) {
+        subscriptionsMap[sub.userId] = [];
+      }
+      subscriptionsMap[sub.userId].push(sub);
+    });
+
+    const usersWithSubscriptions = users.map(user => {
+      return {
+        ...user,
+        subscriptions: subscriptionsMap[user._id] || [],
+      };
+    });
 
     return res.render("allUsers", {
-      users,
+      users: usersWithSubscriptions,
       success: req.flash("success"),
       error: req.flash("error"),
     });
   } catch (error) {
+    console.error("getUser Error:", error);
     req.flash("error", "Internal server error");
     return res.redirect("/admin/dashboard");
   }
 };
+
+exports.getUserSubscription = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const subscription = await UserSubscriptionModel.findOne({
+      userId,
+      paymentStatus: "paid"
+    })
+    .populate("carePackageId", "name duration")
+    .lean();
+
+    if (!subscription) {
+      return res.json({ success: false, message: "No active subscription" });
+    }
+
+    return res.json({
+      success: true,
+      subscription: {
+        packageName: subscription.carePackageId?.name,
+        duration: subscription.duration,
+        startDate: subscription.startDate,
+        endDate: subscription.endDate,
+        amountPaid: subscription.amountPaid,
+      }
+    });
+  } catch (error) {
+    console.error("getUserSubscription error:", error);
+    return res.json({ success: false, message: "Server error" });
+  }
+};
+
+
 
 
 exports.viewUserBabies = async (req, res) => {
@@ -300,7 +354,7 @@ exports.viewUserBabies = async (req, res) => {
     const userId = req.params.userId;
 
     const user = await User.findById(userId);
-    if (!user) return res.status(404).render("404", { message: "User not found" });
+    // if (!user) return res.status(404).render("404", { message: "User not found" });
 
     const babies = await Baby.find({ userId });
 
@@ -400,10 +454,10 @@ exports.getRejectedKycUsers = async (req, res) => {
       error: req.flash("error"),
     });
   } catch (err) {
-   req.flash("error", "Server error while fetching rejected KYC users");
+    req.flash("error", "Server error while fetching rejected KYC users");
     res.render("admin/rejectedKycUsers", {
       users: [],
-      error:" Failed to fetch rejected KYC users",
+      error: " Failed to fetch rejected KYC users",
     });
   }
 };

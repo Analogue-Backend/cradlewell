@@ -170,6 +170,10 @@ exports.verifySubscriptionPayment = async (req, res) => {
 
     // Send notification
     const user = await UserModel.findById(userId);
+     if (user) {
+      user.subscriptionStatus = "active"; 
+      await user.save();
+    }
     const carePackage = await CarePackages.findById(carePackageId);
 
     if (user && user.fcmToken && user.fcmTokenType) {

@@ -12,16 +12,16 @@ if (!admin.apps.length) {
   });
 }
 
-// const apnProvider = new apn.Provider({
-//   token: {
-//     key: fs.readFileSync(
-//       path.join(__dirname, "../pushNotification/AuthKey_BYC57T92S3.p8")
-//     ),
-//     keyId: "BYC57T92S3",
-//     teamId: "SWKK33P7Q2",
-//   },
-//   production: true,
-// });
+const apnProvider = new apn.Provider({
+  token: {
+    key: fs.readFileSync(
+      path.join(__dirname, "../pushNotification/AuthKey_BYC57T92S3.p8")
+    ),
+    keyId: "BYC57T92S3",
+    teamId: "SWKK33P7Q2",
+  },
+  production: true,
+});
 
 exports.sendPushNotification = async (
   userId,

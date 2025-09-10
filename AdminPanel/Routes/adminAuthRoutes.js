@@ -30,6 +30,7 @@ router
   .post("/updateProfile/:id", isAdmin, adminController.updateProfile)
   .get("/kycRequests", isAdmin, adminController.getKycRequests)
   .get("/allUsers", isAdmin, adminController.getUser)
+  .get("/user/:userId/subscription", isAdmin, adminController.getUserSubscription)
   .get("/user/:userId", isAdmin, adminController.viewUserBabies);
 
 

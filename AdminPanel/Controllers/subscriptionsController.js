@@ -11,6 +11,7 @@ const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require("../../Models/notificationModel");
 const { oneHourBeforeNotification } = require('../../schedule_notification/scheduleNotification');
 const { convertUtc } = require("../../util/changeTime");
+const UserModel = require("../../Models/UserModel");
 
 const getDateArray = (start, end) => {
 
@@ -125,7 +126,7 @@ exports.assignNurseToSlot = async (req, res) => {
 
     const { startDate, endDate, userId, babyId, carePackageId, selectedTimeSlot } = subscription;
 
-    // 2. Fetch related docs
+
     const user = await User.findById(userId);
     const baby = await Baby.findById(babyId);
     const carePackage = await CarePackage.findById(carePackageId);
@@ -200,7 +201,73 @@ exports.assignNurseToSlot = async (req, res) => {
     }
 
     await nurseBooking.save();
+
+     if (user) {
+      user.subscriptionStatus = "assigned";
+
+      await user.save();
+    }
+
+
     const title = "Nurse Assignment Update";
+ // 🔔 Notify User
+    if (user?.fcmToken && user?.fcmTokenType) {
+      const body = `A nurse (${primaryNurseData?.profile?.fullName || "N/A"}) has been assigned to your care package (${carePackage?.name}).`;
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmToken,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "nurseAssignment", role: "user", subscriptionId }
+      );
+
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "nurseAssignment",
+      });
+    }
+
+    if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType) {
+      const body = `You have been assigned to a new user (${user?.profile?.fullName || "N/A"}) for package (${carePackage?.name}).`;
+      const response = await sendPushNotification(
+        primaryNurseData._id,
+        primaryNurseData.fcmToken,
+        primaryNurseData.fcmTokenType,
+        title,
+        body,
+        { type: "nurseAssignment", role: "nurse", subscriptionId }
+      );
+
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: primaryNurseData._id, // for nurses we store nurseId as userId
+            fcmToken: primaryNurseData.fcmToken,
+            fcmTokenType: primaryNurseData.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "nurseAssignment",
+      });
+    }
+
+    
 
 
     if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType && user?.fcmToken && user?.fcmTokenType) {
