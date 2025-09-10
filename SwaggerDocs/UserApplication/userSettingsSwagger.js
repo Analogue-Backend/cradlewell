@@ -98,3 +98,44 @@
  *           It can be any one of these responses:
  *           - Failed to fetch subscription status
  */
+
+/**
+ * @swagger
+ * /user/delete-account:
+ *   post:
+ *     summary: Delete the Account
+ *     tags: [User-Settings]
+ *     security:
+ *       - userAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - reason
+ *             properties:
+ *               reason:
+ *                 type: string
+ *                 description: Reason for the User Account Deletion
+ *             example:
+ *               reason: "Deleting the Account as I didn't like the CareCradle Application"
+ *     responses:
+ *       200:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Account and related data deleted successfully
+ *       400:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Reason is required
+ *       404:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - User not found
+ *       500:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Internal server error
+ */

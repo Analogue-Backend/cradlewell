@@ -60,3 +60,23 @@
  *       500:
  *         description: Server error
  */
+
+
+/**
+ * @swagger
+ * /nurse/get-policies:
+ *   get:
+ *     summary: Get List of Policies 
+ *     tags: [Nurse-Settings]
+ *     security:
+ *       - nurseAuth: []
+ *     responses:
+ *       200:
+ *         description: Fetches List of Terms and Conditions and Privacy Policies
+ *       404:
+ *         description: Settings not found
+ *       500:
+ *         description: Server error
+ */
+
+
