@@ -1,0 +1,83 @@
+{{>header}}
+<title>Reports</title>
+<div class="row p-2" style="margin: 0px !important;">
+  <div class="col-md-12">
+    <div class="card mt-2" style="border-left: 2px solid black;">
+      <div class="card-header" style="background-color:#5F47FF; color:white;">
+        <h4><b>Todays Active and InActive  Nurses & Absenteeism Report</b></h4>
+      </div>
+
+
+  <div class="row mt-3">
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <h5>Total Nurses</h5>
+          <h3>{{totalNurses}}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body text-success">
+          <h5>Active Nurses</h5>
+          <h3>{{activeCount}}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body text-danger">
+          <h5>Inactive Nurses</h5>
+          <h3>{{inactiveCount}}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body text-warning">
+          <h5>Absenteeism</h5>
+          <h3>{{absenteeCount}}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="my-4" />
+
+ <div class="card-body p-2">
+        <div id="example1_wrapper">
+          <div class="row">
+            <div class="col-sm-12">
+              <ol class="float-sm-right"></ol>
+            </div>
+            <div class="col-sm-12" style="overflow-x: auto;">
+              <table id="example2" class="datatable table table-bordered" style="width: 100%;">
+                <thead>
+                  <tr>
+        <th>S.No</th>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>Email</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each nurses}}
+        <tr>
+          <td>{{inc @index}}</td>
+          <td>{{this.profile.fullName}}</td>
+          <td>{{this.phoneNumber}}</td>
+          <td>{{this.profile.email}}</td>
+          <td>{{this.status}}</td>
+        </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>
+      </div>
+        </div>
+      </div>
+    </div>
+  </div>  
+  {{>footer}}

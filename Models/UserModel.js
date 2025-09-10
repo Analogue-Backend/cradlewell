@@ -17,7 +17,10 @@ const userSchema = new mongoose.Schema({
     isProfileSubmitted: { type: Boolean, default: false },
     kycVerificationDate: Date,
     kycTimeSlot: { type: String },
+    latitude: Number,
+    longitude: Number,
   },
+    
   nurseReviews: [{
     nurseId: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse" },
     reviewText: { type: String },

@@ -15,6 +15,7 @@ const calander = require("../../AdminPanel/Controllers/calander")
 const { isAdmin } = require("../../middlewares/auth");
 const testController = require("../Controllers/testController");
 const deleteAccount = require("../../AdminPanel/Controllers/deleteAccountRequests");
+const reportController = require("../../AdminPanel/Controllers/reportController")
 // --- Auth --
 router
   .post("/register-admin", adminAuthController.registerAdmin)
@@ -30,6 +31,8 @@ router
   .post("/updateProfile/:id", isAdmin, adminController.updateProfile)
   .get("/kycRequests", isAdmin, adminController.getKycRequests)
   .get("/allUsers", isAdmin, adminController.getUser)
+  .get("/allUnapprovedNurses", isAdmin, adminController.getNurse)
+  .post("/nurse/:nurseId/approve",isAdmin,adminController.approveNurse)
   .get("/user/:userId/subscription", isAdmin, adminController.getUserSubscription)
   .get("/user/:userId", isAdmin, adminController.viewUserBabies);
 
@@ -130,6 +133,7 @@ router.post('/send-notification',adminAuthController.sendNotifications)
 
 
 router.get("/test", testController.renderTestPage)
+router.get("/nurseReport",reportController.getDailyNurseReport);
 
 
 

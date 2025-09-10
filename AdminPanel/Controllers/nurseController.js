@@ -3,7 +3,7 @@ const SlotAssignment = require("../../Models/SlotAssignmentModel");
 
 exports.getNurse = async (req, res) => {
   try {
-    const nurse = await NurseModel.find();
+    const nurse = await NurseModel.find({ isApproved: true });
     return res.render("allNurse", {
       nurse,
       success: req.flash("success"),
@@ -14,6 +14,7 @@ exports.getNurse = async (req, res) => {
     return res.redirect("admin/dashboard");
   }
 };
+
 
 exports.viewNurseDetails = async (req, res) => {
   try {

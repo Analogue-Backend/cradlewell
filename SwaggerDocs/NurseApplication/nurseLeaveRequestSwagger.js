@@ -78,7 +78,7 @@
  *                 example: "64da1234b3f4e2a5c3456789"
  *               reason:
  *                 type: string
- *                 example: "Tomorrow My Collegue Jagadeesh Marriage"
+ *                 example: "Today we have our Ganesh Immersion.So I'm applying for a leave today."
  *     responses:
  *       200:
  *         description: |

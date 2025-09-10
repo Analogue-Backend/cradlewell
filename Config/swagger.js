@@ -32,7 +32,9 @@ const userSwaggerOptions = {
       {name :'User-Settings',description: 'User-Settings related APIs' },
       {name :'User-Video-Consultation',description: 'User-Video-Consultation related APIs' },
       {name :'User-Subscription',description: 'User-Subscription related APIs' },
-      {name :'User-Slot-Change',description: 'User-Slot-Change-Request related APIs' }
+      {name :'User-Slot-Change',description: 'User-Slot-Change-Request related APIs' },
+      {name :'User-Notifications',description: 'User-Notifications related APIs' },
+      {name :'User-Nurse-Visit',description: 'User-Nurse Visit related APIs' }
     ],
     components: {
       securitySchemes: {
@@ -71,6 +73,7 @@ const nurseSwaggerOptions = {
       { name:'Nurse-Review',description:'Nurse Reviews related APIs'},
       { name:'Nurse-Attendance',description:'Nurse Attendance related APIs'},
       { name:'Nurse-Settings',description:'Nurse Settings related APIs'},
+      { name:'Nurse-Notifications',description:'Nurse Notifications related APIs'},
     ],
     components: {
       securitySchemes: {
@@ -97,7 +100,7 @@ router.use(
   swaggerUi.setup(userSwaggerSpec, {
     swaggerOptions: {
       tagsSorter: (a, b) => {
-        const order = ['User-Auth', 'User-Profile', 'User-Baby','User-Payment','User-Slots','User-Checkin-Checkout','User-Reviews','User-Settings','User-Video-Consultation','User-Subscription','User-Slot-Change'];
+        const order = ['User-Auth', 'User-Profile', 'User-Baby','User-Payment','User-Slots','User-Nurse-Visit','User-Checkin-Checkout','User-Reviews','User-Settings','User-Video-Consultation','User-Subscription','User-Slot-Change','User-Notification'];
         return order.indexOf(a) - order.indexOf(b);
       },
     },
@@ -111,7 +114,7 @@ router.use(
   swaggerUi.setup(nurseSwaggerSpec, {
     swaggerOptions: {
       tagsSorter: (a, b) => {
-        const order = ['Nurse-Auth', 'Nurse-Profile','Nurse-Slots','Nurse-Checkin-Checkout','Nurse-Review','Nurse-Leave-Request','Nurse-Attendance','Nurse-Settings'];
+        const order = ['Nurse-Auth', 'Nurse-Profile','Nurse-Slots','Nurse-Checkin-Checkout','Nurse-Review','Nurse-Leave-Request','Nurse-Attendance','Nurse-Settings','Nurse-Notifications'];
         return order.indexOf(a) - order.indexOf(b);
       },
     },

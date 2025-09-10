@@ -6,6 +6,7 @@ const validation = require("../../middlewares/validation")
 
 
 exports.upsertProfile = async (req, res) => {
+    console.log("Request Body:", req.body); // Debugging line
     try {
         const userId = req.userId;
         const {
@@ -14,6 +15,8 @@ exports.upsertProfile = async (req, res) => {
             aadharCardPanCard,
             address,
             email,
+            latitude,
+            longitude,
         } = req.body;
 
         const user = await User.findById(userId);
@@ -50,6 +53,8 @@ exports.upsertProfile = async (req, res) => {
             isProfileSubmitted: true,
             address,
             email,
+            latitude,
+            longitude,
         };
 
         await user.save();

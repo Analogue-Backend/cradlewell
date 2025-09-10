@@ -35,10 +35,10 @@
  *               reviewText:
  *                 type: string
  *                 description: Review content provided by the nurse
- *                 example: "The baby Parent Anwar was Rude"
+ *                 example: "The Baby was Silent,for the entire treatment and there parents were also co-operative."
  *     responses:
  *       200:
- *         description: Review successfully submitted
+ *         description: You are successfully submitted
  *         content:
  *           application/json:
  *             schema:
@@ -84,8 +84,6 @@
  *                   example: "4.25"
  *       400:
  *         description: Nurse ID is required
- *       404:
- *         description: No reviews found for this nurse
  *       500:
  *         description: Internal server error
  */
