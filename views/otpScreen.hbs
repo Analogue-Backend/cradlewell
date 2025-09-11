@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OTP Verification</title>
+    <link rel="icon" href="/admin/images/favicon.ico" type="image/x-icon">
+
+    <!-- Google Fonts & Icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" 
+        integrity="sha384-LC/U0QNwBE2Afb3tQ8E7tZ4DlN9sBEZ2L4a9xv2tHc8egP3Wqas76qQV4DEtvU2n" crossorigin="anonymous">
+
+    <!-- AdminLTE & Custom Styles -->
+    <link rel="stylesheet" href="/admin/css/adminlte.min.css">
+    <link rel="stylesheet" href="/admin/css/style.css">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url('/admin/images/Desktop - 1.png');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(95, 71, 255, 0.15);
+            padding-left: 30px;
+            width: 400px;
+            text-align: center;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #5F47FF;
+        }
+
+        .form-control {
+            height: 48px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+            margin-bottom: 15px;
+        }
+
+        .otp-wrapper {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .otp-input {
+            width: 45px;
+            height: 48px;
+            font-size: 20px;
+            text-align: center;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .otp-input:focus {
+            border-color: #5F47FF;
+            box-shadow: 0 0 6px rgba(95, 71, 255, 0.3);
+            outline: none;
+        }
+
+        .btn-light {
+            background-color: #5F47FF;
+            color: #fff;
+            border-radius: 8px;
+            width: 160px;
+            border: none;
+        }
+
+        .btn-light:hover {
+            background-color: #4d3acc;
+        }
+
+        /*#timer {
+            font-weight: bold;
+            color: #f57c00;
+            margin-top: 10px;
+            display: block;
+        }*/
+
+        .invalid-otp-warning {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <div class="card-header">
+            <h1 class="card-title">Verify OTP</h1>
+        </div>
+
+        {{#if success.length}}
+        <div class="alert alert-success">{{success.[0]}}</div>
+        {{/if}}
+        {{#if error.length}}
+        <div class="alert alert-danger">{{error.[0]}}</div>
+        {{/if}}
+
+        <form id="otpForm" action="/auth/verifyotp" method="POST">
+            <input type="hidden" name="email" id="hiddenEmail" value="{{Email}}">
+            <div class="mb-3">
+                <h4>Enter your OTP here</h4>
+            </div>
+
+            <div class="otp-wrapper mb-2">
+                <input type="text" maxlength="1" class="form-control otp-input" inputmode="numeric" pattern="[0-9]*">
+                <input type="text" maxlength="1" class="form-control otp-input" inputmode="numeric" pattern="[0-9]*">
+                <input type="text" maxlength="1" class="form-control otp-input" inputmode="numeric" pattern="[0-9]*">
+                <input type="text" maxlength="1" class="form-control otp-input" inputmode="numeric" pattern="[0-9]*">
+                <input type="text" maxlength="1" class="form-control otp-input" inputmode="numeric" pattern="[0-9]*">
+                <input type="text" maxlength="1" class="form-control otp-input" inputmode="numeric" pattern="[0-9]*">
+                <input type="hidden" name="otp" id="otp" required pattern="\d{6}" maxlength="6">
+            </div>
+
+            {{!-- <small id="timer"></small> --}}
+            <div id="otpErrorMessage" class="invalid-otp-warning"></div>
+            <div id="otpSuccessMessage" class="text-success mt-2"></div>
+
+            <div class="d-flex justify-content-center gap-3 mt-3">
+                <button type="button" id="resendBtn" class="btn btn-light">Resend OTP</button>
+                <button type="submit" class="btn btn-light">Verify</button>
+            </div>
+
+            <div id="otpStatus" class="mt-2" style="font-size:14px;"></div>
+        </form>
+    </div>
+
+    <!-- jQuery & Bootstrap -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" 
+        integrity="sha384-BBtl+eGJRgqQAUMxJ7pMwbEyER4l1g+O15P+16Ep7Q9Q+zqX6gSbd85u4mG4QzX+" crossorigin="anonymous"></script>
+
+    <script>
+        $(function () {
+            const TIMER_DURATION = 60;
+            const timerDisplay = $('#timer');
+            const resendBtn = $('#resendBtn');
+            const otpStatus = $('#otpStatus');
+            const hiddenEmail = $('#hiddenEmail').val();
+            const hiddenOtp = $('#otp');
+            let timerInterval = null;
+
+            function setDisabled($btn, disabled) {
+                $btn.prop('disabled', disabled).css('opacity', disabled ? 0.5 : 1);
+            }
+
+            function secondsLeft(endTime) {
+                return Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+            }
+
+            function runTimer(endTime) {
+                clearInterval(timerInterval);
+                setDisabled(resendBtn, true);
+                const paint = () => {
+                    const remaining = secondsLeft(endTime);
+                    if (remaining <= 0) {
+                        clearInterval(timerInterval);
+                        timerDisplay.text('');
+                        setDisabled(resendBtn, false);
+                        sessionStorage.removeItem('otpEndTime');
+                    } else {
+                        timerDisplay.text(`Didn't receive the code? Resend OTP in ${remaining}s`);
+                    }
+                };
+                paint();
+                timerInterval = setInterval(paint, 1000);
+            }
+
+            function startNewTimer() {
+                const endTime = Date.now() + TIMER_DURATION * 1000;
+                sessionStorage.setItem('otpEndTime', endTime);
+                runTimer(endTime);
+            }
+
+            function initializeTimer() {
+                const saved = sessionStorage.getItem('otpEndTime');
+                if (saved && Number(saved) > Date.now()) runTimer(Number(saved));
+                else startNewTimer();
+            }
+
+            window.addEventListener('pageshow', function (event) {
+                sessionStorage.removeItem('otpEndTime');
+                startNewTimer();
+            });
+
+            initializeTimer();
+
+            // Resend OTP
+            resendBtn.on('click', function () {
+                if (!hiddenEmail) {
+                    otpStatus.text('Email not found. Please re-enter your email.').css('color', 'red');
+                    return;
+                }
+                hiddenOtp.val('');
+                otpStatus.text('Sending OTP...').css('color', 'green');
+
+                $.post('/auth/sendotp', { email: hiddenEmail })
+                    .done(() => {
+                        otpStatus.text('OTP sent successfully').css('color', 'green').fadeOut(15000);
+                        startNewTimer();
+                    })
+                    .fail(() => otpStatus.text('Failed to resend OTP').css('color', 'red'));
+            });
+
+            // OTP input handling
+            const otpInputs = document.querySelectorAll(".otp-input");
+            function updateHiddenOtp() {
+                hiddenOtp.value = Array.from(otpInputs).map(i => i.value).join("");
+            }
+
+            otpInputs.forEach((input, index) => {
+                input.addEventListener("input", () => {
+                    input.value = input.value.replace(/[^0-9]/g, "").slice(0, 1);
+                    if (input.value && index < otpInputs.length - 1) otpInputs[index + 1].focus();
+                    updateHiddenOtp();
+                });
+                input.addEventListener("keydown", (e) => {
+                    if (e.key === "Backspace") {
+                        if (!input.value && index > 0) otpInputs[index - 1].focus();
+                    } else if (!/^[0-9]$/.test(e.key) && e.key !== "Tab" && !["ArrowLeft", "ArrowRight"].includes(e.key)) {
+                        e.preventDefault();
+                    }
+                });
+            });
+
+            $("#otpForm").on("submit", function () {
+                updateHiddenOtp();
+            });
+        });
+    </script>
+</body>
+
+</html>
