@@ -369,7 +369,6 @@
                     <th>Emergency Phone Number</th>
                     <th>Email</th>
                     <th>AadharCard/PanCard</th>
-
                     <th>KYC Verification Status</th>
                     <th>Subscription Status</th>
                     <th style="width: 80px;">Address</th>
@@ -386,13 +385,22 @@
                     <td>{{#if this.profile.email}}{{this.profile.email}}{{else}}N/A{{/if}}</td>
                     <td>{{this.profile.aadharCardPanCard}}</td>
 
-                    <td>{{this.profile.isKycVerified}} </td>
+                    <!-- ✅ KYC Status with colors -->
+                    <td style="font-weight: bold; color:
+        {{#if (eq this.profile.kycStatus 'accepted')}}green
+        {{else if (eq this.profile.kycStatus 'rejected')}}red
+        {{else if (eq this.profile.kycStatus 'pending')}}orange
+        {{else}}black{{/if}}">
+                      {{this.profile.kycStatus}}
+                    </td>
+
+                    <!-- ✅ Subscription Status with colors -->
                     <td style="font-weight: bold; color: 
-  {{#if (eq this.subscriptionStatus 'active')}}green
-  {{else if (eq this.subscriptionStatus 'inactive')}}gray
-  {{else if (eq this.subscriptionStatus 'assigned')}}blue
-  {{else if (eq this.subscriptionStatus 'expired')}}red
-  {{else}}black{{/if}}">
+        {{#if (eq this.subscriptionStatus 'active')}}green
+        {{else if (eq this.subscriptionStatus 'inactive')}}gray
+        {{else if (eq this.subscriptionStatus 'assigned')}}blue
+        {{else if (eq this.subscriptionStatus 'expired')}}red
+        {{else}}black{{/if}}">
 
                       {{this.subscriptionStatus}}
 
@@ -404,8 +412,6 @@
                       </button>
                       {{/if}}
                     </td>
-
-
 
                     <td>{{this.profile.address}}</td>
                     <td>
@@ -419,6 +425,7 @@
                   {{/each}}
                 </tbody>
               </table>
+
             </div>
           </div>
         </div>
@@ -464,9 +471,7 @@
           </tbody>
         </table>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-      </div>
+      
     </div>
   </div>
 </div>

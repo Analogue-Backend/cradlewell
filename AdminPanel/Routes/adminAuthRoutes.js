@@ -22,7 +22,12 @@ router
   .get("/login", adminAuthController.index)
   .post("/loginpost", adminAuthController.loginAdmin)
   .get("/logout", adminAuthController.logout)
-  .get("/forgot-password", adminAuthController.forgotPasswordPage);
+  .get("/forgot-password", adminAuthController.forgotPasswordPage)
+//  .post('/sendotp', adminAuthController.sendOtp)
+//  .get("/otp", adminAuthController.otpGet)
+//  .post('/verifyotp', adminAuthController.verifyOtp)
+//  .get('/updatePassword', adminAuthController.updatePasswordGet)
+//  .post('/updatepassword', adminAuthController.updatePasswordPost)
 
 // --- Admin ---
 router
@@ -106,34 +111,34 @@ router.post('/slotChangeRequests/reject/:requestid', isAdmin, slotChangeRequests
 // casual leaves
 router.get('/leaveRequests',isAdmin,SickLeaveRequestsController.getCasualLeaveRequests);
 router.get('/deleteleaveRequests/:casualLeaveRequestId',isAdmin,SickLeaveRequestsController.deleteCasualLeaveRequests);
-router.post("/casual-leave-requests/approve/:leaveRequestId",SickLeaveRequestsController.approveLeaveRequest)
+router.post("/casual-leave-requests/approve/:leaveRequestId",isAdmin,SickLeaveRequestsController.approveLeaveRequest)
 router.get( "/casual-leave-requests/available-nurses/:slotId/:dateId",isAdmin,SickLeaveRequestsController.getAvailableNursesForCasualLeave
 );
 
 
 //sick leave requests
 router.get("/sick-leave", isAdmin, SickLeaveRequestsController.getSickLeaveRequests);
-router.get("/deleteSickleaveRequests/:sickLeaveRequestId", SickLeaveRequestsController.deleteSickLeaveRequest);
-router.post("/sick-leave-requests/approve/:leaveRequestId", SickLeaveRequestsController.approveSickLeaveRequest);
-router.get("/sick-leave-requests/available-nurses/:slotId/:dateId", SickLeaveRequestsController.getAvailableNursesForSickLeave);
+router.get("/deleteSickleaveRequests/:sickLeaveRequestId",isAdmin, SickLeaveRequestsController.deleteSickLeaveRequest);
+router.post("/sick-leave-requests/approve/:leaveRequestId", isAdmin,SickLeaveRequestsController.approveSickLeaveRequest);
+router.get("/sick-leave-requests/available-nurses/:slotId/:dateId", isAdmin,SickLeaveRequestsController.getAvailableNursesForSickLeave);
 
-router.get("/nurses/calendar",calander.getNurseCalander);
+router.get("/nurses/calendar",isAdmin,calander.getNurseCalander);
 
 
 // Video Consultation Slots Routes
-router.get('/videoConsultationSlots', videoConsultations.getVideoConsultationSlots);
-router.post('/videoConsultationSlots', videoConsultations.createVideoConsultationSlots);
-router.post('/updateVideoConsultationSlots', videoConsultations.updateVideoConsultationSlots);
-router.post('/deleteVideoConsultationSlots', videoConsultations.deleteVideoConsultationSlots);
-router.get('/deleteAccounts',deleteAccount.getAllDeleteAccount)
-router.post('/deleteAccounts/:deleteAccountId',deleteAccount.deleteAccountModelDelete)
+router.get('/videoConsultationSlots',isAdmin, videoConsultations.getVideoConsultationSlots);
+router.post('/videoConsultationSlots',isAdmin, videoConsultations.createVideoConsultationSlots);
+router.post('/updateVideoConsultationSlots',isAdmin, videoConsultations.updateVideoConsultationSlots);
+router.post('/deleteVideoConsultationSlots',isAdmin, videoConsultations.deleteVideoConsultationSlots);
+router.get('/deleteAccounts',isAdmin,deleteAccount.getAllDeleteAccount)
+router.post('/deleteAccounts/:deleteAccountId',isAdmin,deleteAccount.deleteAccountModelDelete)
 
-router.get('/notifications',adminAuthController.renderNotificationsPage)
-router.post('/send-notification',adminAuthController.sendNotifications)
+router.get('/notifications',isAdmin,adminAuthController.renderNotificationsPage)
+router.post('/send-notification',isAdmin,adminAuthController.sendNotifications)
 
 
 router.get("/test", testController.renderTestPage)
-router.get("/nurseReport",reportController.getDailyNurseReport);
+router.get("/nurseReport",isAdmin,reportController.getDailyNurseReport);
 
 
 

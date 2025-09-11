@@ -20,7 +20,7 @@ router
  router
  .post("/create-nurse-profile",nurseAuthenticated,nurseController.createNurseProfile)
  .get("/get-time-slots/:preferredWorkingHours",nurseAuthenticated,nurseController.getTimeSlotsByDuration)
- .patch("/edit-nurse-profile",nurseAuthenticated,nurseController.editNurseProfile)
+ .put("/edit-nurse-profile",nurseAuthenticated,nurseController.editNurseProfile)
  .get("/get-nurse",nurseAuthenticated,nurseController.getNurseProfile)
  .get("/get-nurse-docs",nurseAuthenticated,nurseController.getNurseDocuments)
  .post("/delete-nurse-docs",nurseAuthenticated,nurseController.deleteNurseDocument)

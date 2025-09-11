@@ -1,4 +1,4 @@
-const { handleFileUpload, updateFileUpload ,deleteFile} = require("../../middlewares/auth");
+const { handleFileUpload, updateFileUpload, deleteFile } = require("../../middlewares/auth");
 const validation = require("../../middlewares/validation");
 const NurseModel = require("../../Models/NurseModel");
 const CarePackage = require("../../Models/CarePackageModel")
@@ -42,7 +42,7 @@ exports.createNurseProfile = async (req, res) => {
     // ✅ Upload documents
     let documentPaths = [];
     const documents = req?.files?.document || [];
-   
+
     if (!documents) {
       return res.status(403).json({ message: "Document is required" });
     }
@@ -61,7 +61,7 @@ exports.createNurseProfile = async (req, res) => {
     // ✅ Assign uploaded document paths
     documentPaths = docs;
 
-    
+
 
     // ✅ Save profile details
     nurse.profile = {
@@ -78,7 +78,7 @@ exports.createNurseProfile = async (req, res) => {
       address,
       time,
       document: documentPaths,
-       isProfileSubmitted: true,
+      isProfileSubmitted: true,
     };
 
 
@@ -146,97 +146,63 @@ exports.editNurseProfile = async (req, res) => {
       return res.status(404).json({ message: "Nurse not found" });
     }
 
-    // ✅ Validate fields (optional, if validation utils exist)
-    const validations = [
-      validation.requiredFeilds({
-        fullName,
-        aadhaarNumber,
-        gender,
-        dob,
-        qualification,
-        specialization,
-        experience,
-        preferredWorkingHours,
-        address,
-        time,
-      }),
-      validation.validEmail(email),
-      validation.validateName(fullName),
-      validation.validateDOB(dob),
-      validation.validateAddress(address),
-    ];
-    for (const error of validations) {
-      if (error) return res.status(400).json({ message: error });
+    // ✅ Upload profile image if provided
+    if (req?.files?.image) {
+      const imagePath = await updateFileUpload(req.files.image, "nurseProfiles");
+      if (!imagePath) {
+        return res.status(402).json({ message: "Error uploading image" });
+      }
+      nurse.profile.image = imagePath;
     }
 
-    // ✅ Handle profile image
-    let imagePath = nurse.profile?.image || null;
-    const file = req?.files?.image;
-    if (file) {
-      imagePath = await updateFileUpload(file, "nurseProfiles");
-    }
 
-    // ✅ Handle documents (support multiple uploads)
-    let documentPaths = nurse.profile?.document || [];
-    const documents = req?.files?.document || [];
-    if (documents) {
-      const documentArray = Array.isArray(documents) ? documents : [documents];
-      const docs = await Promise.all(
-        documentArray.map(async (doc) => {
-          return await updateFileUpload(doc, "nurseDocuments");
-        })
+    if (req?.files?.document) {
+      const documents = Array.isArray(req.files.document)
+        ? req.files.document
+        : [req.files.document];
+
+      const uploadedDocs = await Promise.all(
+        documents.map(async (doc) => await updateFileUpload(doc, "nurseDocuments"))
       );
+      console.log("Uploaded Docs:", uploadedDocs);
 
-      if (docs && docs.length > 0) {
-        documentPaths = [...documentPaths, ...docs];
+      if (!uploadedDocs || uploadedDocs.length === 0) {
+        return res.status(412).json({ message: "Error uploading documents" });
       }
+      nurse.profile.document = uploadedDocs;
     }
 
-    // ✅ Handle time
-    let timeArray = time;
-    if (typeof time === "string") {
-      try {
-        timeArray = JSON.parse(time);
-      } catch (e) {
-        timeArray = [time]; // fallback if plain string
-      }
-    }
+    if (fullName) nurse.profile.fullName = fullName;
+    if (email) nurse.profile.email = email;
+    if (aadhaarNumber) nurse.profile.aadhaarNumber = aadhaarNumber;
+    if (gender) nurse.profile.gender = gender;
+    if (dob) nurse.profile.dob = dob;
+    if (qualification) nurse.profile.qualification = qualification;
+    if (specialization) nurse.profile.specialization = specialization;
+    if (experience) nurse.profile.experience = experience;
+    if (preferredWorkingHours) nurse.profile.preferredWorkingHours = preferredWorkingHours;
+    if (address) nurse.profile.address = address;
+    if (time) nurse.profile.time = time;
 
-    // ✅ Update profile
-    nurse.profile = {
-      image: imagePath,
-      fullName,
-      email,
-      aadhaarNumber,
-      gender,
-      dob,
-      qualification,
-      specialization,
-      experience,
-      preferredWorkingHours,
-      address,
-      time: timeArray,
-      document: documentPaths,
-    };
+    nurse.profile.isProfileSubmitted = true;
 
     await nurse.save();
 
-    res.status(200).json({
-      message: "Profile updated successfully",
-      profile: nurse.profile,
-    });
+    res.status(200).json({ message: "Profile updated successfully", profile: nurse.profile });
   } catch (error) {
-    console.error("Error updating nurse profile:", error);
-    res.status(500).json({ message: "Error updating profile", error: error.message });
+    console.log("Error editing nurseProfile", error);
+    res.status(500).json({ message: "Error updating Profile", error: error.message });
   }
 };
+
+
 
 
 exports.getNurseDocuments = async (req, res) => {
   try {
     const nurseId = req.nurseId;
     const nurse = await NurseModel.findById(nurseId);
-  
+
     if (!nurse) {
       return res.status(400).json({ message: "Nurse Not Found" })
     }
@@ -286,7 +252,7 @@ exports.deleteNurseDocument = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Document deleted successfully",
-     
+
     });
 
   } catch (error) {

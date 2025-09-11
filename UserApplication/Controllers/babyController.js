@@ -27,45 +27,41 @@ exports.addBaby = async (req, res) => {
       hasMedicalHistory,
       note,
     } = req.body;
+    console.log(hasMedicalHistory)
 
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
 
     //validations
     const validations = [
-      validation.requiredFeilds({
-        name,
-        dob,
-        age,
-        gender,
-        birthWeight,
-        birthWeightUnit,
-        height,
-        heightUnit,
-        headCircumference,
-        headCircumferenceUnit,
-        feeding,
-        vaccine,
-        healthStatus,
-        hasMedicalHistory,
-      }),
+      validation.requiredFeilds({ name, dob, age, gender, birthWeight, birthWeightUnit, height, heightUnit, headCircumference, headCircumferenceUnit, feeding, vaccine, healthStatus, hasMedicalHistory }),
       validation.validateName(name, 2, 50),
       validation.validateDOB(dob),
       validation.validateVaccine(vaccine),
       validation.isNumber(age, 0, 20, "Age"),
       aadharNumber ? validation.isValidAadhaar(aadharNumber) : null,
       validation.isIn(gender, ["Male", "Female", "Other"]),
-      validation.isNumber(birthWeight, 0.1, 10, "Birth Weight"),
       validation.isIn(birthWeightUnit, ["kg", "lb"]),
-      validation.isNumber(height, 20, 100, "Height"),
       validation.isIn(heightUnit, ["cm", "ft"]),
-      validation.isNumber(headCircumference, 10, 60, "Head Circumference"),
       validation.isIn(headCircumferenceUnit, ["cm"]),
+      // Unit-based numeric validation
+      birthWeightUnit === "kg"
+        ? validation.isNumber(birthWeight, 0.1, 10, "Birth Weight (kg)")
+        : birthWeightUnit === "lb"
+          ? validation.isNumber(birthWeight, 0.2, 22, "Birth Weight (lb)")
+          : "Invalid birth weight unit",
+      heightUnit === "cm"
+        ? validation.isNumber(height, 20, 100, "Height (cm)")
+        : heightUnit === "ft"
+          ? validation.isNumber(height, 0.7, 3.3, "Height (ft)")
+          : "Invalid height unit",
+      validation.isNumber(headCircumference, 10, 60, "Head Circumference (cm)"),
       validation.isIn(feeding, ["Breastfeeding", "Formula", "Mixed"]),
       validation.validateString(vaccine, 1, 50),
       validation.isBoolean(hasMedicalHistory),
       note ? validation.validateString(note, 0, 500) : null,
     ];
+
     for (const error of validations) {
       if (error) {
         console.log("Validation error:", error);
@@ -75,22 +71,31 @@ exports.addBaby = async (req, res) => {
     let medicalHistoryFilePaths = [];
     if (hasMedicalHistory === "true" || hasMedicalHistory === true) {
       const files = req.files?.medicalHistoryFiles;
+      console.log("Files received:", files);
+      console.log(req.files);
       if (!files) {
         return res.status(400).json({ message: "Medical history files are required" });
       }
+      console.log(files);
+
       const fileArray = Array.isArray(files) ? files : [files];
+
       for (const file of fileArray) {
         if (!["image/png", "image/jpeg", "application/pdf"].includes(file.mimetype)) {
           return res.status(400).json({ message: "Only PNG, JPG, PDF files are allowed" });
         }
-        if (file.size > 1 * 1024 * 1024) { // 1 MB limit
-          return res.status(400).json({ message: "File size must be less than 1MB" });
-        }
 
         const savedPath = await handleFileUpload(file, "medical-history");
-        if (savedPath) medicalHistoryFilePaths.push(savedPath);
+        if (savedPath) {
+          medicalHistoryFilePaths.push(savedPath);
+        }
       }
+
+
+      user.profile.medicalHistoryFiles = medicalHistoryFilePaths;
     }
+
+    console.log(medicalHistoryFilePaths);
 
     const newBaby = new Baby({
       userId,
@@ -140,14 +145,14 @@ exports.getUserBabies = async (req, res) => {
           babyId: baby._id,
           paymentStatus: "paid",
         }).sort({ createdAt: -1 })
-        .populate("carePackageId", "pic name");
+          .populate("carePackageId", "pic name");
 
         const babyData = baby.toObject();
         if (subscription) {
           babyData.subscribedPackageName = subscription.packageName;
           babyData.subscriptionId = subscription._id;
           babyData.packageId = subscription.carePackageId._id;
-           babyData.packagePic = subscription.carePackageId.pic;
+          babyData.packagePic = subscription.carePackageId.pic;
         }
         return babyData;
       })
@@ -186,10 +191,12 @@ exports.editBaby = async (req, res) => {
   try {
     const babyId = req.params.id;
     const userId = req.userId;
+
     const baby = await Baby.findById(babyId);
-    if (!baby || baby.userId.toString() !== req.userId.toString()) {
+    if (!baby || baby.userId.toString() !== userId.toString()) {
       return res.status(403).json({ message: "Unauthorized or Baby not found" });
     }
+
     const updatedData = {
       name: req.body.name,
       dob: req.body.dob,
@@ -205,15 +212,41 @@ exports.editBaby = async (req, res) => {
       vaccine: req.body.vaccine,
       healthStatus: req.body.healthStatus,
       hasMedicalHistory: req.body.hasMedicalHistory,
-      medicalHistoryFiles: req.body.medicalHistoryFiles,
       note: req.body.note
     };
+
+    // Handle medical history files if provided
+    if (req.files?.medicalHistoryFiles) {
+      const files = Array.isArray(req.files.medicalHistoryFiles)
+        ? req.files.medicalHistoryFiles
+        : [req.files.medicalHistoryFiles];
+
+      const medicalHistoryFilePaths = [];
+      console.log(files);
+
+      for (const file of files) {
+        if (!["image/png", "image/jpeg", "application/pdf"].includes(file.mimetype)) {
+          return res.status(400).json({ message: "Only PNG, JPG, PDF files are allowed" });
+        }
+        const savedPath = await handleFileUpload(file, "medical-history");
+        if (savedPath) medicalHistoryFilePaths.push(savedPath);
+      }
+
+      // Merge with existing files if any
+      updatedData.medicalHistoryFiles = [
+        ...(baby.medicalHistoryFiles || []),
+        ...medicalHistoryFilePaths
+      ];
+    }
+    console.log(updatedData);
+
     const updatedBaby = await Baby.findByIdAndUpdate(babyId, { $set: updatedData }, { new: true });
     res.status(200).json({ message: "Baby updated successfully", baby: updatedBaby });
   } catch (error) {
     res.status(500).json({ message: "Failed to update baby", error: error.message });
   }
 };
+
 
 exports.deleteBaby = async (req, res) => {
   try {

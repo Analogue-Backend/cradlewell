@@ -16,6 +16,16 @@ exports.generateToken = (userId, tokenType) => {
   });
 };
 
+exports.generateOtp = () => {
+    return Math.floor(100000 + Math.random() * 900000);
+}
+exports.isValidPassword = (password) => {
+    return (
+        password.length >= 8 && /[A-Z]/.test(password) && /[a-z]/.test(password) && /\d/.test(password) && /[!@#$%^&*(),.?":{}|<>]/.test(password)
+        && !/\s/.test(password) // Disallow spaces
+    );
+};
+
 
 // Authentication middleware
 exports.authenticated = async (req, res, next) => {

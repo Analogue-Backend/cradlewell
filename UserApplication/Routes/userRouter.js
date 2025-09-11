@@ -62,7 +62,7 @@ router
     .get("/get-nurse-ratings",authenticated,nurseController.getNurseReviews);
 
     router
-    .get("/get-settings", authenticated, settingsController.getSettings)
+    .get("/get-settings", settingsController.getSettings)
     .get("/get-needhelp", authenticated, settingsController.getNeedHelp)
     .get("/yoga-access", authenticated, settingsController.getYogaAccess)
     .get("/user-current-plan", authenticated, settingsController.getCurrentPlans);

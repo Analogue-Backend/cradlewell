@@ -23,8 +23,10 @@ exports.dashboard = async function (req, res) {
     const nurseCount = await Nurse.countDocuments();
     const babyCount = await BabyModel.countDocuments();
     const userSubscriptionsCount = await userSubscription.countDocuments();
-    const kycRequests = await User.countDocuments({ "profile.isKycVerified": false });
-    const kycVerifiedUsers = await User.countDocuments({ "profile.isKycVerified": true });
+    const kycRequests = await User.countDocuments({ "profile.kycStatus": "notRequested" });   // Users who have submitted but not yet approved/rejected
+    const kycVerifiedUsers = await User.countDocuments({ "profile.kycStatus": "accepted" }); // Accepted users
+    const kycRejectedUsers = await User.countDocuments({ "profile.kycStatus": "rejected" }); // Rejected users
+
     const casualLeaveRequestsCount = await LeaveRequests.countDocuments();
     const videoConsultationRequestsCount = await videoConsultationRequests.countDocuments();
     const subscriptionDeleteRequestsCount = await subscriptionDeleteRequests.countDocuments();
@@ -49,6 +51,28 @@ exports.dashboard = async function (req, res) {
       },
       { $sort: { "_id": 1 } }
     ]);
+
+    // ✅ Regular vs Trial usage counts
+    const subscriptionTypeCounts = await userSubscription.aggregate([
+      {
+        $group: {
+          _id: "$isTrial", // true = trial, false = regular
+          count: { $sum: 1 }
+        }
+      }
+    ]);
+
+    // Convert into simple object
+    let trialCount = 0;
+    let regularCount = 0;
+    subscriptionTypeCounts.forEach(item => {
+      if (item._id === true) {
+        trialCount = item.count;
+      } else {
+        regularCount = item.count;
+      }
+    });
+
 
     // Get nurse calendars with bookings
     const nurseCalendars = await Booking.aggregate([
@@ -198,6 +222,7 @@ exports.dashboard = async function (req, res) {
       userSubscriptionsCount,
       kycRequests,
       kycVerifiedUsers,
+      kycRejectedUsers,
       casualLeaveRequestsCount,
       videoConsultationRequestsCount,
       subscriptionDeleteRequestsCount,
@@ -208,6 +233,8 @@ exports.dashboard = async function (req, res) {
       nurseCalendars: JSON.parse(JSON.stringify(nurseCalendars)), // Ensure it's a plain object
       totalBookings,
       onLeave,
+      regularCount,
+      trialCount,
       activeBookings,
       success: req.flash('success'),
       error: req.flash('error'),
@@ -283,8 +310,8 @@ exports.updateProfile = async (req, res) => {
 
 exports.getUser = async (req, res) => {
   try {
-  
-    const users = await User.find({ "profile.isKycVerified": true }).lean();
+
+    const users = await User.find({ "profile.kycStatus": "accepted" }).lean();
     const userIds = users.map(u => u._id);
     const subscriptions = await UserSubscriptionModel.find({ userId: { $in: userIds } })
       .populate("carePackageId", "name duration")
@@ -333,8 +360,8 @@ exports.getUserSubscription = async (req, res) => {
       userId,
       paymentStatus: "paid"
     })
-    .populate("carePackageId", "name duration")
-    .lean();
+      .populate("carePackageId", "name duration")
+      .lean();
 
     if (!subscription) {
       return res.json({ success: false, message: "No active subscription" });
@@ -378,9 +405,8 @@ exports.viewUserBabies = async (req, res) => {
 exports.getKycRequests = async (req, res) => {
   try {
     const users = await User.find({
-      "profile.isKycVerified": false,
-      // "profile.kycVerificationDate": { $exists: true },
-    });
+      "profile.kycStatus": { $in: ["notRequested", "requested", "pending"] }
+});
 
     res.render("kycRequests", {
       users,
@@ -394,7 +420,6 @@ exports.getKycRequests = async (req, res) => {
     });
   }
 };
-
 
 exports.updateKycStatus = async (req, res) => {
   try {
@@ -410,15 +435,19 @@ exports.updateKycStatus = async (req, res) => {
     let body = "";
 
     if (action === "accept") {
-      user.profile.isKycVerified = true;
+      user.profile.kycStatus = "accepted"; // ✅ set KYC accepted
       body = "Your KYC has been verified successfully ✅";
     } else if (action === "reject") {
-      user.profile.isKycVerified = false;
-      user.profile.kycRejected = true;
+      user.profile.kycStatus = "rejected"; // ✅ set KYC rejected
       body = "Your KYC verification has been rejected ❌. Please update your details.";
+    } else {
+      user.profile.kycStatus = "pending"; // fallback (optional)
+      body = "Your KYC is still pending ⏳.";
     }
 
     await user.save();
+
+    // ✅ Push notification
     if (user.fcmToken && user.fcmTokenType) {
       const response = await sendPushNotification(
         user._id,
@@ -445,14 +474,25 @@ exports.updateKycStatus = async (req, res) => {
         type: "kyc",
       });
     }
-    req.flash("success", `KYC ${action}ed successfully for ${user.profile.fullName}`);
-    res.redirect("/admin/allUsers");
+
+    if (action === "accept") {
+      req.flash("success", `KYC accepted successfully for ${user.profile.fullName}`);
+      return res.redirect("/admin/allUsers");
+    } else if (action === "reject") {
+      req.flash("success", `KYC rejected successfully for ${user.profile.fullName}`);
+      return res.redirect("/admin/rejectedKycUsers");
+    } else {
+      req.flash("info", `KYC status set to pending for ${user.profile.fullName}`);
+      return res.redirect("/admin/kyc-verification");
+    }
   } catch (err) {
     console.error(err);
     req.flash("error", "Something went wrong");
     res.redirect("/admin/allUsers");
   }
 };
+
+
 
 
 exports.getRejectedKycUsers = async (req, res) => {
@@ -475,7 +515,7 @@ exports.getRejectedKycUsers = async (req, res) => {
 
 exports.getNurse = async (req, res) => {
   try {
-    const nurse = await NurseModel.find({isApproved:false}).lean();
+    const nurse = await NurseModel.find({ isApproved: false }).lean();
     return res.render("allUnapprovedNurse", {
       nurse,
       success: req.flash("success"),
