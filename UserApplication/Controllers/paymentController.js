@@ -25,7 +25,11 @@ exports.subscribeToPackage = async (req, res) => {
 
     const user = await UserModel.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
-    if (!user.profile.isKycVerified) return res.status(403).json({ message: "KYC verification is required" });
+    // Check if KYC is verified
+    if (!user.profile.kycStatus || user.profile.kycStatus !== "accepted") {
+      return res.status(403).json({ message: "KYC verification is required before subscribing" });
+    }
+
     // console.log("User found:", user);
     const baby = await BabyModel.findOne({ _id: babyId, userId });
     if (!baby) return res.status(404).json({ message: "Baby not found or does not belong to user" });
@@ -97,11 +101,11 @@ exports.subscribeToPackage = async (req, res) => {
     await newSubscription.save();
 
     if (isTrial) {
-        const user = await UserModel.findById(userId);
-     if (user) {
-      user.subscriptionStatus = "active"; 
-      await user.save();
-    }
+      const user = await UserModel.findById(userId);
+      if (user) {
+        user.subscriptionStatus = "active";
+        await user.save();
+      }
       // Send trial notification
       const title = "🎉 Trial Activated";
       const body = `Your free trial for ${carePackage.name} started on ${parsedStartDate.toDateString()} at ${selectedTimeSlot}.`;
@@ -175,8 +179,8 @@ exports.verifySubscriptionPayment = async (req, res) => {
 
     // Send notification
     const user = await UserModel.findById(userId);
-     if (user) {
-      user.subscriptionStatus = "active"; 
+    if (user) {
+      user.subscriptionStatus = "active";
       await user.save();
     }
     const carePackage = await CarePackages.findById(carePackageId);
@@ -222,7 +226,7 @@ exports.getSubscriptionStatus = async (req, res) => {
       .populate("carePackageId")
       .populate("babyId");
 
-  
+
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -240,10 +244,10 @@ exports.getSubscriptionStatus = async (req, res) => {
       // Count paused days within subscription period
       const daysPaused = subscription.pauseDates
         ? subscription.pauseDates.filter((pause) => {
-            const d = new Date(pause.date);
-            d.setHours(0, 0, 0, 0);
-            return d >= startDate && d <= endDate;
-          }).length
+          const d = new Date(pause.date);
+          d.setHours(0, 0, 0, 0);
+          return d >= startDate && d <= endDate;
+        }).length
         : 0;
 
       // Remaining days: from max(today, startDate) → endDate

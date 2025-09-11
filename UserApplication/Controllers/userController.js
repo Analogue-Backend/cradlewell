@@ -49,7 +49,7 @@ exports.upsertProfile = async (req, res) => {
             fullName,
             emergencyContactNumber,
             aadharCardPanCard,
-            isKycVerified: user.profile?.isKycVerified || false,
+            kycStatus: user.profile.kycStatus,
             isProfileSubmitted: true,
             address,
             email,
@@ -94,22 +94,30 @@ exports.getUserProfile = async (req, res) => {
 };
 
 
-
 exports.checkKycVerificationStatus = async (req, res) => {
-    try {
-        const userId = req.userId;
-        const user = await User.findById(userId);
-        if (!user)
-            return res.status(404).json({ message: "User not found" });
-        if (!user.profile.isKycVerified)
-            return res.status(200).json({ message: "Your KYC is not verified yet!" });
-        else
-            return res.status(200).json({ message: "Your KYC Is Verified" });
-    } catch (error) {
-        res.status(500).json({ message: "Error fetching profile" });
+  try {
+    const userId = req.userId;
+    const user = await User.findById(userId);
 
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
     }
+
+    switch (user.profile.kycStatus) {
+      case "accepted":
+        return res.status(200).json({ message: "Your KYC is Verified " });
+      case "rejected":
+        return res.status(200).json({ message: "Your KYC has been Rejected ❌. Please update and resubmit." });
+      case "pending":
+      default:
+        return res.status(200).json({ message: "Your KYC verification is still Pending ⏳" });
+    }
+  } catch (error) {
+    console.error("checkKycVerificationStatus Error:", error);
+    res.status(500).json({ message: "Error fetching profile" });
+  }
 };
+
 
 exports.getAllCarePackages = async (req, res) => {
     try {
@@ -161,11 +169,12 @@ exports.setKycSlot = async (req, res) => {
         }
         const user = await User.findById(userId);
         if (!user) return res.status(404).json({ success: false, message: "User not found" });
-        if (user.profile.isKycVerified) {
+        if (user.profile.kycStatus === "accepted") {
             return res.status(400).json({ message: "KYC is already verified" });
         }
         user.profile.kycVerificationDate = new Date(kycVerificationDate);
         user.profile.kycTimeSlot = kycTimeSlot;
+        user.profile.kycStatus = "requested";
         await user.save();
 
         res.status(200).json({ success: true, message: "Your KYC Under Verification " });
