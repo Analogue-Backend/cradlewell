@@ -202,7 +202,7 @@ exports.assignNurseToSlot = async (req, res) => {
 
     await nurseBooking.save();
 
-     if (user) {
+    if (user) {
       user.subscriptionStatus = "assigned";
 
       await user.save();
@@ -210,7 +210,7 @@ exports.assignNurseToSlot = async (req, res) => {
 
 
     const title = "Nurse Assignment Update";
- // 🔔 Notify User
+    // 🔔 Notify User
     if (user?.fcmToken && user?.fcmTokenType) {
       const body = `A nurse (${primaryNurseData?.profile?.fullName || "N/A"}) has been assigned to your care package (${carePackage?.name}).`;
       const response = await sendPushNotification(
@@ -267,7 +267,7 @@ exports.assignNurseToSlot = async (req, res) => {
       });
     }
 
-    
+
 
 
     if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType && user?.fcmToken && user?.fcmTokenType) {
@@ -363,7 +363,8 @@ exports.getAvailableNurses = async (req, res) => {
       return res.status(400).json({ flashMessage: "Start date and end date are required" });
     }
 
-    const allNurses = await Nurse.find({ isVerified: true });
+    const allNurses = await Nurse.find({ isApproved: true });
+    console.log("All nurses:", allNurses);
 
     const bookings = await Booking.find({
       bookings: {
@@ -384,9 +385,11 @@ exports.getAvailableNurses = async (req, res) => {
     const nurses = allNurses.map(n => ({
       _id: n._id,
       profile: n.profile,
-      availableTimes: n.profile.time || [],
+      availableTimes: Array.isArray(n.profile.time) ? n.profile.time : (n.profile.time ? [n.profile.time] : []),
       bookedSlots: nurseBookingMap[n._id.toString()] || []
     }));
+
+    console.log("Nurses with bookings:", nurses);
 
     if (nurses.length === 0) {
       return res.status(200).json({
@@ -394,7 +397,7 @@ exports.getAvailableNurses = async (req, res) => {
         nurses: []
       });
     }
-    console.log("nurses", nurses);
+
     return res.status(200).json({
       flashMessage: "Available nurses fetched successfully",
       nurses
