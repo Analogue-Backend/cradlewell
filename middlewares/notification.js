@@ -4,7 +4,7 @@ const path = require("path");
 const apn = require("apn");
 const notifications = require("../Models/notificationModel");
 
-const serviceAccount = require("../pushNotification/care-cradle-firebase-adminsdk-fbsvc-2ce0193588.json");
+const serviceAccount = require("../pushNotification/care-cradle-firebase-adminsdk-fbsvc-39abfe671f.json");
 
 if (!admin.apps.length) {
   admin.initializeApp({

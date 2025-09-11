@@ -103,15 +103,11 @@ exports.checkKycVerificationStatus = async (req, res) => {
       return res.status(404).json({ message: "User not found" });
     }
 
-    switch (user.profile.kycStatus) {
-      case "accepted":
-        return res.status(200).json({ message: "Your KYC is Verified " });
-      case "rejected":
-        return res.status(200).json({ message: "Your KYC has been Rejected ❌. Please update and resubmit." });
-      case "pending":
-      default:
-        return res.status(200).json({ message: "Your KYC verification is still Pending ⏳" });
-    }
+    if(user.profile.kycStatus === "accepted"){
+        return res.status(200).json({ message: "Your KYC is Verified" });
+    }else
+        return res.status(200).json({ message: `Your KYC is ${user.profile.kycStatus}` });
+
   } catch (error) {
     console.error("checkKycVerificationStatus Error:", error);
     res.status(500).json({ message: "Error fetching profile" });

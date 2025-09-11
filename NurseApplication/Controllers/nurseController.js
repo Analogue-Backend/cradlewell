@@ -156,20 +156,21 @@ exports.editNurseProfile = async (req, res) => {
     }
 
 
-if (req?.files?.document) {
-  const documents = Array.isArray(req.files.document)
-    ? req.files.document
-    : [req.files.document];
+    if (req?.files?.document) {
+      const documents = Array.isArray(req.files.document)
+        ? req.files.document
+        : [req.files.document];
 
-  const uploadedDocs = await Promise.all(
-    documents.map(async (doc) => await updateFileUpload(doc, "nurseDocuments"))
-  );
+      const uploadedDocs = await Promise.all(
+        documents.map(async (doc) => await updateFileUpload(doc, "nurseDocuments"))
+      );
+      console.log("Uploaded Docs:", uploadedDocs);
 
-  if (!uploadedDocs || uploadedDocs.length === 0) {
-    return res.status(412).json({ message: "Error uploading documents" });
-  }
-  nurse.profile.document = uploadedDocs;
-}
+      if (!uploadedDocs || uploadedDocs.length === 0) {
+        return res.status(412).json({ message: "Error uploading documents" });
+      }
+      nurse.profile.document = uploadedDocs;
+    }
 
     if (fullName) nurse.profile.fullName = fullName;
     if (email) nurse.profile.email = email;
