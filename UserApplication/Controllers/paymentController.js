@@ -97,6 +97,11 @@ exports.subscribeToPackage = async (req, res) => {
     await newSubscription.save();
 
     if (isTrial) {
+        const user = await UserModel.findById(userId);
+     if (user) {
+      user.subscriptionStatus = "active"; 
+      await user.save();
+    }
       // Send trial notification
       const title = "🎉 Trial Activated";
       const body = `Your free trial for ${carePackage.name} started on ${parsedStartDate.toDateString()} at ${selectedTimeSlot}.`;

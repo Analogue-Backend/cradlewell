@@ -283,18 +283,25 @@ exports.updateProfile = async (req, res) => {
 
 exports.getUser = async (req, res) => {
   try {
-
+  
     const users = await User.find({ "profile.isKycVerified": true }).lean();
     const userIds = users.map(u => u._id);
     const subscriptions = await UserSubscriptionModel.find({ userId: { $in: userIds } })
       .populate("carePackageId", "name duration")
       .lean();
+
     const subscriptionsMap = {};
     subscriptions.forEach(sub => {
+      const isExpired = sub.endDate && new Date(sub.endDate) < new Date();
+
       if (!subscriptionsMap[sub.userId]) {
         subscriptionsMap[sub.userId] = [];
       }
-      subscriptionsMap[sub.userId].push(sub);
+
+      subscriptionsMap[sub.userId].push({
+        ...sub,
+        ...(isExpired && { subscriptionStatus: "expired" }) // ✅ only add when expired
+      });
     });
 
     const usersWithSubscriptions = users.map(user => {
@@ -315,6 +322,8 @@ exports.getUser = async (req, res) => {
     return res.redirect("/admin/dashboard");
   }
 };
+
+
 
 exports.getUserSubscription = async (req, res) => {
   try {

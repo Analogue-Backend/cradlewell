@@ -369,6 +369,7 @@
                     <th>Emergency Phone Number</th>
                     <th>Email</th>
                     <th>AadharCard/PanCard</th>
+
                     <th>KYC Verification Status</th>
                     <th>Subscription Status</th>
                     <th style="width: 80px;">Address</th>
@@ -384,6 +385,7 @@
                     <td>{{this.profile.emergencyContactNumber}}</td>
                     <td>{{#if this.profile.email}}{{this.profile.email}}{{else}}N/A{{/if}}</td>
                     <td>{{this.profile.aadharCardPanCard}}</td>
+
                     <td>{{this.profile.isKycVerified}} </td>
                     <td style="font-weight: bold; color: 
   {{#if (eq this.subscriptionStatus 'active')}}green
@@ -438,6 +440,10 @@
             <tr>
               <th>Package Name</th>
               <td id="packageName"></td>
+            </tr>
+            <tr>
+              <th>Trail/Regular</th>
+              <td id="trailRegular"></td>
             </tr>
             <tr>
               <th>Duration</th>
@@ -497,6 +503,7 @@
             const sub = data.subscription;
 
             document.getElementById("packageName").textContent = sub.packageName || "N/A";
+            document.getElementById("trailRegular").textContent = sub.isTrial ? "Trial" : "Regular";
             document.getElementById("duration").textContent = sub.duration + " days";
             document.getElementById("startDate").textContent = new Date(sub.startDate).toLocaleDateString();
             document.getElementById("endDate").textContent = sub.endDate ? new Date(sub.endDate).toLocaleDateString() : "N/A";
