@@ -713,6 +713,11 @@
                 padding: 1px 2px;
             }
         }
+
+        .count {
+    display: inline-block;
+    transform-origin: center;
+}
     </style>
 </head>
 
@@ -744,7 +749,11 @@
                     <div class="medical-card patients">
                         <div class="card-body1">
                             <i class="fas fa-user-injured card-icon"></i>
+<<<<<<< HEAD
+                            <p class="card-value count" data-target="{{userCount}}">0</p>
+=======
                             <p class="card-value">{{kycRequests}}</p>
+>>>>>>> 1e011ca0c69ba1fd3a3d83debbc781e42aae8eed
                             <h5 class="card-title">kyc-Requests</h5>
                             <p class="card-text">Total registered users</p>
                         </div>
@@ -761,7 +770,11 @@
                     <div class="medical-card appointments">
                         <div class="card-body1">
                             <i class="fas fa-calendar-check card-icon"></i>
+<<<<<<< HEAD
+                            <p class="card-value count" data-target="{{userCount}}">0</p>
+=======
                             <p class="card-value">{{kycVerifiedUsers}}</p>
+>>>>>>> 1e011ca0c69ba1fd3a3d83debbc781e42aae8eed
                             <h5 class="card-title">Kyc-Verified-Users</h5>
                             <p class="card-text">Scheduled today</p>
                         </div>
@@ -796,7 +809,7 @@
                     <div class="medical-card prescriptions">
                         <div class="card-body1">
                             <i class="fas fa-prescription-bottle-alt card-icon"></i>
-                            <p class="card-value">{{nurseCount}}</p>
+                            <p class="card-value count" data-target="{{nurseCount}}">0</p>
                             <h5 class="card-title">Nurses</h5>
                             <p class="card-text">Issued this month</p>
                         </div>
@@ -813,8 +826,13 @@
                     <div class="medical-card lab-reports">
                         <div class="card-body1">
                             <i class="fas fa-microscope card-icon"></i>
+<<<<<<< HEAD
+                            <p class="card-value count" data-target="{{userSubscriptionsCount}}">0</p>
+                            <h5 class="card-title">User Subscriptions</h5>
+=======
                             <p class="card-value">{{userSubscriptionsCount}}</p>
                             <h5 class="card-title">Active Subscriptions</h5>
+>>>>>>> 1e011ca0c69ba1fd3a3d83debbc781e42aae8eed
                             <p class="card-text">Pending review</p>
                         </div>
                         <div class="card-footer">
@@ -828,7 +846,7 @@
                     <div class="medical-card sick-leave">
                         <div class="card-body1">
                             <i class="fas fa-head-side-mask card-icon"></i>
-                            <p class="card-value">{{casualLeaveRequestsCount}}</p>
+                            <p class="card-value count" data-target="{{casualLeaveRequestsCount}}">0</p>
                             <h5 class="card-title">Leave Requests</h5>
                             <p class="card-text">Scheduled today</p>
                         </div>
@@ -843,7 +861,7 @@
                     <div class="medical-card video-consult">
                         <div class="card-body1">
                             <i class="fas fa-calendar-check card-icon"></i>
-                            <p class="card-value">{{videoConsultationRequestsCount }}</p>
+                            <p class="card-value count" data-target="{{videoConsultationRequestsCount }}">0</p>
                             <h5 class="card-title">Video Consultation Requests</h5>
                             <p class="card-text">Scheduled today</p>
                         </div>
@@ -858,7 +876,7 @@
                     <div class="medical-card cancel-sub">
                         <div class="card-body1">
                             <i class="fas fa-calendar-check card-icon"></i>
-                            <p class="card-value">{{subscriptionDeleteRequestsCount}}</p>
+                            <p class="card-value count" data-target="{{subscriptionDeleteRequestsCount}}">0</p>
                             <h5 class="card-title">Cancel Subscription Requests</h5>
                             <p class="card-text">Scheduled today</p>
                         </div>
@@ -874,7 +892,7 @@
                     <div class="medical-card slot-change">
                         <div class="card-body1">
                             <i class="fas fa-calendar-check card-icon"></i>
-                            <p class="card-value">{{slotChangeRequestCount}}</p>
+                            <p class="card-value count" data-target="{{slotChangeRequestCount}}">0</p>
                             <h5 class="card-title">Slot-Change Requests</h5>
                             <p class="card-text">Scheduled today</p>
                         </div>
@@ -1088,6 +1106,46 @@
     <!-- Scripts -->
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const counters = document.querySelectorAll('.count');
+
+    counters.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-target'), 10);
+        if (isNaN(target)) return;
+
+        const duration = 1000;
+        let startTime = null;
+
+        const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+        const formatRevenue = (value) => {
+            if (value >= 10000000) return "₹" + (value / 10000000).toFixed(2) + " Cr";
+            if (value >= 100000) return "₹" + (value / 100000).toFixed(2) + " L";
+            if (value >= 1000) return "₹" + (value / 1000).toFixed(2) + " K";
+            return value.toLocaleString("en-IN");
+        };
+
+        const updateCount = (timestamp) => {
+            if (!startTime) startTime = timestamp;
+            const elapsed = timestamp - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+
+            const currentValue = Math.floor(target * easeOut(progress));
+            counter.textContent = formatRevenue(currentValue);
+
+            if (progress < 1) {
+                requestAnimationFrame(updateCount);
+            } else {
+                counter.textContent = formatRevenue(target);
+            }
+        };
+
+        requestAnimationFrame(updateCount);
+    });
+});
+</script>
 
     <script>
         // Get data from server

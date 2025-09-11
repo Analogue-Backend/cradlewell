@@ -22,7 +22,12 @@ router
   .get("/login", adminAuthController.index)
   .post("/loginpost", adminAuthController.loginAdmin)
   .get("/logout", adminAuthController.logout)
-  .get("/forgot-password", adminAuthController.forgotPasswordPage);
+  .get("/forgot-password", adminAuthController.forgotPasswordPage)
+  .post('/sendotp', adminAuthController.sendOtp)
+ .get("/otp", adminAuthController.otpGet)
+ .post('/verifyotp', adminAuthController.verifyOtp)
+ .get('/updatePassword', adminAuthController.updatePasswordGet)
+ .post('/updatepassword', adminAuthController.updatePasswordPost)
 
 // --- Admin ---
 router
