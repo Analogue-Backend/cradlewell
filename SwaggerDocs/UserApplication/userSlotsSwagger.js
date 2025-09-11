@@ -1,3 +1,13 @@
+
+
+/**
+ * @swagger
+ * tags:
+ *   name: User-Slots
+ *   description: Manage nurse slots, bookings, OTPs, and reviews
+ */
+
+
 /**
  * @swagger
  * /user/get-nurse-slots:

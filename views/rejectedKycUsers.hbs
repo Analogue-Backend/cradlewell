@@ -1,0 +1,183 @@
+{{>header}}
+<title>Rejected KYC Users</title>
+<style>
+  div.dt-buttons {
+    margin-bottom: 10px;
+  }
+
+  .kyc-status {
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-weight: bold;
+    display: inline-block;
+  }
+
+  .kyc-rejected {
+    color: #5F47FF;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+  }
+
+  /* Modal styles */
+  .modal-content {
+    border-radius: 10px;
+  }
+
+  .modal-header {
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .modal-footer {
+    border-top: 1px solid #dee2e6;
+  }
+</style>
+<div class="row p-2" style="margin: 0px !important;">
+  <div class="col-md-12">
+    <div class="card mt-2" style="border-left: 2px solid black;">
+      <div class="card-header" style="background-color:#5F47FF; color:white;">
+        <h4><b>Rejected KYC Users</b></h4>
+      </div>
+
+      <div class="card-body p-2">
+      
+        
+        <div id="example1_wrapper">
+          <div class="row">
+            <div class="col-sm-12">
+              <ol class="float-sm-right"></ol>
+            </div>
+            <div class="col-sm-12" style="overflow-x: auto;">
+              <table id="usersTable" class="table table-bordered datatable" style="width: 100%;">
+                <thead>
+                  <tr>
+                    <th>S.No</th>
+                    <th>Name</th>
+                    <th>KYC Date</th>
+                    <th>KYC Time Slot</th>
+                    <th>Phone Number</th>
+                    <th>Email</th>
+                    <th>AadharCard/PanCard</th>
+                    <th style="width: 80px;">Address</th>
+                    <th>KYC Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {{#each users}}
+                  <tr>
+                    <td>{{@index}}</td>
+                    <td>{{this.profile.fullName}}</td>
+                    <td>{{DateTime7 this.profile.kycVerificationDate}}</td>
+                    <td>{{this.profile.kycTimeSlot}}</td>
+                    <td>{{this.phoneNumber}}</td>
+                    <td>{{this.profile.email}}</td>
+                    <td>{{this.profile.aadharCardPanCard}}</td>
+                    <td>{{this.profile.address}}</td>
+                    <td>
+                      <span class="kyc-status kyc-rejected">
+                        Rejected
+                      </span>
+                    </td>
+                    <td>
+                      <button class="btn btn-info btn-sm view-details" data-userid="{{this._id}}">
+                        View Details
+                      </button>
+                    </td>
+                  </tr>
+                  {{/each}}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+<script>
+  $(document).ready(function () {
+    // Initialize DataTable with Buttons
+    $('#usersTable').DataTable({
+      scrollX: true,
+      responsive: false,
+      paging: true,
+      searching: true,
+      ordering: true,
+      lengthChange: true,
+      autoWidth: false,
+      pageLength: 10,
+      buttons: [
+        {
+          extend: 'pdfHtml5',
+          text: '<i class="fas fa-file-pdf"></i> PDF',
+          orientation: 'landscape',
+          pageSize: 'A3',
+          exportOptions: {
+            columns: ':not(.no-export)',
+            modifier: {
+              page: 'all'
+            }
+          },
+          className: 'btn btn-danger'
+        },
+        {
+          extend: 'excelHtml5',
+          text: '<i class="fas fa-file-excel"></i> Excel',
+          exportOptions: {
+            columns: ':not(.no-export)',
+            modifier: {
+              page: 'all'
+            }
+          },
+          className: 'btn btn-success'
+        },
+        {
+          extend: 'print',
+          text: '<i class="fas fa-print"></i> Print',
+          exportOptions: {
+            columns: ':not(.no-export)',
+            modifier: {
+              page: 'all'
+            }
+          },
+          className: 'btn btn-info'
+        }
+      ],
+      dom: "<'row'<'col-sm-12 col-md-6'B><'col-sm-12 col-md-6'f>>" +
+        "<'row'<'col-sm-12'tr>>" +
+        "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+      language: {
+        search: "_INPUT_",
+        searchPlaceholder: "Search...",
+        lengthMenu: "Show _MENU_ entries",
+        info: "Showing _START_ to _END_ of _TOTAL_ entries",
+        infoEmpty: "Showing 0 to 0 of 0 entries",
+        infoFiltered: "(filtered from _MAX_ total entries)",
+        paginate: {
+          first: "First",
+          last: "Last",
+          next: "Next",
+          previous: "Previous"
+        }
+      },
+      initComplete: function () {
+        $('.dt-buttons button').removeClass('dt-button');
+      }
+    });
+
+ 
+</script>
+{{>footer}}

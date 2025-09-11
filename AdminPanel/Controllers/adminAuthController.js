@@ -1,75 +1,8 @@
 const Admin = require("../../Models/AdminModel");
 const bcrypt = require("bcrypt");
-// const nodemailer = require('nodemailer');
-// const { sendOtp } = require("../../middlewares/handlers");
-const { isValidPassword, generateOtp } = require("../../middlewares/auth");
-
-
-let otpStore = {}
-
-const isValidEmail = async (email) => {
-    const allowedDomains = ['gmail.com', 'yahoo.com', 'domain.com', 'domain.org', 'domain.ac.in', 'edu.in', 'gov.in', 'nic.in', 'institute.com', 'admin.com']; // Add institute.com here
-    // Updated regex to ensure only valid characters are allowed in the email local part
-    const emailRegex = /^[a-z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    // Updated regex to detect if email starts with any special characters, including a dot (.)
-    const specialCharAtStartRegex = /^[!@#$%^&*()_+{}|:"<>?,./;'[\]\-=]/;
-    // Regex to check if local part contains only special characters
-    const specialCharOnlyRegex = /^[!@#$%^&*()_+{}|:"<>?,./;'[\]\-=]+$/;
-
-    try {
-        email = email.trim();
-
-
-        // Check for lowercase letters
-        if (email !== email.toLowerCase()) {
-            throw new Error('Invalid email format. Please provide lowercase letters.');
-        }
-
-        // Check if the email starts with special characters
-        if (specialCharAtStartRegex.test(email)) {
-            throw new Error('Email should not start with special characters.');
-        }
-
-        // Check if the local part contains only special characters
-        const [localPart, domainPart] = email.split('@');
-        if (specialCharOnlyRegex.test(localPart)) {
-            throw new Error('Email local part cannot consist only of special characters.');
-        }
-
-        // Check overall email format
-        if (!emailRegex.test(email)) {
-            throw new Error('Invalid email format.');
-        }
-
-        // Ensure the email is split properly
-        if (!domainPart || domainPart.split('.').length < 2) {
-            throw new Error('Invalid email format. It should be in domain@gmail.com format.');
-        }
-
-        // Relaxed domain part validation to allow more segments (like college.edu.in)
-        const domainParts = domainPart.split('.');
-        if (domainParts.length < 2) {
-            throw new Error('Invalid email format. It should have a domain like domain.com or domain.edu.in.');
-        }
-
-        // Ensure the domain is in the allowed list (now supporting multi-part domains)
-        const isAllowedDomain = allowedDomains.some(domain => domainPart.endsWith(domain));
-        if (!isAllowedDomain) {
-            throw new Error('Email domain is not allowed. Please provide an email with a valid domain.');
-        }
-
-
-        // Check if the email already exists in the database (you can enable this part when implementing DB check)
-        // const emailExists = await admin.findOne({ email });
-        // if (emailExists) {
-        //     throw new Error('This email is already registered. Please provide a different email.');
-        // }
-
-        return { isValid: true };
-    } catch (error) {
-        return { isValid: false, status: 400, message: error.message };
-    }
-};
+const notifications = require("../../Models/notificationModel");
+const UserModel = require("../../Models/UserModel");
+const {sendPushNotification} = require("../../middlewares/notification")
 
 
 //register admin by postaman localhost:8002/admin/register-admin
@@ -325,16 +258,101 @@ const logout = async (req, res) => {
     }
 };
 
+
+const renderNotificationsPage = async (req, res) => {
+  try {
+    res.render('notifications', {
+      success: req.flash('success'),
+      error: req.flash('error')
+    });
+  } catch (error) {
+    console.error("Error rendering notifications page:", error);
+    res.status(500).send("Error loading notifications page");
+  }
+};
+
+const sendNotifications = async (req, res) => {
+  try {
+    const { title, message } = req.body;
+
+    if (!title || !message) {
+      req.flash("error", "Title and message are required");
+      return res.redirect("/admin/notifications");
+    }
+
+    const users = await UserModel.find(
+      { fcmToken: { $ne: null } },
+      "_id phone fcmToken fcmTokenType"
+    ).lean();
+
+    if (!users.length) {
+      req.flash("error", "No users found with valid FCM tokens");
+      return res.redirect("/admin/notifications");
+    }
+
+    const recipients = [];
+
+    await Promise.all(
+      users.map(async (user) => {
+        const { _id, phone, fcmToken, fcmTokenType } = user;
+
+        try {
+          const result = await sendPushNotification(
+            _id,
+            fcmToken,
+            fcmTokenType,
+            title,
+            message,
+            {}
+          );
+
+          if (result.success) {
+            recipients.push({
+              userId: _id,
+              phone,
+              fcmToken,
+              fcmTokenType,
+              responseId: result.responseId,
+              read: false,
+            });
+          }
+        } catch (err) {
+          console.error(`❌ Failed to send notification to user ${_id}:`, err);
+        }
+      })
+    );
+
+    if (recipients.length > 0) {
+      await notifications.create({
+        title,
+        body: message,
+        recipients,
+        status: "sent",
+      });
+
+      req.flash(
+        "success",
+        `Notification sent successfully to ${recipients.length} users!`
+      );
+    } else {
+      req.flash("error", "Notification failed to send to all users");
+    }
+  } catch (err) {
+    console.error("⚠️ Notification error:", err);
+    req.flash("error", "Something went wrong");
+  }
+
+  res.redirect("/admin/notifications");
+};
+
+
 module.exports = {
     registerAdmin,
     index,
     loginAdmin,
     logout,
     forgotPasswordPage,
-     sendOtp,
-     otpGet,
-     verifyOtp,
-     updatePasswordGet,
-     updatePasswordPost
+    renderNotificationsPage,
+    sendNotifications,
 
 };

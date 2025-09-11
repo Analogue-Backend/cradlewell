@@ -1,5 +1,7 @@
 const { handleFileUpload } = require("../../middlewares/auth");
 const videoConsultations = require("../../Models/videoConsultations");
+const Notification = require("../../Models/notificationModel");
+const { sendPushNotification } = require("../../middlewares/notification"); 
 
 exports.getAllVideoConsultationRequests = async (req, res) => {
   try {
@@ -25,33 +27,71 @@ exports.approveVideoConsultation = async (req, res) => {
     const doctorImage = req.files ? req.files.doctorImage : null;
 
     if (!zoomLink || !doctorName) {
-      req.flash('error_msg', 'Zoom link and doctor name are required');
+      req.flash("error", "Zoom link and doctor name are required");
       return res.redirect("/admin/videoConsultationRequests");
     }
 
     if (!doctorImage) {
-      req.flash('error_msg', 'Doctor Image is required');
+      req.flash("error", "Doctor Image is required");
       return res.redirect("/admin/videoConsultationRequests");
     }
 
     const doctorImagePath = await handleFileUpload(doctorImage, "DoctorImages");
 
-    await videoConsultations.findByIdAndUpdate(id, {
-      status: 'approved',
-      zoomLink,
-      doctorName,
-      doctorImage: doctorImagePath
-    });
+    const consultation = await videoConsultations
+      .findByIdAndUpdate(
+        id,
+        { status: "approved", zoomLink, doctorName, doctorImage: doctorImagePath },
+        { new: true }
+      )
+      .populate("userId", "profile.fullName email fcmToken fcmTokenType");
 
-    req.flash('success_msg', 'Video consultation approved successfully.');
+    if (!consultation) {
+      req.flash("error", "Consultation not found");
+      return res.redirect("/admin/videoConsultationRequests");
+    }
+
+    const title = "Video Consultation Approved";
+    const body = `Your consultation with Dr. ${doctorName} has been approved. Please join using the provided Zoom link.`;
+
+    const fcmToken = consultation.userId?.fcmToken;
+    const fcmTokenType = consultation.userId?.fcmTokenType;
+
+    if (fcmToken && fcmTokenType) {
+      const response = await sendPushNotification(
+        consultation.userId._id,
+        fcmToken,
+        fcmTokenType,
+        title,
+        body,
+        { consultationId: consultation._id.toString(), zoomLink }
+      );
+
+      await Notification.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: consultation.userId._id,
+            fcmToken,
+            fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+      });
+    }
+
+    req.flash("success", "Video consultation approved successfully.");
     return res.redirect("/admin/videoConsultationRequests");
-
   } catch (error) {
-    console.error('Error approving consultation:', error);
-    req.flash('error_msg', 'Internal Server Error');
+    console.error("Error approving consultation:", error);
+    req.flash("error", "Internal Server Error");
     return res.redirect("/admin/videoConsultationRequests");
   }
 };
+
 
 exports.rejectVideoConsultation = async (req, res) => {
   try {
@@ -64,16 +104,16 @@ exports.rejectVideoConsultation = async (req, res) => {
     );
 1
     if (!updated) {
-      req.flash("error_msg", "Consultation not found");
+      req.flash("error", "Consultation not found");
       return res.redirect("/admin/videoConsultationRequests");
     }
 
-    req.flash("success_msg", "Video consultation rejected successfully.");
+    req.flash("success", "Video consultation rejected successfully.");
     return res.redirect("/admin/videoConsultationRequests");
 
   } catch (error) {
     console.error("Error rejecting consultation:", error);
-    req.flash("error_msg", "Failed to reject consultation");
+    req.flash("error", "Failed to reject consultation");
     return res.redirect("/admin/videoConsultationRequests");
   }
 };
@@ -81,6 +121,8 @@ exports.rejectVideoConsultation = async (req, res) => {
 
 
 const VideoConsultationSlot = require('../../Models/ConsultationSlot');
+
+
 
 // Get all video consultation slots
 exports.getVideoConsultationSlots = async (req, res) => {

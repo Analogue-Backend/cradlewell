@@ -255,8 +255,9 @@
       color: white;
     }
 
-    .humburger-menu:hover {
+    .humburger-menu {
       color: white !important;
+      font-size: medium;
     }
 
     .col-sm-6 h1 {
@@ -445,6 +446,10 @@
         transform: translateX(100%);
       }
     }
+
+    .navbar-nav>.nav-item>.humburger-menu {
+      font-size: x-large !important;
+    }
   </style>
 </head>
 
@@ -479,7 +484,7 @@
 
     <nav class="main-header navbar navbar-expand navbar-light" style="background-color:#5F47FF;">
       <!-- Left navbar links -->
-      <ul class="navbar-nav">
+      <ul class="navbar-nav w-100 d-flex justify-content-between align-items-center px-3">
         <li class="nav-item">
           <a class="nav-link humburger-menu" style="color: rgb(242, 235, 235) !important;" data-widget="pushmenu"
             href="#" role="button"><i class="fas fa-bars"></i></a>
@@ -515,12 +520,12 @@
                 <p>Profile</p>
               </a>
             </li>
-            <li class="nav-item">
+            {{!-- <li class="nav-item">
               <a class="nav-link" href="/admin/test">
                 <i class="nav-icon fa-solid fa-user"></i>
                 <p>payment</p>
               </a>
-            </li>
+            </li> --}}
             <li class="nav-item">
               <a href="/admin/homeBanners" class="nav-link">
                 <i class="nav-icon fa-solid fa-panorama"></i>
@@ -542,13 +547,27 @@
             </li>
             <li class="nav-item">
               <a href="/admin/videoConsultationSlots" class="nav-link">
-               <i class="nav-icon fa-solid fa-stethoscope"></i>
+                <i class="nav-icon fa-solid fa-stethoscope"></i>
                 <p>Video Consultation Slots</p>
               </a>
             </li>
 
+            <li class="nav-item">
+              <a href="/admin/nurseReport" class="nav-link">
+                <i class="nav-icon fa-solid fa-chart-line"></i>
+                <p>Todays Nurse Reports</p>
+              </a>
+            </li>
 
-            
+            <li class="nav-item">
+              <a href="/admin/notifications" class="nav-link">
+                <i class="nav-icon fa-solid fa-envelope"></i>
+                <p>Notifications</p>
+              </a>
+            </li>
+
+
+
 
 
             <li class="nav-item has-treeview" id="userManagement">
@@ -572,6 +591,12 @@
                     <p>Kyc-Verified-Users</p>
                   </a>
                 </li>
+                <li class="nav-item">
+                  <a href="/admin/rejectedKycUsers" class="nav-link">
+                    <i class="nav-icon fa-solid fa-user-xmark"></i>
+                    <p>Kyc-Rejected-Users</p>
+                  </a>
+
               </ul>
             </li>
 
@@ -588,6 +613,12 @@
                   <a href="/admin/allNurse" class="nav-link">
                     <i class="nav-icon fa-solid fa-user-nurse"></i>
                     <p>Nurse</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/admin/allUnapprovedNurses" class="nav-link">
+                   <i class="nav-icon fa-solid fa-user-clock"></i>
+                    <p>Unapproved Nurses</p>
                   </a>
                 </li>
                 <li class="nav-item">
@@ -644,6 +675,13 @@
 
 
 
+            <li class="nav-item">
+              <a href="/admin/deleteAccounts" class="nav-link">
+                <i class="nav-icon fa-solid fa-stethoscope"></i>
+                <p>Delete Accounts</p>
+              </a>
+            </li>
+
 
 
             <li class="nav-item has-treeview" id="settings">
@@ -665,13 +703,6 @@
                   <a href="/admin/support" class="nav-link">
                     <i class="nav-icon fa-solid fa-headset"></i>
                     <p>Support</p>
-
-                  </a>
-                </li>
-                <li class="nav-item">
-                  <a href="/admin/fee" class="nav-link">
-                    <i class="nav-icon fa-solid fa-file-invoice-dollar"></i>
-                    <p>Fee</p>
 
                   </a>
                 </li>

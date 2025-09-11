@@ -12,8 +12,7 @@ const timeSlotSchema = new mongoose.Schema({
 const videoConsultationSlotSchema = new mongoose.Schema({
   date: {
     type: Date,
-    required: true,
-    unique: true
+    required: true
   },
   timeSlots: [timeSlotSchema]
 }, {
@@ -22,7 +21,7 @@ const videoConsultationSlotSchema = new mongoose.Schema({
 
 // Index for faster queries by date
 videoConsultationSlotSchema.index({ date: 1 });
-
+``
 // Virtual for checking if slot is in the past
 videoConsultationSlotSchema.virtual('isPast').get(function() {
   const today = new Date();

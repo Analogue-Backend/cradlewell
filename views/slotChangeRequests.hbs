@@ -3,18 +3,72 @@
   div.dt-buttons {
     margin-bottom: 10px;
   }
-  .toggle-button { padding: 10px 20px; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background-color 0.3s ease, color 0.3s ease; outline: none; }
-  .toggle-button.freeze { background-color: #dc3545; color: white; }
-  .toggle-button.freeze:hover { background-color: #c82333; }
-  .toggle-button.unfreeze { background-color: #28a745; color: white; }
-  .toggle-button.unfreeze:hover { background-color: #218838; }
-  .kyc-status { padding: 2px 4px; border-radius: 3px; font-weight: bold; display: inline-block; }
-  .kyc-verified { color: #155724; background-color: #d4edda; border: 1px solid #c3e6cb; }
-  .kyc-not-verified { color: #721c24; background-color: #f8d7da; border: 1px solid #f5c6cb; }
-  .kyc-pending { color: #856404; background-color: #fff3cd; border: 1px solid #ffeeba; }
-  .modal-content { border-radius: 10px; }
-  .modal-header { border-bottom: 1px solid #dee2e6; }
-  .modal-footer { border-top: 1px solid #dee2e6; }
+
+  .toggle-button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    outline: none;
+  }
+
+  .toggle-button.freeze {
+    background-color: #dc3545;
+    color: white;
+  }
+
+  .toggle-button.freeze:hover {
+    background-color: #c82333;
+  }
+
+  .toggle-button.unfreeze {
+    background-color: #28a745;
+    color: white;
+  }
+
+  .toggle-button.unfreeze:hover {
+    background-color: #218838;
+  }
+
+  .kyc-status {
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-weight: bold;
+    display: inline-block;
+  }
+
+  .kyc-verified {
+    color: #155724;
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+  }
+
+  .kyc-not-verified {
+    color: #721c24;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+  }
+
+  .kyc-pending {
+    color: #856404;
+    background-color: #fff3cd;
+    border: 1px solid #ffeeba;
+  }
+
+  .modal-content {
+    border-radius: 10px;
+  }
+
+  .modal-header {
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .modal-footer {
+    border-top: 1px solid #dee2e6;
+  }
 </style>
 
 <title>Pending Slot Change Requests</title>
@@ -52,18 +106,11 @@
                     <td><span class="fw-bold text-primary">{{this.newTimeSlot}}</span></td>
                     <td>{{formatDate this.createdAt}}</td>
                     <td>
-                      <button 
-                        class="btn btn-success btn-sm" 
-                        data-toggle="modal" 
-                        data-target="#approveModal" 
-                        data-id="{{this._id}}" 
-                        data-newslot="{{this.newTimeSlot}}">
+                      <button class="btn btn-success btn-sm" data-toggle="modal" data-target="#approveModal"
+                        data-id="{{this._id}}" data-newslot="{{this.newTimeSlot}}">
                         Approve
                       </button>
-                      <button 
-                        class="btn btn-danger btn-sm" 
-                        data-toggle="modal" 
-                        data-target="#rejectModal" 
+                      <button class="btn btn-danger btn-sm" data-toggle="modal" data-target="#rejectModal"
                         data-id="{{this._id}}">
                         Reject
                       </button>
@@ -85,7 +132,8 @@
 
 
 <!-- ✅ Approve Modal -->
-<div class="modal fade" id="approveModal" tabindex="-1" role="dialog" aria-labelledby="approveModalLabel" aria-hidden="true">
+<div class="modal fade" id="approveModal" tabindex="-1" role="dialog" aria-labelledby="approveModalLabel"
+  aria-hidden="true">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header text-white" style="background-color: #5F47FF;">
@@ -109,7 +157,8 @@
 </div>
 
 <!--  Reject Modal -->
-<div class="modal fade" id="rejectModal" tabindex="-1" role="dialog" aria-labelledby="rejectModalLabel" aria-hidden="true">
+<div class="modal fade" id="rejectModal" tabindex="-1" role="dialog" aria-labelledby="rejectModalLabel"
+  aria-hidden="true">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
       <div class="modal-header text-white" style="background-color: #5F47FF;">
@@ -133,21 +182,21 @@
 
 
 <script>
-$(document).ready(function () {
-  $('#approveModal').on('show.bs.modal', function (event) {
-    const button = $(event.relatedTarget);
-    const id = button.data('id');
-    const newSlot = button.data('newslot');
-    $('#approveNewSlot').text(newSlot);
-    $('#approveForm').attr('action', '/admin/slotChangeRequests/approve/' + id);
-  });
+  $(document).ready(function () {
+    $('#approveModal').on('show.bs.modal', function (event) {
+      const button = $(event.relatedTarget);
+      const id = button.data('id');
+      const newSlot = button.data('newslot');
+      $('#approveNewSlot').text(newSlot);
+      $('#approveForm').attr('action', '/admin/slotChangeRequests/approve/' + id);
+    });
 
-  $('#rejectModal').on('show.bs.modal', function (event) {
-    const button = $(event.relatedTarget);
-    const id = button.data('id');
-    $('#rejectForm').attr('action', '/admin/slotChangeRequests/reject/' + id);
+    $('#rejectModal').on('show.bs.modal', function (event) {
+      const button = $(event.relatedTarget);
+      const id = button.data('id');
+      $('#rejectForm').attr('action', '/admin/slotChangeRequests/reject/' + id);
+    });
   });
-});
 </script>
 
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">

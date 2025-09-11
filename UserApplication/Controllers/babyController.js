@@ -27,7 +27,7 @@ exports.addBaby = async (req, res) => {
       hasMedicalHistory,
       note,
     } = req.body;
- 
+
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
 
@@ -63,27 +63,21 @@ exports.addBaby = async (req, res) => {
       validation.isIn(headCircumferenceUnit, ["cm"]),
       validation.isIn(feeding, ["Breastfeeding", "Formula", "Mixed"]),
       validation.validateString(vaccine, 1, 50),
-   
-
       validation.isBoolean(hasMedicalHistory),
       note ? validation.validateString(note, 0, 500) : null,
     ];
-
-
     for (const error of validations) {
       if (error) {
         console.log("Validation error:", error);
         return res.status(400).json({ message: error });
       }
     }
-
     let medicalHistoryFilePaths = [];
     if (hasMedicalHistory === "true" || hasMedicalHistory === true) {
       const files = req.files?.medicalHistoryFiles;
       if (!files) {
         return res.status(400).json({ message: "Medical history files are required" });
       }
-
       const fileArray = Array.isArray(files) ? files : [files];
       for (const file of fileArray) {
         if (!["image/png", "image/jpeg", "application/pdf"].includes(file.mimetype)) {
@@ -118,19 +112,16 @@ exports.addBaby = async (req, res) => {
       medicalHistoryFiles: medicalHistoryFilePaths,
       note,
     });
-
     await newBaby.save();
-
     res.status(200).json({
       message: "Baby added successfully",
-      
+
     });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Failed to add baby", error: error.message });
   }
 };
-
 
 
 exports.getUserBabies = async (req, res) => {
@@ -143,30 +134,27 @@ exports.getUserBabies = async (req, res) => {
         count: 0,
       });
     }
-
-    // Fetch subscription info for each baby
     const babiesWithPackageInfo = await Promise.all(
       babies.map(async (baby) => {
         const subscription = await UserSubscription.findOne({
           babyId: baby._id,
           paymentStatus: "paid",
-        }).sort({ createdAt: -1 });
+        }).sort({ createdAt: -1 })
+        .populate("carePackageId", "pic name");
 
         const babyData = baby.toObject();
-
-        // If subscription found, add package name and subId
         if (subscription) {
           babyData.subscribedPackageName = subscription.packageName;
-          babyData.subscriptionId = subscription._id; // ✅ add subId here
-          babyData.packageId = subscription.carePackageId;
+          babyData.subscriptionId = subscription._id;
+          babyData.packageId = subscription.carePackageId._id;
+           babyData.packagePic = subscription.carePackageId.pic;
         }
-
         return babyData;
       })
     );
 
     return res.status(200).json({
-      count: babiesWithPackageInfo.length, 
+      count: babiesWithPackageInfo.length,
       babies: babiesWithPackageInfo,
     });
   } catch (error) {
@@ -182,11 +170,9 @@ exports.getBabyById = async (req, res) => {
   try {
     const babyId = req.params.id;
     const baby = await Baby.findOne({ _id: babyId, userId: req.userId });
-
     if (!baby) {
       return res.status(404).json({ message: "Baby not found" });
     }
-
     res.status(200).json({ baby });
   } catch (error) {
     res.status(500).json({
@@ -200,26 +186,21 @@ exports.editBaby = async (req, res) => {
   try {
     const babyId = req.params.id;
     const userId = req.userId;
-
     const baby = await Baby.findById(babyId);
-
     if (!baby || baby.userId.toString() !== req.userId.toString()) {
-
       return res.status(403).json({ message: "Unauthorized or Baby not found" });
     }
-
-    // Step 2: Update fields
     const updatedData = {
       name: req.body.name,
       dob: req.body.dob,
       age: req.body.age,
       gender: req.body.gender,
       birthWeight: req.body.birthWeight,
-      birthWeightUnit : req.body.birthWeightUnit,
+      birthWeightUnit: req.body.birthWeightUnit,
       height: req.body.height,
-      heightUnit : req.body.heightUnit,
+      heightUnit: req.body.heightUnit,
       headCircumference: req.body.headCircumference,
-      headCircumferenceUnit : req.body.headCircumferenceUnit,
+      headCircumferenceUnit: req.body.headCircumferenceUnit,
       feeding: req.body.feeding,
       vaccine: req.body.vaccine,
       healthStatus: req.body.healthStatus,
@@ -227,38 +208,30 @@ exports.editBaby = async (req, res) => {
       medicalHistoryFiles: req.body.medicalHistoryFiles,
       note: req.body.note
     };
-
     const updatedBaby = await Baby.findByIdAndUpdate(babyId, { $set: updatedData }, { new: true });
-
     res.status(200).json({ message: "Baby updated successfully", baby: updatedBaby });
   } catch (error) {
     res.status(500).json({ message: "Failed to update baby", error: error.message });
   }
 };
 
-
-
 exports.deleteBaby = async (req, res) => {
   try {
-
     const babyId = req.params.id;
-
     const baby = await Baby.findOneAndDelete({ _id: babyId, userId: req.userId });
-
     if (!baby) {
       return res.status(404).json({ message: "Baby not found" });
     }
-
     res.status(200).json({ message: "Baby deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: "Failed to delete baby", error: error.message });
   }
 };
 
+
 exports.getAllReviewTags = async (req, res) => {
   try {
     const tags = await ReviewTag.find().sort({ createdAt: -1 });
-
     if (tags.length === 0) {
       return res.status(200).json({
         success: true,
@@ -266,7 +239,6 @@ exports.getAllReviewTags = async (req, res) => {
         data: []
       });
     }
-
     return res.status(200).json({
       message: 'Review tags fetched successfully',
       data: tags

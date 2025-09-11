@@ -1,5 +1,12 @@
 /**
  * @swagger
+ * tags:
+ *   name: User-Checkin-Checkout
+ *   description: Manage nurse slots, bookings, OTPs, and reviews
+ */
+
+/**
+ * @swagger
  * /user/get-checkout-otp/{dateId}:
  *   get:
  *     summary: Get checkout OTP for a specific booking date

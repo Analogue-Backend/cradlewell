@@ -14,6 +14,8 @@ const slotChangeRequestsController = require("../../AdminPanel/Controllers/slotC
 const calander = require("../../AdminPanel/Controllers/calander")
 const { isAdmin } = require("../../middlewares/auth");
 const testController = require("../Controllers/testController");
+const deleteAccount = require("../../AdminPanel/Controllers/deleteAccountRequests");
+const reportController = require("../../AdminPanel/Controllers/reportController")
 // --- Auth --
 router
   .post("/register-admin", adminAuthController.registerAdmin)
@@ -34,12 +36,16 @@ router
   .post("/updateProfile/:id", isAdmin, adminController.updateProfile)
   .get("/kycRequests", isAdmin, adminController.getKycRequests)
   .get("/allUsers", isAdmin, adminController.getUser)
+  .get("/allUnapprovedNurses", isAdmin, adminController.getNurse)
+  .post("/nurse/:nurseId/approve",isAdmin,adminController.approveNurse)
+  .get("/user/:userId/subscription", isAdmin, adminController.getUserSubscription)
   .get("/user/:userId", isAdmin, adminController.viewUserBabies);
 
 
 
 router.post("/verify-kyc", isAdmin, adminController.updateKycStatus);
-
+router.get("/rejectedKycUsers", isAdmin, adminController.getRejectedKycUsers);
+router.patch("/care-packages/:packageId/toggle", isAdmin, carePackageController.toggleCarePackage);
 
 // --- Care Packages ---
 router
@@ -98,10 +104,8 @@ router.post("/cancel-subscription/:id/reject", isAdmin, cancelSubscriptionReques
 
 
 
-
-// --- Slot Change Requests ---
 router.get('/slotChangeRequests', isAdmin, slotChangeRequestsController.getSlotChangeRequests);
-router.post('/slotChangeRequests/approve/:requestid', slotChangeRequestsController.approveSlotChange);
+router.post('/slotChangeRequests/approve/:requestid', isAdmin, slotChangeRequestsController.approveSlotChange);
 router.post('/slotChangeRequests/reject/:requestid', isAdmin, slotChangeRequestsController.rejectSlotChange);
 
 // casual leaves
@@ -126,9 +130,15 @@ router.get('/videoConsultationSlots', videoConsultations.getVideoConsultationSlo
 router.post('/videoConsultationSlots', videoConsultations.createVideoConsultationSlots);
 router.post('/updateVideoConsultationSlots', videoConsultations.updateVideoConsultationSlots);
 router.post('/deleteVideoConsultationSlots', videoConsultations.deleteVideoConsultationSlots);
+router.get('/deleteAccounts',deleteAccount.getAllDeleteAccount)
+router.post('/deleteAccounts/:deleteAccountId',deleteAccount.deleteAccountModelDelete)
+
+router.get('/notifications',adminAuthController.renderNotificationsPage)
+router.post('/send-notification',adminAuthController.sendNotifications)
 
 
 router.get("/test", testController.renderTestPage)
+router.get("/nurseReport",reportController.getDailyNurseReport);
 
 
 

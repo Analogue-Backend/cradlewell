@@ -1,80 +1,347 @@
 {{>header}}
 <style>
-  div.dt-buttons {
-    margin-bottom: 10px;
+  .card-header h4 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.5rem;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 
-  .toggle-button {
+  .card-header h4::before {
+    content: '👥';
+    font-size: 1.2em;
+  }
+
+  .card-body {
+    padding: 25px;
+    background: rgba(255, 255, 255, 0.98);
+  }
+
+
+  /* Button Styles */
+  .toggle-button,
+  .btn {
     padding: 10px 20px;
     border: none;
-    border-radius: 5px;
-    font-size: 16px;
-    font-weight: bold;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     outline: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .toggle-button::before,
+  .btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+  }
+
+  .toggle-button:hover::before,
+  .btn:hover::before {
+    left: 100%;
   }
 
   .toggle-button.freeze {
-    background-color: #dc3545;
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
     color: white;
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
   }
 
   .toggle-button.freeze:hover {
-    background-color: #c82333;
+    background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(220, 53, 69, 0.5);
   }
 
   .toggle-button.unfreeze {
-    background-color: #28a745;
+    background: linear-gradient(135deg, #28a745 0%, #218838 100%);
     color: white;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
   }
 
   .toggle-button.unfreeze:hover {
-    background-color: #218838;
+    background: linear-gradient(135deg, #218838 0%, #1e7e34 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(40, 167, 69, 0.5);
   }
 
+  .btn-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+    border: none;
+    box-shadow: 0 4px 15px rgba(23, 162, 184, 0.4);
+  }
+
+  .btn-info:hover {
+    background: linear-gradient(135deg, #138496 0%, #117a8b 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(23, 162, 184, 0.5);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    border: none;
+    font-size: 0.8rem;
+    padding: 6px 12px;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+  }
+
+  .btn-success:hover {
+    background: linear-gradient(135deg, #20c997 0%, #1abc9c 100%);
+    transform: translateY(-1px);
+  }
+
+  /* KYC Status Badges */
   .kyc-status {
-    padding: 2px 4px;
-    border-radius: 3px;
-    font-weight: bold;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 600;
     display: inline-block;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
   }
 
   .kyc-verified {
     color: #155724;
-    background-color: #d4edda;
-    border: 1px solid #c3e6cb;
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border: 2px solid #28a745;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.2);
   }
 
   .kyc-not-verified {
     color: #721c24;
-    background-color: #f8d7da;
-    border: 1px solid #f5c6cb;
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    border: 2px solid #dc3545;
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.2);
   }
 
   .kyc-pending {
     color: #856404;
-    background-color: #fff3cd;
-    border: 1px solid #ffeeba;
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+    border: 2px solid #ffc107;
+    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.2);
   }
 
-  /* Modal styles */
+  /* Subscription Status */
+  td[style*="font-weight: bold"] {
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.9rem;
+  }
+
+  /* Modal Enhancements */
   .modal-content {
-    border-radius: 10px;
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(10px);
   }
 
   .modal-header {
-    border-bottom: 1px solid #dee2e6;
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    border: none;
+    border-radius: 16px 16px 0 0;
+    padding: 20px 25px;
+    position: relative;
+  }
+
+
+
+  .modal-title {
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-title::before {
+    content: '📋';
+  }
+
+  .modal-body {
+    padding: 25px;
+    background: rgba(255, 255, 255, 0.98);
   }
 
   .modal-footer {
-    border-top: 1px solid #dee2e6;
+    border: none;
+    padding: 20px 25px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 0 0 16px 16px;
   }
 
-  .verify-btn {
-    cursor: pointer;
-    color: #007bff;
-    text-decoration: underline;
+  /* Table in Modal */
+  .modal-body .table {
+    margin-bottom: 0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  }
+
+  .modal-body .table th {
+    background: linear-gradient(135deg, #495057 0%, #343a40 100%);
+    color: white;
+    font-weight: 600;
+    width: 35%;
+  }
+
+  .modal-body .table td {
+    background: rgba(248, 249, 250, 0.8);
+    font-weight: 500;
+  }
+
+  /* DataTables Controls */
+  .dt-buttons {
+    margin-bottom: 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .dt-button {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 8px 16px !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4) !important;
+  }
+
+  .dt-button:hover {
+    background: linear-gradient(135deg, #495057 0%, #343a40 100%) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px rgba(108, 117, 125, 0.5) !important;
+  }
+
+  /* DataTables Search */
+  .dataTables_filter input {
+    border: 2px solid #e9ecef;
+    border-radius: 25px;
+    padding: 8px 16px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.9);
+  }
+
+  .dataTables_filter input:focus {
+    outline: none;
+    border-color: #5F47FF;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(95, 71, 255, 0.1);
+  }
+
+  /* Pagination */
+  .dataTables_paginate .paginate_button {
+    border-radius: 6px !important;
+    margin: 0 2px !important;
+    transition: all 0.3s ease !important;
+  }
+
+  .dataTables_paginate .paginate_button:hover {
+    background: linear-gradient(135deg, #5F47FF 0%, #7B68EE 100%) !important;
+    color: white !important;
+    border-color: #5F47FF !important;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    body {
+      padding: 10px;
+    }
+
+    .card-header h4 {
+      font-size: 1.2rem;
+    }
+
+    .card-body {
+      padding: 15px;
+    }
+
+    .table {
+      font-size: 0.85rem;
+    }
+
+    .table thead th,
+    .table tbody td {
+      padding: 10px 8px;
+    }
+
+    .dt-buttons {
+      justify-content: center;
+    }
+
+    .modal-dialog {
+      margin: 10px;
+    }
+  }
+
+  /* Loading Animation */
+  @keyframes pulse {
+    0% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.7;
+    }
+
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .loading {
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+
+  /* Icon Enhancements */
+  .fa-eye {
+    transition: all 0.3s ease;
+  }
+
+  .btn:hover .fa-eye {
+    transform: scale(1.1);
+  }
+
+  /* Custom Scrollbar */
+  .card-body::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .card-body::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+
+  .card-body::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #5F47FF 0%, #7B68EE 100%);
+    border-radius: 10px;
+  }
+
+  .card-body::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #4c3acc 0%, #6b5ce6 100%);
   }
 </style>
 
@@ -102,7 +369,9 @@
                     <th>Emergency Phone Number</th>
                     <th>Email</th>
                     <th>AadharCard/PanCard</th>
+
                     <th>KYC Verification Status</th>
+                    <th>Subscription Status</th>
                     <th style="width: 80px;">Address</th>
                     <th class="no-export">Action</th>
                   </tr>
@@ -116,7 +385,28 @@
                     <td>{{this.profile.emergencyContactNumber}}</td>
                     <td>{{#if this.profile.email}}{{this.profile.email}}{{else}}N/A{{/if}}</td>
                     <td>{{this.profile.aadharCardPanCard}}</td>
-                    <td>{{this.profile.isKycVerified}}                    </td>
+
+                    <td>{{this.profile.isKycVerified}} </td>
+                    <td style="font-weight: bold; color: 
+  {{#if (eq this.subscriptionStatus 'active')}}green
+  {{else if (eq this.subscriptionStatus 'inactive')}}gray
+  {{else if (eq this.subscriptionStatus 'assigned')}}blue
+  {{else if (eq this.subscriptionStatus 'expired')}}red
+  {{else}}black{{/if}}">
+
+                      {{this.subscriptionStatus}}
+
+                      {{#if (or (eq this.subscriptionStatus "active") (eq this.subscriptionStatus "assigned") (eq
+                      this.subscriptionStatus "expired"))}}
+                      <!-- Show button to open modal -->
+                      <button class="btn btn-sm btn-success mt-1 view-subscription" data-user="{{this._id}}">
+                        View
+                      </button>
+                      {{/if}}
+                    </td>
+
+
+
                     <td>{{this.profile.address}}</td>
                     <td>
                       <div class="eye d-flex justify-content-center">
@@ -136,6 +426,51 @@
     </div>
   </div>
 </div>
+<!-- Subscription Details Modal -->
+<div class="modal fade" id="subscriptionModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Subscription Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table table-bordered">
+          <tbody>
+            <tr>
+              <th>Package Name</th>
+              <td id="packageName"></td>
+            </tr>
+            <tr>
+              <th>Trail/Regular</th>
+              <td id="trailRegular"></td>
+            </tr>
+            <tr>
+              <th>Duration</th>
+              <td id="duration"></td>
+            </tr>
+            <tr>
+              <th>Start Date</th>
+              <td id="startDate"></td>
+            </tr>
+            <tr>
+              <th>End Date</th>
+              <td id="endDate"></td>
+            </tr>
+            <tr>
+              <th>Amount Paid</th>
+              <td id="amountPaid"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 
 
@@ -150,5 +485,42 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const modal = new bootstrap.Modal(document.getElementById("subscriptionModal"));
+
+    document.querySelectorAll(".view-subscription").forEach(btn => {
+      btn.addEventListener("click", async function () {
+        const userId = this.dataset.user;
+
+        try {
+          // Fetch subscription details from backend
+          const res = await fetch(`/admin/user/${userId}/subscription`);
+          const data = await res.json();
+
+          if (data.success) {
+            const sub = data.subscription;
+
+            document.getElementById("packageName").textContent = sub.packageName || "N/A";
+            document.getElementById("trailRegular").textContent = sub.isTrial ? "Trial" : "Regular";
+            document.getElementById("duration").textContent = sub.duration + " days";
+            document.getElementById("startDate").textContent = new Date(sub.startDate).toLocaleDateString();
+            document.getElementById("endDate").textContent = sub.endDate ? new Date(sub.endDate).toLocaleDateString() : "N/A";
+            document.getElementById("amountPaid").textContent = sub.amountPaid / 100 || 0;
+
+            modal.show();
+          } else {
+            alert("No active subscription found.");
+          }
+        } catch (err) {
+          console.error("Error fetching subscription:", err);
+          alert("Error fetching subscription details.");
+        }
+      });
+    });
+  });
+</script>
+
 
 {{>footer}}

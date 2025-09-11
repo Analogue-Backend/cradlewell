@@ -1,16 +1,15 @@
 const UserSubscription = require("../../Models/UserSubscriptionModel");
 const SubscriptionDeleteRequest = require("../../Models/subscriptionDeleteRequests");
+const moment = require("moment"); 
 
 exports.requestCancelSubscription = async (req, res) => {
   try {
     const { subscriptionId } = req.body;
     const userId = req.userId;
-
     const subscription = await UserSubscription.findById(subscriptionId);
     if (!subscription) {
       return res.status(404).json({ success: false, message: "Subscription not found" });
     }
-
     const existingRequest = await SubscriptionDeleteRequest.findOne({
       subscriptionId,
       status: "pending"
@@ -24,9 +23,7 @@ exports.requestCancelSubscription = async (req, res) => {
       subscriptionId,
       userId,
     });
-
-
-    return res.status(200).json({
+   return res.status(200).json({
       success: true,
       message: "Cancellation request submitted",
     });
@@ -36,13 +33,9 @@ exports.requestCancelSubscription = async (req, res) => {
   }
 };
 
-
-const moment = require("moment"); 
-
 exports.getSubscriptionStatus = async (req, res) => {
   try {
     const userId = req.userId; 
-
     const subscription = await UserSubscription.findOne({ userId })
       .sort({ createdAt: -1 });
 
@@ -52,22 +45,18 @@ exports.getSubscriptionStatus = async (req, res) => {
         message: "No active subscription found"
       });
     }
-
-    // Check if subscription has endDate or expiresAt
-    const endDate = subscription.endDate || subscription.expiresAt;
-
-    if (!endDate) {
+   const endDate = subscription.endDate;
+   if (!endDate) {
       return res.status(400).json({
         success: false,
         message: "Subscription has no expiry date"
       });
     }
-
     const today = moment();
     const expiryDate = moment(endDate);
+   
     const diffDays = expiryDate.diff(today, "days");
-
-    let statusMessage = "";
+     let statusMessage = "";
     if (diffDays < 0) {
       statusMessage = `Your subscription has expired`;
     } else if (diffDays === 0) {

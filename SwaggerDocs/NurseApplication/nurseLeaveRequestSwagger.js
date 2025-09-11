@@ -78,7 +78,7 @@
  *                 example: "64da1234b3f4e2a5c3456789"
  *               reason:
  *                 type: string
- *                 example: "Tomorrow My Collegue Jagadeesh Marriage"
+ *                 example: "Today we have our Ganesh Immersion.So I'm applying for a leave today."
  *     responses:
  *       200:
  *         description: |
@@ -97,4 +97,26 @@
  *           - Slot not found
  *       500:
  *         description: Internal server error
+ */
+
+
+/**
+ * @swagger
+ * /nurse/get-nurse-leaves:
+ *   get:
+ *     summary: get list of nurse leaves
+ *     tags: [Nurse-Leave-Request]
+ *     security:
+ *       - nurseAuth: []
+ *     responses:
+ *       200:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Nurse leaves fetched
+ *       400:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Nurse ID is required
+ *       500:
+ *         description: Failed to fetch nurse leaves history
  */

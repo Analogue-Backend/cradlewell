@@ -1,4 +1,3 @@
-# Use official Node.js LTS version
 FROM node:18
 
 # Set working directory inside container

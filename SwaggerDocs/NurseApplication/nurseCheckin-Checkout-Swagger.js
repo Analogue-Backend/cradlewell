@@ -1,3 +1,4 @@
+
 // phase 2 implementation for nurse routes
 
 /**
@@ -53,16 +54,19 @@
  *         description: Missing parameters
  *       401:
  *         description: Invalid OTP
- *       403:
- *         description: |
- *           It can be any one of these responses:
- *           - Early check-in detected.Please provide a reason.
- *           - Late check-in detected.Please provide a reason.
  *       404:
  *         description: |
  *           It can be any one of these responses:
- *           - No matching slot found.
+ *           - No matching slot found for this nurse.
  *           - Date entry not found.
+ *       201:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Early check-in detected.Please provide a reason.
+ *       202:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Late check-in detected.Please provide a reason.
  *       409:
  *         description: Already checked in
  *       500:
@@ -115,11 +119,14 @@
  *         description: Missing parameters
  *       401:
  *         description: Invalid OTP
- *       403:
+ *       201:
  *         description: |
  *           It can be any one of these responses:
  *           - Early checkout detected.Please provide a earlyReason
- *           - Late checkout detected.Please provide a lateReason
+ *       202:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Late checkout detected.Please provide a lateReason.
  *       404:
  *         description: |
  *           It can be any one of these responses:
@@ -219,4 +226,103 @@
  *           It can be any one of these responses:
  *           - Selfie upload failed 
  *           - Internal Server Error
+ */
+
+/**
+ * @swagger
+ * /nurse/force-checkout:
+ *   post:
+ *     summary: Force check-out for a nurse slot
+ *     tags: [Nurse-Checkin-Checkout]
+ *     security:
+ *       - nurseAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - subscriptionId
+ *               - dateId
+ *               - latitude
+ *               - longitude
+ *               - selfie
+ *             properties:
+ *               subscriptionId:
+ *                 type: string
+ *                 example: "64d9c3e2a5f4b3a3a1234567"
+ *               dateId:
+ *                 type: string
+ *                 example: "64da1234b3f4e2a5c3456789"
+ *               latitude:
+ *                 type: number
+ *                 example: 19.076
+ *               longitude:
+ *                 type: number
+ *                 example: 72.8777
+ *               selfie:
+ *                 type: string
+ *                 format: binary
+ *     responses:
+ *       200:
+ *         description: Force check-out successful
+ *       400:
+ *         description: Missing required fields
+ *       404:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Slot not found
+ *           - Date not found
+ *           - User not found for this subscription.
+ *       409:
+ *         description: Already checked out
+ *       500:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Selfie upload failed 
+ *           - Internal Server Error
+ */
+
+/**
+ * @swagger
+ * /nurse/resend-checkout:
+ *   post:
+ *     summary: Resend Checkout OTP for Nurse Checkout
+ *     tags: [Nurse-Checkin-Checkout]
+ *     security:
+ *       - nurseAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - subscriptionId
+ *               - dateId
+ *             properties:
+ *               subscriptionId:
+ *                 type: string
+ *                 example: "64d9c3e2a5f4b3a3a1234567"
+ *               dateId:
+ *                 type: string
+ *                 example: "64da1234b3f4e2a5c3456789"
+ *     responses:
+ *       200:
+ *         description: Checkout OTP resent to user.
+ *       400:
+ *         description: Missing dateId or subscriptionId
+ *       404:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - slot or date entry not found.
+ *           - Date entry not found in slot.
+ *           - User not found for this subscription.
+ *       409:
+ *         description: Already checked out.
+ *       500:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Internal server error
  */

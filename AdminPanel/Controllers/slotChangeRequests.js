@@ -1,8 +1,13 @@
-const { generateOtp } = require("../../middlewares/handlers");
-const NurseModel = require("../../Models/NurseModel");
-const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
 const SlotChangeRequest = require("../../Models/SlotChangeRequest");
-
+const Notification = require("../../Models/notificationModel");
+const { sendPushNotification } = require("../../middlewares/notification");
+const UserModel = require("../../Models/UserModel");
+const notificationModel = require("../../Models/notificationModel");
+const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
+const { convertUtc } = require("../../util/changeTime");
+const { oneHourBeforeNotification } = require("../../schedule_notification/scheduleNotification");
+const NurseModel = require("../../Models/NurseModel");
+const { generateOtp } = require("../../middlewares/handlers");
 
 const getDateArray = (start, end) => {
   const dateArray = [];
@@ -56,27 +61,29 @@ exports.approveSlotChange = async (req, res) => {
 
     const { requestid } = req.params;
     const { primaryNurse, backupNurse } = req.body;
-    console.log("requestid",requestid)
+    console.log("requestid", requestid)
     // SlotAssignment
     const request = await SlotChangeRequest.findById(requestid)
       .populate('subscriptionId');
-    // res.status(200).json(request);
+
     if (!request) {
       req.flash("error", "Request not found.");
       return res.redirect("/admin/slotChangeRequests");
     }
+    console.log("Approve Slot Change Request:", request);
+
     const subscription = request.subscriptionId;
     const today = new Date();
     const slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId: subscription._id });
 
     // res.status(200).json({SlotAssignmentModel:await SlotAssignmentModel.findOne({subscriptionId:subscription._id})})
-    // 1️⃣ Remove future assignments
+    //  Remove future assignments
     await SlotAssignmentModel.updateOne(
       { subscriptionId: subscription._id },
       { $pull: { dates: { date: { $gte: today } } } }
     );
 
-    // 2️⃣ Assign new nurses for future dates
+    //  Assign new nurses for future dates
     const startDate = today;
     const endDate = subscription.endDate;
     const primaryNurseData = await NurseModel.findById(primaryNurse);
@@ -103,22 +110,64 @@ exports.approveSlotChange = async (req, res) => {
     await slotAssignment.save()
 
 
-    // 3️⃣ Update subscription slot
+    //  Update subscription slot
     subscription.selectedTimeSlot = request.newTimeSlot;
+    subscription.updateSlotCount = (subscription.updateSlotCount || 0) + 1;
+    if (subscription.updateSlotCount >= 2) {
+      subscription.canUpdateSlot = false;
+    }
     await subscription.save();
-
-    // 4️⃣ Remove request
+    //  Remove request
     await SlotChangeRequest.findByIdAndDelete(requestid);
+    const user = await UserModel.findById(subscription.userId);
+    if (user?.fcmToken && user?.fcmTokenType) {
+      await Promise.all(dateList.map(async (dateTime) => {
+        const dateStr = dateTime.date instanceof Date
+          ? dateTime.date.toISOString().split('T')[0]
+          : dateTime.date.split('T')[0];
+        const notifyTime = convertUtc(dateStr, dateTime.timeSlot);
+        await oneHourBeforeNotification(notifyTime, primaryNurseData?._id, subscription._id, user?._id)
+      }))
+    }
 
+    if (user?.fcmToken && user?.fcmTokenType) {
+      const title = "⏰ Slot Change Approved";
+      const body = `Your slot has been updated to ⏰ ${request.newTimeSlot} starting from 📅 ${today.toDateString()}`;
+    };
+
+    const response = await sendPushNotification(
+      user._id,
+      user.fcmToken,
+      user.fcmTokenType,
+      title,
+      body,
+      { type: "slotChangeApproved", role: "user", subscriptionId: subscription._id }
+    );
+
+    await notificationModel.create({
+      title,
+      body,
+      recipients: [
+        {
+          userId: user._id,
+          fcmToken: user.fcmToken,
+          fcmTokenType: user.fcmTokenType,
+          responseId: response.responseId || null,
+          read: false,
+        },
+      ],
+      status: response.success ? "sent" : "failed",
+      type: "slotChangeApproved",
+    });
     req.flash("success", "Slot change approved and nurses reassigned!");
-    // res.redirect("/admin/slotChangeRequests");
     res.redirect(`/admin/subscription/${subscription._id}`);
-  } catch (err) {
+  }
+  catch (err) {
     console.error("Approve error:", err);
     req.flash("error", "Something went wrong.");
     res.redirect("/admin/slotChangeRequests");
   }
-};
+}
 
 
 exports.rejectSlotChange = async (req, res) => {

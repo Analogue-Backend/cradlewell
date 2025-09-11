@@ -39,7 +39,6 @@ exports.createNurseProfile = async (req, res) => {
       return res.status(402).json({ message: "Error uploading image" });
     }
 
-
     // ✅ Upload documents
     let documentPaths = [];
     const documents = req?.files?.document || [];
@@ -62,15 +61,7 @@ exports.createNurseProfile = async (req, res) => {
     // ✅ Assign uploaded document paths
     documentPaths = docs;
 
-    // ✅ Handle time input (make sure it's array)
-    let timeArray = time;
-    if (typeof time === "string") {
-      try {
-        timeArray = JSON.parse(time);
-      } catch (e) {
-        timeArray = [time]; // fallback if single string
-      }
-    }
+    
 
     // ✅ Save profile details
     nurse.profile = {
@@ -85,9 +76,11 @@ exports.createNurseProfile = async (req, res) => {
       experience,
       preferredWorkingHours,
       address,
-      time: timeArray,
+      time,
       document: documentPaths,
+       isProfileSubmitted: true,
     };
+
 
     await nurse.save();
 

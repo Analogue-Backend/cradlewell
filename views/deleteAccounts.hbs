@@ -1,0 +1,85 @@
+{{> header}}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<title>Delete Accounts</title>
+<div class="row p-2" style="margin: 0px !important;">
+    <div class="col-md-12">
+        <div class="card mt-2" style="border-left: 2px solid #5F47FF;">
+            <div class="card-header" style="background-color:#5F47FF; color:white;">
+                <h4><b>Delete Accounts</b></h4>
+            </div>
+      <div class="card-body p-2">
+                <div id="example1_wrapper">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <ol class="float-sm-right">
+                            
+                            </ol>
+                        </div>     
+                              <div class="col-sm-12 table-responsive">
+                            <table id="example2" class="table table-bordered datatable" style="width: 100%;"> 
+                         <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>UserName</th>
+                                        <th>PhoneNumber</th>
+                                        <th>Reason</th>
+                                        <th>Deleted Date</th>
+                                         <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody> 
+                                    {{#each deleteAccountRequests}}
+                                    <tr>
+                                        <td>{{inc @index}}</td>
+                                        <td>{{this.userName}}</td>
+                                        <td>{{this.phone}}</td>
+                                        <td>{{this.reason}}</td>
+                                        <td>{{DateTime2 this.deletedAt}}</td>
+                                         <td>
+                                            <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
+                                                data-bs-target="#deleteModal" class="btn btn-danger btn-md">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </a>
+                                        </td>
+                                        </tr>
+                                        {{/each}}
+                                </tbody>          
+                        </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{> footer}}
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header text-white" style="background-color: #5F47FF;">
+                <h5 class="modal-title" id="deleteModalLabel">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> <i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete this Request?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a href="#" id="deleteAccountBtn" class="btn btn-danger">Delete</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Set up the delete button href when modal is shown
+    document.getElementById('deleteModal').addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget; // Button that triggered the modal
+        const bannerId = button.getAttribute('data-id'); // Extract info from data-* attributes
+        const deleteBtn = document.getElementById('deleteAccountBtn');
+        deleteBtn.href = `/admin/deleteAccounts/delete/${deleteAccountId}`;
+    });
+</script>

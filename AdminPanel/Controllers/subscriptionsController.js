@@ -7,8 +7,14 @@ const CarePackage = require("../../Models/CarePackageModel");
 const { generateOtp } = require("../../middlewares/handlers");
 const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
 const Booking = require("../../Models/Booking");
+const { sendPushNotification } = require("../../middlewares/notification");
+const notificationModel = require("../../Models/notificationModel");
+const { oneHourBeforeNotification } = require('../../schedule_notification/scheduleNotification');
+const { convertUtc } = require("../../util/changeTime");
+const UserModel = require("../../Models/UserModel");
 
 const getDateArray = (start, end) => {
+
   const dateArray = [];
 
   let currentDate = new Date(start);
@@ -91,7 +97,7 @@ exports.viewSubscriptionAndAssignNurse = async (req, res) => {
     req.flash("error", "Subscription not found");
     return res.redirect("/admin/allSubscriptions");
   }
-//for local delete purpose
+  //for local delete purpose
   //  const nurseId = "68a809264bc1ba6eb1c7b900"; 
   //   const timeSlot = "3:00PM - 7:00PM";
   //   await Booking.updateMany(
@@ -120,7 +126,7 @@ exports.assignNurseToSlot = async (req, res) => {
 
     const { startDate, endDate, userId, babyId, carePackageId, selectedTimeSlot } = subscription;
 
-    // 2. Fetch related docs
+
     const user = await User.findById(userId);
     const baby = await Baby.findById(babyId);
     const carePackage = await CarePackage.findById(carePackageId);
@@ -191,10 +197,90 @@ exports.assignNurseToSlot = async (req, res) => {
       // console.log("Created new booking:", nurseBooking);
     } else {
       nurseBooking.bookings.push(...bookingData);
-     
+
     }
 
     await nurseBooking.save();
+
+     if (user) {
+      user.subscriptionStatus = "assigned";
+
+      await user.save();
+    }
+
+
+    const title = "Nurse Assignment Update";
+ // 🔔 Notify User
+    if (user?.fcmToken && user?.fcmTokenType) {
+      const body = `A nurse (${primaryNurseData?.profile?.fullName || "N/A"}) has been assigned to your care package (${carePackage?.name}).`;
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmToken,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "nurseAssignment", role: "user", subscriptionId }
+      );
+
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "nurseAssignment",
+      });
+    }
+
+    if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType) {
+      const body = `You have been assigned to a new user (${user?.profile?.fullName || "N/A"}) for package (${carePackage?.name}).`;
+      const response = await sendPushNotification(
+        primaryNurseData._id,
+        primaryNurseData.fcmToken,
+        primaryNurseData.fcmTokenType,
+        title,
+        body,
+        { type: "nurseAssignment", role: "nurse", subscriptionId }
+      );
+
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: primaryNurseData._id, // for nurses we store nurseId as userId
+            fcmToken: primaryNurseData.fcmToken,
+            fcmTokenType: primaryNurseData.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "nurseAssignment",
+      });
+    }
+
+    
+
+
+    if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType && user?.fcmToken && user?.fcmTokenType) {
+      if (user?.fcmToken && user?.fcmTokenType) {
+        await Promise.all(dateList.map(async (dateTime) => {
+          const dateStr = dateTime.date instanceof Date
+            ? dateTime.date.toISOString().split('T')[0]
+            : dateTime.date.split('T')[0];
+          const changeDateTime = convertUtc(dateStr, dateTime?.timeSlot.split("-")[0]);
+          await oneHourBeforeNotification(changeDateTime, primaryNurseData._id, subscriptionId, user._id);
+        }))
+      }
+    }
 
     req.flash("success", "Nurse assigned successfully!");
     res.redirect("/admin/allSubscriptions");

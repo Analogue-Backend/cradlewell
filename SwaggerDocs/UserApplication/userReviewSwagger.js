@@ -1,3 +1,10 @@
+/** 
+ * @swagger
+ * tags:
+ *   name: User-Reviews
+ *   description: Manage nurse slots, bookings, OTPs, and reviews
+ */
+
 /**
  * @swagger
  * /user/add-review/{dateId}:
@@ -50,4 +57,27 @@
  *         description: |
  *           It can be any one of these responses:
  *           - Internal server error while submitting review
+ */
+
+/**
+ * @swagger
+ * /user/get-nurse-ratings:
+ *   get:
+ *     summary: Get Nurse Ratings
+ *     tags: [User-Reviews]
+ *     security:
+ *       - userAuth: []
+ *     responses:
+ *       200:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Nurse Reviews Fetched Succesfully
+ *       400:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - User Id is Required
+ *       500:
+ *         description: |
+ *           It can be any one of these responses:
+ *           - Internal server error 
  */

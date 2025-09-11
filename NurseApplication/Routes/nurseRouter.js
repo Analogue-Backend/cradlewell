@@ -8,6 +8,7 @@ const leaveRequestController = require("../../NurseApplication/Controllers/leave
 const reviewsController = require("../../NurseApplication/Controllers/reviewsController");
 const nurseAttendanceController = require("../../NurseApplication/Controllers/nurseAttendanceController");
 const SettingsController = require("../../NurseApplication/Controllers/settingsController")
+const notificationController = require("../../NurseApplication/Controllers/notificationController")
 const router = express.Router();
 
 // --- Nurse Login & OTP Routes ---
@@ -19,7 +20,7 @@ router
  router
  .post("/create-nurse-profile",nurseAuthenticated,nurseController.createNurseProfile)
  .get("/get-time-slots/:preferredWorkingHours",nurseAuthenticated,nurseController.getTimeSlotsByDuration)
- .post("/edit-nurse-profile",nurseAuthenticated,nurseController.editNurseProfile)
+ .patch("/edit-nurse-profile",nurseAuthenticated,nurseController.editNurseProfile)
  .get("/get-nurse",nurseAuthenticated,nurseController.getNurseProfile)
  .get("/get-nurse-docs",nurseAuthenticated,nurseController.getNurseDocuments)
  .post("/delete-nurse-docs",nurseAuthenticated,nurseController.deleteNurseDocument)
@@ -32,6 +33,7 @@ router
  .post("/check-out",nurseAuthenticated,nurseSlotsController.validateCheckoutOtp)
  .post("/generate-checkout-otp",nurseAuthenticated,nurseSlotsController.generateCheckoutOtp)
  .post("/force-checkin",nurseAuthenticated,forceCheckinsController.forceCheckin)
+ .post("/force-checkout",nurseAuthenticated,forceCheckinsController.forceCheckOut)
  .post("/add-user-review",nurseAuthenticated,reviewsController.addReviewToUser)
  .get("/get-nurse-reviews",nurseAuthenticated,reviewsController.getNurseReviews)
  .post("/apply-sick-leave",nurseAuthenticated,leaveRequestController.applySickLeave)
@@ -40,7 +42,10 @@ router
  .get("/get-nurse-tomorrow-reminders", nurseAuthenticated, nurseAttendanceController.getNurseTomorrowReminders)
  .get("/get-settings", nurseAuthenticated, SettingsController.getNeedHelp)
  .get("/get-sos-number",nurseAuthenticated,SettingsController.getSosNumber)
- .get("/get-nurse-leaves",nurseAuthenticated,nurseAttendanceController.getNurseLeavesHistory);
+ .get("/get-policies",nurseAuthenticated,SettingsController.getSettings)
+ .get("/get-nurse-leaves",nurseAuthenticated,nurseAttendanceController.getNurseLeavesHistory)
+ .get("/nurse-notifications",nurseAuthenticated,notificationController.getNotificationsByUser)
+ .post("/resend-checkout",nurseAuthenticated,nurseSlotsController.resendCheckoutOtp);
 
  
 module.exports = router;

@@ -6,6 +6,7 @@ const validation = require("../../middlewares/validation")
 
 
 exports.upsertProfile = async (req, res) => {
+    console.log("Request Body:", req.body); // Debugging line
     try {
         const userId = req.userId;
         const {
@@ -14,6 +15,8 @@ exports.upsertProfile = async (req, res) => {
             aadharCardPanCard,
             address,
             email,
+            latitude,
+            longitude,
         } = req.body;
 
         const user = await User.findById(userId);
@@ -27,7 +30,7 @@ exports.upsertProfile = async (req, res) => {
             });
         }
 
-        // ✅ Validations
+        //  Validations
         const validations = [
             validation.requiredFeilds({ fullName, emergencyContactNumber, aadharCardPanCard, address, email }),
             validation.isValidPhoneNumber(emergencyContactNumber),
@@ -50,6 +53,8 @@ exports.upsertProfile = async (req, res) => {
             isProfileSubmitted: true,
             address,
             email,
+            latitude,
+            longitude,
         };
 
         await user.save();
@@ -124,8 +129,8 @@ exports.getAllCarePackages = async (req, res) => {
 // Get slots of a specific CarePackage by ID
 exports.getCarePackageSlots = async (req, res) => {
     try {
-        const packageId = req.params.id; // from URL
-        const carePackage = await CarePackages.findById(packageId, 'name timeSlots'); // only fetch name & slots
+        const packageId = req.params.id; 
+        const carePackage = await CarePackages.findById(packageId, 'name timeSlots'); 
 
         if (!carePackage) {
             return res.status(404).json({ message: "Care Package not found" });
@@ -176,9 +181,7 @@ exports.getHomeBanners = async (req, res) => {
         const user = await User.findById(userId);
         if (!user)
             return res.status(404).json({ message: "User not found" });
-
-
-        const banners = await HomeBanners.find().sort({ createdAt: -1 });
+    const banners = await HomeBanners.find().sort({ createdAt: -1 });
         res.status(200).json(banners);
     } catch (error) {
         console.error("Error fetching home banners:", error);

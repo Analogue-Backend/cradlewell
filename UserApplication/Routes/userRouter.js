@@ -11,7 +11,9 @@ const cancelSubscription = require('../Controllers/cancelSubscription');
 const slotChangeRequest = require('../Controllers/slotChangeRequests');
 const pauseSubscription  = require('../Controllers/pauseSubscription');
 const VideoConsultationSlots = require("../Controllers/videoConsultationTimeSlots");
-
+const  deleteAccount  = require('../Controllers/deleteAccountController');
+const nurseVisitController = require("../Controllers/nurseVisitController")
+const notificationController = require("../Controllers/notificationController");
 const router = express.Router();
 
 // --- Auth ---
@@ -47,12 +49,13 @@ router
   .post("/subscribe-to-package", authenticated, paymentController.subscribeToPackage)
   .post("/verify-payment", authenticated, paymentController.verifySubscriptionPayment)
   .get("/user-subscription-status",authenticated,paymentController.getSubscriptionStatus)
-  .get("/paused-dates/:subscriptionId", authenticated, paymentController.getPausedDays);
+  .get("/paused-dates/:subscriptionId", authenticated, paymentController.getPausedDays)
+  .post("/update-nurse-visit",authenticated,nurseVisitController.updateNurseVisit);
+  
 
   router
     .get("/get-nurse-slots",authenticated,nurseController.getAllUserSlots)// not for integration
     .get("/your-today-bookings",authenticated,nurseController.getTodaysUserNurseBooking)
-   
     .get("/get-checkout-otp/:dateId",authenticated,nurseController.getCheckOutOtp)
     .get("/get-checkin-otp/:dateId",authenticated,nurseController.getCheckInOtp)
     .post("/add-review/:dateId",authenticated,nurseController.giveReview)
@@ -71,7 +74,11 @@ router
     .get("/subscription-status", authenticated, cancelSubscription.getSubscriptionStatus)
     .post("/slotchange-request", authenticated, slotChangeRequest.requestSlotChange)
     .post("/pause-subscription/:subscriptionId", authenticated, pauseSubscription.pauseSubscription)
-    .get("/video-consultation-slots", authenticated,VideoConsultationSlots.getVideoConsultationSlots);;
+    .get("/video-consultation-slots", authenticated,VideoConsultationSlots.getVideoConsultationSlots)
+    .post("/delete-account",authenticated,deleteAccount.deleteAccount)
+    .get("/user-notifications",authenticated,notificationController.getNotificationsByUser)
+    .delete("/delete-notifications/:notificationId",authenticated,notificationController.deleteNotification)
+    .patch("/notifications",authenticated , notificationController.markAllNotificationsAsRead);
 
 
 module.exports = router;
