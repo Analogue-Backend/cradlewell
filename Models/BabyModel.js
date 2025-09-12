@@ -19,14 +19,17 @@ const babySchema = new mongoose.Schema({
   headCircumference: { type: Number, required: true },
   headCircumferenceUnit: { type: String, enum: ["cm"], default: "cm" },
 
-  feeding: { type: String},
+  feeding: { type: String },
   vaccine: { type: String },
   healthStatus: [{
     type: String
   }],
 
   hasMedicalHistory: { type: Boolean, default: false },
-  medicalHistoryFiles: [String],
+  medicalHistoryFiles: {
+    type: [String], // ✅ Array of file paths
+    default: []
+  },
   note: { type: String, maxlength: 500 }
 }, { timestamps: true });
 

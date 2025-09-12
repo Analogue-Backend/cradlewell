@@ -102,7 +102,9 @@
                     <th>Phone Number</th>
                     <th>Email</th>
                     <th>AadharCard/PanCard</th>
+
                     <th style="width: 80px;">Address</th>
+                    <th>KYC Status</th>
                     <th>KYC Verification Status</th>
 
 
@@ -119,6 +121,7 @@
                     <td>{{this.profile.email}}</td>
                     <td>{{this.profile.aadharCardPanCard}}</td>
                     <td>{{this.profile.address}}</td>
+                    <td>{{this.profile.kycStatus}}</td>
                     <td>
                       <span class="kyc-status 
                         {{#if this.profile.isKycVerified}}kyc-verified

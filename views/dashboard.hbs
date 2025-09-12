@@ -191,7 +191,7 @@
             animation: shine 2s ease infinite;
         }
 
-  .stat-card {
+        .stat-card {
             background: linear-gradient(135deg, #a8edea, #fed6e3) !important;
             border-radius: 15px;
             padding: 0px;
@@ -202,7 +202,7 @@
             overflow: hidden;
         }
 
-        
+
 
 
         @keyframes shine {
@@ -462,6 +462,11 @@
             --card-color-dark: #563d7c;
         }
 
+        .medical-card.rejected-kyc {
+            --card-color: #c0de16;
+            --card-color-dark: #d9e97c;
+        }
+
         /* User Subscriptions */
         .medical-card.lab-reports {
             --card-color: var(--medical-red);
@@ -496,6 +501,12 @@
             --card-color-dark: #0a95b5;
         }
 
+        .medical-card.unapproved-nurse {
+            --card-color: #ff6b6b;
+            /* Light Red */
+            --card-color-dark: #cc5252;
+        }
+
         .sravani {
             display: block !important;
             height: 180px !important;
@@ -503,7 +514,7 @@
             box-sizing: border-box !important;
         }
 
-    .badge {
+        .badge {
             background: linear-gradient(135deg, #ffecd2, #fcb69f) !important;
             color: #ff6b6b !important;
             border-radius: 25px;
@@ -512,7 +523,7 @@
             align-items: end;
         }
 
-           .stat-number {
+        .stat-number {
             font-size: 1.5rem;
             font-weight: 700;
             background: linear-gradient(135deg, #667eea, #764ba2);
@@ -573,7 +584,7 @@
             object-fit: cover;
         }
 
-    .nurse-info {
+        .nurse-info {
             flex: 1;
         }
 
@@ -609,7 +620,7 @@
             font-size: 1.1rem;
             box-shadow: 0 8px 20px rgba(116, 185, 255, 0.4);
         }
-        
+
 
         /* Calendar Styles */
         .calendar-grid {
@@ -710,9 +721,9 @@
         }
 
         .count {
-    display: inline-block;
-    transform-origin: center;
-}
+            display: inline-block;
+            transform-origin: center;
+        }
     </style>
 </head>
 
@@ -722,7 +733,7 @@
             <div class="row align-items-center">
                 <div class="col-md-6">
                     <h1>Cradlewell Dashboard</h1>
-                    <p>Welcome back, Dr. {{name}}</p>
+                    <p>Welcome back, Mr/mrs {{name}}</p>
                 </div>
                 <div class="col-md-6 text-md-end">
                     <span class="badge bg-light text-dark me-2" id="current-date">
@@ -745,7 +756,6 @@
                         <div class="card-body1">
                             <i class="fas fa-user-injured card-icon"></i>
                             <p class="card-value count" data-target="{{userCount}}">0</p>
-                            <p class="card-value">{{kycRequests}}</p>
                             <h5 class="card-title">kyc-Requests</h5>
                             <p class="card-text">Total registered users</p>
                         </div>
@@ -762,7 +772,7 @@
                     <div class="medical-card appointments">
                         <div class="card-body1">
                             <i class="fas fa-calendar-check card-icon"></i>
-                            <p class="card-value">{{kycVerifiedUsers}}</p>
+                            <p class="card-value count" data-target="{{userCount}}">0</p>
                             <h5 class="card-title">Kyc-Verified-Users</h5>
                             <p class="card-text">Scheduled today</p>
                         </div>
@@ -772,6 +782,24 @@
                     </div>
                 </a>
             </div>
+
+            <div class="col-xl-3 col-md-6">
+                <a href="/admin/rejectedKycUsers" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card rejected-kyc">
+                        <div class="card-body1">
+                            <i class="fas fa-calendar-check card-icon"></i>
+                            <p class="card-value">{{kycRejectedUsers}}</p>
+                            <h5 class="card-title">Kyc-Rejected-Users</h5>
+                            <p class="card-text">Scheduled today</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+
 
             <!-- Prescriptions Card -->
             <div class="col-xl-3 col-md-6">
@@ -790,19 +818,16 @@
                 </a>
             </div>
 
+          
+
             <!-- Lab Reports Card -->
             <div class="col-xl-3 col-md-6">
                 <a href="/admin/allSubscriptions" style="text-decoration: none; color: inherit;">
                     <div class="medical-card lab-reports">
                         <div class="card-body1">
                             <i class="fas fa-microscope card-icon"></i>
-
                             <p class="card-value count" data-target="{{userSubscriptionsCount}}">0</p>
                             <h5 class="card-title">User Subscriptions</h5>
-
-                            <p class="card-value">{{userSubscriptionsCount}}</p>
-                            <h5 class="card-title">Active Subscriptions</h5>
-
                             <p class="card-text">Pending review</p>
                         </div>
                         <div class="card-footer">
@@ -857,6 +882,8 @@
                 </a>
             </div>
 
+            
+
             <div class="col-xl-3 col-md-6">
                 <a href="/admin/slotChangeRequests" style="text-decoration: none; color: inherit;">
                     <div class="medical-card slot-change">
@@ -865,6 +892,22 @@
                             <p class="card-value count" data-target="{{slotChangeRequestCount}}">0</p>
                             <h5 class="card-title">Slot-Change Requests</h5>
                             <p class="card-text">Scheduled today</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+              <div class="col-xl-3 col-md-6">
+                <a href="/admin/allUnapprovedNurses" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card unapproved-nurse">
+                        <div class="card-body1">
+                            <i class="fas fa-prescription-bottle-alt card-icon"></i>
+                            <p class="card-value count" data-target="{{allUnapprovedNurse}}">0</p>
+                            <h5 class="card-title">UnApproved Nurse</h5>
+                            <p class="card-text">Issued this month</p>
                         </div>
                         <div class="card-footer">
                             View Details <i class="fas fa-arrow-circle-right ms-1"></i>
@@ -981,29 +1024,43 @@
         </div>
 
         <div class="row mt-3">
+            <!-- User vs Nurse -->
             <div class="col-lg-6">
                 <div class="chart-container">
-                    <h4>User vs Nurse</h4>
+                    <h4>User vs Nurse vs Baby</h4>
                     <div class="chart-wrapper">
                         <canvas id="sravani"></canvas>
                     </div>
                 </div>
             </div>
+
+            <!-- Trial vs Regular Usage -->
             <div class="col-lg-6">
-                <div class="recent-activity">
-                    <h4>Recent Activity</h4>
-                    {{#each recentActivity}}
-                    <div class="activity-item">
-                        <div class="d-flex justify-content-between">
-                            <span><i class="{{this.icon}} text-{{this.color}} me-2"></i> {{this.title}}</span>
-                            <span class="activity-time">{{this.createdAt}}</span>
-                        </div>
-                        <p class="mb-0 mt-1">{{this.description}}</p>
+                <div class="chart-container">
+                    <h4>Trial vs Regular Usage</h4>
+                    <div class="chart-wrapper">
+                        <canvas id="trailRegular"></canvas>
                     </div>
-                    {{/each}}
                 </div>
             </div>
         </div>
+
+
+        <div class="col-lg-6">
+            <div class="recent-activity">
+                <h4>Recent Activity</h4>
+                {{#each recentActivity}}
+                <div class="activity-item">
+                    <div class="d-flex justify-content-between">
+                        <span><i class="{{this.icon}} text-{{this.color}} me-2"></i> {{this.title}}</span>
+                        <span class="activity-time">{{this.createdAt}}</span>
+                    </div>
+                    <p class="mb-0 mt-1">{{this.description}}</p>
+                </div>
+                {{/each}}
+            </div>
+        </div>
+    </div>
     </div>
 
     <!-- Calendar Modal -->
@@ -1063,45 +1120,45 @@
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-    const counters = document.querySelectorAll('.count');
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const counters = document.querySelectorAll('.count');
 
-    counters.forEach(counter => {
-        const target = parseInt(counter.getAttribute('data-target'), 10);
-        if (isNaN(target)) return;
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'), 10);
+                if (isNaN(target)) return;
 
-        const duration = 1000;
-        let startTime = null;
+                const duration = 1000;
+                let startTime = null;
 
-        const easeOut = t => 1 - Math.pow(1 - t, 3);
+                const easeOut = t => 1 - Math.pow(1 - t, 3);
 
-        const formatRevenue = (value) => {
-            if (value >= 10000000) return "₹" + (value / 10000000).toFixed(2) + " Cr";
-            if (value >= 100000) return "₹" + (value / 100000).toFixed(2) + " L";
-            if (value >= 1000) return "₹" + (value / 1000).toFixed(2) + " K";
-            return value.toLocaleString("en-IN");
-        };
+                const formatRevenue = (value) => {
+                    if (value >= 10000000) return "₹" + (value / 10000000).toFixed(2) + " Cr";
+                    if (value >= 100000) return "₹" + (value / 100000).toFixed(2) + " L";
+                    if (value >= 1000) return "₹" + (value / 1000).toFixed(2) + " K";
+                    return value.toLocaleString("en-IN");
+                };
 
-        const updateCount = (timestamp) => {
-            if (!startTime) startTime = timestamp;
-            const elapsed = timestamp - startTime;
-            const progress = Math.min(elapsed / duration, 1);
+                const updateCount = (timestamp) => {
+                    if (!startTime) startTime = timestamp;
+                    const elapsed = timestamp - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
 
-            const currentValue = Math.floor(target * easeOut(progress));
-            counter.textContent = formatRevenue(currentValue);
+                    const currentValue = Math.floor(target * easeOut(progress));
+                    counter.textContent = formatRevenue(currentValue);
 
-            if (progress < 1) {
+                    if (progress < 1) {
+                        requestAnimationFrame(updateCount);
+                    } else {
+                        counter.textContent = formatRevenue(target);
+                    }
+                };
+
                 requestAnimationFrame(updateCount);
-            } else {
-                counter.textContent = formatRevenue(target);
-            }
-        };
-
-        requestAnimationFrame(updateCount);
-    });
-});
-</script>
+            });
+        });
+    </script>
 
     <script>
         // Get data from server
@@ -1436,6 +1493,57 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 });
+
+
+
+        new Chart(document.getElementById('trailRegular'), {
+            type: 'bar',
+            data: {
+                labels: ['Regular', 'Trial'],
+                datasets: [{
+                    label: 'User Count',
+                    data: [{{ regularCount }}, {{ trialCount }}], // inject your backend values here
+            backgroundColor: [
+                'rgba(54, 162, 235, 0.7)',  // Regular - Blue
+                'rgba(255, 99, 132, 0.7)'   // Trial - Red
+            ],
+            borderColor: [
+                'rgba(54, 162, 235, 1)',
+                'rgba(255, 99, 132, 1)'
+            ],
+            borderWidth: 1
+        }]
+    },
+            options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1  // increments of 1
+                    },
+                    title: {
+                        display: true,
+                        text: 'Number of Users'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'User Type'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false // hide legend since we already label bars
+                }
+            }
+        }
+  });
+
+
 
         // Update date and time in real-time
         function updateDateTime() {

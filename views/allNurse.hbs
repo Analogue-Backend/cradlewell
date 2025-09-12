@@ -98,6 +98,7 @@
                   <tr>
                     <th>S.No</th>
                     <th>Name</th>
+                    <th>Active/InActive</th>
                     <th>Profile Pic</th>
                     <th>Phone Number</th>
                     <th>Email</th>
@@ -131,6 +132,18 @@
                         {{/if}}
                       </div>
                     </td>
+                    <td>
+                      {{#if (eq this.status "Active")}}
+                      <span class="badge bg-success">Active</span>
+                      {{else if (eq this.status "Inactive")}}
+                      <span class="badge bg-danger">Inactive</span>
+                      {{else if (eq this.status "Pending")}}
+                      <span class="badge bg-warning text-dark">Pending</span>
+                      {{else}}
+                      <span class="badge bg-secondary">{{this.status}}</span>
+                      {{/if}}
+                    </td>
+
 
                     <td>
                       {{#if this.profile.image}}
