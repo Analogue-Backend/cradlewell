@@ -53,9 +53,8 @@ exports.initHelper = () => {
     });
 
     hbs.registerHelper('eq', function (a, b) {
-        return a === b;
-    });
-
+  return String(a) === String(b);
+});
     hbs.registerHelper("parseStartTime", function (timeSlot) {
         if (!timeSlot) return "08:00:00";
         const start = timeSlot.split("-")[0].trim(); // "7:00 AM"
