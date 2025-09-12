@@ -501,6 +501,12 @@
             --card-color-dark: #0a95b5;
         }
 
+        .medical-card.unapproved-nurse {
+            --card-color: #ff6b6b;
+            /* Light Red */
+            --card-color-dark: #cc5252;
+        }
+
         .sravani {
             display: block !important;
             height: 180px !important;
@@ -715,9 +721,9 @@
         }
 
         .count {
-    display: inline-block;
-    transform-origin: center;
-}
+            display: inline-block;
+            transform-origin: center;
+        }
     </style>
 </head>
 
@@ -727,7 +733,7 @@
             <div class="row align-items-center">
                 <div class="col-md-6">
                     <h1>Cradlewell Dashboard</h1>
-                    <p>Welcome back, Dr. {{name}}</p>
+                    <p>Welcome back, Mr/mrs {{name}}</p>
                 </div>
                 <div class="col-md-6 text-md-end">
                     <span class="badge bg-light text-dark me-2" id="current-date">
@@ -812,6 +818,8 @@
                 </a>
             </div>
 
+          
+
             <!-- Lab Reports Card -->
             <div class="col-xl-3 col-md-6">
                 <a href="/admin/allSubscriptions" style="text-decoration: none; color: inherit;">
@@ -874,6 +882,8 @@
                 </a>
             </div>
 
+            
+
             <div class="col-xl-3 col-md-6">
                 <a href="/admin/slotChangeRequests" style="text-decoration: none; color: inherit;">
                     <div class="medical-card slot-change">
@@ -882,6 +892,22 @@
                             <p class="card-value count" data-target="{{slotChangeRequestCount}}">0</p>
                             <h5 class="card-title">Slot-Change Requests</h5>
                             <p class="card-text">Scheduled today</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+              <div class="col-xl-3 col-md-6">
+                <a href="/admin/allUnapprovedNurses" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card unapproved-nurse">
+                        <div class="card-body1">
+                            <i class="fas fa-prescription-bottle-alt card-icon"></i>
+                            <p class="card-value count" data-target="{{allUnapprovedNurse}}">0</p>
+                            <h5 class="card-title">UnApproved Nurse</h5>
+                            <p class="card-text">Issued this month</p>
                         </div>
                         <div class="card-footer">
                             View Details <i class="fas fa-arrow-circle-right ms-1"></i>
@@ -1094,45 +1120,45 @@
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-    const counters = document.querySelectorAll('.count');
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const counters = document.querySelectorAll('.count');
 
-    counters.forEach(counter => {
-        const target = parseInt(counter.getAttribute('data-target'), 10);
-        if (isNaN(target)) return;
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'), 10);
+                if (isNaN(target)) return;
 
-        const duration = 1000;
-        let startTime = null;
+                const duration = 1000;
+                let startTime = null;
 
-        const easeOut = t => 1 - Math.pow(1 - t, 3);
+                const easeOut = t => 1 - Math.pow(1 - t, 3);
 
-        const formatRevenue = (value) => {
-            if (value >= 10000000) return "₹" + (value / 10000000).toFixed(2) + " Cr";
-            if (value >= 100000) return "₹" + (value / 100000).toFixed(2) + " L";
-            if (value >= 1000) return "₹" + (value / 1000).toFixed(2) + " K";
-            return value.toLocaleString("en-IN");
-        };
+                const formatRevenue = (value) => {
+                    if (value >= 10000000) return "₹" + (value / 10000000).toFixed(2) + " Cr";
+                    if (value >= 100000) return "₹" + (value / 100000).toFixed(2) + " L";
+                    if (value >= 1000) return "₹" + (value / 1000).toFixed(2) + " K";
+                    return value.toLocaleString("en-IN");
+                };
 
-        const updateCount = (timestamp) => {
-            if (!startTime) startTime = timestamp;
-            const elapsed = timestamp - startTime;
-            const progress = Math.min(elapsed / duration, 1);
+                const updateCount = (timestamp) => {
+                    if (!startTime) startTime = timestamp;
+                    const elapsed = timestamp - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
 
-            const currentValue = Math.floor(target * easeOut(progress));
-            counter.textContent = formatRevenue(currentValue);
+                    const currentValue = Math.floor(target * easeOut(progress));
+                    counter.textContent = formatRevenue(currentValue);
 
-            if (progress < 1) {
+                    if (progress < 1) {
+                        requestAnimationFrame(updateCount);
+                    } else {
+                        counter.textContent = formatRevenue(target);
+                    }
+                };
+
                 requestAnimationFrame(updateCount);
-            } else {
-                counter.textContent = formatRevenue(target);
-            }
-        };
-
-        requestAnimationFrame(updateCount);
-    });
-});
-</script>
+            });
+        });
+    </script>
 
     <script>
         // Get data from server

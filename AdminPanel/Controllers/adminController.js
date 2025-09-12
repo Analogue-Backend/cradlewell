@@ -26,6 +26,7 @@ exports.dashboard = async function (req, res) {
     const kycRequests = await User.countDocuments({ "profile.kycStatus": "notRequested" });   // Users who have submitted but not yet approved/rejected
     const kycVerifiedUsers = await User.countDocuments({ "profile.kycStatus": "accepted" }); // Accepted users
     const kycRejectedUsers = await User.countDocuments({ "profile.kycStatus": "rejected" }); // Rejected users
+    const allUnapprovedNurse = await NurseModel.countDocuments({ isApproved: false });
 
     const casualLeaveRequestsCount = await LeaveRequests.countDocuments();
     const videoConsultationRequestsCount = await videoConsultationRequests.countDocuments();
@@ -227,6 +228,7 @@ exports.dashboard = async function (req, res) {
       videoConsultationRequestsCount,
       subscriptionDeleteRequestsCount,
       slotChangeRequestCount,
+      allUnapprovedNurse,
       name,
       dailyVisitsJSON: JSON.stringify(visitsPerDay),
       recentActivity,
@@ -497,7 +499,7 @@ exports.updateKycStatus = async (req, res) => {
 
 exports.getRejectedKycUsers = async (req, res) => {
   try {
-    const rejectedUsers = await User.find({ "profile.kycRejected": true });
+    const rejectedUsers = await User.find({ "profile.kycStatus": "rejected" });
     res.render("rejectedKycUsers", {
       users: rejectedUsers,
       messages: req.flash("success"),

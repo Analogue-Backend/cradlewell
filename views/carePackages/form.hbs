@@ -60,6 +60,13 @@
     .form-group {
         margin-bottom: 15px;
     }
+
+    .file-type-hint {
+        font-size: 13px;
+        color: #6c757d;
+        /* Bootstrap muted text */
+        margin-top: 5px;
+    }
 </style>
 
 <div class="row p-2" style="margin: 0px !important;">
@@ -77,7 +84,10 @@
                         <!-- Row 1 -->
                         <div class="form-group col-md-4">
                             <label>Upload Package Image</label>
-                            <input type="file" name="pic" class="form-control-file">
+                            <input type="file" name="pic" id="packageImage" accept=".jpg,.jpeg,.png"
+                                class="form-control-file">
+                            <p class="file-type-hint">Valid file types: <strong>.jpg, .jpeg, .png</strong></p>
+
                             {{#if pkg.pic}}
                             <div class="mt-2">
                                 <img src="{{pkg.pic}}" alt="Current Image" style="max-height: 100px;">
