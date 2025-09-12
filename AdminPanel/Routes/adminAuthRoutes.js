@@ -15,8 +15,11 @@ const calander = require("../../AdminPanel/Controllers/calander")
 const { isAdmin } = require("../../middlewares/auth");
 const testController = require("../Controllers/testController");
 const deleteAccount = require("../../AdminPanel/Controllers/deleteAccountRequests");
-const reportController = require("../../AdminPanel/Controllers/reportController")
+const reportController = require("../../AdminPanel/Controllers/reportController");
+const reviewController = require("../../AdminPanel/Controllers/reviewController");
 // --- Auth --
+
+
 router
   .post("/register-admin", adminAuthController.registerAdmin)
   .get("/login", adminAuthController.index)
@@ -139,6 +142,7 @@ router.post('/send-notification',isAdmin,adminAuthController.sendNotifications)
 
 router.get("/test", testController.renderTestPage)
 router.get("/nurseReport",isAdmin,reportController.getDailyNurseReport);
+router.get("/nurseReviews",isAdmin,reviewController.displayReviews);
 
 
 

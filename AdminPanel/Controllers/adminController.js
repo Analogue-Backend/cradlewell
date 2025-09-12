@@ -530,10 +530,13 @@ exports.getNurse = async (req, res) => {
 exports.approveNurse = async (req, res) => {
   try {
     const nurseId = req.params.nurseId;
+      const formattedNurseId = await exports.generateFormattedNurseId();
 
     const nurse = await NurseModel.findByIdAndUpdate(
       nurseId,
-      { isApproved: true },
+      { isApproved: true,
+        nurseId: formattedNurseId
+      },
       { new: true }
     );
 
@@ -551,3 +554,22 @@ exports.approveNurse = async (req, res) => {
   }
 };
 
+
+
+exports.generateFormattedNurseId = async () => {
+  const lastNurse = await NurseModel.findOne({ nurseId: { $exists: true } })
+    .sort({ createdAt: -1 })
+    .lean();
+
+  let newIdNumber = 1;
+
+  if (lastNurse && lastNurse.nurseId) {
+    const match = lastNurse.nurseId.match(/CW-NUR-(\d+)/);
+    if (match) {
+      newIdNumber = parseInt(match[1]) + 1;
+    }
+  }
+
+  // Format: CW-NUR-001, CW-NUR-002 ...
+  return `CW-NUR-${String(newIdNumber).padStart(3, "0")}`;
+};
