@@ -33,18 +33,24 @@
         }
 
         .card {
-            background-color: white;
+             background-color: rgba(255, 255, 255, 0.95);
             border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(95, 71, 255, 0.15);
-            padding-left: 30px;
-            width: 400px;
-            text-align: center;
+            box-shadow: 0 10px 30px rgba(95, 71, 255, 0.2);
+            padding: 50px 50px;
+           /* margin-right: 100px;*/
+            width: 350px;
+            color: #333;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin: 20px;
         }
 
         .card-title {
-            font-size: 24px;
-            font-weight: 700;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 28px;
             color: #5F47FF;
+            font-weight: 700;
         }
 
         .form-control {
@@ -116,7 +122,7 @@
         <div class="alert alert-danger">{{error.[0]}}</div>
         {{/if}}
 
-        <form id="otpForm" action="/auth/verifyotp" method="POST">
+        <form id="otpForm" action="/admin/verifyotp" method="POST">
             <input type="hidden" name="email" id="hiddenEmail" value="{{Email}}">
             <div class="mb-3">
                 <h4>Enter your OTP here</h4>

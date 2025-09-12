@@ -24,7 +24,7 @@ const { initAgenda } = require("./agenda/index.js");
 connectDatabase();
 initHelper();
 initAgenda();//comment
-scheduleSlotNotifications();
+// scheduleSlotNotifications();
 
 const app = express();
 
@@ -99,11 +99,6 @@ app.use('/swagger', isAdmin, swaggerRouter);
 app.use("/user", userRouter)
 app.use("/admin", adminAuthRoutes);
 app.use("/nurse", nurseRouter);
-
-
-
-
-
 
 
 app.use((req, res) => {

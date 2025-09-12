@@ -21,7 +21,7 @@ const reviewController = require("../../AdminPanel/Controllers/reviewController"
 
 
 router
-  .post("/register-admin", adminAuthController.registerAdmin)
+  // .post("/register-admin", adminAuthController.registerAdmin)
   .get("/login", adminAuthController.index)
   .post("/loginpost", adminAuthController.loginAdmin)
   .get("/logout", adminAuthController.logout)

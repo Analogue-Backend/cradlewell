@@ -91,10 +91,15 @@ exports.markAllNotificationsAsRead = async (req, res) => {
       { "recipients.userId": new mongoose.Types.ObjectId(userId), "recipients.read": false },
       { $set: { "recipients.$.read": true } }
     );
-    console.log(result);
+
+    if (result.modifiedCount === 0) {
+      return res.status(200).json({
+        modifiedCount: 0
+      });
+    }
 
     res.status(200).json({
-      message: "All notifications marked as read for this user",
+      message: "All unread notifications marked as read for this user",
       modifiedCount: result.modifiedCount
     });
   } catch (err) {
@@ -102,4 +107,5 @@ exports.markAllNotificationsAsRead = async (req, res) => {
     res.status(500).json({ message: "Server Error", error: err.message });
   }
 };
+
 
