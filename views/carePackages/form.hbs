@@ -110,7 +110,10 @@
                         <!-- Row 2 -->
                         <div class="form-group col-md-4">
                             <label>Days</label>
-                            <input type="number" name="days" class="form-control" value="{{pkg.days}}">
+                            <select name="days" class="form-control">
+                                <option value="15" {{#if (eq pkg.days 15)}}selected{{/if}}>15</option>
+                                <option value="30" {{#if (eq pkg.days 30)}}selected{{/if}}>30</option>
+                            </select>
                         </div>
 
                         <div class="form-group col-md-4">
@@ -121,8 +124,12 @@
 
                         <div class="form-group col-md-4">
                             <label>Duration (in hours)</label>
-                            <input type="number" name="duration" id="duration" class="form-control"
-                                value="{{pkg.duration}}" min="1" max="24">
+                            <select name="duration" id="duration" class="form-control">
+                                <option value="4" {{#if (eq pkg.duration 4)}}selected{{/if}}>4</option>
+                                <option value="8" {{#if (eq pkg.duration 8)}}selected{{/if}}>8</option>
+                                <option value="12" {{#if (eq pkg.duration 12)}}selected{{/if}}>12</option>
+                            </select>
+
                         </div>
                     </div>
                     <div class="form-group col-md-8">

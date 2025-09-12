@@ -101,11 +101,6 @@ app.use("/admin", adminAuthRoutes);
 app.use("/nurse", nurseRouter);
 
 
-
-
-
-
-
 app.use((req, res) => {
   // Render the 404 page
   res.status(404).render("404", {
