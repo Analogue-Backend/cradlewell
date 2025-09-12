@@ -2,24 +2,74 @@ const Admin = require("../../Models/AdminModel");
 const bcrypt = require("bcrypt");
 const notifications = require("../../Models/notificationModel");
 const UserModel = require("../../Models/UserModel");
-const {sendPushNotification} = require("../../middlewares/notification")
+const {sendPushNotification} = require("../../middlewares/notification");
+const  sentMail  = require("../../utils/mail");
+const { generateOtp }=require("../../middlewares/auth");
 
+
+let otpStore = {}
+const isValidEmail = async (email) => {
+    const allowedDomains = ['gmail.com', 'yahoo.com', 'domain.com', 'domain.org', 'domain.ac.in', 'edu.in', 'gov.in', 'nic.in', 'institute.com', 'admin.com']; // Add institute.com here
+    // Updated regex to ensure only valid characters are allowed in the email local part
+    const emailRegex = /^[a-z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    // Updated regex to detect if email starts with any special characters, including a dot (.)
+    const specialCharAtStartRegex = /^[!@#$%^&*()_+{}|:"<>?,./;'[\]\-=]/;
+    // Regex to check if local part contains only special characters
+    const specialCharOnlyRegex = /^[!@#$%^&*()_+{}|:"<>?,./;'[\]\-=]+$/;
+    try {
+        email = email.trim();
+        // Check for lowercase letters
+        if (email !== email.toLowerCase()) {
+            throw new Error('Invalid email format. Please provide lowercase letters.');
+        }
+        // Check if the email starts with special characters
+        if (specialCharAtStartRegex.test(email)) {
+            throw new Error('Email should not start with special characters.');
+        }
+        // Check if the local part contains only special characters
+        const [localPart, domainPart] = email.split('@');
+        if (specialCharOnlyRegex.test(localPart)) {
+            throw new Error('Email local part cannot consist only of special characters.');
+        }
+        // Check overall email format
+        if (!emailRegex.test(email)) {
+            throw new Error('Invalid email format.');
+        }
+        // Ensure the email is split properly
+        if (!domainPart || domainPart.split('.').length < 2) {
+            throw new Error('Invalid email format. It should be in domain@gmail.com format.');
+        }
+        // Relaxed domain part validation to allow more segments (like college.edu.in)
+        const domainParts = domainPart.split('.');
+        if (domainParts.length < 2) {
+            throw new Error('Invalid email format. It should have a domain like domain.com or domain.edu.in.');
+        }
+        // Ensure the domain is in the allowed list (now supporting multi-part domains)
+        const isAllowedDomain = allowedDomains.some(domain => domainPart.endsWith(domain));
+        if (!isAllowedDomain) {
+            throw new Error('Email domain is not allowed. Please provide an email with a valid domain.');
+        }
+        return { isValid: true };
+    } catch (error) {
+        return { isValid: false, status: 400, message: error.message };
+    }
+};
 
 //register admin by postaman localhost:8002/admin/register-admin
-const registerAdmin = async (req, res) => {
-  try {
-   const { name, mobile, email, password } = req.body;
-   const existingAdmin = await Admin.findOne({ email });
-       if (existingAdmin) {
-           return res.status(400).json({ message: "Admin already exists" });
-       }
-   const newAdmin = new Admin({ name, mobile, email, password}); // plain password
-     await newAdmin.save();
-         res.status(201).json({ message: "Admin registered successfully" });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
+// const registerAdmin = async (req, res) => {
+//   try {
+//    const { name, mobile, email, password } = req.body;
+//    const existingAdmin = await Admin.findOne({ email });
+//        if (existingAdmin) {
+//            return res.status(400).json({ message: "Admin already exists" });
+//        }
+//    const newAdmin = new Admin({ name, mobile, email, password}); 
+//      await newAdmin.save();
+//          res.status(201).json({ message: "Admin registered successfully" });
+//   } catch (error) {
+//     res.status(500).json({ message: error.message });
+//   }
+// };
 
 // Render Login Page
 const index = async (req, res) => {
@@ -56,7 +106,6 @@ const loginAdmin = async (req, res) => {
             name: admin.name,
             email: admin.email,
         };
-
         req.flash("success", `Welcome, ${admin.name}!`);
         res.redirect("/admin/dashboard");
     } catch (error) {
@@ -93,6 +142,7 @@ const sendOtp = async (req, res) => {
                 return res.redirect('/auth/forgotpassword');
             }
             const generatedOtp = generateOtp();
+           
             console.log("generateotp:", generatedOtp)
             otpStore[email] = {
                 otp: generatedOtp,
@@ -139,8 +189,9 @@ const sendOtp = async (req, res) => {
    const verifyOtp = async (req, res) => {
     try {
         const referer = req.headers.referer;
-        const email = req.body.email?.trim().toLowerCase();  // take email from body
+        const email = req.body.email?.trim().toLowerCase();  
         const userOtp = req.body.otp;
+        console.log("userOTP:",userOtp)
 
         if (!email || !otpStore[email]) {
             req.flash('error', 'Invalid OTP request');
@@ -149,7 +200,7 @@ const sendOtp = async (req, res) => {
 
         const { otp: generatedOtp, time } = otpStore[email];
         const currentTime = Date.now();
-        const expirationTime = 10 * 60 * 1000; // 10 minutes
+        const expirationTime = 10 * 60 * 1000; 
 
         if (!generatedOtp) {
             req.flash('error', 'Invalid OTP');
@@ -162,15 +213,13 @@ const sendOtp = async (req, res) => {
         }
 
         if (parseInt(generatedOtp) !== parseInt(userOtp)) {
-            req.flash('error', "OTP doesn't match");
+            req.flash('error', "OTP doesnt match");
             return res.redirect(referer || '/');
         }
-
-        // ✅ OTP is valid
         delete otpStore[email];
         
         req.flash("success", "OTP verified successfully. You can now update your password.");
-        return res.redirect(`/auth/updatepassword?email=${email}`);
+        return res.redirect(`/auth/updatePassword?email=${email}`);
 
     } catch (error) {
         console.error(error);
@@ -181,7 +230,8 @@ const sendOtp = async (req, res) => {
     const updatePasswordGet = async (req, res) => {
         try {
             const referer = req.header('referer');
-            const adminExists = await admin.findOne({ email: req.query.email });
+            const adminExists = await Admin.findOne({ email: req.query.email });
+            console.log(adminExists)
             if (!adminExists) {
                 req.flash('error', 'Internal server error');
                 return res.redirect(referer || '/');
@@ -220,7 +270,7 @@ const sendOtp = async (req, res) => {
                 req.flash("error", 'The password must be 8-14 characters long and include at least 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character. Please adjust your password accordingly.');
                 return res.redirect(`/auth/updatepassword?email=${email}`);
             }
-            const adminExists = await admin.findOne({ email });
+            const adminExists = await Admin.findOne({ email });
             if (!adminExists) {
                 req.flash("error", "Admin not found");
                 return res.redirect("/auth/forgotpassword");
@@ -317,7 +367,7 @@ const sendNotifications = async (req, res) => {
             });
           }
         } catch (err) {
-          console.error(`❌ Failed to send notification to user ${_id}:`, err);
+          console.error(`Failed to send notification to user ${_id}:`, err);
         }
       })
     );
@@ -338,7 +388,7 @@ const sendNotifications = async (req, res) => {
       req.flash("error", "Notification failed to send to all users");
     }
   } catch (err) {
-    console.error("⚠️ Notification error:", err);
+    console.error("Notification error:", err);
     req.flash("error", "Something went wrong");
   }
 
@@ -347,12 +397,18 @@ const sendNotifications = async (req, res) => {
 
 
 module.exports = {
-    registerAdmin,
+    // registerAdmin,
     index,
     loginAdmin,
     logout,
     forgotPasswordPage,
     renderNotificationsPage,
     sendNotifications,
+    sendOtp,
+    otpGet,
+    verifyOtp,
+    updatePasswordPost,
+    updatePasswordGet
+
 
 };
