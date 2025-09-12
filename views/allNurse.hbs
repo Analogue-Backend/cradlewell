@@ -97,6 +97,7 @@
                 <thead>
                   <tr>
                     <th>S.No</th>
+                    <th>Formatted NurseID</th>
                     <th>Name</th>
                     <th>Active/InActive</th>
                     <th>Profile Pic</th>
@@ -118,6 +119,7 @@
                   {{#each nurse}}
                   <tr class="odd">
                     <td>{{inc @index}}</td>
+                     <td>{{this.formattedNurseId}}</td>
                     <td>
                       <div class="d-flex flex-column align-items-start">
                         <span style="font-weight: bold;">

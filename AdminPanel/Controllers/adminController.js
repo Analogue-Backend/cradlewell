@@ -437,13 +437,13 @@ exports.updateKycStatus = async (req, res) => {
     let body = "";
 
     if (action === "accept") {
-      user.profile.kycStatus = "accepted"; // ✅ set KYC accepted
+      user.profile.kycStatus = "accepted"; 
       body = "Your KYC has been verified successfully ✅";
     } else if (action === "reject") {
-      user.profile.kycStatus = "rejected"; // ✅ set KYC rejected
+      user.profile.kycStatus = "rejected"; 
       body = "Your KYC verification has been rejected ❌. Please update your details.";
     } else {
-      user.profile.kycStatus = "pending"; // fallback (optional)
+      user.profile.kycStatus = "pending";
       body = "Your KYC is still pending ⏳.";
     }
 
@@ -537,7 +537,8 @@ exports.approveNurse = async (req, res) => {
     const nurse = await NurseModel.findByIdAndUpdate(
       nurseId,
       { isApproved: true,
-        nurseId: formattedNurseId
+        formattedNurseId: formattedNurseId,
+        status: "Active"
       },
       { new: true }
     );

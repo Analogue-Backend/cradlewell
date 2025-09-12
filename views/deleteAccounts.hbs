@@ -8,27 +8,27 @@
             <div class="card-header" style="background-color:#5F47FF; color:white;">
                 <h4><b>Delete Accounts</b></h4>
             </div>
-      <div class="card-body p-2">
+            <div class="card-body p-2">
                 <div id="example1_wrapper">
                     <div class="row">
                         <div class="col-sm-12">
                             <ol class="float-sm-right">
-                            
+
                             </ol>
-                        </div>     
-                              <div class="col-sm-12 table-responsive">
-                            <table id="example2" class="table table-bordered datatable" style="width: 100%;"> 
-                         <thead>
+                        </div>
+                        <div class="col-sm-12 table-responsive">
+                            <table id="example2" class="table table-bordered datatable" style="width: 100%;">
+                                <thead>
                                     <tr>
                                         <th>S.No</th>
                                         <th>UserName</th>
                                         <th>PhoneNumber</th>
                                         <th>Reason</th>
                                         <th>Deleted Date</th>
-                                         <th>Actions</th>
+                                        <th>Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody> 
+                                <tbody>
                                     {{#each deleteAccountRequests}}
                                     <tr>
                                         <td>{{inc @index}}</td>
@@ -36,16 +36,16 @@
                                         <td>{{this.phone}}</td>
                                         <td>{{this.reason}}</td>
                                         <td>{{DateTime2 this.deletedAt}}</td>
-                                         <td>
+                                        <td>
                                             <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
                                                 data-bs-target="#deleteModal" class="btn btn-danger btn-md">
                                                 <i class="fa-solid fa-trash"></i>
                                             </a>
                                         </td>
-                                        </tr>
-                                        {{/each}}
-                                </tbody>          
-                        </table>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>

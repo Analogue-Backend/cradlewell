@@ -52,7 +52,9 @@ const parseTimeRange = (rangeStr) => {
 // ✅ GET all subscriptions
 exports.getAllSubscriptions = async (req, res) => {
   try {
-    const subscriptions = await CarePackageSubscription.find()
+     const subscriptions = await CarePackageSubscription.find({
+      paymentStatus: { $ne: "cancelled" } 
+    })
       .populate("userId", "profile.fullName phoneNumber")
       .populate("babyId", "name")
       .populate("carePackageId", "name price");
@@ -176,6 +178,7 @@ exports.assignNurseToSlot = async (req, res) => {
     await CarePackageSubscription.findByIdAndUpdate(subscriptionId, {
       isNurseAssigned: true,
     });
+    await Nurse.findByIdAndUpdate(primaryNurse, { status: "Assigned" });
 
     // 6. Store in bookings
     const bookingData = dateList.map(d => ({

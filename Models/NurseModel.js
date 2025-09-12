@@ -5,6 +5,7 @@ const nurseSchema = new mongoose.Schema({
   otp: { type: String },
   isVerified: { type: Boolean, default: false },
   isApproved: { type: Boolean, default: false },
+  formattedNurseId: { type: String, unique: true },
   profile: {
     image: { type: String },
     fullName: { type: String },
@@ -21,7 +22,7 @@ const nurseSchema = new mongoose.Schema({
     document: [{ type: String }],
    isProfileSubmitted: { type: Boolean, default: false },
   },
-  status:{type : String ,enum :["Active","Inactive","Blocked"],default:"Inactive"},
+  status:{type : String ,enum :["Active","Inactive","Blocked" ,"Assigned"],default:"Inactive"},
   averageRating:{type : String},
   fcmToken: { type: String },
   fcmTokenType: { type: String },
