@@ -40,9 +40,9 @@ router
  .post("/apply-causal-leave",nurseAuthenticated,leaveRequestController.applyCasualLeave)
  .get("/attendance", nurseAuthenticated, nurseAttendanceController.getAttendance)
  .get("/get-nurse-tomorrow-reminders", nurseAuthenticated, nurseAttendanceController.getNurseTomorrowReminders)
- .get("/get-settings", nurseAuthenticated, SettingsController.getNeedHelp)
+ .get("/get-settings", SettingsController.getNeedHelp)
  .get("/get-sos-number",nurseAuthenticated,SettingsController.getSosNumber)
- .get("/get-policies",nurseAuthenticated,SettingsController.getSettings)
+ .get("/get-policies",SettingsController.getSettings)
  .get("/get-nurse-leaves",nurseAuthenticated,nurseAttendanceController.getNurseLeavesHistory)
  .get("/nurse-notifications",nurseAuthenticated,notificationController.getNotificationsByUser)
  .post("/resend-checkout",nurseAuthenticated,nurseSlotsController.resendCheckoutOtp);

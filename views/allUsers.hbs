@@ -1,4 +1,5 @@
 {{>header}}
+
 <style>
   .card-header h4 {
     margin: 0;
@@ -264,6 +265,9 @@
     border-color: #5F47FF !important;
   }
 
+ 
+
+
   /* Responsive Design */
   @media (max-width: 768px) {
     body {
@@ -370,7 +374,7 @@
                     <th>Phone Number</th>
                     <th>Emergency Phone Number</th>
                     <th>Email</th>
-                    <th>AadharCard/PanCard</th>
+                    <th>Aadhar Card/PAN Card</th>
                     <th>KYC Verification Status</th>
                     <th>Subscription Status</th>
                     <th style="width: 80px;">Address</th>
@@ -398,7 +402,8 @@
                       {{this.profile.kycStatus}}
                     </td>
 
-                    <!-- ✅ Subscription Status with colors -->
+                    <!--Subscription Status with colors -->
+                    
                     <td style="font-weight: bold; color: 
         {{#if (eq this.subscriptionStatus 'active')}}green
         {{else if (eq this.subscriptionStatus 'inactive')}}gray
@@ -411,11 +416,13 @@
                       {{#if (or (eq this.subscriptionStatus "active") (eq this.subscriptionStatus "assigned") (eq
                       this.subscriptionStatus "expired"))}}
                       <!-- Show button to open modal -->
+                       <div class="eye d-flex ">
                       <button class="btn btn-sm btn-success mt-1 view-subscription" data-user="{{this._id}}">
                         View
-                      </button>
+                      </button></div>
                       {{/if}}
                     </td>
+                   
 
                     <td>{{this.profile.address}}</td>
                     <td>
@@ -443,7 +450,9 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">Subscription Details</h5>
-        
+    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"> <i
+                            class="fas fa-times"></i></button>
+
       </div>
       <div class="modal-body">
         <table class="table table-bordered">
@@ -494,6 +503,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
   document.addEventListener("DOMContentLoaded", function () {

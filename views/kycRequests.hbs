@@ -78,12 +78,24 @@
     text-decoration: underline;
   }
 </style>
+
 <div class="row p-2" style="margin: 0px !important;">
   <div class="col-md-12">
     <div class="card mt-2" style="border-left: 2px solid black;">
       <div class="card-header" style="background-color:#5F47FF; color:white;">
         <h4><b>Pending Kyc Requests</b></h4>
       </div>
+
+       </div>
+                        <ul class="nav nav-pills">
+                            <li class="nav-item"><a class="nav-link active" href="#arts" data-toggle="tab">All Users</a>
+                            </li>
+                            <li class="nav-item"><a class="nav-link" href="#pictures" data-toggle="tab">Requested</a>
+                            </li>
+                            <li class="nav-item"><a class="nav-link" href="#ratings" data-toggle="tab">Not Requested</a>
+                            </li>
+                        </ul>
+                    </div>
 
       <div class="card-body p-2">
         <div id="example1_wrapper">
@@ -97,12 +109,13 @@
                   <tr>
                     <th>S.No</th>
                     <th>Name</th>
-                    <th>KYC Date</th>
-                    <th>KYC Time Slot</th>
+                    <th style="min-width: 120px;">KYC Date</th>
+                    <th style="min-width: 120px;">KYC Time Slot</th>
                     <th>Phone Number</th>
+                    <th>Emergency Phone Number</th>
                     <th>Email</th>
-                    <th>Aadhaar card / PAN Card</th>
-                    <th style="width: 80px;">Address</th>
+                    <th>Aadhaar Card / PAN Card</th>
+                    <th style="min-width: 120px;">Address</th>
                     <th>KYC Status</th>
                     <th>KYC Verification </th>
 
@@ -112,11 +125,12 @@
                 <tbody>
                   {{#each users}}
                   <tr>
-                    <th>S.No</th>
+                    <th>{{inc @index}}</th>
                     <td>{{this.profile.fullName}}</td>
                     <td>{{DateTime7 this.profile.kycVerificationDate}}</td>
                     <td>{{this.profile.kycTimeSlot}}</td>
                     <td>{{this.phoneNumber}}</td>
+                      <td>{{this.profile.emergencyContactNumber}}</td>
                     <td>{{this.profile.email}}</td>
                     <td>{{this.profile.aadharCardPanCard}}</td>
                     <td>{{this.profile.address}}</td>
