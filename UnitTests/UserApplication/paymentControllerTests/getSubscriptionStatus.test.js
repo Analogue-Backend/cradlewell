@@ -7,7 +7,7 @@ const mongoose = require("mongoose");
 jest.mock("../../../Models/UserSubscriptionModel");
 
 const app = createTestApp();
-app.get("/getSubscriptionStatus", (req, res, next) => {
+app.get("/subscription-status", (req, res, next) => {
   req.userId = new mongoose.Types.ObjectId();
   return paymentController.getSubscriptionStatus(req, res, next);
 });
@@ -42,7 +42,7 @@ describe("GET /getSubscriptionStatus", () => {
     });
 
     const res = await request(app)
-      .get("/getSubscriptionStatus")
+      .get("/subscription-status")
       .set("Authorization", "Bearer mockToken");
 
     expect(res.status).toBe(200);
@@ -60,7 +60,7 @@ describe("GET /getSubscriptionStatus", () => {
     });
 
     const res = await request(app)
-      .get("/getSubscriptionStatus")
+      .get("/subscription-status")
       .set("Authorization", "Bearer mockToken");
 
     expect(res.status).toBe(404);
@@ -73,7 +73,7 @@ describe("GET /getSubscriptionStatus", () => {
     });
 
     const res = await request(app)
-      .get("/getSubscriptionStatus")
+      .get("/subscription-status")
       .set("Authorization", "Bearer mockToken");
 
     expect(res.status).toBe(500);
