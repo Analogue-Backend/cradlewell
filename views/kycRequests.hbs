@@ -97,12 +97,13 @@
                   <tr>
                     <th>S.No</th>
                     <th>Name</th>
-                    <th>KYC Date</th>
-                    <th>KYC Time Slot</th>
+                    <th style="min-width: 120px;">KYC Date</th>
+                    <th style="min-width: 120px;">KYC Time Slot</th>
                     <th>Phone Number</th>
+                    <th>Emergency Phone Number</th>
                     <th>Email</th>
-                    <th>Aadhaar card / PAN Card</th>
-                    <th style="width: 80px;">Address</th>
+                    <th>Aadhaar Card / PAN Card</th>
+                    <th style="min-width: 120px;">Address</th>
                     <th>KYC Status</th>
                     <th>KYC Verification </th>
 
@@ -117,6 +118,7 @@
                     <td>{{DateTime7 this.profile.kycVerificationDate}}</td>
                     <td>{{this.profile.kycTimeSlot}}</td>
                     <td>{{this.phoneNumber}}</td>
+                      <td>{{this.profile.emergencyContactNumber}}</td>
                     <td>{{this.profile.email}}</td>
                     <td>{{this.profile.aadharCardPanCard}}</td>
                     <td>{{this.profile.address}}</td>
