@@ -5,15 +5,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>OTP Verification</title>
-    <link rel="icon" href="/admin/images/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="/admin/images/logo.png" type="image/x-icon">
 
     <!-- Google Fonts & Icons -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <!-- Bootstrap 5 -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" 
-        integrity="sha384-LC/U0QNwBE2Afb3tQ8E7tZ4DlN9sBEZ2L4a9xv2tHc8egP3Wqas76qQV4DEtvU2n" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
 
     <!-- AdminLTE & Custom Styles -->
     <link rel="stylesheet" href="/admin/css/adminlte.min.css">
@@ -25,27 +24,28 @@
             background-image: url('/admin/images/Desktop - 1.png');
             background-size: cover;
             background-position: center;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
             height: 100vh;
             margin: 0;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding-right: 100px;
+            padding-left: 100px;
         }
 
-        .card {
-             background-color: rgba(255, 255, 255, 0.95);
+        .otp-container {
+            background-color: rgba(255, 255, 255, 0.95);
             border-radius: 12px;
             box-shadow: 0 10px 30px rgba(95, 71, 255, 0.2);
-            padding: 50px 50px;
-           /* margin-right: 100px;*/
-            width: 350px;
+            padding: 30px 53px;
+            width: 500px;
             color: #333;
             backdrop-filter: blur(5px);
             border: 1px solid rgba(255, 255, 255, 0.2);
             margin: 20px;
         }
 
-        .card-title {
+        .otp-container h1 {
             text-align: center;
             margin-bottom: 25px;
             font-size: 28px;
@@ -53,207 +53,463 @@
             font-weight: 700;
         }
 
-        .form-control {
-            height: 48px;
-            border-radius: 8px;
-            background-color: #f9f9f9;
-            margin-bottom: 15px;
+        .logo-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-container img {
+            max-width: 100px;
+            height: auto;
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .otp-instruction {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #666;
+            font-size: 16px;
+            font-weight: 500;
         }
 
         .otp-wrapper {
             display: flex;
-            gap: 10px;
+            gap: 12px;
             justify-content: center;
+            margin-bottom: 20px;
         }
 
         .otp-input {
-            width: 45px;
-            height: 48px;
+            width: 50px;
+            height: 50px;
             font-size: 20px;
             text-align: center;
             border-radius: 8px;
-            border: 1px solid #ddd;
+            border: 2px solid #ddd;
+            background-color: #f8f9fa;
+            color: #333;
+            outline: none;
+            transition: all 0.3s ease;
+            font-weight: 600;
         }
 
         .otp-input:focus {
             border-color: #5F47FF;
-            box-shadow: 0 0 6px rgba(95, 71, 255, 0.3);
-            outline: none;
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(95, 71, 255, 0.1);
         }
 
-        .btn-light {
+        .otp-input.filled {
+            border-color: #28a745;
+            background-color: #f8fff9;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .otp-button {
+            height: 42px;
+            background-color: #5F47FF;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0 25px;
+            min-width: 120px;
+        }
+
+        .otp-button:hover:not(:disabled) {
+            background-color: #4a36d1;
+            transform: translateY(-2px);
+        }
+
+        .otp-button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .otp-button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+            transform: none;
+        }
+
+        .resend-button {
+            background-color: #6c757d;
+        }
+
+        .resend-button:hover:not(:disabled) {
+            background-color: #5a6268;
+        }
+
+        .timer-text {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+            min-height: 20px;
+        }
+
+        .status-message {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .status-success {
+            color: #28a745;
+        }
+
+        .status-error {
+            color: #dc3545;
+        }
+
+        /* Toast Notification */
+        .toast {
+            visibility: hidden;
+            min-width: 300px;
+            margin: 0 auto;
             background-color: #5F47FF;
             color: #fff;
+            text-align: center;
             border-radius: 8px;
-            width: 160px;
-            border: none;
+            padding: 16px;
+            position: fixed;
+            right: 30px;
+            top: 30px;
+            font-size: 15px;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
 
-        .btn-light:hover {
-            background-color: #4d3acc;
+        .toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
         }
 
-        /*#timer {
-            font-weight: bold;
-            color: #f57c00;
-            margin-top: 10px;
-            display: block;
-        }*/
+        .toast-success {
+            background-color: #28a745;
+        }
 
-        .invalid-otp-warning {
-            color: red;
-            font-size: 14px;
-            margin-top: 5px;
+        .toast-error {
+            background-color: #dc3545;
+        }
+
+        @keyframes fadein {
+            from {
+                top: 0;
+                opacity: 0;
+            }
+
+            to {
+                top: 30px;
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeout {
+            from {
+                top: 30px;
+                opacity: 1;
+            }
+
+            to {
+                top: 0;
+                opacity: 0;
+            }
+        }
+
+        /* Legacy alert styles for compatibility */
+        .alert {
             display: none;
         }
     </style>
 </head>
 
 <body>
-    <div class="card">
-        <div class="card-header">
-            <h1 class="card-title">Verify OTP</h1>
+    <div class="otp-container">
+        <div class="logo-container">
+            <img src="/admin/images/logo.png" alt="Company Logo">
+            <h1>Verify OTP</h1>
         </div>
 
+        <!-- Toast Container -->
+        <div id="toast" class="toast"></div>
+
+        <!-- Legacy alerts for backend compatibility -->
         {{#if success.length}}
-        <div class="alert alert-success">{{success.[0]}}</div>
+        <div class="alert alert-success" id="legacySuccess">{{success.[0]}}</div>
         {{/if}}
         {{#if error.length}}
-        <div class="alert alert-danger">{{error.[0]}}</div>
+        <div class="alert alert-danger" id="legacyError">{{error.[0]}}</div>
         {{/if}}
+
+        <div class="otp-instruction">
+            Enter the 6-digit code sent to your email
+        </div>
 
         <form id="otpForm" action="/admin/verifyotp" method="POST">
             <input type="hidden" name="email" id="hiddenEmail" value="{{Email}}">
-            <div class="mb-3">
-                <h4>Enter your OTP here</h4>
+            <input type="hidden" name="otp" id="otp" required pattern="\d{6}" maxlength="6">
+
+            <div class="otp-wrapper">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric" pattern="[0-9]*" data-index="0">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric" pattern="[0-9]*" data-index="1">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric" pattern="[0-9]*" data-index="2">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric" pattern="[0-9]*" data-index="3">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric" pattern="[0-9]*" data-index="4">
+                <input type="text" maxlength="1" class="otp-input" inputmode="numeric" pattern="[0-9]*" data-index="5">
             </div>
 
-            <div class="otp-wrapper mb-2">
-                <input type="text" maxlength="1" class="form-control otp-input" inputmode="numeric" pattern="[0-9]*">
-                <input type="text" maxlength="1" class="form-control otp-input" inputmode="numeric" pattern="[0-9]*">
-                <input type="text" maxlength="1" class="form-control otp-input" inputmode="numeric" pattern="[0-9]*">
-                <input type="text" maxlength="1" class="form-control otp-input" inputmode="numeric" pattern="[0-9]*">
-                <input type="text" maxlength="1" class="form-control otp-input" inputmode="numeric" pattern="[0-9]*">
-                <input type="text" maxlength="1" class="form-control otp-input" inputmode="numeric" pattern="[0-9]*">
-                <input type="hidden" name="otp" id="otp" required pattern="\d{6}" maxlength="6">
+            <div id="statusMessage" class="status-message"></div>
+
+            <div class="button-group">
+                <button type="button" id="resendBtn" class="otp-button resend-button">Resend OTP</button>
+                <button type="submit" id="verifyBtn" class="otp-button">Verify OTP</button>
             </div>
 
-            {{!-- <small id="timer"></small> --}}
-            <div id="otpErrorMessage" class="invalid-otp-warning"></div>
-            <div id="otpSuccessMessage" class="text-success mt-2"></div>
-
-            <div class="d-flex justify-content-center gap-3 mt-3">
-                <button type="button" id="resendBtn" class="btn btn-light">Resend OTP</button>
-                <button type="submit" class="btn btn-light">Verify</button>
-            </div>
-
-            <div id="otpStatus" class="mt-2" style="font-size:14px;"></div>
+            {{!-- <div id="timerDisplay" class="timer-text"></div> --}}
         </form>
     </div>
 
     <!-- jQuery & Bootstrap -->
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" 
-        integrity="sha384-BBtl+eGJRgqQAUMxJ7pMwbEyER4l1g+O15P+16Ep7Q9Q+zqX6gSbd85u4mG4QzX+" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
         $(function () {
             const TIMER_DURATION = 60;
-            const timerDisplay = $('#timer');
+            const timerDisplay = $('#timerDisplay');
             const resendBtn = $('#resendBtn');
-            const otpStatus = $('#otpStatus');
+            const statusMessage = $('#statusMessage');
             const hiddenEmail = $('#hiddenEmail').val();
             const hiddenOtp = $('#otp');
+            const otpInputs = document.querySelectorAll(".otp-input");
+            
             let timerInterval = null;
+            let isFirstVisit = true;
+
+            // Check if this is truly the first visit (not a page reload)
+            if (sessionStorage.getItem('otpPageVisited')) {
+                isFirstVisit = false;
+            } else {
+                sessionStorage.setItem('otpPageVisited', 'true');
+                // Set timer start time only on first visit
+                const startTime = Date.now();
+                sessionStorage.setItem('otpStartTime', startTime);
+            }
+
+            // Toast notification function
+            function showToast(message, type) {
+                const toast = document.getElementById('toast');
+                toast.className = 'toast show ' + (type === 'success' ? 'toast-success' : 'toast-error');
+                toast.textContent = message;
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+
+            // Handle legacy backend messages
+            const successMessage = $('#legacySuccess').text();
+            const errorMessage = $('#legacyError').text();
+            
+            if (successMessage) {
+                showToast(successMessage, 'success');
+            }
+            if (errorMessage) {
+                showToast(errorMessage, 'error');
+            }
 
             function setDisabled($btn, disabled) {
-                $btn.prop('disabled', disabled).css('opacity', disabled ? 0.5 : 1);
+                $btn.prop('disabled', disabled);
+                if (disabled) {
+                    $btn.addClass('disabled').css('opacity', 0.6);
+                } else {
+                    $btn.removeClass('disabled').css('opacity', 1);
+                }
             }
 
-            function secondsLeft(endTime) {
-                return Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+            function secondsLeft(startTime, duration) {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                return Math.max(0, duration - elapsed);
             }
 
-            function runTimer(endTime) {
+            function runTimer(startTime, duration) {
                 clearInterval(timerInterval);
                 setDisabled(resendBtn, true);
+                
                 const paint = () => {
-                    const remaining = secondsLeft(endTime);
+                    const remaining = secondsLeft(startTime, duration);
                     if (remaining <= 0) {
                         clearInterval(timerInterval);
-                        timerDisplay.text('');
+                        timerDisplay.text('Didn\'t receive the code? You can now resend OTP');
                         setDisabled(resendBtn, false);
-                        sessionStorage.removeItem('otpEndTime');
                     } else {
-                        timerDisplay.text(`Didn't receive the code? Resend OTP in ${remaining}s`);
+                        timerDisplay.text(`Resend OTP available in ${remaining} seconds`);
                     }
                 };
+                
                 paint();
                 timerInterval = setInterval(paint, 1000);
             }
 
-            function startNewTimer() {
-                const endTime = Date.now() + TIMER_DURATION * 1000;
-                sessionStorage.setItem('otpEndTime', endTime);
-                runTimer(endTime);
-            }
-
             function initializeTimer() {
-                const saved = sessionStorage.getItem('otpEndTime');
-                if (saved && Number(saved) > Date.now()) runTimer(Number(saved));
-                else startNewTimer();
+                const startTime = sessionStorage.getItem('otpStartTime');
+                if (startTime) {
+                    runTimer(Number(startTime), TIMER_DURATION);
+                } else {
+                    // Fallback - should not happen if logic is correct
+                    const newStartTime = Date.now();
+                    sessionStorage.setItem('otpStartTime', newStartTime);
+                    runTimer(newStartTime, TIMER_DURATION);
+                }
             }
 
-            window.addEventListener('pageshow', function (event) {
-                sessionStorage.removeItem('otpEndTime');
-                startNewTimer();
-            });
-
+            // Initialize timer on page load
             initializeTimer();
 
-            // Resend OTP
+            // Resend OTP functionality
             resendBtn.on('click', function () {
                 if (!hiddenEmail) {
-                    otpStatus.text('Email not found. Please re-enter your email.').css('color', 'red');
+                    showToast('Email not found. Please try again.', 'error');
                     return;
                 }
-                hiddenOtp.val('');
-                otpStatus.text('Sending OTP...').css('color', 'green');
 
-                $.post('/auth/sendotp', { email: hiddenEmail })
+                // Clear OTP inputs
+                otpInputs.forEach(input => {
+                    input.value = '';
+                    input.classList.remove('filled');
+                });
+                hiddenOtp.val('');
+
+                statusMessage.text('Sending OTP...').removeClass().addClass('status-message status-success');
+
+                $.post('/admin/sendotp', { email: hiddenEmail })
                     .done(() => {
-                        otpStatus.text('OTP sent successfully').css('color', 'green').fadeOut(15000);
-                        startNewTimer();
+                        showToast('OTP sent successfully!', 'success');
+                        statusMessage.text('New OTP sent to your email').removeClass().addClass('status-message status-success');
+                        
+                        // Restart timer from current time
+                        const newStartTime = Date.now();
+                        sessionStorage.setItem('otpStartTime', newStartTime);
+                        runTimer(newStartTime, TIMER_DURATION);
+                        
+                        setTimeout(() => {
+                            statusMessage.text('');
+                        }, 3000);
                     })
-                    .fail(() => otpStatus.text('Failed to resend OTP').css('color', 'red'));
+                    .fail(() => {
+                        showToast('Failed to resend OTP. Please try again.', 'error');
+                        statusMessage.text('Failed to send OTP').removeClass().addClass('status-message status-error');
+                    });
             });
 
             // OTP input handling
-            const otpInputs = document.querySelectorAll(".otp-input");
             function updateHiddenOtp() {
-                hiddenOtp.value = Array.from(otpInputs).map(i => i.value).join("");
+                const otpValue = Array.from(otpInputs).map(i => i.value.trim()).join("");
+                hiddenOtp.val(otpValue);
+                
+                // Update visual feedback
+                otpInputs.forEach((input, index) => {
+                    if (input.value) {
+                        input.classList.add('filled');
+                    } else {
+                        input.classList.remove('filled');
+                    }
+                });
             }
 
             otpInputs.forEach((input, index) => {
-                input.addEventListener("input", () => {
-                    input.value = input.value.replace(/[^0-9]/g, "").slice(0, 1);
-                    if (input.value && index < otpInputs.length - 1) otpInputs[index + 1].focus();
+                input.addEventListener("input", function(e) {
+                    // Only allow numbers
+                    this.value = this.value.replace(/[^0-9]/g, "").slice(0, 1);
+                    
+                    // Move to next input if current is filled
+                    if (this.value && index < otpInputs.length - 1) {
+                        otpInputs[index + 1].focus();
+                    }
+                    
                     updateHiddenOtp();
                 });
-                input.addEventListener("keydown", (e) => {
+
+                input.addEventListener("keydown", function(e) {
+                    // Handle backspace
                     if (e.key === "Backspace") {
-                        if (!input.value && index > 0) otpInputs[index - 1].focus();
-                    } else if (!/^[0-9]$/.test(e.key) && e.key !== "Tab" && !["ArrowLeft", "ArrowRight"].includes(e.key)) {
+                        if (!this.value && index > 0) {
+                            otpInputs[index - 1].focus();
+                            otpInputs[index - 1].value = '';
+                            updateHiddenOtp();
+                        }
+                    }
+                    // Only allow numbers, backspace, tab, and arrow keys
+                    else if (!/^[0-9]$/.test(e.key) && !["Tab", "ArrowLeft", "ArrowRight", "Delete"].includes(e.key)) {
                         e.preventDefault();
                     }
                 });
+
+                // Handle paste
+                input.addEventListener("paste", function(e) {
+                    e.preventDefault();
+                    const pastedData = e.clipboardData.getData('text').replace(/[^0-9]/g, '').slice(0, 6);
+                    
+                    for (let i = 0; i < pastedData.length && (index + i) < otpInputs.length; i++) {
+                        otpInputs[index + i].value = pastedData[i];
+                    }
+                    updateHiddenOtp();
+                    
+                    // Focus on the last filled input or next empty one
+                    const nextIndex = Math.min(index + pastedData.length, otpInputs.length - 1);
+                    otpInputs[nextIndex].focus();
+                });
             });
 
-            $("#otpForm").on("submit", function () {
+            // Form submission
+            $("#otpForm").on("submit", function(e) {
                 updateHiddenOtp();
+                const otpValue = hiddenOtp.val();
+                
+                if (otpValue.length !== 6) {
+                    e.preventDefault();
+                    showToast("Please enter a complete 6-digit OTP", "error");
+                    return false;
+                }
+                
+                if (!/^\d{6}$/.test(otpValue)) {
+                    e.preventDefault();
+                    showToast("Please enter a valid 6-digit numeric OTP", "error");
+                    return false;
+                }
+
+                statusMessage.text('Verifying OTP...').removeClass().addClass('status-message status-success');
             });
+
+            // Focus on first input on load
+            if (otpInputs.length > 0) {
+                otpInputs[0].focus();
+            }
         });
     </script>
 </body>
-
 </html>
