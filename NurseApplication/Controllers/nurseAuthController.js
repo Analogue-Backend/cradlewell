@@ -23,7 +23,7 @@ module.exports = {
 
       let otp = generateOtp();
       if (phoneNumber === "6303755548") otp = "1234"; 
-      if(phoneNumber === "8012981059") otp = "1234";
+      if(phoneNumber === "8122371059") otp = "1234";
       if(phoneNumber === "7207602533") otp = "1234";
 
       const token = generateToken(nurse._id, "nurse");
