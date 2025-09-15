@@ -16,8 +16,8 @@ exports.getNotificationsByUser = async (req, res) => {
         body: 1,
         createdAt: 1,
         type: 1,
-        subscriptionId: 1,   // ✅ include subscriptionId
-        dateId: 1,           // ✅ include dateId
+        subscriptionId: 1,  
+        dateId: 1,         
         recipients: { $elemMatch: { userId: new mongoose.Types.ObjectId(userId) } }
       }
     ).sort({ createdAt: -1 });
@@ -29,8 +29,8 @@ exports.getNotificationsByUser = async (req, res) => {
       read: n.recipients[0]?.read ?? n.read ?? false,
       createdAt: n.createdAt,
       type: n.type || "general",
-      subscriptionId: n.subscriptionId ?? null, // ✅ send subscriptionId
-      dateId: n.dateId ?? null                  // ✅ send dateId
+      subscriptionId: n.subscriptionId ?? null, 
+      dateId: n.dateId ?? null                  
     }));
 
     const unreadCount = userNotifications.filter(n => !n.read).length;
