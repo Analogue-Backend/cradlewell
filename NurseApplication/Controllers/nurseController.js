@@ -19,6 +19,7 @@ exports.createNurseProfile = async (req, res) => {
       address,
       time,
     } = req.body;
+    console.log("Request Body:", req.body);
 
 
     // ✅ Check nurse exists
@@ -33,15 +34,18 @@ exports.createNurseProfile = async (req, res) => {
     if (!image) {
       return res.status(401).json({ message: "Image is required" });
     }
+    console.log("Uploading image:", image);
 
     imagePath = await handleFileUpload(image, "nurseProfiles");
     if (!imagePath) {
       return res.status(402).json({ message: "Error uploading image" });
     }
+    console.log("Image uploaded to:", imagePath);
 
     // ✅ Upload documents
     let documentPaths = [];
     const documents = req?.files?.document || [];
+    console.log("Uploading documents:", documents);
 
     if (!documents) {
       return res.status(403).json({ message: "Document is required" });
@@ -53,6 +57,7 @@ exports.createNurseProfile = async (req, res) => {
         return await handleFileUpload(doc, "nurseDocuments");
       })
     );
+    console.log("Documents uploaded to:", docs);
 
     if (!docs || docs.length === 0) {
       return res.status(412).json({ message: "Error uploading documents" });
