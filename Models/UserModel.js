@@ -14,8 +14,8 @@ const userSchema = new mongoose.Schema({
     email: String,
     kycStatus: {
       type: String,
-      enum: ["Not Requested","requested","pending", "accepted", "rejected"],
-      default: "Not Requested",
+      enum: ["Not requested","Requested","Pending", "Accepted", "Rejected"],
+      default: "Not requested",
     }
 ,
     isProfileSubmitted: { type: Boolean, default: false },
