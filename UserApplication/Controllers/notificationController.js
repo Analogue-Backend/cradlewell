@@ -19,24 +19,24 @@ exports.getNotificationsByUser = async (req, res) => {
         recipients: { $elemMatch: { userId: new mongoose.Types.ObjectId(userId) } }
       }
     ).sort({ createdAt: -1 });
+    const userNotifications = notifications.map(n => ({
+      id: n._id,
+      title: n.title,
+      body: n.body,
+      read: n.recipients[0]?.read ?? n.read ?? false,
+      createdAt: n.createdAt,
+      type: n.type || "general"
+    }));
 
-const userNotifications = notifications.map(n => ({
-  id: n._id,
-  title: n.title,
-  body: n.body,
-  read: n.recipients[0]?.read || false,
-  createdAt: n.createdAt,
-  type: n.type || "general"
-}));
+    
+    const unreadCount = userNotifications.filter(n => !n.read).length;
 
-// Count only read notifications
-const readCount = userNotifications.filter(n => n.read).length;
+    res.status(200).json({
+      message: "Notifications fetched successfully",
+      count: unreadCount,  
+      notifications: userNotifications
+    });
 
-res.status(200).json({
-  message: "Notifications fetched successfully",
-  count: readCount,
-  notifications: userNotifications
-});
 
   } catch (err) {
     console.error("Error fetching notifications:", err.message);
