@@ -20,20 +20,24 @@ exports.getNotificationsByUser = async (req, res) => {
       }
     ).sort({ createdAt: -1 });
 
-   const userNotifications = notifications.map(n => ({
-      id: n._id,                     // include notification id
-      title: n.title,
-      body: n.body,
-      read: n.recipients[0]?.read || false,
-      createdAt: n.createdAt,
-      type: n.type || "general"
-    }));
+const userNotifications = notifications.map(n => ({
+  id: n._id,
+  title: n.title,
+  body: n.body,
+  read: n.recipients[0]?.read || false,
+  createdAt: n.createdAt,
+  type: n.type || "general"
+}));
 
-    res.status(200).json({
-      message: "Notifications fetched successfully",
-      count: userNotifications.length,
-      notifications: userNotifications
-    });
+// Count only read notifications
+const readCount = userNotifications.filter(n => n.read).length;
+
+res.status(200).json({
+  message: "Notifications fetched successfully",
+  count: readCount,
+  notifications: userNotifications
+});
+
   } catch (err) {
     console.error("Error fetching notifications:", err.message);
     res.status(500).json({ message: "Server Error", error: err.message });
