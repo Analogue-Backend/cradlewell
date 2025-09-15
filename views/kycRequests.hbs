@@ -86,79 +86,79 @@
         <h4><b>Pending Kyc Requests</b></h4>
       </div>
 
-       </div>
-                        <ul class="nav nav-pills">
-                            <li class="nav-item"><a class="nav-link active" href="#arts" data-toggle="tab">All Users</a>
-                            </li>
-                            <li class="nav-item"><a class="nav-link" href="#pictures" data-toggle="tab">Requested</a>
-                            </li>
-                            <li class="nav-item"><a class="nav-link" href="#ratings" data-toggle="tab">Not Requested</a>
-                            </li>
-                        </ul>
-                    </div>
+    </div>
+    <ul class="nav nav-pills">
+      <li class="nav-item"><a class="nav-link active" href="#arts" data-toggle="tab">All Users</a>
+      </li>
+      <li class="nav-item"><a class="nav-link" href="#pictures" data-toggle="tab">Requested</a>
+      </li>
+      <li class="nav-item"><a class="nav-link" href="#ratings" data-toggle="tab">Not Requested</a>
+      </li>
+    </ul>
+  </div>
 
-      <div class="card-body p-2">
-        <div id="example1_wrapper">
-          <div class="row">
-            <div class="col-sm-12">
-              <ol class="float-sm-right"></ol>
-            </div>
-            <div class="col-sm-12" style="overflow-x: auto;">
-              <table id="example2" class="table table-bordered datatable" style="width: 100%;">
-                <thead>
-                  <tr>
-                    <th>S.No</th>
-                    <th>Name</th>
-                    <th style="min-width: 120px;">KYC Date</th>
-                    <th style="min-width: 120px;">KYC Time Slot</th>
-                    <th>Phone Number</th>
-                    <th>Emergency Phone Number</th>
-                    <th>Email</th>
-                    <th>Aadhaar Card / PAN Card</th>
-                    <th style="min-width: 120px;">Address</th>
-                    <th>KYC Status</th>
-                    <th>KYC Verification </th>
+  <div class="card-body p-2">
+    <div id="example1_wrapper">
+      <div class="row">
+        <div class="col-sm-12">
+          <ol class="float-sm-right"></ol>
+        </div>
+        <div class="col-sm-12" style="overflow-x: auto;">
+          <table id="example2" class="table table-bordered datatable" style="width: 100%;">
+            <thead>
+              <tr>
+                <th>S.No</th>
+                <th>Name</th>
+                <th style="min-width: 120px;">KYC Date</th>
+                <th style="min-width: 120px;">KYC Time Slot</th>
+                <th>Phone Number</th>
+                <th>Emergency Phone Number</th>
+                <th>Email</th>
+                <th>Aadhaar Card / PAN Card</th>
+                <th style="min-width: 120px;">Address</th>
+                <th>KYC Status</th>
+                <th>KYC Verification </th>
 
 
-                  </tr>
-                </thead>
-                <tbody>
-                  {{#each users}}
-                  <tr>
-                    <th>{{inc @index}}</th>
-                    <td>{{this.profile.fullName}}</td>
-                    <td>{{DateTime7 this.profile.kycVerificationDate}}</td>
-                    <td>{{this.profile.kycTimeSlot}}</td>
-                    <td>{{this.phoneNumber}}</td>
-                      <td>{{this.profile.emergencyContactNumber}}</td>
-                    <td>{{this.profile.email}}</td>
-                    <td>{{this.profile.aadharCardPanCard}}</td>
-                    <td>{{this.profile.address}}</td>
-                    <td>{{this.profile.kycStatus}}</td>
-                    <td>
-                      <span class="kyc-status 
+              </tr>
+            </thead>
+            <tbody>
+              {{#each users}}
+              <tr>
+                <th>{{inc @index}}</th>
+                <td>{{this.profile.fullName}}</td>
+                <td>{{DateTime7 this.profile.kycVerificationDate}}</td>
+                <td>{{this.profile.kycTimeSlot}}</td>
+                <td>{{this.phoneNumber}}</td>
+                <td>{{this.profile.emergencyContactNumber}}</td>
+                <td>{{this.profile.email}}</td>
+                <td>{{this.profile.aadharCardPanCard}}</td>
+                <td>{{this.profile.address}}</td>
+                <td>{{this.profile.kycStatus}}</td>
+                <td>
+                  <span class="kyc-status 
                         {{#if this.profile.isKycVerified}}kyc-verified
                         {{else}}kyc-not-verified{{/if}}">
-                        {{#if this.profile.isKycVerified}}Verified
-                        {{else}}
-                        <span class="verify-btn" data-toggle="modal" data-target="#kycModal" data-userid="{{this._id}}">
-                          Verify Now
-                        </span>
-                        {{/if}}
-                      </span>
-                    </td>
+                    {{#if this.profile.isKycVerified}}Verified
+                    {{else}}
+                    <span class="verify-btn" data-toggle="modal" data-target="#kycModal" data-userid="{{this._id}}">
+                      Verify Now
+                    </span>
+                    {{/if}}
+                  </span>
+                </td>
 
 
-                  </tr>
-                  {{/each}}
-                </tbody>
-              </table>
-            </div>
-          </div>
+              </tr>
+              {{/each}}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
   </div>
+</div>
+</div>
 </div>
 
 <div class="modal fade" id="kycModal" tabindex="-1" role="dialog" aria-labelledby="kycModalLabel" aria-hidden="true">
