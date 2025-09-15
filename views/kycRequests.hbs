@@ -80,44 +80,109 @@
 </style>
 
 <div class="row p-2" style="margin: 0px !important;">
+    <div class="col-md-12">
+        <div class="card mt-2" style="border-left: 2px solid #5F47FF;">
+            <div class="card-header" style="background-color:#5F47FF; color:white;">
+                <h4><b>Yoga Sessions</b></h4>
+            </div>
+            <div class="card-body p-2">
+                <div id="example1_wrapper">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <ol class="float-sm-right">
+                                <button data-bs-toggle="modal" data-bs-target="#addModal"
+                                    style="background-color: #5F47FF; color:white; border:none; border-radius:5px; width: 180px; height: 40px;">
+                                    <i class="fa-solid fa-plus"></i> Add YogaSession
+                                </button>
+                            </ol>
+                        </div>
+                        <div class="col-sm-12 table-responsive">
+                            <table id="example2" class="table table-bordered datatable" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Instructor</th>
+                                        <th>Instructor Image</th>
+                                        <th>Date</th>
+                                        <th>Time</th>
+                                        <th>Zoom Link</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each sessions}}
+                                    <tr>
+                                        <td>{{inc @index}}</td>
+                                        <td>{{this.instructorName}}</td>
+                                        <td>
+                                            <img src="{{this.instructorImage}}" alt="Instructor Image"
+                                                style="width: 60px; height: 60px; border-radius: 50%;">
+                                        <td>{{this.date}}</td>
+                                        <td>{{this.startTime}}</td>
+                                        <td>
+                                            <a href="{{this.zoomLink}}" class="btn btn-outline-dark btn-sm"
+                                                target="_blank">
+                                                <i class="fa-solid fa-video"></i> Join
+                                            </a>
+                                        </td>
+
+                                        <td>
+                                            <a href="javascript:void(0);" class="btn btn-danger btn-md"
+                                                data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                                data-id="{{this._id}}">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </a>
+
+                                            <a href="javascript:void(0);" class="btn btn-warning btn-md"
+                                                data-bs-toggle="modal" data-bs-target="#editModal"
+                                                data-id="{{this._id}}" data-instructor="{{this.instructorName}}"
+                                                data-date="{{this.date}}" data-time="{{this.startTime}}"
+                                                data-zoom="{{this.zoomLink}}">
+                                                <i class="fa-solid fa-pen"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{!-- <div class="row p-2" style="margin: 0px !important;">
   <div class="col-md-12">
     <div class="card mt-2" style="border-left: 2px solid black;">
       <div class="card-header" style="background-color:#5F47FF; color:white;">
         <h4><b>Pending Kyc Requests</b></h4>
       </div>
 
-    </div>
-    <ul class="nav nav-pills">
-      <li class="nav-item"><a class="nav-link active" href="#arts" data-toggle="tab">All Users</a>
-      </li>
-      <li class="nav-item"><a class="nav-link" href="#pictures" data-toggle="tab">Requested</a>
-      </li>
-      <li class="nav-item"><a class="nav-link" href="#ratings" data-toggle="tab">Not Requested</a>
-      </li>
-    </ul>
-  </div>
-
-  <div class="card-body p-2">
-    <div id="example1_wrapper">
-      <div class="row">
-        <div class="col-sm-12">
-          <ol class="float-sm-right"></ol>
-        </div>
-        <div class="col-sm-12" style="overflow-x: auto;">
-          <table id="example2" class="table table-bordered datatable" style="width: 100%;">
-            <thead>
-              <tr>
-                <th>S.No</th>
-                <th>Name</th>
-                <th style="min-width: 120px;">KYC Date</th>
-                <th style="min-width: 120px;">KYC Time Slot</th>
-                <th>Phone Number</th>
-                <th>Emergency Phone Number</th>
-                <th>Email</th>
-                <th>Aadhaar Card / PAN Card</th>
-                <th style="min-width: 120px;">Address</th>
-                <th>KYC Status</th>
-                <th>KYC Verification </th>
+       </div>
+                       
+      <div class="card-body p-2">
+        <div id="example1_wrapper">
+          <div class="row">
+            <div class="col-sm-12">
+              <ol class="float-sm-right"></ol>
+            </div>
+            <div class="col-sm-12" >
+              <table id="example2" class="table table-bordered datatable" style="width: 100%;">
+                <thead>
+                  <tr>
+                    <th>S.No</th>
+                    <th>Name</th>
+                    <th >KYC Date</th>
+                    <th >KYC Time Slot</th>
+                    <th>Phone Number</th>
+                    <th>Emergency Phone Number</th>
+                    <th>Email</th>
+                    <th>Aadhaar Card / PAN Card</th>
+                    <th style="min-width: 120px;">Address</th>
+                    <th>KYC Status</th>
+                    <th>KYC Verification </th>
 
 
               </tr>
@@ -149,17 +214,17 @@
                 </td>
 
 
-              </tr>
-              {{/each}}
-            </tbody>
-          </table>
+                  </tr>
+                  {{/each}}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
-</div>
-</div>
+</div> --}} 
 
 <div class="modal fade" id="kycModal" tabindex="-1" role="dialog" aria-labelledby="kycModalLabel" aria-hidden="true">
   <div class="modal-dialog" role="document">

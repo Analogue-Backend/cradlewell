@@ -39,7 +39,7 @@ exports.addBaby = async (req, res) => {
       validation.validateDOB(dob),
       validation.validateVaccine(vaccine),
       validation.isNumber(age, 0, 20, "Age"),
-      aadharNumber ? validation.isValidAadhaar(aadharNumber) : null,
+      // aadharNumber ? validation.isValidAadhaar(aadharNumber) : null,
       validation.isIn(gender, ["Male", "Female", "Other"]),
       validation.isIn(birthWeightUnit, ["kg", "lb"]),
       validation.isIn(heightUnit, ["cm", "ft"]),
