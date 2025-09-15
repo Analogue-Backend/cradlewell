@@ -16,12 +16,11 @@ exports.getNotificationsByUser = async (req, res) => {
         body: 1,
         createdAt: 1,
         type: 1,
+        subscriptionId: 1,   // ✅ include subscriptionId
+        dateId: 1,           // ✅ include dateId
         recipients: { $elemMatch: { userId: new mongoose.Types.ObjectId(userId) } }
       }
     ).sort({ createdAt: -1 });
-
-
-
 
     const userNotifications = notifications.map(n => ({
       id: n._id,
@@ -29,25 +28,25 @@ exports.getNotificationsByUser = async (req, res) => {
       body: n.body,
       read: n.recipients[0]?.read ?? n.read ?? false,
       createdAt: n.createdAt,
-      type: n.type || "general"
+      type: n.type || "general",
+      subscriptionId: n.subscriptionId ?? null, // ✅ send subscriptionId
+      dateId: n.dateId ?? null                  // ✅ send dateId
     }));
 
-    
     const unreadCount = userNotifications.filter(n => !n.read).length;
 
     res.status(200).json({
       message: "Notifications fetched successfully",
-      count: unreadCount,  
+      count: unreadCount,
       notifications: userNotifications
     });
-
-
 
   } catch (err) {
     console.error("Error fetching notifications:", err.message);
     res.status(500).json({ message: "Server Error", error: err.message });
   }
 };
+
 
 exports.deleteNotification = async (req, res) => {
   try {
