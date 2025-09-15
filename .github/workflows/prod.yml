@@ -1,0 +1,58 @@
+name: careCradle-prod
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to deploy (default: prod)'
+        required: false
+        default: 'prod'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.7.0
+        with:
+          ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
+
+      - name: Deploy to EC2 (prod)
+        run: |
+          ssh -o StrictHostKeyChecking=no root@${{ secrets.EC2_HOST }} << EOF
+            set -e
+            cd /var/www/careCradle/prod-careCradle
+
+            echo "👉 Resetting repo"
+            git fetch origin ${{ github.event.inputs.branch }}
+            git reset --hard origin/${{ github.event.inputs.branch }}
+            git clean -fd
+
+            echo "👉 Installing dependencies"
+            npm ci --omit=prod
+
+            echo "👉 Running build (if any)"
+            if npm run | grep -q " build"; then
+              npm run build
+            fi
+
+            echo "👉 Stopping & removing old container (if exists)"
+            docker stop prod || true
+            docker rm -f prod || true
+
+            echo "👉 Removing old image (if exists)"
+            docker rmi prod:latest || true
+
+            echo "👉 Building new Docker image"
+            docker build -t prod:latest .
+
+            echo "👉 Running new container"
+            docker run -d \
+              --name prod \
+              -p 8000:8000 \
+              prod:latest
+          EOF
