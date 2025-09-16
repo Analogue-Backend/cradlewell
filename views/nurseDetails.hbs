@@ -211,10 +211,10 @@
             <!-- Legend -->
             <div class="mt-3 text-center">
               <strong>Legend:</strong><br>
-              <span class="badge " style=" background-color: #61f194">Booked</span>
-              <span class="badge  text-dark" style="background-color: #83b6e9">Paused</span>
-              <span class="badge " style=" background-color: #f17a7a ">Sick-leave</span>
-              <span class="badge " style="   background-color: #fef487  ">Casual-leave</span>
+              <span class="badge " style=" background-color: #61f194">ONE TIME SLOT</span>
+              <span class="badge  text-dark" style="background-color: #83b6e9">TWO TIME SLOTS</span>
+              <span class="badge " style=" background-color: #f17a7a ">MORE THAN 2 TIME SLOTS</span>
+             
             </div>
           </div>
         </div>
@@ -404,12 +404,26 @@
         }
       }
 
-      // still keep slot-count overlay
-      if (dateData) {
-        if (dateData.count === 1) div.classList.add("slot-1");
-        else if (dateData.count === 2) div.classList.add("slot-2");
-        else if (dateData.count >= 3) div.classList.add("slot-3");
-      }
+    if (dateData) {
+  const statuses = [...new Set(dateData.slots.map(s => s.status))];
+
+  if (statuses.length === 1) {
+    div.classList.add(`status-${statuses[0]}`);
+  } else {
+    const colors = {
+      booked: "#61f194",
+      paused: "#83b6e9",
+      "sick-leave": "#f17a7a",
+      "casual-leave": "#fef487",
+    };
+    const step = 100 / statuses.length;
+    const gradient = statuses
+      .map((s, i) => `${colors[s]} ${i * step}% ${(i + 1) * step}%`)
+      .join(", ");
+    div.style.background = `linear-gradient(to bottom, ${gradient})`;
+  }
+}
+
 
       div.onclick = () => updateScheduleTable(fullDate);
       grid.appendChild(div);
