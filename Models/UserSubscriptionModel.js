@@ -13,17 +13,24 @@ const userSubscriptionSchema = new mongoose.Schema({
   startDate: { type: Date, required: true },
   endDate: { type: Date },
 
-  paymentStatus: { type: String, enum: ["pending", "paid"], default: "pending" },
+  paymentStatus: { type: String, enum: ["pending", "paid", "cancelled"], default: "pending" },
   amountPaid: { type: Number, default: 0 },
-  amountInRupees:{type:Number},
+  amountInRupees: { type: Number },
 
   razorpayOrderId: { type: String },
   razorpayPaymentId: { type: String },
 
   subscribedAt: { type: Date },
-  isNurseAssigned:{type: Boolean, default: false},
-  pauseDates: [{ type: Date }],
-  pauseReasons: [{ date: Date, reason: String }],
+  isNurseAssigned: { type: Boolean, default: false },
+  pauseDates: [{
+    date: { type: Date, required: true },
+    reason: { type: String, required: true }
+  }],
+  pauseButton: { type: Boolean, default: true },
+  updateSlotCount: { type: Number, default: 0 },
+  canUpdateSlot: { type: Boolean, default: true },
+  canUpdateNurseVisit: { type: Boolean, default: true  },
+  canUpdateNurseVisitCount:{ type: Number, default: 0 },
 
   expiresAt: { type: Date }
 }, { timestamps: true });

@@ -17,26 +17,25 @@ describe("GET /bookings/today", () => {
 
   test("should return today's nurse booking data", async () => {
     const mockSlot = [{
-      dates: [{
-        _id: mockUserId,
-        date: new Date(), 
-        timeSlot: "10:00 AM - 11:00 AM"
-      }],
-      primaryNurse: {
-        profile: {
-          fullName: "Nurse Joy",
-          experience: 5
-        },
-        phoneNumber: "9876543210"
-      },
-      babyId: {
-        name: "Baby Sam"
-      },
-      packageName: "Basic Care"
-    }];
-    const populateSecond = jest.fn().mockResolvedValue(mockSlot);
-    const populateFirst = jest.fn().mockReturnValue({ populate: populateSecond });
-    SlotAssignment.find.mockReturnValue({ populate: populateFirst });
+  dates: [{
+    _id: 'mockDateId',
+    date: new Date(), 
+    timeSlot: "10:00 AM - 11:00 AM",
+    primaryNurse: {
+      profile: { fullName: "Nurse Joy", experience: 5 },
+      phoneNumber: "9876543210"
+    }
+  }],
+  packageName: "Basic Care",
+  babyId: { name: "Baby Sam" }
+}];
+
+SlotAssignment.find.mockReturnValue({
+  populate: jest.fn().mockReturnValue({
+    populate: jest.fn().mockResolvedValue(mockSlot)
+  })
+});
+
 
     const res = await request(app)
       .get("/bookings/today")

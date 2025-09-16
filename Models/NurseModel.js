@@ -4,6 +4,8 @@ const nurseSchema = new mongoose.Schema({
   phoneNumber: { type: String, unique: true, required: true },
   otp: { type: String },
   isVerified: { type: Boolean, default: false },
+  isApproved: { type: Boolean, default: false },
+  formattedNurseId: { type: String, unique: true },
   profile: {
     image: { type: String },
     fullName: { type: String },
@@ -17,8 +19,13 @@ const nurseSchema = new mongoose.Schema({
     preferredWorkingHours: { type: String },
     time:{ type: String},
     address: { type: String },
-   document: [{ type: String }],
+    document: [{ type: String }],
+   isProfileSubmitted: { type: Boolean, default: false },
   },
+  status:{type : String ,enum :["Active","Inactive","Blocked" ,"Assigned"],default:"Inactive"},
+  averageRating:{type : String},
+  fcmToken: { type: String },
+  fcmTokenType: { type: String },
 }, { timestamps: true });
 
 module.exports = mongoose.model("Nurse", nurseSchema);

@@ -4,69 +4,6 @@
     margin-bottom: 10px;
   }
 
-  /* Document links styling */
-  .document-links {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .document-link {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 12px;
-    background-color: #f8f9fa;
-    border-radius: 4px;
-    color: #007bff;
-    text-decoration: none;
-    transition: all 0.2s ease;
-    border: 1px solid #dee2e6;
-    font-size: 10px;
-  }
-
-  .document-link:hover {
-    background-color: #e9ecef;
-    color: #0056b3;
-    text-decoration: none;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  }
-
-  .document-link i {
-    margin-right: 4px;
-    font-size: 10px;
-  }
-
-  .no-documents {
-    color: #6c757d;
-    font-style: italic;
-    font-size: 14px;
-  }
-
-  /* Document preview modal styling */
-  .document-modal .modal-dialog {
-    max-width: 90%;
-    max-height: 90vh;
-  }
-
-  .document-modal .modal-body {
-    padding: 0;
-    text-align: center;
-    background-color: #f5f5f5;
-  }
-
-  .document-modal img {
-    max-width: 100%;
-    max-height: 80vh;
-    object-fit: contain;
-  }
-
-  /* Table cell styling for documents column */
-  #example22 td {
-    vertical-align: middle;
-  }
-
-  /* Freeze/Unfreeze button styling */
   .toggle-button {
     padding: 10px 20px;
     border: none;
@@ -95,14 +32,58 @@
   .toggle-button.unfreeze:hover {
     background-color: #218838;
   }
+
+  .kyc-status {
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-weight: bold;
+    display: inline-block;
+  }
+
+  .kyc-verified {
+    color: #155724;
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+  }
+
+  .kyc-not-verified {
+    color: #721c24;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+  }
+
+  .kyc-pending {
+    color: #856404;
+    background-color: #fff3cd;
+    border: 1px solid #ffeeba;
+  }
+
+  /* Modal styles */
+  .modal-content {
+    border-radius: 10px;
+  }
+
+  .modal-header {
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .modal-footer {
+    border-top: 1px solid #dee2e6;
+  }
+
+  .verify-btn {
+    cursor: pointer;
+    color: #007bff;
+    text-decoration: underline;
+  }
 </style>
 
-<title>Nurses</title>
+<title>Nurse</title>
 <div class="row p-2" style="margin: 0px !important;">
   <div class="col-md-12">
     <div class="card mt-2" style="border-left: 2px solid black;">
-      <div class="card-header" style="background-color:white; color:black;">
-        <h4><b>Nurses</b></h4>
+      <div class="card-header" style="background-color:#5F47FF; color:white;">
+        <h4><b>Nurse</b></h4>
       </div>
 
       <div class="card-body p-2">
@@ -112,11 +93,13 @@
               <ol class="float-sm-right"></ol>
             </div>
             <div class="col-sm-12" style="overflow-x: auto;">
-              <table id="example22" class="table table-bordered" style="width: 100%;">
+              <table id="example2" class="table table-bordered datatable" style="width: 100%;">
                 <thead>
                   <tr>
                     <th>S.No</th>
+                    <th>Formatted NurseID</th>
                     <th>Name</th>
+                    <th>Status</th>
                     <th>Profile Pic</th>
                     <th>Phone Number</th>
                     <th>Email</th>
@@ -126,6 +109,7 @@
                     <th>Experience</th>
                     <th>Specilization</th>
                     <th>WorkingHours</th>
+                    <th>Timing</th>
                     <th style="width: 80px;">Address</th>
                     <th>Documents</th>
                     <th class="no-export">Action</th>
@@ -135,7 +119,34 @@
                   {{#each nurse}}
                   <tr class="odd">
                     <td>{{inc @index}}</td>
-                    <td>{{this.profile.fullName}}</td>
+                     <td>{{this.formattedNurseId}}</td>
+                    <td>
+                      <div class="d-flex flex-column align-items-start">
+                        <span style="font-weight: bold;">
+                          {{this.profile.fullName}}
+                        </span>
+                        {{#if this.averageRating}}
+                        <span class="text-warning">
+                          ⭐ {{this.averageRating}} / 5
+                        </span>
+                        {{else}}
+                        <span class="text-muted">No Rating</span>
+                        {{/if}}
+                      </div>
+                    </td>
+                    <td>
+                      {{#if (eq this.status "Active")}}
+                      <span class="badge bg-success">Active</span>
+                      {{else if (eq this.status "Inactive")}}
+                      <span class="badge bg-danger">Inactive</span>
+                      {{else if (eq this.status "Pending")}}
+                      <span class="badge bg-warning text-dark">Pending</span>
+                      {{else}}
+                      <span class="badge bg-secondary">{{this.status}}</span>
+                      {{/if}}
+                    </td>
+
+
                     <td>
                       {{#if this.profile.image}}
                       <img src="{{this.profile.image}}" alt="Profile Image" width="50" height="50"
@@ -152,6 +163,7 @@
                     <td>{{this.profile.experience}}</td>
                     <td>{{this.profile.specialization}}</td>
                     <td>{{this.profile.preferredWorkingHours}} Hrs only</td>
+                    <td>{{this.profile.time}}</td>
                     <td>{{this.profile.address}}</td>
                     <td>
                       {{#if this.profile.document.length}}
@@ -166,10 +178,7 @@
                       <span class="no-documents">No Documents</span>
                       {{/if}}
                     </td>
-
-
-
-<td>
+                    <td>
                       <div class="eye d-flex justify-content-center">
                         <a href="/admin/Nurse/{{this._id}}" class="btn btn-md btn-info m-1">
                           <i class="fa-solid fa-eye"></i>
@@ -190,61 +199,16 @@
 
 
 
-<!-- DataTables Buttons CSS -->
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
 <!-- DataTables Buttons JS and dependencies -->
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
-
-<script>
-  $(document).ready(function () {
-    // Initialize DataTable with Buttons for the first table
-    if (!$.fn.DataTable.isDataTable('#example22')) {
-      $('#example22').DataTable({
-        scrollX: true,
-        responsive: false,
-        paging: true,
-        searching: true,
-        ordering: true,
-        lengthChange: true,
-        autoWidth: false,
-        pageLength: 10,
-        buttons: [
-          {
-            extend: 'pdfHtml5',
-            text: 'Download PDF',
-            orientation: 'landscape',
-            pageSize: 'A3',
-            exportOptions: {
-              columns: ':visible',
-              modifier: {
-                page: 'all'
-              }
-            }
-          },
-          {
-            extend: 'excelHtml5',
-            text: 'Download Excel',
-            exportOptions: {
-              columns: ':visible',
-              modifier: {
-                page: 'all'
-              }
-            }
-          }
-        ],
-        dom: "<'row'<'col-sm-12'B>>" +
-          "<'row'<'col-sm-6'l><'col-sm-6'f>>" +
-          "<'row'<'col-sm-12'tr>>" +
-          "<'row'<'col-sm-5'i><'col-sm-7'p>>",
-      });
-    }
-
-
-  });
-</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
 
 {{>footer}}

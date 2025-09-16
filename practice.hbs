@@ -1,301 +1,431 @@
-{{>header}}
-<style>
-  #monthSelector button {
-    min-width: 60px;
-  }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Care Packages</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #5F47FF;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --dark-color: #000;
+            --light-color: #f8f9fa;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+        
+        .card {
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border-left: 3px solid var(--primary-color);
+        }
+        
+        .card-header {
+            background-color: var(--primary-color) !important;
+            color: white;
+            padding: 15px 20px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 5px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-right: 10px;
+            border: none;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #402ac9;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        /* Small X delete buttons */
+        .remove-feature,
+        .remove-slot {
+            border: none;
+            background: transparent;
+            font-size: 1.5rem;
+            color: var(--danger-color);
+            cursor: pointer;
+            padding: 0 10px;
+            line-height: 1;
+        }
+        
+        .remove-feature:hover,
+        .remove-slot:hover {
+            color: #a71d2a;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #495057;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group {
+            margin-bottom: 10px;
+        }
+        
+        .current-image {
+            max-height: 150px;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            margin-top: 10px;
+            border: 1px solid #dee2e6;
+            padding: 4px;
+        }
+        
+        .file-input-container {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-input-label {
+            display: block;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .file-input-label:hover {
+            background: #e9ecef;
+        }
+        
+        .file-input-container input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .file-type-hint {
+            font-size: 0.85rem;
+            color: var(--secondary-color);
+            margin-top: 5px;
+        }
+        
+        .time-display {
+            background-color: #f8f9fa;
+        }
+        
+        .form-row {
+            margin-bottom: 10px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="fas fa-box-open me-2"></i><b>Add Care Package</b></h4>
+                    </div>
 
-  #calendarGrid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 2px;
-  }
+                    <div class="card-body">
+                        <form action="/admin/care-packages/save" method="POST" enctype="multipart/form-data" id="packageForm">
+                            <input type="hidden" name="id" value="">
 
-  #calendarGrid div {
-    border: 1px solid #ddd;
-    padding: 10px;
-    min-height: 30px;
-    text-align: center;
-  }
+                            <div class="row">
+                                <!-- Row 1 -->
+                                <div class="form-group col-md-4">
+                                    <label>Upload Package Image</label>
+                                    <div class="file-input-container">
+                                        <label class="file-input-label">
+                                            <i class="fas fa-cloud-upload-alt me-2"></i>Choose Image
+                                        </label>
+                                        <input type="file" name="pic" id="packageImage" accept=".jpg,.jpeg,.png" class="form-control-file">
+                                    </div>
+                                    <p class="file-type-hint">Only JPG and PNG files are allowed</p>
+                                    <div class="image-preview mt-2" id="imagePreview">
+                                        <img src="#" alt="Image preview" class="current-image" style="display: none;">
+                                    </div>
+                                </div>
 
-  .calendar-day-empty {
-    background-color: #f9f9f9;
-  }
+                                <div class="form-group col-md-4">
+                                    <label>Name</label>
+                                    <input type="text" name="name" class="form-control" value="" placeholder="Package Name">
+                                </div>
 
-  #calendarHeader {
-    font-weight: bold;
-    margin-bottom: 10px;
-  }
-
-  #calendarGrid div:hover {
-    transform: scale(1.05);
-    transition: 0.2s ease-in-out;
-  }
-  
-  .badge {
-    font-size: 0.9rem;
-    padding: 0.5em 0.75em;
-  }
-</style>
-
-<title>Nurse Assignment Details</title>
-
-<div class="container-fluid">
-    <ul class="nav nav-tabs" id="nurseTab" role="tablist">
-        <li class="nav-item">
-            <a class="nav-link active" id="assignments-tab" data-bs-toggle="tab" href="#assignments" role="tab"
-                aria-controls="assignments" aria-selected="true">Assigned Users</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" id="calendar-tab" data-bs-toggle="tab" href="#calendar" role="tab"
-                aria-controls="calendar" aria-selected="false">Nurse Calendar</a>
-        </li>
-    </ul>
-
-    <div class="tab-content" id="nurseTabContent">
-        <!-- TAB 1: Nurse Assignment Table -->
-        <div class="tab-pane fade show active" id="assignments" role="tabpanel" aria-labelledby="assignments-tab">
-            <div class="row p-2">
-                <div class="col-md-12">
-                    <div class="card mt-2" style="border-left: 2px solid black;">
-                        <div class="card-header bg-white text-black">
-                            <h4><b>{{nurseName}}</b></h4>
-                        </div>
-                        <div class="card-body p-2">
-                            <div style="overflow-x: auto;">
-                                <table class="table table-bordered" style="width: 100%;">
-                                    <thead>
-                                        <tr>
-                                            <th>User Name</th>
-                                            <th>Baby Name</th>
-                                            <th>Package</th>
-                                            <th>Time Slot</th>
-                                            <th>Assigned Dates</th>
-                                            <th>Backup Nurse</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {{#each assignments}}
-                                        <tr>
-                                            <td>{{this.userName}}</td>
-                                            <td>{{this.babyName}}</td>
-                                            <td>{{this.packageName}}</td>
-                                            <td>{{this.timeSlot}}</td>
-                                            <td>
-                                                {{#each this.dates}}
-                                                    {{DateTime4 this.date}}<br>
-                                                {{/each}}
-                                            </td>
-                                            <td>
-                                                {{#if this.backupNurseName}}
-                                                    {{this.backupNurseName}}
-                                                {{else}}
-                                                    No Backup
-                                                {{/if}}
-                                            </td>
-                                            <td>
-                                                {{#if this.dates.0.isCheckInCompleted}}
-                                                    <span class="badge bg-success">Active</span>
-                                                {{else}}
-                                                    <span class="badge bg-warning text-dark">Upcoming</span>
-                                                {{/if}}
-                                            </td>
-                                        </tr>
-                                        {{/each}}
-                                    </tbody>
-                                </table>
+                                <div class="form-group col-md-4">
+                                    <label>Price</label>
+                                    <input type="number" name="price" class="form-control" value="" placeholder="0.00" step="0.01">
+                                </div>
                             </div>
-                        </div>
+
+                            <div class="row mt-3">
+                                <!-- Row 2 -->
+                                <div class="form-group col-md-4">
+                                    <label>Days</label>
+                                    <input type="number" name="days" class="form-control" value="" placeholder="Number of days">
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                    <label>Original Price</label>
+                                    <input type="number" name="originalPrice" class="form-control" value="" placeholder="0.00" step="0.01">
+                                </div>
+
+                                <div class="form-group col-md-4">
+                                    <label>Duration (in hours)</label>
+                                    <input type="number" name="duration" id="duration" class="form-control" value="" min="1" max="24" placeholder="Duration in hours">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Time Slots</label>
+                                <div id="time-slot-wrapper">
+                                    <div class="form-row time-slot-item">
+                                        <div class="col-md-4">
+                                            <input type="time" name="startTimes" class="form-control start-time">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" class="form-control end-time time-display" readonly placeholder="End time will be calculated">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button type="button" class="remove-slot">&times;</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-success mt-2" id="add-slot">
+                                    <i class="fas fa-plus me-1"></i> Add Slot
+                                </button>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Features</label>
+                                <div id="feature-wrapper">
+                                    <div class="input-group feature-item">
+                                        <input type="text" name="features" class="form-control" placeholder="Enter a feature">
+                                        <div class="input-group-append">
+                                            <button type="button" class="remove-feature">&times;</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-success mt-2" id="add-feature">
+                                    <i class="fas fa-plus me-1"></i> Add Feature
+                                </button>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea name="description" class="form-control" rows="4" placeholder="Package description"></textarea>
+                            </div>
+
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Add Package
+                                </button>
+                                <a href="#" class="btn btn-secondary">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- TAB 2: Nurse Calendar -->
-        <div class="tab-pane fade" id="calendar" role="tabpanel" aria-labelledby="calendar-tab">
-            <div class="row p-3">
-                <!-- Left Side: Calendar (col-4) -->
-                <div class="col-md-4 p-2" id="calendarContainer">
-                    <div class="card shadow p-3">
-                        <h5 class="text-center mb-3">Calendar </h5>
-                        <!-- Month Selector -->
-                        <div class="d-flex flex-wrap justify-content-center gap-2 mb-3" id="monthSelector">
-                            <!-- JS will render months here -->
-                        </div>
-                        <!-- Calendar -->
-                        <div id="calendarHeader" class="text-center fw-bold mb-2"></div>
-                        <div id="calendarGrid" class="row row-cols-7 text-center"></div>
-                        <!-- Legend -->
-                        <div class="mt-3 text-center">
-                            <strong>Legend:</strong><br>
-                            <span class="badge bg-success">Assigned</span>
-                            <span class="badge bg-primary">Completed</span>
-                        </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Feature management
+            const featureWrapper = document.getElementById('feature-wrapper');
+            const addFeatureBtn = document.getElementById('add-feature');
+            
+            addFeatureBtn.addEventListener('click', function() {
+                const div = document.createElement('div');
+                div.className = 'input-group mb-2 feature-item';
+                div.innerHTML = `
+                    <input type="text" name="features" class="form-control" placeholder="Enter a feature">
+                    <div class="input-group-append">
+                        <button type="button" class="remove-feature">&times;</button>
                     </div>
-                </div>
-                <!-- Right Side: Daily Schedule Table (col-8) -->
-                <div class="col-md-8">
-                    <div class="card border-0 shadow">
-                        <div class="card-header bg-white">
-                            <h5 class="mb-0"><b>{{nurseName}}'s Daily Schedule</b></h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-bordered text-center align-middle">
-                                    <thead>
-                                        <tr>
-                                            <th>Date</th>
-                                            <th>Time Slot</th>
-                                            <th>User Name</th>
-                                            <th>Baby Name</th>
-                                            <th>Package</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="scheduleTableBody">
-                                        <tr>
-                                            <td colspan="6">Select a date to view schedule</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                `;
+                featureWrapper.appendChild(div);
+            });
+            
+            featureWrapper.addEventListener('click', function(e) {
+                if (e.target.classList.contains('remove-feature')) {
+                    if (featureWrapper.querySelectorAll('.feature-item').length > 1) {
+                        e.target.closest('.feature-item').remove();
+                    }
+                }
+            });
+            
+            // Time slot management
+            const durationInput = document.getElementById('duration');
+            const slotWrapper = document.getElementById('time-slot-wrapper');
+            const addSlotBtn = document.getElementById('add-slot');
+            
+            addSlotBtn.addEventListener('click', function() {
+                const div = document.createElement('div');
+                div.className = 'form-row mb-2 time-slot-item';
+                div.innerHTML = `
+                    <div class="col-md-4">
+                        <input type="time" name="startTimes" class="form-control start-time">
                     </div>
-                </div>
-            </div>
-        </div>
-    </div>  
-</div>
-
-{{>footer}}
-<script>
-    const assignments = {{{json assignments}}};
-    const today = new Date();
-    let selectedMonth = today.getMonth();
-    let selectedYear = today.getFullYear();
-    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-    // Create a map of dates to assignment details
-    const dateAssignmentMap = {};
-    assignments.forEach(assignment => {
-        assignment.dates.forEach(dateItem => {
-            const dateStr = new Date(dateItem.date).toISOString().split('T')[0];
-            if (!dateAssignmentMap[dateStr]) {
-                dateAssignmentMap[dateStr] = [];
+                    <div class="col-md-6">
+                        <input type="text" class="form-control end-time time-display" readonly placeholder="End time will be calculated">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="remove-slot">&times;</button>
+                    </div>
+                `;
+                slotWrapper.appendChild(div);
+            });
+            
+            slotWrapper.addEventListener('click', function(e) {
+                if (e.target.classList.contains('remove-slot')) {
+                    if (slotWrapper.querySelectorAll('.time-slot-item').length > 1) {
+                        e.target.closest('.time-slot-item').remove();
+                    }
+                }
+            });
+            
+            // Calculate end time based on duration
+            slotWrapper.addEventListener('change', function(e) {
+                if (e.target.classList.contains('start-time')) {
+                    calculateEndTime(e.target);
+                }
+            });
+            
+            durationInput.addEventListener('change', function() {
+                document.querySelectorAll('.start-time').forEach(input => {
+                    if (input.value) {
+                        calculateEndTime(input);
+                    }
+                });
+            });
+            
+            function calculateEndTime(startInput) {
+                const duration = parseInt(durationInput.value);
+                const endInput = startInput.closest('.time-slot-item').querySelector('.end-time');
+                
+                if (!duration || !startInput.value) {
+                    endInput.value = '';
+                    return;
+                }
+                
+                const [startHour, startMin] = startInput.value.split(':').map(Number);
+                const totalStartMinutes = startHour * 60 + startMin;
+                const totalEndMinutes = totalStartMinutes + duration * 60;
+                const endHour = Math.floor(totalEndMinutes / 60) % 24;
+                const endMin = totalEndMinutes % 60;
+                
+                const formattedEnd = `${String(endHour).padStart(2, '0')}:${String(endMin).padStart(2, '0')}`;
+                endInput.value = convertTo12Hour(startInput.value) + ' - ' + convertTo12Hour(formattedEnd);
             }
-            dateAssignmentMap[dateStr].push({
-                userName: assignment.userName,
-                babyName: assignment.babyName,
-                packageName: assignment.packageName,
-                timeSlot: assignment.timeSlot,
-                isCheckInCompleted: dateItem.isCheckInCompleted,
-                isCheckoutCompleted: dateItem.isCheckoutCompleted
+            
+            function convertTo12Hour(time) {
+                let [hour, minute] = time.split(':');
+                hour = parseInt(hour);
+                const ampm = hour >= 12 ? 'PM' : 'AM';
+                hour = hour % 12 || 12;
+                return `${hour}:${minute} ${ampm}`;
+            }
+            
+            // Image preview and validation
+            const packageImage = document.getElementById('packageImage');
+            const imagePreview = document.getElementById('imagePreview');
+            const previewImg = imagePreview.querySelector('img');
+            
+            packageImage.addEventListener('change', function() {
+                const file = this.files[0];
+                
+                if (file) {
+                    // Check if file is an image
+                    if (!file.type.match('image/jpeg') && !file.type.match('image/png')) {
+                        alert('Only JPG and PNG images are allowed!');
+                        this.value = '';
+                        previewImg.style.display = 'none';
+                        return;
+                    }
+                    
+                    const reader = new FileReader();
+                    
+                    reader.addEventListener('load', function() {
+                        previewImg.src = reader.result;
+                        previewImg.style.display = 'block';
+                    });
+                    
+                    reader.readAsDataURL(file);
+                } else {
+                    previewImg.style.display = 'none';
+                }
+            });
+            
+            // Form validation
+            document.getElementById('packageForm').addEventListener('submit', function(e) {
+                let valid = true;
+                const inputs = this.querySelectorAll('input[required], textarea[required]');
+                
+                inputs.forEach(input => {
+                    if (!input.value.trim()) {
+                        valid = false;
+                        input.classList.add('is-invalid');
+                    } else {
+                        input.classList.remove('is-invalid');
+                    }
+                });
+                
+                if (!valid) {
+                    e.preventDefault();
+                    alert('Please fill in all required fields.');
+                }
             });
         });
-    });
-
-    function renderMonthSelector() {
-        const monthSelector = document.getElementById("monthSelector");
-        monthSelector.innerHTML = "";
-        monthNames.forEach((m, i) => {
-            const btn = document.createElement("button");
-            btn.textContent = m;
-            btn.className = "btn " + (i === selectedMonth ? "btn-success" : "btn-light");
-            btn.onclick = () => {
-                selectedMonth = i;
-                renderMonthSelector();
-                renderCalendar();
-            };
-            monthSelector.appendChild(btn);
-        });
-    }
-
-    function updateScheduleTable(dateStr) {
-        const tableBody = document.getElementById("scheduleTableBody");
-        tableBody.innerHTML = "";
-
-        const assignmentsForDate = dateAssignmentMap[dateStr] || [];
-
-        if (assignmentsForDate.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="6">No assignments on ${dateStr}</td></tr>`;
-            return;
-        }
-
-        assignmentsForDate.forEach(item => {
-            let statusBadge;
-            if (item.isCheckInCompleted && item.isCheckoutCompleted) {
-                statusBadge = '<span class="badge bg-secondary">Completed</span>';
-            } else if (item.isCheckInCompleted) {
-                statusBadge = '<span class="badge bg-primary">In Progress</span>';
-            } else {
-                statusBadge = '<span class="badge bg-success">Scheduled</span>';
-            }
-
-            const row = `
-                <tr>
-                    <td>${dateStr}</td>
-                    <td>${item.timeSlot}</td>
-                    <td>${item.userName}</td>
-                    <td>${item.babyName}</td>
-                    <td>${item.packageName}</td>
-                    <td>${statusBadge}</td>
-                </tr>
-            `;
-            tableBody.innerHTML += row;
-        });
-    }
-
-    function renderCalendar() {
-        const year = selectedYear;
-        const month = selectedMonth;
-        const firstDay = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-        document.getElementById("calendarHeader").textContent = `${monthNames[month]} ${year}`;
-
-        const grid = document.getElementById("calendarGrid");
-        grid.innerHTML = "";
-
-        // Empty cells for days before the first of the month
-        for (let i = 0; i < firstDay; i++) {
-            const div = document.createElement("div");
-            div.className = "calendar-day-empty";
-            grid.appendChild(div);
-        }
-
-        // Days of the month
-        for (let day = 1; day <= daysInMonth; day++) {
-            const fullDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            const assignmentsForDay = dateAssignmentMap[fullDate] || [];
-
-            const div = document.createElement("div");
-            div.textContent = day;
-            div.style.cursor = "pointer";
-
-            if (assignmentsForDay.length > 0) {
-                const hasCompleted = assignmentsForDay.some(a => a.isCheckInCompleted);
-                const allCompleted = assignmentsForDay.every(a => a.isCheckInCompleted && a.isCheckoutCompleted);
-                
-                if (allCompleted) {
-                    div.style.backgroundColor = "#6c757d"; // gray for completed
-                    div.style.color = "white";
-                } else if (hasCompleted) {
-                    div.style.backgroundColor = "#0d6efd"; // blue for in progress
-                    div.style.color = "white";
-                } else {
-                    div.style.backgroundColor = "#198754"; // green for scheduled
-                    div.style.color = "white";
-                }
-            }
-
-            div.onclick = () => {
-                updateScheduleTable(fullDate);
-            };
-            grid.appendChild(div);
-        }
-    }
-
-    // Initial render
-    renderMonthSelector();
-    renderCalendar();
-</script>
+    </script>
+</body>
+</html>

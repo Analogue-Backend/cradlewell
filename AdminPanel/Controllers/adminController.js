@@ -1,62 +1,399 @@
+const bcrypt = require("bcrypt");
+const moment = require('moment')
 const Admin = require("../../Models/AdminModel");
-const User = require("../../Models/UserModel")
-const Baby = require("../../Models/BabyModel")
+const Booking = require("../../Models/Booking");
+const User = require("../../Models/UserModel");
+const Baby = require("../../Models/BabyModel");
+const Nurse = require('../../Models/NurseModel');
+const userSubscription = require('../../Models/UserSubscriptionModel')
+const LeaveRequests = require("../../Models/leaveRequest")
+const videoConsultationRequests = require("../../Models/videoConsultations")
+const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteRequests");
+const slotChangeRequest = require("../../Models/SlotChangeRequest");
+const BabyModel = require("../../Models/BabyModel");
+const { sendPushNotification } = require("../../middlewares/notification");
+const notificationModel = require("../../Models/notificationModel");
+const UserSubscriptionModel = require("../../Models/UserSubscriptionModel");
+const NurseModel = require("../../Models/NurseModel");
 
 exports.dashboard = async function (req, res) {
-    const userCount = await Admin.countDocuments();
+  try {
+    // Get all the counts
+    const userCount = await User.countDocuments();
+    const nurseCount = await Nurse.countDocuments();
+    const babyCount = await BabyModel.countDocuments();
+    const userSubscriptionsCount = await userSubscription.countDocuments();
+    const kycRequests = await User.countDocuments({ "profile.kycStatus": "notRequested" });   // Users who have submitted but not yet approved/rejected
+    const kycVerifiedUsers = await User.countDocuments({ "profile.kycStatus": "accepted" }); // Accepted users
+    const kycRejectedUsers = await User.countDocuments({ "profile.kycStatus": "rejected" }); // Rejected users
+    const allUnapprovedNurse = await NurseModel.countDocuments({ isApproved: false });
+
+    const casualLeaveRequestsCount = await LeaveRequests.countDocuments();
+    const videoConsultationRequestsCount = await videoConsultationRequests.countDocuments();
+    const subscriptionDeleteRequestsCount = await subscriptionDeleteRequests.countDocuments();
+    const slotChangeRequestCount = await slotChangeRequest.countDocuments();
+
     const { name } = req.session.admin;
-    try {
-        return res.render('dashboard', {
-            userCount,
-            name,
-          
-            success: req.flash('success'),
-            error: req.flash('error'),
-        });
-    } catch (error) {
-        console.error('Error rendering dashboard:', error.message, error.stack);
-        req.flash('error', 'An unexpected error occurred. Please try again.');
-        res.redirect('/admin/login');
-    }
+
+    // Get daily visits data
+    const today = new Date();
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(today.getDate() - 29);
+
+    const visitsPerDay = await userSubscription.aggregate([
+      {
+        $match: { subscribedAt: { $gte: sevenDaysAgo } }
+      },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$subscribedAt" } },
+          count: { $sum: 1 }
+        }
+      },
+      { $sort: { "_id": 1 } }
+    ]);
+
+    // ✅ Regular vs Trial usage counts
+    const subscriptionTypeCounts = await userSubscription.aggregate([
+      {
+        $group: {
+          _id: "$isTrial", // true = trial, false = regular
+          count: { $sum: 1 }
+        }
+      }
+    ]);
+
+    // Convert into simple object
+    let trialCount = 0;
+    let regularCount = 0;
+    subscriptionTypeCounts.forEach(item => {
+      if (item._id === true) {
+        trialCount = item.count;
+      } else {
+        regularCount = item.count;
+      }
+    });
+
+
+    // Get nurse calendars with bookings
+    const nurseCalendars = await Booking.aggregate([
+      {
+        $unwind: "$bookings"
+      },
+      {
+        $group: {
+          _id: "$nurseId",
+          bookings: {
+            $push: {
+              date: "$bookings.date",
+              timeSlot: "$bookings.timeSlot",
+              status: "$bookings.status"
+            }
+          }
+        }
+      },
+      {
+        $lookup: {
+          from: "nurses",
+          localField: "_id",
+          foreignField: "_id",
+          as: "nurse"
+        }
+      },
+      {
+        $unwind: "$nurse"
+      },
+      {
+        $project: {
+          nurseId: "$_id",
+          fullName: "$nurse.profile.fullName",
+          image: "$nurse.profile.image",
+          bookings: "$bookings"
+        }
+      },
+      {
+        $sort: { fullName: 1 }
+      }
+    ]);
+
+    // Calculate nurse calendar stats
+    let totalBookings = 0;
+    let onLeave = 0;
+    let activeBookings = 0;
+
+    nurseCalendars.forEach(nurse => {
+      totalBookings += nurse.bookings.length;
+      nurse.bookings.forEach(booking => {
+        if (booking.status === 'sick-leave' || booking.status === 'casual-leave' || booking.status === 'paused') {
+          onLeave++;
+        } else if (booking.status === 'booked') {
+          activeBookings++;
+        }
+      });
+    });
+
+    // Get recent activity
+    const recentUsers = await User.find().sort({ createdAt: -1 }).limit(1);
+    const userRecentActivity = recentUsers.map(user => ({
+      title: 'New User Registered',
+      description: user.profile?.fullName || user.phoneNumber,
+      icon: 'fas fa-user-plus',
+      color: 'success',
+      createdAt: user.createdAt
+    }));
+
+    const recentNurses = await Nurse.find().sort({ createdAt: -1 }).limit(1);
+    const nurseRecentActivity = recentNurses.map(nurse => ({
+      title: 'New Nurse Registered',
+      description: nurse.profile?.fullName || nurse.phoneNumber,
+      icon: 'fas fa-user-nurse',
+      color: 'primary',
+      createdAt: nurse.createdAt
+    }));
+
+    const recentNurseLeaveRequests = await LeaveRequests.find()
+      .sort({ createdAt: -1 })
+      .limit(1)
+      .populate('nurseId', 'profile.fullName');
+
+    const nurseLeaveRecentActivity = recentNurseLeaveRequests.map(leave => ({
+      title: leave.type === 'sick' ? 'Nurse Sick Leave Request' : 'Nurse Casual Leave Request',
+      description: leave.nurseId?.profile?.fullName || 'Nurse',
+      icon: leave.type === 'sick' ? 'fas fa-notes-medical' : 'fas fa-umbrella-beach',
+      color: leave.type === 'sick' ? 'danger' : 'warning',
+      createdAt: leave.createdAt
+    }));
+
+    const recentSubscriptions = await userSubscription.find()
+      .sort({ createdAt: -1 })
+      .limit(1)
+      .populate('userId', 'profile.fullName')
+      .populate('carePackageId', 'name');
+
+    const subscriptionsRecentActivity = recentSubscriptions.map(userSubscriptions => ({
+      title: `${userSubscriptions.userId?.profile?.fullName || 'User'} subscribed to `,
+      description: `${userSubscriptions.carePackageId?.name || 'a package'}`,
+      icon: 'fas fa-clipboard-list',
+      color: 'info',
+      createdAt: userSubscriptions.createdAt
+    }));
+
+    const videoConsultationRequest = await videoConsultationRequests.find()
+      .sort({ createdAt: -1 })
+      .limit(1)
+      .populate('userId', 'profile.fullName');
+
+    const videoRecentActivity = videoConsultationRequest.map(videoConsultationRequest => ({
+      title: 'Video Consultation Request',
+      description: videoConsultationRequest.userId?.profile?.fullName || '',
+      icon: 'fas fa-video',
+      color: 'primary',
+      createdAt: videoConsultationRequest.createdAt
+    }));
+
+    const SlotChangesrequests = await slotChangeRequest.find()
+      .sort({ createdAt: -1 })
+      .limit(1)
+      .populate('userId', 'profile.fullName');
+
+    const slotChangeRecentActivity = SlotChangesrequests.map(slotChangeRequest => ({
+      title: 'Slot Change Request',
+      description: slotChangeRequest.userId?.profile?.fullName || '',
+      icon: 'fas fa-clock-rotate-left',
+      color: 'warning',
+      createdAt: slotChangeRequest.createdAt
+    }));
+
+    let recentActivity = [
+      ...userRecentActivity,
+      ...nurseRecentActivity,
+      ...subscriptionsRecentActivity,
+      ...videoRecentActivity,
+      ...slotChangeRecentActivity,
+      ...nurseLeaveRecentActivity
+    ];
+
+    recentActivity.sort((a, b) => b.createdAt - a.createdAt);
+
+    // Render the dashboard with all data
+    return res.render('dashboard', {
+      userCount,
+      nurseCount,
+      babyCount,
+      userSubscriptionsCount,
+      kycRequests,
+      kycVerifiedUsers,
+      kycRejectedUsers,
+      casualLeaveRequestsCount,
+      videoConsultationRequestsCount,
+      subscriptionDeleteRequestsCount,
+      slotChangeRequestCount,
+      allUnapprovedNurse,
+      name,
+      dailyVisitsJSON: JSON.stringify(visitsPerDay),
+      recentActivity,
+      nurseCalendars: JSON.parse(JSON.stringify(nurseCalendars)), // Ensure it's a plain object
+      totalBookings,
+      onLeave,
+      regularCount,
+      trialCount,
+      activeBookings,
+      success: req.flash('success'),
+      error: req.flash('error'),
+    });
+
+  } catch (error) {
+    console.error('Error rendering dashboard:', error.message, error.stack);
+    req.flash('error', 'An unexpected error occurred. Please try again.');
+    res.redirect('/admin/login');
+  }
 };
 
- exports.adminProfile = async (req, res) => {
-    try {
-      const admin = await Admin.findById(req.session.admin._id);
+exports.adminProfile = async (req, res) => {
+  try {
+    const adminId = req.session.admin._id;
+    const adminExists = await Admin.findById(adminId);
 
-      return res.render("admin", {
-        admin,
-        success: req.flash("success"),
-        error: req.flash("error"),
-      });
-    } catch (error) {
-      console.error("Error loading dashboard:", error);
-      req.flash("error", "Something went wrong!");
-      return res.redirect("/admin/login");
-    }
-  };
-
-  exports.getUser = async (req,res) => {
-    try {
-     const users = await User.find({ "profile.isKycVerified": true });
-      return res.render("allUsers",{
-        users,
-        success: req.flash("success"),
-        error: req.flash("error"),
-      });
-    }catch(error) {
-      req.flash("error","Internal server error");
+    if (!adminExists) {
+      req.flash("error", "Admin not found");
       return res.redirect("/admin/dashboard");
     }
-  };
+
+    return res.render("admin", {
+      admin: adminExists,
+      success: req.flash("success"),
+      error: req.flash("error"),
+    });
+  } catch (error) {
+    console.error("Error loading dashboard:", error);
+    req.flash("error", "Something went wrong!");
+    return res.redirect("/admin/login");
+  }
+};
+
+exports.updateProfile = async (req, res) => {
+
+  try {
+    const adminId = req.params.id;
+
+    const { name, email, password, mobile } = req.body;
+    console.log("Updating admin profile with data:", { name, email, password, mobile });
+    const adminExists = await Admin.findById(adminId);
+    if (!adminExists) {
+      req.flash("error", "Admin not found");
+      return res.redirect("/admin/dashboard")
+    }
+    if (adminExists.email !== email) {
+      const existingByEmail = await Admin.findOne({ email });
+      if (existingByEmail) {
+        req.flash("error", "Email already exists");
+        return res.redirect("/admin/adminProfile")
+      }
+      adminExists.email = email || adminExists.email;
+    }
+    // if (password && password.trim().length > 0) {
+    //   const hashedPassword = await bcrypt.hash(password.trim(), 10);
+    //   adminExists.password = hashedPassword;
+    // }
+
+    adminExists.name = name || adminExists.name;
+    adminExists.mobile = mobile || adminExists.mobile;
+    console.log(adminExists.name)
+    await adminExists.save();
+    req.flash("success", "Profile updated successfully");
+    return res.redirect("/admin/adminProfile");
+
+  } catch (error) {
+    console.log(error);
+    req.flash("error", "Internal server error");
+    return res.redirect("/admin/dashboard");
+  }
+}
+
+exports.getUser = async (req, res) => {
+  try {
+
+    const users = await User.find({ "profile.kycStatus": "accepted" }).lean();
+    const userIds = users.map(u => u._id);
+    const subscriptions = await UserSubscriptionModel.find({ userId: { $in: userIds } })
+      .populate("carePackageId", "name duration")
+      .lean();
+
+    const subscriptionsMap = {};
+    subscriptions.forEach(sub => {
+      const isExpired = sub.endDate && new Date(sub.endDate) < new Date();
+
+      if (!subscriptionsMap[sub.userId]) {
+        subscriptionsMap[sub.userId] = [];
+      }
+
+      subscriptionsMap[sub.userId].push({
+        ...sub,
+        ...(isExpired && { subscriptionStatus: "expired" }) // ✅ only add when expired
+      });
+    });
+
+    const usersWithSubscriptions = users.map(user => {
+      return {
+        ...user,
+        subscriptions: subscriptionsMap[user._id] || [],
+      };
+    });
+
+    return res.render("allUsers", {
+      users: usersWithSubscriptions,
+      success: req.flash("success"),
+      error: req.flash("error"),
+    });
+  } catch (error) {
+    console.error("getUser Error:", error);
+    req.flash("error", "Internal server error");
+    return res.redirect("/admin/dashboard");
+  }
+};
 
 
-  exports.viewUserBabies = async (req, res) => {
+
+exports.getUserSubscription = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const subscription = await UserSubscriptionModel.findOne({
+      userId,
+      paymentStatus: "paid"
+    })
+      .populate("carePackageId", "name duration")
+      .lean();
+
+    if (!subscription) {
+      return res.json({ success: false, message: "No active subscription" });
+    }
+
+    return res.json({
+      success: true,
+      subscription: {
+        packageName: subscription.carePackageId?.name,
+        duration: subscription.duration,
+        startDate: subscription.startDate,
+        endDate: subscription.endDate,
+        amountPaid: subscription.amountPaid,
+      }
+    });
+  } catch (error) {
+    console.error("getUserSubscription error:", error);
+    return res.json({ success: false, message: "Server error" });
+  }
+};
+
+
+
+
+exports.viewUserBabies = async (req, res) => {
   try {
     const userId = req.params.userId;
 
     const user = await User.findById(userId);
-    if (!user) return res.status(404).render("404", { message: "User not found" });
+    // if (!user) return res.status(404).render("404", { message: "User not found" });
 
     const babies = await Baby.find({ userId });
 
@@ -70,12 +407,14 @@ exports.dashboard = async function (req, res) {
 exports.getKycRequests = async (req, res) => {
   try {
     const users = await User.find({
-      "profile.isKycVerified": false,
-      // "profile.kycVerificationDate": { $exists: true },
-    });
-
+      "profile.kycStatus": { $in: ["notRequested", "requested", "pending"] }
+});
     res.render("kycRequests", {
-      users,
+      allUsers: users,
+     pendingUsers: users.filter(u => u.profile.kycStatus === "pending"),
+      requestedUsers: users.filter(u => u.profile.kycStatus === "requested"),
+      notRequestedUsers: users.filter(u => u.profile.kycStatus === "notRequested"),
+   
       success: req.flash("success"),
       error: req.flash("error"),
     });
@@ -87,8 +426,6 @@ exports.getKycRequests = async (req, res) => {
   }
 };
 
-
-
 exports.updateKycStatus = async (req, res) => {
   try {
     const { userId, action } = req.body;
@@ -99,16 +436,60 @@ exports.updateKycStatus = async (req, res) => {
       return res.redirect("/admin/kyc-verification");
     }
 
+    let title = "KYC Verification Update";
+    let body = "";
+
     if (action === "accept") {
-      user.profile.isKycVerified = true;
+      user.profile.kycStatus = "accepted"; 
+      body = "Your KYC has been verified successfully ✅";
     } else if (action === "reject") {
-      user.profile.isKycVerified = false;
+      user.profile.kycStatus = "rejected"; 
+      body = "Your KYC verification has been rejected ❌. Please update your details.";
+    } else {
+      user.profile.kycStatus = "pending";
+      body = "Your KYC is still pending ⏳.";
     }
 
     await user.save();
 
-    req.flash("success", `KYC ${action}ed successfully for ${user.profile.fullName}`);
-    res.redirect("/admin/allUsers");
+    // ✅ Push notification
+    if (user.fcmToken && user.fcmTokenType) {
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmToken,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "kyc", action }
+      );
+
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "kyc",
+      });
+    }
+
+    if (action === "accept") {
+      req.flash("success", `KYC accepted successfully for ${user.profile.fullName}`);
+      return res.redirect("/admin/allUsers");
+    } else if (action === "reject") {
+      req.flash("success", `KYC rejected successfully for ${user.profile.fullName}`);
+      return res.redirect("/admin/rejectedKycUsers");
+    } else {
+      req.flash("info", `KYC status set to pending for ${user.profile.fullName}`);
+      return res.redirect("/admin/kyc-verification");
+    }
   } catch (err) {
     console.error(err);
     req.flash("error", "Something went wrong");
@@ -116,3 +497,85 @@ exports.updateKycStatus = async (req, res) => {
   }
 };
 
+
+
+
+exports.getRejectedKycUsers = async (req, res) => {
+  try {
+    const rejectedUsers = await User.find({ "profile.kycStatus": "rejected" });
+    res.render("rejectedKycUsers", {
+      users: rejectedUsers,
+      messages: req.flash("success"),
+      error: req.flash("error"),
+    });
+  } catch (err) {
+    req.flash("error", "Server error while fetching rejected KYC users");
+    res.render("admin/rejectedKycUsers", {
+      users: [],
+      error: " Failed to fetch rejected KYC users",
+    });
+  }
+};
+
+
+exports.getNurse = async (req, res) => {
+  try {
+    const nurse = await NurseModel.find({ isApproved: false }).lean();
+    return res.render("allUnapprovedNurse", {
+      nurse,
+      success: req.flash("success"),
+      error: req.flash("error"),
+    });
+  } catch (error) {
+    req.flash("error", "Internal server error");
+    return res.redirect("admin/dashboard");
+  }
+};
+
+exports.approveNurse = async (req, res) => {
+  try {
+    const nurseId = req.params.nurseId;
+      const formattedNurseId = await exports.generateFormattedNurseId();
+
+    const nurse = await NurseModel.findByIdAndUpdate(
+      nurseId,
+      { isApproved: true,
+        formattedNurseId: formattedNurseId,
+        status: "Active"
+      },
+      { new: true }
+    );
+
+    if (!nurse) {
+      req.flash("error", "Nurse not found");
+      return res.redirect("/admin/allUnapprovedNurse");
+    }
+
+    req.flash("success", "Nurse approved successfully");
+    return res.redirect("/admin/allNurse");
+  } catch (error) {
+    console.error(error);
+    req.flash("error", "Failed to approve nurse");
+    return res.redirect("/admin/allUnapprovedNurses");
+  }
+};
+
+
+
+exports.generateFormattedNurseId = async () => {
+  const lastNurse = await NurseModel.findOne({ nurseId: { $exists: true } })
+    .sort({ createdAt: -1 })
+    .lean();
+
+  let newIdNumber = 1;
+
+  if (lastNurse && lastNurse.nurseId) {
+    const match = lastNurse.nurseId.match(/CW-NUR-(\d+)/);
+    if (match) {
+      newIdNumber = parseInt(match[1]) + 1;
+    }
+  }
+
+  // Format: CW-NUR-001, CW-NUR-002 ...
+  return `CW-NUR-${String(newIdNumber).padStart(3, "0")}`;
+};

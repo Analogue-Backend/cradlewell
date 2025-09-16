@@ -12,13 +12,34 @@ const userSchema = new mongoose.Schema({
     aadharCardPanCard: String,
     address: String,
     email: String,
-    isKycVerified: { type: Boolean, default: false },
-    isProfileSubmitted : {type :Boolean , default:false},
+    kycStatus: {
+      type: String,
+      enum: ["notRequested","requested","pending", "accepted", "rejected"],
+      default: "notRequested",
+    }
+,
+    isProfileSubmitted: { type: Boolean, default: false },
     kycVerificationDate: Date,
-    kycTimeSlot: {type: String},
+    kycTimeSlot: { type: String },
+    latitude: { type: String },
+    longitude: { type: String },
   },
+
+  nurseReviews: [{
+    nurseId: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse" },
+    reviewText: { type: String },
+    reviewDate: { type: Date, default: Date.now }
+  }],
+
   isVerified: { type: Boolean, default: false },
- 
+  fcmToken: { type: String },
+  fcmTokenType: { type: String, enum: ["android", "ios"] },
+  subscriptionStatus: {
+    type: String,
+    enum: ["inactive", "active", "assigned", "expired"],
+    default: "inactive", // Initially inactive
+  },
+
   createdAt: { type: Date, default: Date.now },
 });
 

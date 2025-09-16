@@ -1,0 +1,89 @@
+const request = require('supertest');
+const { createTestApp } = require('../../setUpTestApp')
+const moment = require('moment');
+const SlotAssignment = require('../../../Models/SlotAssignmentModel');
+const nurseSlotsController = require('../../../NurseApplication/Controllers/nurseSlotsController')
+
+jest.mock('../../../Models/SlotAssignmentModel');
+
+const app = createTestApp();
+app.get('/getSummaryCard', nurseSlotsController.getSummaryCard)
+app.use((req, res, next) => {
+    req.nurseId = mockNurseId;
+    next();
+});
+
+describe('GET /getSummaryCard - getSummaryCard', () => {
+    afterEach(() => {
+        jest.clearAllMocks();
+    });
+
+    test('should return correct summary for today and this week', async () => {
+        const today = moment().startOf('day');
+        const weekStart = moment().startOf('isoWeek');
+        const weekEnd = moment().endOf('isoWeek');
+
+       SlotAssignment.find.mockResolvedValue([
+    {
+        primaryNurse: 'mockNurseId123',
+        dates: [
+            {
+                date: today.toISOString(),
+                isCheckInCompleted: true,
+                isCheckoutCompleted: true,
+                timeSlot: '7:00 AM - 9:00 AM' // 2 hours
+            },
+            {
+                date: today.toISOString(),
+                isCheckInCompleted: true,
+                isCheckoutCompleted: true,
+                timeSlot: '10:00 AM - 11:00 AM' // 1 hour
+            },
+            {
+                date: weekStart.clone().add(2, 'days').toISOString(),
+                isCheckInCompleted: true,
+                isCheckoutCompleted: true,
+                timeSlot: '1:00 PM - 2:00 PM' // 1 hour
+            },
+            {
+                date: weekStart.clone().add(3, 'days').toISOString(),
+                isCheckInCompleted: true,
+                isCheckoutCompleted: true,
+                timeSlot: '3:00 PM - 5:00 PM' // 2 hours
+            }
+        ]
+    }
+]);
+
+        const response = await request(app).get('/getSummaryCard');
+
+        expect(response.statusCode).toBe(200);
+        expect(response.body).toEqual({
+            todaySlotCount: 2,
+            attendanceHoursToday: "3.0 hrs",
+            attendanceHoursThisWeek: "6.0 hrs" 
+        });
+    });
+
+    test('should handle empty slot results', async () => {
+        SlotAssignment.find.mockResolvedValue([]);
+
+        const response = await request(app).get('/getSummaryCard');
+
+        expect(response.statusCode).toBe(200);
+        expect(response.body).toEqual({
+            todaySlotCount: 0,
+            attendanceHoursToday: "0.0 hrs",
+            attendanceHoursThisWeek: "0.0 hrs"
+        });
+    });
+
+    test('should return 500 on Internal Server error', async () => {
+        SlotAssignment.find.mockRejectedValue(new Error('DB error'));
+
+        const response = await request(app).get('/getSummaryCard');
+
+        expect(response.statusCode).toBe(500);
+        expect(response.body).toEqual({ error: "Internal server error" });
+    });
+});

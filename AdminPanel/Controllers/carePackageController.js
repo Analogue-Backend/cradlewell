@@ -145,3 +145,28 @@ exports.deleteCarePackage = async (req, res) => {
         res.redirect('/admin/care-packages');
     }
 };
+
+exports.toggleCarePackage = async (req, res) => {
+  try {
+    const packageId = req.params.packageId;
+    const pkg = await CarePackage.findById(packageId);
+
+    if (!pkg) {
+      return res.status(404).json({ success: false, message: "Care Package not found" });
+    }
+
+    pkg.isEnabled = !pkg.isEnabled;
+    await pkg.save();
+
+    return res.status(200).json({
+      success: true,
+      message: `Care Package ${pkg.isEnabled ? "enabled" : "disabled"} successfully`,
+    });
+  } catch (err) {
+    console.error("Toggle Care Package Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "An error occurred while toggling the care package",
+    });
+  }
+};

@@ -36,12 +36,43 @@
     textarea.form-control {
         resize: vertical;
     }
+
+    /* Small X delete buttons */
+    .remove-feature,
+    .remove-slot {
+        border: none;
+        background: transparent;
+        font-size: 1.2rem;
+        color: #dc3545;
+        cursor: pointer;
+    }
+
+    .remove-feature:hover,
+    .remove-slot:hover {
+        color: #a71d2a;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .file-type-hint {
+        font-size: 13px;
+        color: #6c757d;
+        /* Bootstrap muted text */
+        margin-top: 5px;
+    }
 </style>
 
 <div class="row p-2" style="margin: 0px !important;">
     <div class="col-md-12">
         <div class="card mt-2" style="border-left: 2px solid #5F47FF;">
-            <div class="card-header" style="background-color:white; color:#5F47FF;">
+            <div class="card-header" style="background-color:#5F47FF; color:white">
                 <h4><b>{{#if pkg}}Edit{{else}}Add{{/if}} Care Package</b></h4>
             </div>
 
@@ -50,103 +81,118 @@
                     {{#if pkg}}<input type="hidden" name="id" value="{{pkg._id}}">{{/if}}
 
                     <div class="row">
-
+                        <!-- Row 1 -->
                         <div class="form-group col-md-4">
-                            <label>Upload Package Image</label>
-                            <input type="file" name="pic" class="form-control-file">
+                            <label>Upload Package Image<span class="text-danger">*</span></label>
+                            <input type="file" name="pic" id="packageImage" accept=".jpg,.jpeg,.png"
+                                class="form-control" required>
+                            <p class="file-type-hint">Valid file types: <strong>.jpg, .jpeg, .png</strong></p>
+
                             {{#if pkg.pic}}
                             <div class="mt-2">
                                 <img src="{{pkg.pic}}" alt="Current Image" style="max-height: 100px;">
                             </div>
                             {{/if}}
                         </div>
+
                         <div class="form-group col-md-4">
-                            <label>Name</label>
-                            <input type="text" name="name" class="form-control" value="{{pkg.name}}">
+                            <label>Name<span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" value="{{pkg.name}}"
+                                pattern="^(?!\s*$)(?!\d+$)(?![^\w\s]+$).+"
+                                title="Name should not be empty, only spaces, only numbers, or only special characters"
+                                required>
                         </div>
 
                         <div class="form-group col-md-4">
-                            <label>Price</label>
-                            <input type="number" name="price" class="form-control" value="{{pkg.price}}">
-                        </div>
-
-                          <div class="form-group col-md-4">
-                            <label>Days</label>
-                            <input type="number" name="days" class="form-control" value="{{pkg.days}}">
-                        </div>
-
-                        
-
-                        <div class="form-group col-md-4">
-                            <label>Original Price</label>
-                            <input type="number" name="originalPrice" class="form-control"
-                                value="{{pkg.originalPrice}}">
+                            <label>Price<span class="text-danger">*</span></label>
+                            <input type="number" name="price"  id="price" class="form-control" min="1" max="999999" value="{{pkg.price}}"
+                                 title="Enter up to 6 digits only" required>
                         </div>
                     </div>
 
-                    <div class="row">
+                    <div class="row mt-2">
+                        <!-- Row 2 -->
                         <div class="form-group col-md-4">
-                            <label>Duration (in hours)</label>
-                            <input type="number" name="duration" id="duration" class="form-control"
-                                value="{{pkg.duration}}" min="1" max="24">
+                            <label>Days<span class="text-danger">*</span></label>
+                            <select name="days" class="form-control" required>
+                                <option value="15" {{#if (eq pkg.days 15)}}selected{{/if}}>15</option>
+                                <option value="30" {{#if (eq pkg.days 30)}}selected{{/if}}>30</option>
+                            </select>
                         </div>
-                        <div class="form-group col-md-8">
-                            <label>Time Slots</label>
-                            <div id="time-slot-wrapper">
-                                {{#if pkg.startTimes}}
-                                {{#each pkg.startTimes}}
 
-                                <div class="form-row align-items-center mb-2 time-slot-item">
-                                    <div class="col">
-                                        <input type="time" name="startTimes" class="form-control start-time"
-                                            value="{{this}}">
-                                    </div>
-                                    <div class="col">
-                                        <input type="text" class="form-control end-time" readonly
-                                            placeholder="End time will appear here">
-                                    </div>
-                                    <div class="col-auto">
-                                        <button type="button" class="btn btn-danger remove-slot">Delete</button>
-                                    </div>
+                        <div class="form-group col-md-4">
+                            <label>Original Price<span class="text-danger">*</span></label>
+                            <input type="number" name="originalPrice" id="originalprice"  class="form-control"  min="1" max="999999"
+                                value="{{pkg.originalPrice}}" 
+                                title="Enter up to 6 digits only" required>
+                        </div>
+
+                        <div class="form-group col-md-4">
+                            <label>Duration (in hours)<span class="text-danger">*</span></label>
+                            <select name="duration" id="duration" class="form-control" required>
+                                <option value="4" {{#if (eq pkg.duration 4)}}selected{{/if}}>4</option>
+                                <option value="8" {{#if (eq pkg.duration 8)}}selected{{/if}}>8</option>
+                                <option value="12" {{#if (eq pkg.duration 12)}}selected{{/if}}>12</option>
+                            </select>
+
+                        </div>
+                    </div>
+                    <div class="form-group col-md-8">
+                        <label>Time Slots<span class="text-danger">*</span></label>
+                        <div id="time-slot-wrapper">
+                            {{#if pkg.startTimes}}
+                            {{#each pkg.startTimes}}
+                            <div class="form-row align-items-center mb-2 time-slot-item">
+                                <div class="col">
+                                    <input type="time" name="startTimes" class="form-control start-time"
+                                        value="{{this}}">
                                 </div>
-                                {{/each}}
-                                {{/if}}
+                                <div class="col">
+                                    <input type="text" class="form-control end-time" readonly
+                                        placeholder="End time will appear here" required>
+                                </div>
+                                <div class="col-auto">
+                                    <button type="button" class="remove-slot">&times;</button>
+                                </div>
                             </div>
-                            <button type="button" class="btn btn-success mt-2" id="add-slot">+ Add Slot</button>
+                            {{/each}}
+                            {{/if}}
                         </div>
+                        <button type="button" class="btn btn-success mt-2" id="add-slot">+ Add Slot</button>
+                    </div>
 
-
-                        <div class="form-group col-md-12">
-                            <label>Features</label>
-                            <div id="feature-wrapper">
-                                {{#if pkg.features}}
-                                {{#each pkg.features}}
-                                <div class="input-group mb-2 feature-item">
-                                    <input type="text" name="features" class="form-control" value="{{this}}" />
-                                    <div class="input-group-append">
-                                        <button type="button" class="btn btn-danger remove-feature">Delete</button>
-                                    </div>
+                    <div class="form-group col-md-12">
+                        <label>Features<span class="text-danger">*</span></label>
+                        <div id="feature-wrapper">
+                            {{#if pkg.features}}
+                            {{#each pkg.features}}
+                            <div class="input-group mb-2 feature-item">
+                                <input type="text" name="features" class="form-control" value="{{this}}"
+                                     pattern="^(?!\s*$)(?!\d+$)(?![^\w\s]+$).+"
+                                title="Features should not be empty, only spaces, only numbers, or only special characters"
+                                required>
+                                <div class="input-group-append">
+                                    <button type="button" class="remove-feature">&times;</button>
                                 </div>
-                                {{/each}}
-                                {{else}}
-                                <div class="input-group mb-2 feature-item">
-                                    <input type="text" name="features" class="form-control"
-                                        placeholder="Enter a feature" />
-                                    <div class="input-group-append">
-                                        <button type="button" class="btn btn-danger remove-feature">Delete</button>
-                                    </div>
-                                </div>
-                                {{/if}}
                             </div>
-                            <button type="button" class="btn btn-success mt-2" id="add-feature">+ Add Point</button>
+                            {{/each}}
+                            {{else}}
+                            <div class="input-group mb-2 feature-item">
+                                <input type="text" name="features" class="form-control" placeholder="Enter a feature" required>
+                                <div class="input-group-append">
+                                    <button type="button" class="remove-feature">&times;</button>
+                                </div>
+                            </div>
+                            {{/if}}
                         </div>
-
+                        <button type="button" class="btn btn-success mt-2" id="add-feature">+ Add Point</button>
                     </div>
 
                     <div class="row">
                         <div class="form-group col-md-12">
-                            <label>Description</label>
-                            <textarea name="description" class="form-control" rows="3">{{pkg.description}}</textarea>
+                            <label>Description<span class="text-danger">*</span></label>
+                            <textarea name="description" id="description" class="form-control" rows="3" required
+                                title="Description cannot be empty, only spaces, only numbers, or only special characters">{{pkg.description}}</textarea>
                         </div>
                     </div>
 
@@ -161,6 +207,74 @@
     </div>
 </div>
 {{> footer}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.querySelector("form").addEventListener("submit", function (e) {
+        const textarea = document.getElementById("description");
+        const value = textarea.value.trim();
+        const regex = /[A-Za-z]/;
+
+        if (!regex.test(value)) {
+            e.preventDefault();
+            Swal.fire({
+                // icon: "error",
+                // title: "Invalid Description",
+                text: "Description must contain alphabets. It cannot be only numbers, only spaces, or only special characters.",
+                confirmButtonColor: "#007bff"
+            });
+            textarea.focus();
+        }
+    });
+</script>
+
+<script>
+  // prevent duplicate time slots
+  document.addEventListener("input", function (e) {
+    if (e.target.classList.contains("start-time")) {
+      const allTimes = Array.from(document.querySelectorAll(".start-time"))
+        .map(input => input.value)
+        .filter(val => val !== "");
+
+      const duplicates = allTimes.filter((time, idx, arr) => arr.indexOf(time) !== idx);
+
+      if (duplicates.includes(e.target.value)) {
+       
+     Swal.fire({
+          icon: 'warning',
+          title: 'Duplicate Slot',
+          text: 'This time slot is already added!',
+          confirmButtonColor: '#3085d6',
+          confirmButtonText: 'OK'
+        });
+        e.target.value = ""; 
+      }
+    }
+  });
+
+  // handle slot removal
+  document.addEventListener("click", function (e) {
+    if (e.target.classList.contains("remove-slot")) {
+      e.target.closest(".time-slot-item").remove();
+    }
+  });
+
+</script>
+
+<script>
+  function enforceMaxLength(input) {
+    if (input.value.length > 6) {
+      input.value = input.value.slice(0, 6); // trim to 6 digits
+    }
+  }
+
+  document.getElementById("price").addEventListener("input", function () {
+    enforceMaxLength(this);
+  });
+
+  document.getElementById("originalprice").addEventListener("input", function () {
+    enforceMaxLength(this);
+  });
+</script>
 {{!-- script for generate points --}}
 <script>
     document.getElementById('add-feature').addEventListener('click', function () {
@@ -171,20 +285,20 @@
         div.innerHTML = `
             <input type="text" name="features" class="form-control" placeholder="Enter a feature" />
             <div class="input-group-append">
-                <button type="button" class="btn btn-danger remove-feature">Delete</button>
+                <button type="button" class="remove-feature">&times;</button>
             </div>
         `;
-
         wrapper.appendChild(div);
     });
 
-    // Delegate delete action to dynamically added buttons
+    // Delegate delete action
     document.getElementById('feature-wrapper').addEventListener('click', function (e) {
         if (e.target.classList.contains('remove-feature')) {
             e.target.closest('.feature-item').remove();
         }
     });
 </script>
+
 {{!-- script for generation of slots --}}
 <script>
     const durationInput = document.getElementById('duration');
@@ -203,7 +317,7 @@
                 <input type="text" class="form-control end-time" readonly placeholder="End time will appear here">
             </div>
             <div class="col-auto">
-                <button type="button" class="btn btn-danger remove-slot">Delete</button>
+                <button type="button" class="remove-slot">&times;</button>
             </div>
         `;
         slotWrapper.appendChild(div);
@@ -216,7 +330,7 @@
         }
     });
 
-    // Calculate end time when start time is changed
+    // Calculate end time
     slotWrapper.addEventListener('change', (e) => {
         if (e.target.classList.contains('start-time')) {
             const startInput = e.target;
@@ -250,7 +364,6 @@
 
 <script>
     document.querySelectorAll('.start-time').forEach(input => {
-    input.dispatchEvent(new Event('change')); // Triggers auto-fill of end time
-});
-
+        input.dispatchEvent(new Event('change'));
+    });
 </script>

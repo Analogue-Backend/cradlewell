@@ -1,7 +1,7 @@
 const request = require("supertest");
 const { createTestApp } = require("../../setUpTestApp");
-const { generateOtp } = require("../../../middlewares/handlers");
-const { generateToken } = require("../../../middlewares/auth");
+// const { generateOtp } = require("../../../middlewares/handlers");
+// const { generateToken } = require("../../../middlewares/auth");
 const nurseAuthController = require("../../../NurseApplication/Controllers/nurseAuthController");
 const NurseModel = require("../../../Models/NurseModel");
 

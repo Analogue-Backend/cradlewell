@@ -49,7 +49,7 @@
         }
       });
     });
-     $(document).ready(function () {
+    $(document).ready(function () {
       // Example: Set Movie Theaters as active
       const currentPath = window.location.pathname;
       $('.nav-link').each(function () {
@@ -75,13 +75,13 @@
     }
 
     .btn-primary {
-      background-color: whitesmoke;
+      background-color:#5F47FF;
     }
 
-    .btn-primary:hover {
+   /* .btn-primary:hover {
       background-color: whitesmoke;
       color: whitesmoke;
-    }
+    }*/
 
     .page-item.active .page-link {
       z-index: 3;
@@ -153,48 +153,76 @@
       color: #fff !important;
     }
 
-     #adminManagement .nav-treeview .nav-item:hover>.nav-link {
+    #adminManagement .nav-treeview .nav-item:hover>.nav-link {
       background-image: linear-gradient(to right, #d7dde0, #5F47FF, #5F47FF, #d0dce4);
     }
-     #adminManagement .nav-treeview .nav-item>.nav-link {
+
+    #adminManagement .nav-treeview .nav-item>.nav-link {
+        padding-left: 2rem; 
       color: #fff !important;
     }
-     #adminManagement .nav-treeview .nav-item>.nav-link.active {
+
+    #adminManagement .nav-treeview .nav-item>.nav-link.active {
       background-color: white;
       color: black !important;
     }
 
-     #userManagement .nav-treeview .nav-item:hover>.nav-link {
+    #userManagement .nav-treeview .nav-item:hover>.nav-link {
       background-image: linear-gradient(to right, #d7dde0, #5F47FF, #5F47FF, #d0dce4);
 
       color: #fff !important;
     }
-     #userManagement .nav-treeview .nav-item>.nav-link {
+
+    #userManagement .nav-treeview .nav-item>.nav-link {
+        padding-left: 2rem; 
       color: #fff !important;
       background: none;
     }
-    #userManagement .nav-treeview .nav-item > .nav-link.active {
-    background-color: white !important;
-    color: black !important;
-  }
+
+    #userManagement .nav-treeview .nav-item>.nav-link.active {
+      background-color: white !important;
+      color: black !important;
+    }
+
+    #settings .nav-treeview .nav-item:hover>.nav-link {
+      background-image: linear-gradient(to right, #d7dde0, #5F47FF, #5F47FF, #d0dce4);
+
+      color: #fff !important;
+    }
+
+    #settings .nav-treeview .nav-item>.nav-link {
+       padding-left: 2rem; 
+        /* font-size: 15px; */
+      color: #fff !important;
+      background: none;
+    }
+
+    #settings .nav-treeview .nav-item>.nav-link.active {
+      background-color: white !important;
+      color: black !important;
+    }
 
     /* Default link style (inactive) */
-#nurseManagement .nav-treeview .nav-item > .nav-link {
-  color: white !important;
-  background: none;
-}
+    #nurseManagement .nav-treeview .nav-item>.nav-link {
+        padding-left: 2rem; 
+      color: white !important;
+      background: none;
+    }
 
-/* Hover effect: gradient background and white text */
-#nurseManagement .nav-treeview .nav-item:hover > .nav-link {
-  background-image: linear-gradient(to right, #d7dde0, #5F47FF, #5F47FF, #d0dce4);
-  color: white !important;
-}
+    /* Hover effect: gradient background and white text */
+    #nurseManagement .nav-treeview .nav-item:hover>.nav-link {
+      background-image: linear-gradient(to right, #d7dde0, #5F47FF, #5F47FF, #d0dce4);
+      color: white !important;
+    }
 
-/* Active link: white background and black text */
-#nurseManagement .nav-treeview .nav-item > .nav-link.active {
-  background-color: white !important;
-  color: black !important;
-}
+
+
+
+    /* Active link: white background and black text */
+    #nurseManagement .nav-treeview .nav-item>.nav-link.active {
+      background-color: white !important;
+      color: black !important;
+    }
 
     .sidebar {
       padding-top: 2px;
@@ -224,7 +252,7 @@
 
     .bg-info:hover {
       background-color: white !important;
-      color: #5F47FF !important;
+
     }
 
     .btn-success {
@@ -232,8 +260,9 @@
       color: white;
     }
 
-    .humburger-menu:hover {
+    .humburger-menu {
       color: white !important;
+      font-size: medium;
     }
 
     .col-sm-6 h1 {
@@ -422,6 +451,10 @@
         transform: translateX(100%);
       }
     }
+
+    .navbar-nav>.nav-item>.humburger-menu {
+      font-size: x-large !important;
+    }
   </style>
 </head>
 
@@ -456,7 +489,7 @@
 
     <nav class="main-header navbar navbar-expand navbar-light" style="background-color:#5F47FF;">
       <!-- Left navbar links -->
-      <ul class="navbar-nav">
+      <ul class="navbar-nav w-100 d-flex justify-content-between align-items-center px-3">
         <li class="nav-item">
           <a class="nav-link humburger-menu" style="color: rgb(242, 235, 235) !important;" data-widget="pushmenu"
             href="#" role="button"><i class="fas fa-bars"></i></a>
@@ -484,55 +517,64 @@
               </a>
             </li>
 
-           <li class="nav-item has-treeview" id="adminManagement">
-            <a href="#" class="nav-link">
-                <i class="nav-icon fas fa-user-shield"></i>
-                <p style="color: white; !important">
-                  Admin Management
-                  <i class="right fas fa-angle-left"></i>
-                </p>
-            </a>
-              <ul class="nav nav-treeview">
-                <li class="nav-item">
-                  <a class="nav-link" href="/admin/adminprofile">
-                    <i class="nav-icon fa-solid fa-user"></i>
-                    <p>Profile</p>
-                  </a>
-                </li>
-                <li class="nav-item">
-                  <a href="/admin/care-packages" class="nav-link">
-                    <i class="nav-icon fa-solid fa-hand-holding-heart"></i>
-                    <p>Care-Packages</p>
-                  </a>
-                </li>
-              </ul>
-           </li>
 
-           <li class="nav-item has-treeview" id="userManagement">
-            <a href="#" class="nav-link">
+
+            <li class="nav-item">
+              <a class="nav-link" href="/admin/adminprofile">
+                <i class="nav-icon fa-solid fa-user"></i>
+                <p>Profile</p>
+              </a>
+            </li>
+            {{!-- <li class="nav-item">
+              <a class="nav-link" href="/admin/test">
+                <i class="nav-icon fa-solid fa-user"></i>
+                <p>payment</p>
+              </a>
+            </li> --}}
+            <li class="nav-item">
+              <a href="/admin/homeBanners" class="nav-link">
+                <i class="nav-icon fa-solid fa-panorama"></i>
+                <p>Home Banners</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/admin/care-packages" class="nav-link">
+                <i class="nav-icon fa-solid fa-hand-holding-heart"></i>
+                <p>Care-Packages</p>
+              </a>
+            </li>
+
+             <li class="nav-item has-treeview" id="userManagement">
+              <a href="#" class="nav-link">
                 <i class="nav-icon fas fa-user-gear"></i>
                 <p>
                   User Management
                   <i class="right fas fa-angle-left"></i>
                 </p>
               </a>
-            <ul class="nav nav-treeview">
-               <li class="nav-item">
-              <a href="/admin/kycRequests" class="nav-link">
-                <i class="nav-icon fa-solid fa-user-clock"></i>
-                <p>Kyc-Requests</p>
-              </a>
-            </li>
-            <li class="nav-item">
-              <a href="/admin/allUsers" class="nav-link">
-                <i class="nav-icon fa-solid fa-users"></i>
-                <p>Kyc-Verified-Users</p>
-              </a>
-            </li>
-            </ul>
-           </li>
+              <ul class="nav nav-treeview">
+                <li class="nav-item">
+                  <a href="/admin/kycRequests" class="nav-link">
+                    <i class="nav-icon fa-solid fa-user-clock"></i>
+                    <p>Kyc-Requests</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/admin/allUsers" class="nav-link">
+                    <i class="nav-icon fa-solid fa-users"></i>
+                    <p>Kyc-Verified-Users</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/admin/rejectedKycUsers" class="nav-link">
+                    <i class="nav-icon fa-solid fa-user-xmark"></i>
+                    <p>Kyc-Rejected-Users</p>
+                  </a>
 
-             <li class="nav-item has-treeview" id="nurseManagement">
+              </ul>
+            </li>
+
+            <li class="nav-item has-treeview" id="nurseManagement">
               <a href="#" class="nav-link">
                 <i class="nav-icon fas fa-user-nurse"></i>
                 <p>
@@ -542,36 +584,127 @@
               </a>
               <ul class="nav nav-treeview">
                 <li class="nav-item">
-              <a href="/admin/allNurse" class="nav-link">
-                <i class="nav-icon fa-solid fa-user-nurse"></i>
-                <p>Nurse</p>
-              </a>
-            </li>
-              </ul>
-             </li>
-
+                  <a href="/admin/allNurse" class="nav-link">
+                    <i class="nav-icon fa-solid fa-user-nurse"></i>
+                    <p>Nurse</p>
+                  </a>
+                </li>
                 <li class="nav-item">
-              <a href="/admin/allSubscriptions" class="nav-link">
-                <i class="nav-icon fa-solid fa-clipboard-list"></i>
-                <p>Subscription Requests</p>
-              </a>
+                  <a href="/admin/allUnapprovedNurses" class="nav-link">
+                   <i class="nav-icon fa-solid fa-user-clock"></i>
+                    <p>Unapproved Nurses</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/admin/leaveRequests" class="nav-link">
+                    <i class="fa-solid fa-umbrella-beach"></i>
+                    <p>Casual Leave Requests</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/admin/sick-leave" class="nav-link">
+                    <i class="nav-icon fa-solid fa-notes-medical"></i>
+                    <p>Sick Leave Requests</p>
+                  </a>
+                </li>
+                 <li class="nav-item">
+                  <a href="/admin/nurseReviews" class="nav-link">
+                    <i class="nav-icon fa-solid fa-notes-medical"></i>
+                    <p>Nurse Reviews</p>
+                  </a>
+                </li>
+              </ul>
             </li>
-
-
-            <li class="nav-item">
-              <a href="/admin/homeBanners" class="nav-link">
-                <i class="nav-icon fa-solid fa-panorama"></i>
-                <p>Home Banners</p>
+            <li class="nav-item has-treeview" id="adminManagement">
+              <a href="#" class="nav-link">
+                <i class="nav-icon fas fa-users"></i>
+                <p style="color: white; !important">
+                  User Requests
+                  <i class="right fas fa-angle-left"></i>
+                </p>
               </a>
+              <ul class="nav nav-treeview">
+                <li class="nav-item">
+                  <a class="nav-link" href="/admin/allSubscriptions">
+                    <i class="nav-icon fa-solid fa-clipboard-list"></i>
+                    <p>Subscription Requests</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/admin/videoConsultationRequests" class="nav-link">
+                    <i class="nav-icon fa-solid fa-video"></i>
+                    <p>Video Consultation Requests</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/admin/cancelSubscriptionRequests" class="nav-link">
+                    <i class="nav-icon fa-solid fa-ban"></i>
+                    <p>Cancel Subscription Requests</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/admin/slotChangeRequests" class="nav-link">
+                    <i class="nav-icon fa-solid fa-clock-rotate-left"></i>
+                    <p>Slot Change Requests</p>
+                  </a>
+                </li>
+              </ul>
             </li>
-
-
-
             <li class="nav-item">
               <a href="/admin/yoga-sessions" class="nav-link">
                 <i class="nav-icon fa-solid fa-spa"></i>
                 <p>Yoga Sessions</p>
               </a>
+            </li>
+            <li class="nav-item">
+              <a href="/admin/videoConsultationSlots" class="nav-link">
+                <i class="nav-icon fa-solid fa-stethoscope"></i>
+                <p>Video Consultation Slots</p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a href="/admin/nurseReport" class="nav-link">
+                <i class="nav-icon fa-solid fa-chart-line"></i>
+                <p>Todays Nurse Reports</p>
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a href="/admin/notifications" class="nav-link">
+                <i class="nav-icon fa-solid fa-envelope"></i>
+                <p>Notifications</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/admin/deleteAccounts" class="nav-link">
+                <i class="nav-icon fas fa-trash"></i>
+                <p>Delete Accounts</p>
+              </a>
+            </li>
+            <li class="nav-item has-treeview" id="settings">
+              <a href="#" class="nav-link">
+                <i class="nav-icon fa-solid fa-cog"></i>
+                <p>
+                  Settings
+                  <i class="right fas fa-angle-left"></i>
+                </p>
+              </a>
+              <ul class="nav nav-treeview">
+                <li class="nav-item">
+                  <a href="/admin/settings" class="nav-link">
+                    <i class="nav-icon fas fa-file-contract"></i>
+                    <p>Policies</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/admin/support" class="nav-link">
+                    <i class="nav-icon fa-solid fa-headset"></i>
+                    <p>Support</p>
+
+                  </a>
+                </li>
+              </ul>
             </li>
 
             <li class="nav-item">

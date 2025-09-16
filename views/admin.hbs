@@ -3,11 +3,23 @@
 
 <style>
     /* General styling */
-    body {
+    {{!-- body {
         background-color: #f8f9fa;
         font-family: 'Poppins', sans-serif;
         color: #333;
-    }
+    } --}}
+
+  body {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .content {
+    flex: 1; /* pushes footer down */
+    padding: 30px;
+  }
 
        .dashboard-header {
             background: white;
@@ -162,6 +174,7 @@
 
     /* Button styling */
     .btn-primary {
+        
         background-color: #5F47FF;
         border-color: #5F47FF;
         padding: 0.75rem 1.5rem;
@@ -321,10 +334,9 @@
                         <div class="row">
 
                             <!-- Full Name -->
-                            <!-- Full Name -->
                         <div class="form-group col-md-6">
                             <label for="fullName">Full Name</label>
-                            <input type="text" id="fullName" name="fullName" min="0" maxlength="30" class="form-control" value="{{admin.name}}"
+                            <input type="text" id="fullName" name="name" min="0" maxlength="30" class="form-control" value="{{admin.name}}"
                                 oninput="validateNameInput(this)" required>
                             <small id="fullNameError" style="color: red; display: none;">Invalid Name. Only letters, spaces, one apostrophe, and one hyphen allowed. Name cannot end with a hyphen or apostrophe</small>
                         </div>
@@ -340,7 +352,7 @@
                         <!-- Phone Number -->
                         <div class="form-group col-md-6">
                             <label for="phone">Phone Number</label>
-                            <input type="tel" id="phone" value="{{admin.mobile}}" name="phone" class="form-control"
+                            <input type="tel" id="phone" value="{{admin.mobile}}" name="mobile" class="form-control"
                                 oninput="validatePhone(this)" required>
                             <small id="phoneError" style="color: red; display: none;">Phone number must start with 6-9 and contain 10 digits.</small>
                         </div>
@@ -349,7 +361,7 @@
                       <div class="col-md-6">
                         <label>Change Password</label>
                         <div class="input-group">
-                            <input type="password" class="form-control" id="password"
+                            <input type="password" class="form-control" id="password" 
                                 name="password" placeholder="Enter Password" oninput="validatePassword()">
                             <button type="button" class="btn btn-outline-secondary"
                                 onclick="togglePassword()">
@@ -373,6 +385,9 @@
                     <a href="/admin/dashboard" class="btn btn-secondary">Back to Dashboard</a>
                 </div>
             </div>
+            </div>
+            </div>
+</section>
 {{> footer}}
 <script>
     // Show/Hide Password Function
@@ -515,17 +530,12 @@
         console.log(isPhoneValid)
         console.log(password ? isPasswordValid : true)
 
-        const allValid = isNameValid && isEmailValid && isPhoneValid && password ? isPasswordValid : true;
+        const allValid = isNameValid && isEmailValid && isPhoneValid && (password ? isPasswordValid : true);
         const hasErrors = fullNameError || emailError || phoneError || passwordError;
         if(isNameValid && isEmailValid && isPhoneValid && password ? isPasswordValid : true){}
         document.getElementById('updateButton').disabled = !(allValid && !hasErrors);
     }
 </script>
-
-
-
-
-
 
 
 <script>
@@ -545,3 +555,4 @@
 }
 
 </script>
+

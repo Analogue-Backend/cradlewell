@@ -7,7 +7,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="/admin/images/medical-icon.png" type="image/x-icon" />
-    <title>Medical Dashboard</title>
+    <title>CradleWell | Dashboard</title>
 
     <!-- Bootstrap & FontAwesome -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
@@ -17,6 +17,7 @@
 
     <style>
         :root {
+            /* Primary Colors */
             --primary-color: #0d6efd;
             --secondary-color: #6c757d;
             --success-color: #198754;
@@ -25,140 +26,148 @@
             --danger-color: #dc3545;
             --light-color: #f8f9fa;
             --dark-color: #212529;
+
+            /* Medical Theme Colors */
             --medical-blue: #5F47FF;
+            --medical-blue-dark: #3A28CC;
             --medical-green: #28a745;
             --medical-teal: #20c997;
             --medical-red: #e63946;
             --medical-light: #f1faee;
+
+            /* Shadows */
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.12);
+
+            /* Transitions */
+            --transition-base: all 0.3s ease;
+            --transition-slow: all 0.5s ease;
+            --transition-bounce: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
         body {
             font-family: 'Montserrat', sans-serif;
             background-color: #f8fafc;
             color: #333;
-            font-size: 0.9rem;
-        }
-
-        .card-body1 {
-            padding: 1.5rem;
-            position: relative;
-            z-index: 2;
-            /* Higher than the card's z-index */
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
-            border-radius: 10px 10px 0 0;
-            backdrop-filter: blur(2px);
-            transition: all 0.3s ease;
-        }
-
-        .card-body1:hover {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.1));
-        }
-
-        .card-body1 .card-icon {
-            position: absolute;
-            right: 20px;
-            top: 20px;
-            font-size: 2.2rem;
-            opacity: 0.2;
-            color: white;
-            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            line-height: 1.5;
         }
 
         .medical-card {
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-radius: 10px;
+            box-shadow: var(--shadow-md);
             border: none;
             overflow: hidden;
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-            margin-bottom: 20px;
+            transition: var(--transition-bounce);
+            margin-bottom: 15px;
             position: relative;
             color: white;
             background: linear-gradient(135deg, var(--card-color), var(--card-color-dark));
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .medical-card:hover {
             transform: translateY(-3px);
-            box-shadow: 0 5px 8px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--shadow-lg);
         }
 
-        .medical-card .card-body {
-            padding: 1rem;
+        .card-body1 {
+            padding: 1.25rem;
             position: relative;
-            z-index: 1;
+            z-index: 2;
+            background: linear-gradient(135deg,
+                    rgba(255, 255, 255, 0.08),
+                    rgba(255, 255, 255, 0.04));
+            border-radius: 10px 10px 0 0;
+            backdrop-filter: blur(4px);
+            transition: var(--transition-base);
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
+        .card-body1:hover {
+            background: linear-gradient(135deg,
+                    rgba(255, 255, 255, 0.12),
+                    rgba(255, 255, 255, 0.08));
+        }
+
+        /* Card Icon */
         .medical-card .card-icon {
             position: absolute;
-            right: 20px;
-            top: 20px;
-            font-size: 2.5rem;
-            opacity: 0.15;
+            right: 15px;
+            top: 15px;
+            font-size: 2.2rem;
+            opacity: 0.2;
             color: white;
-            transition: all 0.3s ease;
+            transition: var(--transition-slow);
+            z-index: -1;
         }
 
         .medical-card:hover .card-icon {
-            opacity: 0.25;
-            transform: scale(1.1);
+            opacity: 0.3;
+            transform: scale(1.1) rotate(5deg);
         }
 
+        /* Card Content */
         .medical-card .card-title {
             font-weight: 600;
             margin-bottom: 0.5rem;
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 0.85rem;
             letter-spacing: 0.5px;
+            text-transform: uppercase;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
         }
 
         .medical-card .card-value {
-            font-size: 2rem;
+            font-size: 1.8rem;
             font-weight: 700;
             color: white;
-            margin-bottom: 0.5rem;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin: 0.25rem 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+            line-height: 1;
+            letter-spacing: -0.5px;
         }
 
         .medical-card .card-text {
-            font-size: 0.85rem;
-            opacity: 0.85;
+            font-size: 0.8rem;
+            opacity: 0.9;
             margin-bottom: 0;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
         }
 
+        /* Card Footer */
         .medical-card .card-footer {
-            background-color: rgba(255, 255, 255, 0.15);
-            border-top: none;
-            padding: 0.75rem 1.5rem;
+            background-color: rgba(255, 255, 255, 0.12);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.75rem 1.25rem;
             color: white;
             font-weight: 500;
-            font-size: 0.8rem;
-            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            transition: var(--transition-base);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .medical-card .card-footer i {
+            transition: transform 0.3s ease;
+            font-size: 0.9rem;
         }
 
         .medical-card:hover .card-footer {
             background-color: rgba(255, 255, 255, 0.2);
         }
 
-        .medical-card.patients {
-            --card-color: #5F47FF;
-            --card-color-dark: #3A28CC;
+        .medical-card:hover .card-footer i {
+            transform: translateX(3px);
         }
 
-        .medical-card.appointments {
-            --card-color: #28a745;
-            --card-color-dark: #1e7e34;
-        }
-
-        .medical-card.prescriptions {
-            --card-color: #6f42c1;
-            --card-color-dark: #563d7c;
-        }
-
-        .medical-card.lab-reports {
-            --card-color: #e63946;
-            --card-color-dark: #c1121f;
-        }
-
-
+        /* Shine Effect */
         .medical-card::before {
             content: '';
             position: absolute;
@@ -168,109 +177,552 @@
             height: 200%;
             background: linear-gradient(to bottom right,
                     rgba(255, 255, 255, 0) 0%,
-                    rgba(255, 255, 255, 0) 50%,
-                    rgba(255, 255, 255, 0.1) 51%,
+                    rgba(255, 255, 255, 0) 45%,
+                    rgba(255, 255, 255, 0.15) 50%,
+                    rgba(255, 255, 255, 0) 55%,
                     rgba(255, 255, 255, 0) 100%);
             transform: rotate(30deg);
             opacity: 0;
-            transition: all 0.5s ease;
+            transition: var(--transition-slow);
         }
 
         .medical-card:hover::before {
             opacity: 1;
-            animation: shine 1.5s ease infinite;
+            animation: shine 2s ease infinite;
         }
 
+        .stat-card {
+            background: linear-gradient(135deg, #a8edea, #fed6e3) !important;
+            border-radius: 15px;
+            padding: 0px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+
+
+
+        @keyframes shine {
+            0% {
+                left: -50%;
+                top: -50%;
+            }
+
+            100% {
+                left: 150%;
+                top: 150%;
+            }
+        }
+
+        /* Card Color Variants */
+        .medical-card.patients {
+            --card-color: var(--medical-blue);
+            --card-color-dark: var(--medical-blue-dark);
+        }
+
+        .medical-card.appointments {
+            --card-color: var(--medical-green);
+            --card-color-dark: #1e7e34;
+        }
+
+        .medical-card.prescriptions {
+            --card-color: #6f42c1;
+            --card-color-dark: #563d7c;
+        }
+
+        .medical-card.lab-reports {
+            --card-color: var(--medical-red);
+            --card-color-dark: #c1121f;
+        }
+
+        /* ======================
+       DASHBOARD COMPONENTS 
+       ====================== */
         .dashboard-header {
             background: white;
-            padding: 1rem;
-            border-radius: 10px;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            padding: 1.25rem;
+            border-radius: 8px;
+            margin-bottom: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--medical-blue);
         }
 
         .dashboard-header h1 {
             font-weight: 700;
             color: var(--medical-blue);
-            margin-bottom: 0.3rem;
+            margin-bottom: 0.25rem;
             font-size: 1.5rem;
         }
 
         .dashboard-header p {
             color: var(--secondary-color);
             margin-bottom: 0;
-            font-size: 0.9rem;
-        }
-
-        .chart-container {
-            background: white;
-            border-radius: 10px;
-            padding: 1rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-            height: 100%;
-        }
-
-        .chart-container h4 {
-            font-weight: 600;
-            color: var(--medical-blue);
-            margin-bottom: 1rem;
-            font-size: 1rem;
+            font-size: 0.85rem;
         }
 
         .recent-activity {
-            background: white;
-            border-radius: 10px;
-            padding: 1rem;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-            height: 100%;
+            background: #fff;
+            border-radius: 6px;
+            /* smaller corners */
+            padding: 0.6rem 0.8rem;
+            /* reduced padding */
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+            /* lighter shadow */
         }
 
+        .chart-container:hover,
+        .recent-activity:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .chart-container h4,
         .recent-activity h4 {
             font-weight: 600;
             color: var(--medical-blue);
-            margin-bottom: 1rem;
-            font-size: 1rem;
+            margin-bottom: 0.6rem;
+            /* reduced from 1rem */
+            font-size: 0.95rem;
+            /* slightly smaller */
+            position: relative;
+            padding-bottom: 0.3rem;
+            /* reduced */
         }
 
-        .activity-item {
-            padding: 0.5rem 0;
-            border-bottom: 1px solid #eee;
-            font-size: 0.85rem;
+        .chart-container h4::after,
+        .recent-activity h4::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 35px;
+            height: 2px;
+            background: var(--medical-blue);
+            border-radius: 2px;
+        }
+
+        /* Activity Feed */
+        activity-item {
+            display: flex;
+            flex-direction: column;
+            padding: 0.4rem 0;
+            /* reduced padding */
+            border-bottom: 1px solid #f0f0f0;
         }
 
         .activity-item:last-child {
             border-bottom: none;
         }
 
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.2rem;
+            /* reduced spacing */
+        }
+
+        .activity-header span {
+            font-size: 0.85rem;
+            /* smaller text */
+            font-weight: 500;
+            color: #333;
+        }
+
+        .activity-header i {
+            font-size: 0.85rem;
+            /* smaller icon */
+            margin-right: 4px;
+            /* reduced spacing */
+        }
+
         .activity-time {
             font-size: 0.7rem;
-            color: var(--secondary-color);
+            /* smaller timestamp */
+            color: #999;
+            white-space: nowrap;
         }
 
+        .activity-description {
+            font-size: 0.8rem;
+            /* smaller description text */
+            color: #555;
+            margin-left: 1rem;
+            /* slightly smaller indent */
+        }
+
+        /* Badges */
         .badge-medical {
-            padding: 0.25em 0.5em;
+            padding: 0.3em 0.6em;
             font-weight: 600;
             border-radius: 50px;
-            font-size: 0.8rem;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
         }
 
+        .badge-medical-blue {
+            background-color: rgba(95, 71, 255, 0.1);
+            color: var(--medical-blue);
+        }
+
+        /* Charts */
         .chart-wrapper {
             position: relative;
-            height: 200px;
-            /* Reduced chart height */
+            height: 220px;
             margin: 0 auto;
         }
 
-        canvas {
-            width: 100% !important;
-            height: 100% !important;
+        /* Responsive Adjustments */
+        @media (max-width: 992px) {
+            .card-body1 {
+                padding: 1rem;
+                min-height: 120px;
+            }
+
+            .medical-card .card-value {
+                font-size: 1.6rem;
+            }
         }
 
         @media (max-width: 768px) {
+            .dashboard-header {
+                padding: 1rem;
+            }
+
+            .dashboard-header h1 {
+                font-size: 1.3rem;
+            }
+
             .chart-wrapper {
                 height: 180px;
             }
+
+            .chart-container,
+            .recent-activity {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .card-body1 {
+                min-height: 110px;
+            }
+
+            .medical-card .card-value {
+                font-size: 1.5rem;
+            }
+
+            .chart-wrapper {
+                height: 160px;
+            }
+        }
+
+        .filter-btn {
+            color: #5F47FF;
+            border: 1px solid #5F47FF;
+            background-color: transparent;
+            font-weight: 500;
+            margin-left: 4px;
+            border-radius: 20px;
+            padding: 4px 12px;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background-color: #5F47FF;
+            color: #fff;
+        }
+
+        .chart-container {
+            background: #fff;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        /* KYC Requests */
+        .medical-card.patients {
+            --card-color: var(--medical-blue);
+            --card-color-dark: var(--medical-blue-dark);
+        }
+
+        /* KYC Verified Users */
+        .medical-card.appointments {
+            --card-color: var(--medical-green);
+            --card-color-dark: #1e7e34;
+        }
+
+        /* Nurses */
+        .medical-card.prescriptions {
+            --card-color: #6f42c1;
+            --card-color-dark: #563d7c;
+        }
+
+        .medical-card.rejected-kyc {
+            --card-color: #c0de16;
+            --card-color-dark: #d9e97c;
+        }
+
+        /* User Subscriptions */
+        .medical-card.lab-reports {
+            --card-color: var(--medical-red);
+            --card-color-dark: #c1121f;
+        }
+
+        /* Sick Leave Requests */
+        .medical-card.sick-leave {
+            --card-color: #fd7e14;
+            /* Orange */
+            --card-color-dark: #cc650f;
+        }
+
+        /* Video Consultation Requests */
+        .medical-card.video-consult {
+            --card-color: #20c997;
+            /* Teal */
+            --card-color-dark: #198f6a;
+        }
+
+        /* Cancel Subscription Requests */
+        .medical-card.cancel-sub {
+            --card-color: #6c757d;
+            /* Gray */
+            --card-color-dark: #495057;
+        }
+
+        /* Slot Change Requests */
+        .medical-card.slot-change {
+            --card-color: #0dcaf0;
+            /* Sky Blue */
+            --card-color-dark: #0a95b5;
+        }
+
+        .medical-card.unapproved-nurse {
+            --card-color: #ff6b6b;
+            /* Light Red */
+            --card-color-dark: #cc5252;
+        }
+
+        .sravani {
+            display: block !important;
+            height: 180px !important;
+            width: 314px !important;
+            box-sizing: border-box !important;
+        }
+
+        .badge {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f) !important;
+            color: #ff6b6b !important;
+            border-radius: 25px;
+            padding: 8px 16px;
+            font-weight: 600;
+            align-items: end;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: #555;
+            margin-top: 5px;
+        }
+
+        .nurses-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .nurse-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #e9ecef;
+        }
+
+        .nurse-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .nurse-header {
+            display: flex;
+            align-items: center;
+        }
+
+        .nurse-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            margin-right: 15px;
+            overflow: hidden;
+        }
+
+        .nurse-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .nurse-info {
+            flex: 1;
+        }
+
+        .nurse-name {
+            font-size: 1.0rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .nurse-stats {
+            color: #666;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .booking-count {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 8px 20px rgba(116, 185, 255, 0.4);
+        }
+
+
+        /* Calendar Styles */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .calendar-cell {
+            background: white;
+            min-height: 80px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .calendar-cell.header {
+            min-height: 40px;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .calendar-cell.other-month {
+            background: #f8fafc;
+            color: #cbd5e1;
+        }
+
+        .day-number {
+            font-weight: 500;
+            margin-bottom: 4px;
+            font-size: 12px;
+        }
+
+        .booking-indicator {
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin-bottom: 2px;
+            text-align: center;
+        }
+
+        /* Status colors */
+        .bg-booked {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .bg-sick-leave {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .bg-casual-leave {
+            background: #fffbeb;
+            color: #d97706;
+        }
+
+        .bg-paused {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .nurses-list {
+                grid-template-columns: 1fr;
+            }
+
+            .calendar-cell {
+                min-height: 60px;
+                padding: 4px;
+            }
+
+            .day-number {
+                font-size: 10px;
+            }
+
+            .booking-indicator {
+                font-size: 8px;
+                padding: 1px 2px;
+            }
+        }
+
+        .count {
+            display: inline-block;
+            transform-origin: center;
         }
     </style>
 </head>
@@ -281,7 +733,7 @@
             <div class="row align-items-center">
                 <div class="col-md-6">
                     <h1>Cradlewell Dashboard</h1>
-                    <p>Welcome back, Dr. {{name}}</p>
+                    <p>Welcome back, Mr/mrs {{name}}</p>
                 </div>
                 <div class="col-md-6 text-md-end">
                     <span class="badge bg-light text-dark me-2" id="current-date">
@@ -299,79 +751,269 @@
         <div class="row">
             <!-- Patients Card -->
             <div class="col-xl-3 col-md-6">
-                <div class="medical-card patients">
-                    <div class="card-body1">
-                        <i class="fas fa-user-injured card-icon"></i>
-                        <h5 class="card-title">All Users</h5>
-                        <p class="card-value">{{patientCount}}</p>
-                        <p class="card-text">Total registered users</p>
+                <a href="/admin/kycRequests" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card patients">
+                        <div class="card-body1">
+                            <i class="fas fa-user-injured card-icon"></i>
+                            <p class="card-value count" data-target="{{userCount}}">0</p>
+                            <h5 class="card-title">kyc-Requests</h5>
+                            <p class="card-text">Total registered users</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
                     </div>
-                    <div class="card-footer">
-                        <a href="/doctor/patients" class="text-white">View Details <i
-                                class="fas fa-arrow-circle-right ms-1"></i></a>
-                    </div>
-                </div>
+                </a>
             </div>
 
             <!-- Appointments Card -->
             <div class="col-xl-3 col-md-6">
-                <div class="medical-card appointments">
-                    <div class="card-body1">
-                        <i class="fas fa-calendar-check card-icon"></i>
-                        <h5 class="card-title">Subscribed Users</h5>
-                        <p class="card-value">{{appointmentCount}}</p>
-                        <p class="card-text">Scheduled today</p>
+                <a href="/admin/allUsers" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card appointments">
+                        <div class="card-body1">
+                            <i class="fas fa-calendar-check card-icon"></i>
+                            <p class="card-value count" data-target="{{userCount}}">0</p>
+                            <h5 class="card-title">Kyc-Verified-Users</h5>
+                            <p class="card-text">Scheduled today</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
                     </div>
-                    <div class="card-footer">
-                        <a href="/doctor/appointments" class="text-white">View Details <i
-                                class="fas fa-arrow-circle-right ms-1"></i></a>
-                    </div>
-                </div>
+                </a>
             </div>
+
+            <div class="col-xl-3 col-md-6">
+                <a href="/admin/rejectedKycUsers" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card rejected-kyc">
+                        <div class="card-body1">
+                            <i class="fas fa-calendar-check card-icon"></i>
+                            <p class="card-value">{{kycRejectedUsers}}</p>
+                            <h5 class="card-title">Kyc-Rejected-Users</h5>
+                            <p class="card-text">Scheduled today</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+
 
             <!-- Prescriptions Card -->
             <div class="col-xl-3 col-md-6">
-                <div class="medical-card prescriptions">
-                    <div class="card-body1">
-                        <i class="fas fa-prescription-bottle-alt card-icon"></i>
-                        <h5 class="card-title">Nurses</h5>
-                        <p class="card-value">{{prescriptionCount}}</p>
-                        <p class="card-text">Issued this month</p>
+                <a href="/admin/allNurse" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card prescriptions">
+                        <div class="card-body1">
+                            <i class="fas fa-prescription-bottle-alt card-icon"></i>
+                            <p class="card-value count" data-target="{{nurseCount}}">0</p>
+                            <h5 class="card-title">Nurses</h5>
+                            <p class="card-text">Issued this month</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
                     </div>
-                    <div class="card-footer">
-                        <a href="/doctor/prescriptions" class="text-white">View Details <i
-                                class="fas fa-arrow-circle-right ms-1"></i></a>
-                    </div>
-                </div>
+                </a>
             </div>
+
+          
 
             <!-- Lab Reports Card -->
             <div class="col-xl-3 col-md-6">
-                <div class="medical-card lab-reports">
-                    <div class="card-body1">
-                        <i class="fas fa-microscope card-icon"></i>
-                        <h5 class="card-title">Lab Reports</h5>
-                        <p class="card-value">{{labReportCount}}</p>
-                        <p class="card-text">Pending review</p>
+                <a href="/admin/allSubscriptions" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card lab-reports">
+                        <div class="card-body1">
+                            <i class="fas fa-microscope card-icon"></i>
+                            <p class="card-value count" data-target="{{userSubscriptionsCount}}">0</p>
+                            <h5 class="card-title">User Subscriptions</h5>
+                            <p class="card-text">Pending review</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
                     </div>
-                    <div class="card-footer">
-                        <a href="/doctor/lab-reports" class="text-white">View Details <i
-                                class="fas fa-arrow-circle-right ms-1"></i></a>
+                </a>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <a href="/admin/sick-leave" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card sick-leave">
+                        <div class="card-body1">
+                            <i class="fas fa-head-side-mask card-icon"></i>
+                            <p class="card-value count" data-target="{{casualLeaveRequestsCount}}">0</p>
+                            <h5 class="card-title">Leave Requests</h5>
+                            <p class="card-text">Scheduled today</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <a href="/admin/videoConsultationRequests" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card video-consult">
+                        <div class="card-body1">
+                            <i class="fas fa-calendar-check card-icon"></i>
+                            <p class="card-value count" data-target="{{videoConsultationRequestsCount }}">0</p>
+                            <h5 class="card-title">Video Consultation Requests</h5>
+                            <p class="card-text">Scheduled today</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <a href="/admin/cancelSubscriptionRequests" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card cancel-sub">
+                        <div class="card-body1">
+                            <i class="fas fa-calendar-check card-icon"></i>
+                            <p class="card-value count" data-target="{{subscriptionDeleteRequestsCount}}">0</p>
+                            <h5 class="card-title">Cancel Subscription Requests</h5>
+                            <p class="card-text">Scheduled today</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            
+
+            <div class="col-xl-3 col-md-6">
+                <a href="/admin/slotChangeRequests" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card slot-change">
+                        <div class="card-body1">
+                            <i class="fas fa-calendar-check card-icon"></i>
+                            <p class="card-value count" data-target="{{slotChangeRequestCount}}">0</p>
+                            <h5 class="card-title">Slot-Change Requests</h5>
+                            <p class="card-text">Scheduled today</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+              <div class="col-xl-3 col-md-6">
+                <a href="/admin/allUnapprovedNurses" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card unapproved-nurse">
+                        <div class="card-body1">
+                            <i class="fas fa-prescription-bottle-alt card-icon"></i>
+                            <p class="card-value count" data-target="{{allUnapprovedNurse}}">0</p>
+                            <h5 class="card-title">UnApproved Nurse</h5>
+                            <p class="card-text">Issued this month</p>
+                        </div>
+                        <div class="card-footer">
+                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Nurse Schedules Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center"
+                        style="background-color:#5F47FF;color:white;">
+                        <h5 class="mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i> Nurse Schedules
+                        </h5>
+                        <span class="badge">
+                            {{nurseCalendars.length}} Nurses Active
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats mb-4">
+                            <div class="row">
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stat-card ">
+                                        <div class="stat-number text-primary">{{nurseCalendars.length}}</div>
+                                        <div class="stat-label">Active Nurses</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stat-card ">
+                                        <div class="stat-number text-info">{{totalBookings}}</div>
+                                        <div class="stat-label">Total Bookings</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stat-card ">
+                                        <div class="stat-number text-warning">{{onLeave}}</div>
+                                        <div class="stat-label">On Leave/Paused</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="stat-card ">
+                                        <div class="stat-number text-success">{{activeBookings}}</div>
+                                        <div class="stat-label">Active Bookings</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="nurses-list">
+                            {{#each nurseCalendars}}
+                            <div class="nurse-card"
+                                onclick="openNurseCalendar('{{this.nurseId}}', '{{this.fullName}}')">
+                                <div class="nurse-header">
+                                    <div class="nurse-avatar">
+                                        {{#if this.image}}
+                                        <img src="{{this.image}}" alt="{{this.fullName}}">
+                                        {{else}}
+                                        {{getInitials this.fullName}}
+                                        {{/if}}
+                                    </div>
+                                    <div class="nurse-info">
+                                        <div class="nurse-name">{{this.fullName}}</div>
+                                        <div class="nurse-stats">{{this.bookings.length}} bookings</div>
+                                        <small class="text-muted d-block mt-1">📅 Tap to open calendar</small>
+                                    </div>
+
+                                    <div class="booking-count">{{this.bookings.length}}</div>
+                                </div>
+                            </div>
+                            {{/each}}
+                        </div>
+
+                        {{#unless nurseCalendars.length}}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-times text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">No nurses with bookings found</p>
+                        </div>
+                        {{/unless}}
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="row mt-3">
-            <div class="col-lg-8">
+            <div class="col-lg-7">
                 <div class="chart-container">
-                    <h4>Patient Visits This Month</h4>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h4 class="mb-0">User Visits</h4>
+                        <div class="btn-group">
+                            <button class="btn filter-btn active" id="daily"
+                                onclick="updateChart('daily')">Daily</button>
+                            <button class="btn filter-btn" id="weekly" onclick="updateChart('weekly')">Weekly</button>
+                            <button class="btn filter-btn" id="monthly"
+                                onclick="updateChart('monthly')">Monthly</button>
+                        </div>
+                    </div>
                     <div class="chart-wrapper">
-                        <canvas id="lineChart"></canvas>
+                        <canvas id="lineChart" style="height:400px;"></canvas>
                     </div>
                 </div>
             </div>
-            <div class="col-lg-4">
+            <div class="col-lg-5">
                 <div class="chart-container">
                     <h4>Appointment Types</h4>
                     <div class="chart-wrapper">
@@ -382,45 +1024,90 @@
         </div>
 
         <div class="row mt-3">
+            <!-- User vs Nurse -->
             <div class="col-lg-6">
                 <div class="chart-container">
-                    <h4>Patient Age Distribution</h4>
+                    <h4>User vs Nurse vs Baby</h4>
                     <div class="chart-wrapper">
-                        <canvas id="barChart"></canvas>
+                        <canvas id="sravani"></canvas>
                     </div>
                 </div>
             </div>
+
+            <!-- Trial vs Regular Usage -->
             <div class="col-lg-6">
-                <div class="recent-activity">
-                    <h4>Recent Activity</h4>
-                    <div class="activity-item">
-                        <div class="d-flex justify-content-between">
-                            <span><i class="fas fa-user-plus text-success me-2"></i> New patient registered</span>
-                            <span class="activity-time">10 mins ago</span>
-                        </div>
-                        <p class="mb-0 mt-1">John Doe (ID: PT-2023-001)</p>
+                <div class="chart-container">
+                    <h4>Trial vs Regular Usage</h4>
+                    <div class="chart-wrapper">
+                        <canvas id="trailRegular"></canvas>
                     </div>
-                    <div class="activity-item">
-                        <div class="d-flex justify-content-between">
-                            <span><i class="fas fa-prescription-bottle-alt text-primary me-2"></i> Prescription
-                                issued</span>
-                            <span class="activity-time">25 mins ago</span>
-                        </div>
-                        <p class="mb-0 mt-1">For Sarah Johnson (Amoxicillin 500mg)</p>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-lg-6">
+            <div class="recent-activity">
+                <h4>Recent Activity</h4>
+                {{#each recentActivity}}
+                <div class="activity-item">
+                    <div class="d-flex justify-content-between">
+                        <span><i class="{{this.icon}} text-{{this.color}} me-2"></i> {{this.title}}</span>
+                        <span class="activity-time">{{this.createdAt}}</span>
                     </div>
-                    <div class="activity-item">
-                        <div class="d-flex justify-content-between">
-                            <span><i class="fas fa-calendar-check text-info me-2"></i> Appointment scheduled</span>
-                            <span class="activity-time">1 hour ago</span>
+                    <p class="mb-0 mt-1">{{this.description}}</p>
+                </div>
+                {{/each}}
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Calendar Modal -->
+    <div class="modal fade" id="calendarModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <div class="d-flex align-items-center">
+                            <div class="nurse-avatar me-3" id="modal-avatar"></div>
+                            <span id="modal-nurse-name"></span>
                         </div>
-                        <p class="mb-0 mt-1">Robert Wilson - Tomorrow 10:30 AM</p>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="calendar-nav d-flex justify-content-between align-items-center mb-3">
+                        <button class="btn btn-outline-primary btn-sm" onclick="changeMonth(-1)">
+                            <i class="fas fa-chevron-left me-1"></i> Previous
+                        </button>
+                        <div class="month-year fw-bold" id="current-month-year"></div>
+                        <button class="btn btn-outline-primary btn-sm" onclick="changeMonth(1)">
+                            Next <i class="fas fa-chevron-right ms-1"></i>
+                        </button>
                     </div>
-                    <div class="activity-item">
-                        <div class="d-flex justify-content-between">
-                            <span><i class="fas fa-microscope text-danger me-2"></i> Lab report uploaded</span>
-                            <span class="activity-time">2 hours ago</span>
+
+                    <div class="calendar-grid" id="calendar-grid">
+                        <!-- Calendar will be generated here -->
+                    </div>
+
+                    <div class="legend d-flex justify-content-center gap-3 mt-3 flex-wrap">
+                        <div class="legend-item d-flex align-items-center">
+                            <div class="legend-dot bg-booked me-2"></div>
+                            <span class="small">Booked</span>
                         </div>
-                        <p class="mb-0 mt-1">Blood test results for Emily Davis</p>
+                        <div class="legend-item d-flex align-items-center">
+                            <div class="legend-dot bg-sick-leave me-2"></div>
+                            <span class="small">Sick Leave</span>
+                        </div>
+                        <div class="legend-item d-flex align-items-center">
+                            <div class="legend-dot bg-casual-leave me-2"></div>
+                            <span class="small">Casual Leave</span>
+                        </div>
+                        <div class="legend-item d-flex align-items-center">
+                            <div class="legend-dot bg-paused me-2"></div>
+                            <span class="small">Paused</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -434,102 +1121,429 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        // Line Chart - Patient Visits
-        new Chart(document.getElementById('lineChart'), {
+        document.addEventListener("DOMContentLoaded", () => {
+            const counters = document.querySelectorAll('.count');
+
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'), 10);
+                if (isNaN(target)) return;
+
+                const duration = 1000;
+                let startTime = null;
+
+                const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+                const formatRevenue = (value) => {
+                    if (value >= 10000000) return "₹" + (value / 10000000).toFixed(2) + " Cr";
+                    if (value >= 100000) return "₹" + (value / 100000).toFixed(2) + " L";
+                    if (value >= 1000) return "₹" + (value / 1000).toFixed(2) + " K";
+                    return value.toLocaleString("en-IN");
+                };
+
+                const updateCount = (timestamp) => {
+                    if (!startTime) startTime = timestamp;
+                    const elapsed = timestamp - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+
+                    const currentValue = Math.floor(target * easeOut(progress));
+                    counter.textContent = formatRevenue(currentValue);
+
+                    if (progress < 1) {
+                        requestAnimationFrame(updateCount);
+                    } else {
+                        counter.textContent = formatRevenue(target);
+                    }
+                };
+
+                requestAnimationFrame(updateCount);
+            });
+        });
+    </script>
+
+    <script>
+        // Get data from server
+        const nurseCalendars = {{{ json nurseCalendars }}};
+
+        let currentNurse = null;
+        let currentDate = new Date();
+
+        // Calculate stats
+        function calculateStats() {
+            let totalBookings = 0;
+            let onLeave = 0;
+            let activeBookings = 0;
+
+            nurseCalendars.forEach(nurse => {
+                totalBookings += nurse.bookings.length;
+                nurse.bookings.forEach(booking => {
+                    if (booking.status === 'sick-leave' || booking.status === 'casual-leave' || booking.status === 'paused') {
+                        onLeave++;
+                    } else if (booking.status === 'booked') {
+                        activeBookings++;
+                    }
+                });
+            });
+
+            document.getElementById('total-bookings').textContent = totalBookings;
+            document.getElementById('on-leave').textContent = onLeave;
+            document.getElementById('available').textContent = activeBookings;
+        }
+
+        function openNurseCalendar(nurseId, nurseName) {
+            currentNurse = nurseCalendars.find(n => n.nurseId === nurseId);
+            if (!currentNurse) return;
+
+            // Set modal title
+            document.getElementById('modal-nurse-name').textContent = nurseName;
+
+            // Set avatar
+            const modalAvatar = document.getElementById('modal-avatar');
+            if (currentNurse.image) {
+                modalAvatar.innerHTML = `<img src="${currentNurse.image}" alt="${nurseName}" class="rounded-circle" style="width: 45px; height: 45px; object-fit: cover;">`;
+            } else {
+                modalAvatar.innerHTML = `<div class="rounded-circle d-flex align-items-center justify-content-center bg-primary text-white" style="width: 45px; height: 45px; font-weight: 600;">${getInitials(nurseName)}</div>`;
+            }
+
+            // Generate calendar
+            generateCalendar();
+
+            // Show modal using Bootstrap
+            const calendarModal = new bootstrap.Modal(document.getElementById('calendarModal'));
+            calendarModal.show();
+        }
+
+        function closeModal() {
+            const calendarModal = bootstrap.Modal.getInstance(document.getElementById('calendarModal'));
+            calendarModal.hide();
+        }
+
+        function changeMonth(direction) {
+            currentDate.setMonth(currentDate.getMonth() + direction);
+            generateCalendar();
+        }
+
+        function generateCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            // Update month/year display
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            document.getElementById('current-month-year').textContent = `${monthNames[month]} ${year}`;
+
+            const calendarGrid = document.getElementById('calendar-grid');
+            calendarGrid.innerHTML = '';
+
+            // Add weekday headers
+            const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            weekdays.forEach(day => {
+                const cell = document.createElement('div');
+                cell.className = 'calendar-cell header';
+                cell.textContent = day;
+                calendarGrid.appendChild(cell);
+            });
+
+            // Get first day of month and number of days
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDay = firstDay.getDay();
+
+            // Add previous month days
+            const prevMonth = new Date(year, month - 1, 0);
+            for (let i = startingDay - 1; i >= 0; i--) {
+                const day = prevMonth.getDate() - i;
+                const cell = document.createElement('div');
+                cell.className = 'calendar-cell other-month';
+                cell.innerHTML = `<div class="day-number">${day}</div>`;
+                calendarGrid.appendChild(cell);
+            }
+
+            // Add current month days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const cell = document.createElement('div');
+                cell.className = 'calendar-cell';
+                cell.innerHTML = `<div class="day-number">${day}</div>`;
+
+                // Check for bookings on this day
+                const currentDateStr = new Date(year, month, day).toISOString().split('T')[0];
+                const dayBookings = currentNurse.bookings.filter(booking => {
+                    const bookingDate = new Date(booking.date).toISOString().split('T')[0];
+                    return bookingDate === currentDateStr;
+                });
+
+                dayBookings.forEach(booking => {
+                    const indicator = document.createElement('div');
+                    indicator.className = `booking-indicator bg-${booking.status}`;
+                    indicator.textContent = booking.timeSlot;
+                    indicator.title = `${booking.status} - ${booking.timeSlot}`;
+                    cell.appendChild(indicator);
+                });
+
+                calendarGrid.appendChild(cell);
+            }
+
+            // Fill remaining cells with next month days
+            const totalCells = calendarGrid.children.length;
+            const remainingCells = 42 - totalCells; // 6 rows × 7 days = 42 cells
+            for (let day = 1; day <= remainingCells; day++) {
+                const cell = document.createElement('div');
+                cell.className = 'calendar-cell other-month';
+                cell.innerHTML = `<div class="day-number">${day}</div>`;
+                calendarGrid.appendChild(cell);
+            }
+        }
+
+        function getInitials(name) {
+            return name.split(' ').map(n => n[0]).join('').toUpperCase();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            calculateStats();
+        });
+
+        // Dashboard Charts
+        const dailyVisits = {{{ dailyVisitsJSON }}};
+
+        // Convert to map for easy lookup
+        const dailyMap = {};
+        dailyVisits.forEach(d => dailyMap[d._id] = d.count);
+
+        const today = new Date();
+
+        // --- Helper: format date as YYYY-MM-DD in local timezone
+        function formatDateLocal(date) {
+            return date.getFullYear() + "-" +
+                String(date.getMonth() + 1).padStart(2, '0') + "-" +
+                String(date.getDate()).padStart(2, '0');
+        }
+
+        // --- Daily (last 7 days)
+        const dailyLabels = [];
+        const dailyData = [];
+        for (let i = 6; i >= 0; i--) {
+            const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+            const dateStr = formatDateLocal(day);
+            dailyLabels.push(day.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }));
+            dailyData.push(dailyMap[dateStr] || 0);
+        }
+
+        // --- Weekly (last 4 weeks)
+        function getWeekNumber(d) {
+            const date = new Date(d.getTime());
+            date.setHours(0, 0, 0, 0);
+            date.setDate(date.getDate() + 4 - (date.getDay() || 7));
+            const yearStart = new Date(date.getFullYear(), 0, 1);
+            return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+        }
+
+        const weeklyLabels = [];
+        const weeklyData = [];
+        for (let i = 3; i >= 0; i--) {  // last 4 weeks
+            const refDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i * 7);
+            const weekKey = `Week ${getWeekNumber(refDay)}`;
+            let sum = 0;
+            for (let j = 0; j < 7; j++) { // sum each week's days
+                const d = new Date(refDay.getFullYear(), refDay.getMonth(), refDay.getDate() - j);
+                const dateStr = formatDateLocal(d);
+                sum += dailyMap[dateStr] || 0;
+            }
+            weeklyLabels.push(weekKey);
+            weeklyData.push(sum);
+        }
+
+        // --- Monthly (last 6 months)
+        const monthlyLabels = [];
+        const monthlyData = [];
+        for (let i = 5; i >= 0; i--) { // last 6 months
+            const monthDate = new Date(today.getFullYear(), today.getMonth() - i, 1);
+            const monthKey = monthDate.toLocaleString('en-GB', { month: 'short', year: 'numeric' });
+            let sum = 0;
+
+            // iterate over each day in that month
+            const daysInMonth = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0).getDate();
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = formatDateLocal(new Date(monthDate.getFullYear(), monthDate.getMonth(), d));
+                sum += dailyMap[dateStr] || 0;
+            }
+
+            monthlyLabels.push(monthKey);
+            monthlyData.push(sum);
+        }
+
+        // --- Chart.js
+        const ctx = document.getElementById('lineChart').getContext('2d');
+        let lineChart = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                labels: dailyLabels,
                 datasets: [{
-                    label: 'Patient Visits',
-                    data: [12, 19, 15, 8],
-                    backgroundColor: 'rgba(26, 140, 255, 0.2)',
-                    borderColor: 'rgba(26, 140, 255, 1)',
-                    borderWidth: 2,
-                    tension: 0.4,
-                    fill: true
+                    label: 'User Subscriptions',
+                    data: dailyData,
+                    borderColor: 'blue',
+                    backgroundColor: 'rgba(0,0,255,0.2)',
+                    fill: true,
+                    tension: 0.4
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
                 scales: {
                     y: {
                         beginAtZero: true,
                         ticks: {
-                            stepSize: 5
-                        }
-                    }
-                }
-            }
-        });
-
-        // Doughnut Chart - Appointment Types
-        new Chart(document.getElementById('doughnutChart'), {
-            type: 'doughnut',
-            data: {
-                labels: ['Routine Checkup', 'Follow-up', 'Emergency', 'Consultation'],
-                datasets: [{
-                    data: [35, 25, 15, 25],
-                    backgroundColor: [
-                        '#5F47FF',
-                        '#28a745',
-                        '#e63946',
-                        '#6f42c1'
-                    ],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            boxWidth: 10,
-                            font: {
-                                size: 9
+                            precision: 0,
+                            callback: function (value) {
+                                return Number(value);
                             }
                         }
                     }
-                },
-                cutout: '65%'
-            }
-        });
-
-        // Bar Chart - Patient Age Distribution
-        new Chart(document.getElementById('barChart'), {
-            type: 'bar',
-            data: {
-                labels: ['0-18', '19-30', '31-45', '46-60', '61+'],
-                datasets: [{
-                    label: 'Patients',
-                    data: [15, 35, 28, 18, 12],
-                    backgroundColor: 'rgba(40, 167, 69, 0.7)',
-                    borderColor: 'rgba(40, 167, 69, 1)',
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
                 }
             }
         });
+
+        function updateChart(view) {
+            if (view === 'weekly') {
+                lineChart.data.labels = weeklyLabels;
+                lineChart.data.datasets[0].data = weeklyData;
+            } else if (view === 'monthly') {
+                lineChart.data.labels = monthlyLabels;
+                lineChart.data.datasets[0].data = monthlyData;
+            } else {
+                lineChart.data.labels = dailyLabels;
+                lineChart.data.datasets[0].data = dailyData;
+            }
+            lineChart.update();
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(view).classList.add('active');
+        }
+
+        //DoughnutChart - Appointment Types
+        new Chart(document.getElementById('doughnutChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['KYC REQUESTS', 'KYC-VERIFIED-USERS', 'NURSES', 'USER SUBSCRIPTIONS'],
+                datasets: [{
+                    data: [{{ kycRequests }}, {{ userCount }},{{ nurseCount }}, {{ userSubscriptionsCount }}],
+            backgroundColor: [
+            '#5F47FF',
+            '#28a745',
+            '#e63946',
+            '#6f42c1'
+        ],
+            borderWidth: 0
+        }]
+    },
+            options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        boxWidth: 10,
+                        font: {
+                            size: 9
+                        }
+                    }
+                }
+            },
+            cutout: '65%'
+        }
+});
+
+
+        new Chart(document.getElementById('sravani'), {
+            type: 'bar',
+            data: {
+                labels: ['Users', 'Nurses', 'Babies'],
+                datasets: [{
+                    label: 'Count',
+                    data: [{{ userCount }}, {{ nurseCount }},{{ babyCount }}],
+            backgroundColor: [
+            'rgba(95, 71, 255, 0.7)', // Medical blue for users
+            'rgba(40, 167, 69, 0.7)',
+            'rgba(255, 193, 7, 0.7)' // Medical green for nurses
+        ],
+            borderColor: [
+            'rgba(95, 71, 255, 1)',
+            'rgba(40, 167, 69, 1)',
+            'rgba(255, 193, 7, 1)'
+        ],
+            borderWidth: 1,
+            barThickness: 90,
+        }]
+    },
+            options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+});
+
+
+
+        new Chart(document.getElementById('trailRegular'), {
+            type: 'bar',
+            data: {
+                labels: ['Regular', 'Trial'],
+                datasets: [{
+                    label: 'User Count',
+                    data: [{{ regularCount }}, {{ trialCount }}], // inject your backend values here
+            backgroundColor: [
+                'rgba(54, 162, 235, 0.7)',  // Regular - Blue
+                'rgba(255, 99, 132, 0.7)'   // Trial - Red
+            ],
+            borderColor: [
+                'rgba(54, 162, 235, 1)',
+                'rgba(255, 99, 132, 1)'
+            ],
+            borderWidth: 1
+        }]
+    },
+            options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1  // increments of 1
+                    },
+                    title: {
+                        display: true,
+                        text: 'Number of Users'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'User Type'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false // hide legend since we already label bars
+                }
+            }
+        }
+  });
+
+
 
         // Update date and time in real-time
         function updateDateTime() {
