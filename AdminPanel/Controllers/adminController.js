@@ -409,9 +409,12 @@ exports.getKycRequests = async (req, res) => {
     const users = await User.find({
       "profile.kycStatus": { $in: ["notRequested", "requested", "pending"] }
 });
-
     res.render("kycRequests", {
-      users,
+      allUsers: users,
+     pendingUsers: users.filter(u => u.profile.kycStatus === "pending"),
+      requestedUsers: users.filter(u => u.profile.kycStatus === "requested"),
+      notRequestedUsers: users.filter(u => u.profile.kycStatus === "notRequested"),
+   
       success: req.flash("success"),
       error: req.flash("error"),
     });

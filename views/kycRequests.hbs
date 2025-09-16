@@ -79,152 +79,256 @@
   }
 </style>
 
+
 <div class="row p-2" style="margin: 0px !important;">
-    <div class="col-md-12">
-        <div class="card mt-2" style="border-left: 2px solid #5F47FF;">
-            <div class="card-header" style="background-color:#5F47FF; color:white;">
-                <h4><b>Yoga Sessions</b></h4>
-            </div>
-            <div class="card-body p-2">
-                <div id="example1_wrapper">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <ol class="float-sm-right">
-                                <button data-bs-toggle="modal" data-bs-target="#addModal"
-                                    style="background-color: #5F47FF; color:white; border:none; border-radius:5px; width: 180px; height: 40px;">
-                                    <i class="fa-solid fa-plus"></i> Add YogaSession
-                                </button>
-                            </ol>
-                        </div>
-                        <div class="col-sm-12 table-responsive">
-                            <table id="example2" class="table table-bordered datatable" style="width: 100%;">
-                                <thead>
-                                    <tr>
-                                        <th>S.No</th>
-                                        <th>Instructor</th>
-                                        <th>Instructor Image</th>
-                                        <th>Date</th>
-                                        <th>Time</th>
-                                        <th>Zoom Link</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {{#each sessions}}
-                                    <tr>
-                                        <td>{{inc @index}}</td>
-                                        <td>{{this.instructorName}}</td>
-                                        <td>
-                                            <img src="{{this.instructorImage}}" alt="Instructor Image"
-                                                style="width: 60px; height: 60px; border-radius: 50%;">
-                                        <td>{{this.date}}</td>
-                                        <td>{{this.startTime}}</td>
-                                        <td>
-                                            <a href="{{this.zoomLink}}" class="btn btn-outline-dark btn-sm"
-                                                target="_blank">
-                                                <i class="fa-solid fa-video"></i> Join
-                                            </a>
-                                        </td>
-
-                                        <td>
-                                            <a href="javascript:void(0);" class="btn btn-danger btn-md"
-                                                data-bs-toggle="modal" data-bs-target="#deleteModal"
-                                                data-id="{{this._id}}">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </a>
-
-                                            <a href="javascript:void(0);" class="btn btn-warning btn-md"
-                                                data-bs-toggle="modal" data-bs-target="#editModal"
-                                                data-id="{{this._id}}" data-instructor="{{this.instructorName}}"
-                                                data-date="{{this.date}}" data-time="{{this.startTime}}"
-                                                data-zoom="{{this.zoomLink}}">
-                                                <i class="fa-solid fa-pen"></i>
-                                            </a>
-                                        </td>
-                                    </tr>
-                                    {{/each}}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-{{!-- <div class="row p-2" style="margin: 0px !important;">
   <div class="col-md-12">
-    <div class="card mt-2" style="border-left: 2px solid black;">
+    <div class="card mt-2" style="border-left: 2px solid #5F47FF;">
       <div class="card-header" style="background-color:#5F47FF; color:white;">
-        <h4><b>Pending Kyc Requests</b></h4>
+        <h4><b>Pending KYC Requests</b></h4>
       </div>
 
-       </div>
-                       
+      <!-- Tabs -->
+      <ul class="nav nav-pills" role="tablist">
+        <li class="nav-item">
+          <a class="nav-link active" data-bs-toggle="tab" href="#allUsers">All Users</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-bs-toggle="tab" href="#requested">Requested</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-bs-toggle="tab" href="#notRequested">Not Requested</a>
+        </li>
+        {{!-- <li class="nav-item">
+          <a class="nav-link" data-bs-toggle="tab" href="#pending">Pending</a>
+        </li> --}}
+      </ul>
+
+      <!-- Tab Content -->
       <div class="card-body p-2">
         <div id="example1_wrapper">
-          <div class="row">
-            <div class="col-sm-12">
-              <ol class="float-sm-right"></ol>
-            </div>
-            <div class="col-sm-12" >
-              <table id="example2" class="table table-bordered datatable" style="width: 100%;">
-                <thead>
-                  <tr>
-                    <th>S.No</th>
-                    <th>Name</th>
-                    <th >KYC Date</th>
-                    <th >KYC Time Slot</th>
-                    <th>Phone Number</th>
-                    <th>Emergency Phone Number</th>
-                    <th>Email</th>
-                    <th>Aadhaar Card / PAN Card</th>
-                    <th style="min-width: 120px;">Address</th>
-                    <th>KYC Status</th>
-                    <th>KYC Verification </th>
 
-
-              </tr>
-            </thead>
-            <tbody>
-              {{#each users}}
-              <tr>
-                <th>{{inc @index}}</th>
-                <td>{{this.profile.fullName}}</td>
-                <td>{{DateTime7 this.profile.kycVerificationDate}}</td>
-                <td>{{this.profile.kycTimeSlot}}</td>
-                <td>{{this.phoneNumber}}</td>
-                <td>{{this.profile.emergencyContactNumber}}</td>
-                <td>{{this.profile.email}}</td>
-                <td>{{this.profile.aadharCardPanCard}}</td>
-                <td>{{this.profile.address}}</td>
-                <td>{{this.profile.kycStatus}}</td>
-                <td>
-                  <span class="kyc-status 
+          <div class="tab-content">
+            <div class="tab-pane fade" id="allUsers">
+              <div class="col-sm-12 table-responsive">
+                <table id="example3" class="table table-bordered datatable" style="width: 100%;">
+                  <thead>
+                    <tr>
+                      <th>S.No</th>
+                      <th>Name</th>
+                      <th>KYC Date</th>
+                      <th>KYC Time Slot</th>
+                      <th>Phone Number</th>
+                      <th>Emergency Phone Number</th>
+                      <th>Email</th>
+                      <th>Aadhaar Card / PAN Card</th>
+                      <th>Address</th>
+                      <th>KYC Status</th>
+                      <th>KYC Verification</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {{#each allUsers}}
+                    <tr>
+                      <td>{{inc @index}}</td>
+                      <td>{{this.profile.fullName}}</td>
+                      <td>{{DateTime7 this.profile.kycVerificationDate}}</td>
+                      <td>{{this.profile.kycTimeSlot}}</td>
+                      <td>{{this.phoneNumber}}</td>
+                      <td>{{this.profile.emergencyContactNumber}}</td>
+                      <td>{{this.profile.email}}</td>
+                      <td>{{this.profile.aadharCardPanCard}}</td>
+                      <td>{{this.profile.address}}</td>
+                      <td>
+                        {{#if (eq this.profile.kycStatus "notRequested")}}
+                        Not Requested
+                        {{else if (eq this.profile.kycStatus "requested")}}
+                        Requested
+        
+                        {{/if}}
+                      </td>
+                      <td>
+                        <span class="kyc-status 
                         {{#if this.profile.isKycVerified}}kyc-verified
                         {{else}}kyc-not-verified{{/if}}">
-                    {{#if this.profile.isKycVerified}}Verified
-                    {{else}}
-                    <span class="verify-btn" data-toggle="modal" data-target="#kycModal" data-userid="{{this._id}}">
-                      Verify Now
-                    </span>
-                    {{/if}}
-                  </span>
-                </td>
-
-
-                  </tr>
-                  {{/each}}
-                </tbody>
-              </table>
+                          {{#if this.profile.isKycVerified}}Verified
+                          {{else}}
+                          <span class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal"
+                            data-userid="{{this._id}}">
+                            Verify Now
+                          </span>
+                          {{/if}}
+                        </span>
+                      </td>
+                    </tr>
+                    {{/each}}
+                  </tbody>
+                </table>
+              </div>
             </div>
+
+            <!-- Requested -->
+            <div class="tab-pane fade show active" id="requested">
+              <div class="col-md-12 table-responsive">
+                <table id="example3" class="table table-bordered datatable" style="width: 100%;">
+                  <thead>
+                    <tr>
+                      <th>S.No</th>
+                      <th>Name</th>
+                      <th style="width:50px">KYC Date</th>
+                      <th>KYC Time Slot</th>
+                      <th>Phone Number</th>
+                      <th>Emergency Phone Number</th>
+                      <th>Email</th>
+                      <th>Aadhaar Card / PAN Card</th>
+                      <th>Address</th>
+                      <th>KYC Status</th>
+                      <th>KYC Verification</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {{#each requestedUsers}}
+                    <tr>
+                      <td>{{inc @index}}</td>
+                      <td>{{this.profile.fullName}}</td>
+                      <td>{{DateTime7 this.profile.kycVerificationDate}}</td>
+                      <td>{{this.profile.kycTimeSlot}}</td>
+                      <td>{{this.phoneNumber}}</td>
+                      <td>{{this.profile.emergencyContactNumber}}</td>
+                      <td>{{this.profile.email}}</td>
+                      <td>{{this.profile.aadharCardPanCard}}</td>
+                      <td>{{this.profile.address}}</td>
+                      <td>  {{#if (eq this.profile.kycStatus "requested")}}Requested{{/if}}</td>
+                      <td>
+                        <span class="kyc-status 
+                        {{#if this.profile.isKycVerified}}kyc-verified
+                        {{else}}kyc-not-verified{{/if}}">
+                          {{#if this.profile.isKycVerified}}Verified
+                          {{else}}
+                          <span class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal"
+                            data-userid="{{this._id}}">
+                            Verify Now
+                          </span>
+                          {{/if}}
+                        </span>
+                      </td>
+                    </tr>
+                    {{/each}}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Not Requested -->
+            <div class="tab-pane fade" id="notRequested">
+              <div class="col-sm-12 table-responsive">
+                <table id="example3" class="table table-bordered datatable" style="width: 100%;">
+                  <thead>
+                    <tr>
+                      <th>S.No</th>
+                      <th>Name</th>
+                      <th>KYC Date</th>
+                      <th>KYC Time Slot</th>
+                      <th>Phone Number</th>
+                      <th>Emergency Phone Number</th>
+                      <th>Email</th>
+                      <th>Aadhaar Card / PAN Card</th>
+                      <th>Address</th>
+                      <th>KYC Status</th>
+                      <th>KYC Verification</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {{#each notRequestedUsers}}
+                    <tr>
+                      <td>{{inc @index}}</td>
+                      <td>{{this.profile.fullName}}</td>
+                      <td>{{DateTime7 this.profile.kycVerificationDate}}</td>
+                      <td>{{this.profile.kycTimeSlot}}</td>
+                      <td>{{this.phoneNumber}}</td>
+                      <td>{{this.profile.emergencyContactNumber}}</td>
+                      <td>{{this.profile.email}}</td>
+                      <td>{{this.profile.aadharCardPanCard}}</td>
+                      <td>{{this.profile.address}}</td>
+                      <td> {{#if (eq this.profile.kycStatus "notRequested")}}Not Requested{{/if}}</td>
+                      <td>
+                        <span class="kyc-status 
+                        {{#if this.profile.isKycVerified}}kyc-verified
+                        {{else}}kyc-not-verified{{/if}}">
+                          {{#if this.profile.isKycVerified}}Verified
+                          {{else}}
+                          <span class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal"
+                            data-userid="{{this._id}}">
+                            Verify Now
+                          </span>
+                          {{/if}}
+                        </span>
+                      </td>
+                    </tr>
+                    {{/each}}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Pending -->
+            {{!-- <div class="tab-pane fade" id="pending">
+              <div class="table-responsive">
+                <table class="table table-bordered datatable" style="width: 100%;">
+                  <thead>
+                    <tr>
+                      <th>S.No</th>
+                      <th>Name</th>
+                      <th>KYC Date</th>
+                      <th>KYC Time Slot</th>
+                      <th>Phone Number</th>
+                      <th>Emergency Phone Number</th>
+                      <th>Email</th>
+                      <th>Aadhaar Card / PAN Card</th>
+                      <th>Address</th>
+                      <th>KYC Status</th>
+                      <th>KYC Verification</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {{#each pendingUsers}}
+                    <tr>
+                      <td>{{inc @index}}</td>
+                      <td>{{this.profile.fullName}}</td>
+                      <td>{{DateTime7 this.profile.kycVerificationDate}}</td>
+                      <td>{{this.profile.kycTimeSlot}}</td>
+                      <td>{{this.phoneNumber}}</td>
+                      <td>{{this.profile.emergencyContactNumber}}</td>
+                      <td>{{this.profile.email}}</td>
+                      <td>{{this.profile.aadharCardPanCard}}</td>
+                      <td>{{this.profile.address}}</td>
+                      <td>{{this.profile.kycStatus}}</td>
+                      <td>
+                        <span class="kyc-status 
+                        {{#if this.profile.isKycVerified}}kyc-verified
+                        {{else}}kyc-not-verified{{/if}}">
+                          {{#if this.profile.isKycVerified}}Verified
+                          {{else}}
+                          <span class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal"
+                            data-userid="{{this._id}}">
+                            Verify Now
+                          </span>
+                          {{/if}}
+                        </span>
+                      </td>
+                    </tr>
+                    {{/each}}
+                  </tbody>
+                </table>
+              </div>
+            </div> --}}
+
           </div>
         </div>
       </div>
     </div>
   </div>
-</div> --}} 
+</div>
+
 
 <div class="modal fade" id="kycModal" tabindex="-1" role="dialog" aria-labelledby="kycModalLabel" aria-hidden="true">
   <div class="modal-dialog" role="document">
@@ -277,7 +381,7 @@
 <script>
   $(document).ready(function () {
     // Initialize DataTable with Buttons
-    $('#usersTable').DataTable({
+    $('#example3').DataTable({
       scrollX: true,
       responsive: false,
       paging: true,
