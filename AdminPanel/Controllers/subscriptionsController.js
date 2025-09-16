@@ -367,7 +367,7 @@ exports.getAvailableNurses = async (req, res) => {
     }
 
     const allNurses = await Nurse.find({ isApproved: true });
-    console.log("All nurses:", allNurses);
+    // console.log("All nurses:", allNurses);
 
     const bookings = await Booking.find({
       bookings: {
@@ -392,7 +392,7 @@ exports.getAvailableNurses = async (req, res) => {
       bookedSlots: nurseBookingMap[n._id.toString()] || []
     }));
 
-    console.log("Nurses with bookings:", nurses);
+    // console.log("Nurses with bookings:", nurses);
 
     if (nurses.length === 0) {
       return res.status(200).json({

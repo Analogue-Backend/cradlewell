@@ -61,7 +61,7 @@ exports.approveSlotChange = async (req, res) => {
 
     const { requestid } = req.params;
     const { primaryNurse, backupNurse } = req.body;
-    console.log("requestid", requestid)
+    // console.log("requestid", requestid)
     // SlotAssignment
     const request = await SlotChangeRequest.findById(requestid)
       .populate('subscriptionId');
@@ -70,7 +70,7 @@ exports.approveSlotChange = async (req, res) => {
       req.flash("error", "Request not found.");
       return res.redirect("/admin/slotChangeRequests");
     }
-    console.log("Approve Slot Change Request:", request);
+    // console.log("Approve Slot Change Request:", request);
 
     const subscription = request.subscriptionId;
     const today = new Date();

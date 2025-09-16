@@ -249,30 +249,30 @@ exports.approveLeaveRequest = async (req, res) => {
     const { leaveRequestId } = req.params;
     const { newNurseId, newNurseName } = req.body;
 
-    console.log("leaveRequestId", leaveRequestId);
-    console.log("newNurseId", newNurseId);
-    console.log("newNurseName", newNurseName);
+    // console.log("leaveRequestId", leaveRequestId);
+    // console.log("newNurseId", newNurseId);
+    // console.log("newNurseName", newNurseName);
 
     // fetch leave request
     const leaveRequests = await leaveRequest.findById(leaveRequestId);
     if (!leaveRequests) {
       return res.status(404).json({ message: "Leave request not found" });
     }
-    console.log("leaveRequests", leaveRequests);
+    // console.log("leaveRequests", leaveRequests);
 
     // fetch slot assignment
     const slot = await SlotAssignmentModel.findById(leaveRequests.slotAssignmentId);
     if (!slot) {
       return res.status(404).json({ message: "Slot assignment not found" });
     }
-    console.log("slot", slot);
+    // console.log("slot", slot);
 
     // find the correct date entry
     const dateEntry = slot.dates.id(leaveRequests.dateId);
     if (!dateEntry) {
       return res.status(404).json({ message: "Date not found" });
     }
-    console.log("dateEntry", dateEntry);
+    // console.log("dateEntry", dateEntry);
 
     // Assign new nurse
     dateEntry.primaryNurse = newNurseId;
