@@ -134,7 +134,7 @@ router.post('/videoConsultationSlots',isAdmin, videoConsultations.createVideoCon
 router.post('/updateVideoConsultationSlots',isAdmin, videoConsultations.updateVideoConsultationSlots);
 router.post('/deleteVideoConsultationSlots',isAdmin, videoConsultations.deleteVideoConsultationSlots);
 router.get('/deleteAccounts',isAdmin,deleteAccount.getAllDeleteAccount)
-router.post('/deleteAccounts/:deleteAccountId',isAdmin,deleteAccount.deleteAccountModelDelete)
+router.get('/deleteAccounts/:deleteAccountId',isAdmin,deleteAccount.deleteAccountModelDelete)
 
 router.get('/notifications',isAdmin,adminAuthController.renderNotificationsPage)
 router.post('/send-notification',isAdmin,adminAuthController.sendNotifications)
