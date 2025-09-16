@@ -85,7 +85,7 @@
                         <div class="form-group col-md-4">
                             <label>Upload Package Image</label>
                             <input type="file" name="pic" id="packageImage" accept=".jpg,.jpeg,.png"
-                                class="form-control-file">
+                                class="form-control">
                             <p class="file-type-hint">Valid file types: <strong>.jpg, .jpeg, .png</strong></p>
 
                             {{#if pkg.pic}}
@@ -102,7 +102,7 @@
 
                         <div class="form-group col-md-4">
                             <label>Price</label>
-                            <input type="number" name="price" class="form-control" value="{{pkg.price}}">
+                            <input type="number" name="price" class="form-control" min="1" value="{{pkg.price}}">
                         </div>
                     </div>
 
@@ -118,7 +118,7 @@
 
                         <div class="form-group col-md-4">
                             <label>Original Price</label>
-                            <input type="number" name="originalPrice" class="form-control"
+                            <input type="number" name="originalPrice" min="1" class="form-control"
                                 value="{{pkg.originalPrice}}">
                         </div>
 
@@ -183,8 +183,9 @@
                     <div class="row">
                         <div class="form-group col-md-12">
                             <label>Description</label>
-                            <textarea name="description" class="form-control" rows="3"
+                            <textarea name="description" class="form-control" rows="3"  
                                 required>{{pkg.description}}</textarea>
+                                <div class="invalid-feedback">Please enter a valid description (not just numbers, spaces, or special characters).</div>
                         </div>
                     </div>
 
@@ -200,6 +201,19 @@
 </div>
 {{> footer}}
 
+<script>
+  document.getElementById('description').addEventListener('input', function () {
+    const value = this.value.trim();
+    const onlyNumbers = /^\d+$/;
+    const onlySpecials = /^[^a-zA-Z0-9]+$/;
+
+    if (!value || onlyNumbers.test(value) || onlySpecials.test(value)) {
+      this.setCustomValidity('Invalid');
+    } else {
+      this.setCustomValidity('');
+    }
+  });
+</script>
 {{!-- script for generate points --}}
 <script>
     document.getElementById('add-feature').addEventListener('click', function () {
