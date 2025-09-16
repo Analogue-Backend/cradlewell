@@ -52,7 +52,7 @@ exports.rejectRequest = async (req, res) => {
     if (!request) {
       return res.status(404).json({ message: "Request not found" });
     }
-    console.log("Rejecting request:", request);
+    // console.log("Rejecting request:", request);
 
     request.status = "rejected";
     request.rejectedAt = new Date();
