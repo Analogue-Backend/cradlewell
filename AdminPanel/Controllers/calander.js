@@ -50,6 +50,7 @@ exports.getNurseCalander = async (req, res) => {
         $sort: { fullName: 1 }
       }
     ]);
+    console.log(nurseCalendars);
     res.render("nurseCalendar", { nurseCalendars });
   } catch (error) {
     console.error("Error fetching nurse calendars:", error);
