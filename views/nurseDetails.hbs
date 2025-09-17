@@ -112,9 +112,8 @@
                       <th>Time Slot</th>
                       <th>Assigned Dates</th>
                       <th>Backup Nurse</th>
-                      <th style="width:160px;">Actions</th>
-
                       <th>Time Served</th>
+                       <th style="width:160px;">Actions</th
 
                     </tr>
                   </thead>
@@ -141,6 +140,8 @@
                         No Backup Nurse Assigned
                         {{/if}}
                       </td>
+                      <td>{{this.timeServed}}</td>
+
                       <td>
                         {{#if this.isNurseLeave}}
                         <span class="badge bg-danger px-2 py-1">On Leave</span>
@@ -175,11 +176,6 @@
                         <span class="badge bg-info text-dark px-2 py-1">Early Check-Out</span>
                         {{/if}}
                       </td>
-
-                      <td>{{this.timeServed}}</td>
-
-
-
                     </tr>
                     {{/each}}
                   </tbody>
@@ -195,7 +191,7 @@
     <div class="tab-pane fade" id="calendar" role="tabpanel" aria-labelledby="calendar-tab">
       <div class="row p-3">
         <!-- Left Side: Calendar (col-4) -->
-        <div class="col-md-4 p-2" id="calendarContainer">
+        <div class="col-md-3 p-2" id="calendarContainer">
           <div class="card shadow p-3">
             <h5 class="text-center mb-3">Calendar </h5>
             <!-- Month Selector -->
@@ -216,7 +212,7 @@
           </div>
         </div>
         <!-- Right Side: Daily Schedule Table (col-8) -->
-        <div class="col-md-8">
+        <div class="col-md-9">
           <div class="card border-0 shadow">
             <div class="card-header bg-white">
               <h5 class="mb-0"><b>{{nurseName}}'s Daily Schedule</b></h5>
@@ -248,7 +244,7 @@
                   </thead>
                   <tbody id="scheduleTableBody">
                     <tr>
-                      <td colspan="7">Select a date to view schedule</td>
+                      <td colspan="15">Select a date to view schedule</td>
                     </tr>
                   </tbody>
                 </table>
