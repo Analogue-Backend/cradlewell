@@ -84,7 +84,7 @@ exports.viewNurseDetails = async (req, res) => {
       }
     }
 
-    console.log("Flat Assignments:", flatAssignments);
+    // console.log("Flat Assignments:", flatAssignments);
 
     res.render("nurseDetails", {
       nurse,
