@@ -274,6 +274,10 @@ exports.approveLeaveRequest = async (req, res) => {
     }
     // console.log("dateEntry", dateEntry);
 
+    // normalize date (set to midnight UTC)
+    const normalizedDate = new Date(dateEntry.date);
+    normalizedDate.setUTCHours(0, 0, 0, 0);
+
     // Assign new nurse
     dateEntry.primaryNurse = newNurseId;
     dateEntry.primaryNurseName = newNurseName;
@@ -290,27 +294,29 @@ exports.approveLeaveRequest = async (req, res) => {
     // Update booking for original nurse
     const originalNurseId = leaveRequests.nurseId;
     const bookingDoc = await Booking.findOne({ nurseId: originalNurseId });
+
     if (bookingDoc) {
       const bookingEntry = bookingDoc.bookings.find(
         (b) =>
-          b.date.toISOString().split("T")[0] ===
-          dateEntry.date.toISOString().split("T")[0]
+          new Date(b.date).setUTCHours(0, 0, 0, 0) ===
+          normalizedDate.getTime()
       );
 
       if (bookingEntry) {
         bookingEntry.status = "casual-leave";
       } else {
         bookingDoc.bookings.push({
-          date: dateEntry.date,
+          date: normalizedDate,
           timeSlot: dateEntry.timeSlot,
           status: "casual-leave",
         });
       }
+      console.log("bookingDoc", bookingDoc);
 
       await bookingDoc.save();
     }
 
-  //creating new booking for new nurse 
+    // creating new booking for new nurse 
     let newNurseBookingDoc = await Booking.findOne({ nurseId: newNurseId });
 
     if (!newNurseBookingDoc) {
@@ -323,8 +329,8 @@ exports.approveLeaveRequest = async (req, res) => {
 
     const existingNewBooking = newNurseBookingDoc.bookings.find(
       (b) =>
-        b.date.toISOString().split("T")[0] ===
-        dateEntry.date.toISOString().split("T")[0]
+        new Date(b.date).setUTCHours(0, 0, 0, 0) ===
+        normalizedDate.getTime()
     );
 
     if (existingNewBooking) {
@@ -332,20 +338,23 @@ exports.approveLeaveRequest = async (req, res) => {
       existingNewBooking.timeSlot = dateEntry.timeSlot; 
     } else {
       newNurseBookingDoc.bookings.push({
-        date: dateEntry.date,
+        date: normalizedDate,
         timeSlot: dateEntry.timeSlot,
         status: "booked",
       });
     }
 
-    await newNurseBookingDoc.save()
-    req.flash( "success", "Leave approved, replacement nurse booked successfully" );
-    res.redirect("/admin/leaveRequests")
+    await newNurseBookingDoc.save();
+
+    req.flash("success", "Leave approved, replacement nurse booked successfully");
+    res.redirect("/admin/leaveRequests");
+
   } catch (error) {
     console.error("Error approving leave:", error);
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
 
 exports.deleteCasualLeaveRequests = async (req, res) => {
   try {

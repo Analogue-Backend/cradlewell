@@ -74,16 +74,18 @@ exports.applySickLeave = async (req, res) => {
             dateId,
             slotAssignmentId: slot._id,
             date: dateEntry.date,
-            type: "sick",       // 👈 set type
+            babyId: slot.babyId,
+            babyName: slot.babyName,
+            type: "sick",
             status: "pending"
         });
         await leaveRequest.save();
-      
-    if (!dateEntry.backupNurse) {
-      return res.status(200).json({
-        message: "No backup nurse available. Sick leave request sent to Admin."
-      });
-    }
+
+        if (!dateEntry.backupNurse) {
+            return res.status(200).json({
+                message: "No backup nurse available. Sick leave request sent to Admin."
+            });
+        }
 
         // Assign backup nurse only if available
         if (dateEntry.backupNurse) {
@@ -108,7 +110,7 @@ exports.applySickLeave = async (req, res) => {
 exports.applyCasualLeave = async (req, res) => {
     try {
         const { subscriptionId, dateId, reason } = req.body;
-    if (!subscriptionId || !dateId || !reason) {
+        if (!subscriptionId || !dateId || !reason) {
             return res.status(400).json({ message: "Slot not found" })
         }
         const slot = await SlotAssignment.findOne({ subscriptionId });
@@ -125,13 +127,13 @@ exports.applyCasualLeave = async (req, res) => {
         const leaveRequest = new LeaveRequest({
             nurseId: dateEntry.primaryNurse,
             timeSlot: dateEntry.timeSlot,
-            userId: slot.userId,        // keep actual userId
+            userId: slot.userId,
             fullName: slot.fullName,
             dateId,
             slotAssignmentId: slot._id,
             date: dateEntry.date,
             reason,
-            type:'casual',
+            type: 'casual',
             status: "pending"
         });
         await leaveRequest.save();

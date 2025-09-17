@@ -818,7 +818,7 @@
                 </a>
             </div>
 
-          
+
 
             <!-- Lab Reports Card -->
             <div class="col-xl-3 col-md-6">
@@ -882,7 +882,7 @@
                 </a>
             </div>
 
-            
+
 
             <div class="col-xl-3 col-md-6">
                 <a href="/admin/slotChangeRequests" style="text-decoration: none; color: inherit;">
@@ -900,7 +900,7 @@
                 </a>
             </div>
 
-              <div class="col-xl-3 col-md-6">
+            <div class="col-xl-3 col-md-6">
                 <a href="/admin/allUnapprovedNurses" style="text-decoration: none; color: inherit;">
                     <div class="medical-card unapproved-nurse">
                         <div class="card-body1">
@@ -1163,6 +1163,7 @@
     <script>
         // Get data from server
         const nurseCalendars = {{{ json nurseCalendars }}};
+        console.log("nurseCalanders", nurseCalendars);
 
         let currentNurse = null;
         let currentDate = new Date();
@@ -1264,12 +1265,18 @@
                 cell.className = 'calendar-cell';
                 cell.innerHTML = `<div class="day-number">${day}</div>`;
 
-                // Check for bookings on this day
-                const currentDateStr = new Date(year, month, day).toISOString().split('T')[0];
+                function formatDateLocal(date) {
+                    return date.getFullYear() + "-" +
+                        String(date.getMonth() + 1).padStart(2, '0') + "-" +
+                        String(date.getDate()).padStart(2, '0');
+                }
+
+                const currentDateStr = formatDateLocal(new Date(year, month, day));
                 const dayBookings = currentNurse.bookings.filter(booking => {
-                    const bookingDate = new Date(booking.date).toISOString().split('T')[0];
+                    const bookingDate = formatDateLocal(new Date(booking.date));
                     return bookingDate === currentDateStr;
                 });
+
 
                 dayBookings.forEach(booking => {
                     const indicator = document.createElement('div');

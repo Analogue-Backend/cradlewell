@@ -1,4 +1,4 @@
-const { handleFileUpload, updateFileUpload } = require("../../middlewares/auth");
+const { handleFileUpload, updateFileUpload,deleteFile } = require("../../middlewares/auth");
 const Baby = require("../../Models/BabyModel");
 const User = require("../../Models/UserModel")
 const ReviewTag = require("../../Models/reviewTag");
@@ -215,37 +215,80 @@ exports.editBaby = async (req, res) => {
       note: req.body.note
     };
 
-    // Handle medical history files if provided
+    // console.log("Incoming body:", req.body);
+
+    // --- Handle medical history files ---
+    let existingFilePaths = [];
+
+    // Files that should be kept (frontend sends them back)
+    if (req.body.medicalHistoryFiles) {
+      existingFilePaths = Array.isArray(req.body.medicalHistoryFiles)
+        ? req.body.medicalHistoryFiles
+        : req.body.medicalHistoryFiles.split(",").map(f => f.trim());
+    }
+
+    // Handle deleted files
+    if (req.body.deletedMedicalHistoryFiles) {
+      const deletedFiles = Array.isArray(req.body.deletedMedicalHistoryFiles)
+        ? req.body.deletedMedicalHistoryFiles
+        : req.body.deletedMedicalHistoryFiles.split(",").map(f => f.trim());
+
+      for (const filePath of deletedFiles) {
+        await deleteFile(filePath); // remove from disk
+      }
+
+      // Also remove deleted files from DB copy
+      existingFilePaths = existingFilePaths.filter(
+        file => !deletedFiles.includes(file)
+      );
+    }
+
+    // Process new uploads
+    let uploadedFilePaths = [];
     if (req.files?.medicalHistoryFiles) {
+      console.log("Files received for update:", req.files);
+
       const files = Array.isArray(req.files.medicalHistoryFiles)
         ? req.files.medicalHistoryFiles
         : [req.files.medicalHistoryFiles];
-
-      const medicalHistoryFilePaths = [];
-      console.log(files);
 
       for (const file of files) {
         if (!["image/png", "image/jpeg", "application/pdf"].includes(file.mimetype)) {
           return res.status(400).json({ message: "Only PNG, JPG, PDF files are allowed" });
         }
-        const savedPath = await handleFileUpload(file, "medical-history");
-        if (savedPath) medicalHistoryFilePaths.push(savedPath);
+        const savedPath = await updateFileUpload(file, "medical-history");
+        if (savedPath) uploadedFilePaths.push(savedPath);
       }
-
-      // Merge with existing files if any
-      updatedData.medicalHistoryFiles = [
-        ...(baby.medicalHistoryFiles || []),
-        ...medicalHistoryFilePaths
-      ];
     }
-    console.log(updatedData);
 
-    const updatedBaby = await Baby.findByIdAndUpdate(babyId, { $set: updatedData }, { new: true });
-    res.status(200).json({ message: "Baby updated successfully", baby: updatedBaby });
+   
+    updatedData.medicalHistoryFiles = [
+      ...existingFilePaths,
+      ...uploadedFilePaths
+    ];
+
+    // console.log("Final updatedData:", updatedData);
+
+    const updatedBaby = await Baby.findByIdAndUpdate(
+      babyId,
+      { $set: updatedData },
+      { new: true }
+    );
+
+    res.status(200).json({
+      message: "Baby updated successfully",
+      baby: updatedBaby
+    });
   } catch (error) {
-    res.status(500).json({ message: "Failed to update baby", error: error.message });
+    console.error("Error in editBaby:", error);
+    res.status(500).json({
+      message: "Failed to update baby",
+      error: error.message
+    });
   }
 };
+
+
 
 
 exports.deleteBaby = async (req, res) => {

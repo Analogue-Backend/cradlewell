@@ -8,7 +8,7 @@ const NurseModel = require('../../Models/NurseModel');
 
 exports.forceCheckin = async (req, res) => {
   try {
-    const { subscriptionId, dateId, latitude, longitude } = req.body;
+    const { subscriptionId, dateId, latitude, longitude ,address} = req.body;
     console.log(subscriptionId, dateId)
     const selfie = req.files?.selfie;
     if (!subscriptionId || !dateId || !latitude || !longitude || !selfie) {
@@ -44,6 +44,7 @@ exports.forceCheckin = async (req, res) => {
       latitude: parseFloat(latitude),
       longitude: parseFloat(longitude),
     };
+    dateEntry.checkInAddress = address || "Not Provided";
     await slot.save();
     return res.status(200).json({
       message: "Force checkin successful.",
@@ -58,7 +59,7 @@ exports.forceCheckin = async (req, res) => {
 
 exports.forceCheckOut = async (req, res) => {
   try {
-    const { subscriptionId, dateId, latitude, longitude } = req.body;
+    const { subscriptionId, dateId, latitude, longitude ,address} = req.body;
     console.log(subscriptionId, dateId);
 
     const selfie = req.files?.selfie;
@@ -102,6 +103,7 @@ exports.forceCheckOut = async (req, res) => {
       latitude: parseFloat(latitude),
       longitude: parseFloat(longitude),
     };
+    dateEntry.checkOutAddress = address || "Not Provided";
 
     await slot.save();
 

@@ -25,9 +25,9 @@ exports.viewNurseDetails = async (req, res) => {
       $or: [
         { "dates.primaryNurse": nurseId },
         { "dates.backupNurse": nurseId },
-        {"dates.isPaused":true},
-        {"dates.isNurseLeave":true},
-        {"dates.isNurseCasualLeave":true},
+        { "dates.isPaused": true },
+        { "dates.isNurseLeave": true },
+        { "dates.isNurseCasualLeave": true },
       ],
     });
 
@@ -46,9 +46,9 @@ exports.viewNurseDetails = async (req, res) => {
       for (const dateObj of dates) {
         const isNurseInvolved =
           (dateObj.primaryNurse?.toString() === nurseId) ||
-          (dateObj.backupNurse?.toString() === nurseId)||
-           dateObj.isPaused === true ||       
-          dateObj.isNurseLeave === true; 
+          (dateObj.backupNurse?.toString() === nurseId) ||
+          dateObj.isPaused === true ||
+          dateObj.isNurseLeave === true;
 
         if (isNurseInvolved) {
           const formattedDate = new Date(dateObj.date).toISOString().split("T")[0];
@@ -64,29 +64,27 @@ exports.viewNurseDetails = async (req, res) => {
             checkInTime: dateObj.checkInTime || "-",
             isCheckoutCompleted: dateObj.isCheckoutCompleted || false,
             checkOutTime: dateObj.checkOutTime || "-",
-           
             primaryNurseName: dateObj.primaryNurseName || "-",
             backupNurseName: dateObj.backupNurseName || "No BackUp Nurse Assigned",
-
-            // ✅ NEWLY ADDED REASONS
             isEarlyCheckIn: dateObj.isEarlyCheckIn || false,
             isLateCheckIn: dateObj.isLateCheckIn || false,
+            selfie: dateObj.selfie ||null,
             earlyCheckInReason: dateObj.earlyCheckInReason || "-",
             lateCheckInReason: dateObj.lateCheckInReason || "-",
-
+            selfie2: dateObj.selfie2 || null,
             isEarlyCheckOut: dateObj.isEarlyCheckOut || false,
             isLateCheckOut: dateObj.isLateCheckOut || false,
             earlyCheckOutReason: dateObj.earlyCheckOutReason || "-",
             lateCheckOutReason: dateObj.lateCheckOutReason || "-",
-            isPaused:dateObj.isPaused ,
-            isNurseLeave:dateObj.isNurseLeave ,
-            timeServed:dateObj.timeServed,
+            isPaused: dateObj.isPaused,
+            isNurseLeave: dateObj.isNurseLeave,
+            timeServed: dateObj.timeServed,
           });
         }
       }
     }
 
-    // console.log("Flat Assignments:", flatAssignments);
+    console.log("Flat Assignments:", flatAssignments);
 
     res.render("nurseDetails", {
       nurse,
