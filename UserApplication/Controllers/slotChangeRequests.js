@@ -18,8 +18,6 @@ exports.requestSlotChange = async (req, res) => {
     if (subscription.selectedTimeSlot === newTimeSlot) {
       return res.status(400).json({ message: "New slot is same as current slot" });
     }
-
-    // Generate unique requestId
     const requestId = generateRequestId(12);
 
     const slotRequest = await SlotChangeRequest.create({

@@ -2,13 +2,18 @@ const SlotAssignment = require("../../Models/SlotAssignmentModel");
 
 exports.displayReviews =  async (req, res) => {
   try {
-    const assignments = await SlotAssignment.find({
-      "dates.rating": { $exists: true, $ne: null },
-      "dates.reviewText": { $exists: true, $ne: null }
-    })
-      .populate("userId", "fullName")
-      .populate("dates.primaryNurse", "fullName")
-      .lean();
+   const assignments = await SlotAssignment.find({
+  dates: { 
+    $elemMatch: { 
+      rating: { $exists: true, $ne: null }, 
+      reviewText: { $exists: true, $ne: null } 
+    } 
+  }
+})
+  .populate("userId", "fullName")
+  .populate("dates.primaryNurse", "fullName")
+  .lean();
+
 
     // Transform reviews
     let reviews = [];
@@ -25,6 +30,7 @@ exports.displayReviews =  async (req, res) => {
         }
       });
     });
+    // console.log("Fetched Reviews:", reviews);
 
     req.flash("success", "Reviews loaded successfully!");
     res.render("nurseReviews", { reviews, messages: req.flash() });

@@ -14,7 +14,6 @@ const razorpay = new Razorpay({
   key_secret: process.env.RAZORPAY_SECRET,
 });
 
-// Create or Upgrade Subscription
 exports.subscribeToPackage = async (req, res) => {
   try {
     const userId = req.userId;
@@ -26,34 +25,27 @@ exports.subscribeToPackage = async (req, res) => {
 
     const user = await UserModel.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
-    // Check if KYC is verified
+
     if (!user.profile.kycStatus || user.profile.kycStatus !== "accepted") {
       return res.status(403).json({ message: "KYC verification is required before subscribing" });
     }
-
-    // console.log("User found:", user);
     const baby = await BabyModel.findOne({ _id: babyId, userId });
     if (!baby) return res.status(404).json({ message: "Baby not found or does not belong to user" });
-    // console.log("Baby found:", baby);
 
     const carePackage = await CarePackages.findById(carePackageId);
     if (!carePackage) return res.status(404).json({ message: "Care Package not found" });
 
-    // Check if an active subscription exists
     const activeSubscription = await UserSubscription.findOne({
       babyId,
       endDate: { $gte: new Date() },
       paymentStatus: "paid",
     });
-    // console.log("Active Subscription:", activeSubscription);
-
     let price = 0;
     let finalDuration = isTrial ? 1 : Number(duration);
     const parsedStartDate = new Date(startDate);
     const endDate = new Date(parsedStartDate);
 
     if (isTrial) {
-      // Check if user already used trial
       const existingTrial = await UserSubscription.findOne({ userId, isTrial: true });
       if (existingTrial) return res.status(400).json({ message: "Your free trial has ended. Each user is entitled to only one free trial. Please subscribe to continue enjoying premium features" });
 
@@ -65,26 +57,19 @@ exports.subscribeToPackage = async (req, res) => {
       price = duration === 15 ? Math.floor(carePackage.price / 2) : carePackage.price;
       endDate.setDate(parsedStartDate.getDate() + Number(duration) - 1);
     }
-
-    // If upgrading
     if (activeSubscription) {
       const currentPackage = await CarePackages.findById(activeSubscription.carePackageId);
       const currentPrice = activeSubscription.duration === 15 ? Math.floor(currentPackage.price / 2) : currentPackage.price;
 
       if (price <= currentPrice) return res.status(400).json({ message: "Upgrade must be higher package or longer duration" });
-
-      // Cancel old subscription
       activeSubscription.paymentStatus = "cancelled";
       await activeSubscription.save();
-
-      // Only charge difference for upgrade
       price = price - currentPrice;
     }
 
     const amountInPaise = price * 100;
     if (amountInPaise > 5000000) return res.status(400).json({ message: "Amount exceeds Razorpay limit of ₹5,00,000" });
 
-    // Create new subscription
     const newSubscription = new UserSubscription({
       userId,
       carePackageId,
@@ -114,7 +99,6 @@ exports.subscribeToPackage = async (req, res) => {
         description:`${user.profile.fullName} started a trial for ${carePackage.name}. Please assign a nurse as soon as possible.`,
         type:"trial",
       })
-      // Send trial notification
       const title = "🎉 Trial Activated";
       const body = `Your free trial for ${carePackage.name} started on ${parsedStartDate.toDateString()} at ${selectedTimeSlot}.`;
 
@@ -139,8 +123,6 @@ exports.subscribeToPackage = async (req, res) => {
 
       return res.status(200).json({ message: "Trial Activated", subscription: newSubscription });
     }
-
-    // Create Razorpay order for normal or upgrade subscription
     const razorpayOrder = await razorpay.orders.create({
       amount: amountInPaise,
       currency: "INR",
@@ -165,7 +147,6 @@ exports.subscribeToPackage = async (req, res) => {
   }
 };
 
-// Verify Razorpay Payment
 exports.verifySubscriptionPayment = async (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, carePackageId } = req.body;
@@ -185,7 +166,6 @@ exports.verifySubscriptionPayment = async (req, res) => {
     subscription.expiresAt = subscription.endDate;
     await subscription.save();
 
-    // Send notification
     const user = await UserModel.findById(userId);
     if (user) {
       user.subscriptionStatus = "active";
@@ -248,15 +228,11 @@ exports.getSubscriptionStatus = async (req, res) => {
     const result = subscriptions.map((subscription) => {
       const startDate = new Date(subscription.startDate);
       const endDate = new Date(subscription.endDate);
-
-      // Normalize dates to start of day
       startDate.setHours(0, 0, 0, 0);
       endDate.setHours(0, 0, 0, 0);
 
-      // Total days of subscription
       const totalDays = Math.floor((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
 
-      // Count paused days within subscription period
       const daysPaused = subscription.pauseDates
         ? subscription.pauseDates.filter((pause) => {
           const d = new Date(pause.date);
@@ -265,13 +241,10 @@ exports.getSubscriptionStatus = async (req, res) => {
         }).length
         : 0;
 
-      // Remaining days: from max(today, startDate) → endDate
       const effectiveToday = today < startDate ? startDate : today;
       const remainingDaysRaw = endDate >= effectiveToday
         ? Math.floor((endDate - effectiveToday) / (1000 * 60 * 60 * 24)) + 1
         : 0;
-
-      // Remaining days minus paused days
       const daysLeft = Math.max(remainingDaysRaw - daysPaused, 0);
 
       return {
@@ -333,7 +306,7 @@ exports.getPausedDays = async (req, res) => {
       subscriptionId: subscription._id,
       totalPausedDays: pauseDatesArray.length,
       pauseDetails,
-      canPauseMore: pauseDatesArray.length < 3, // 👈 check if pause allowed
+      canPauseMore: pauseDatesArray.length < 3, 
     });
   } catch (error) {
     console.error("Paused days error:", error.message);

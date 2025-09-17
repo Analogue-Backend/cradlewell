@@ -45,18 +45,18 @@ exports.initHelper = () => {
     });
 
     // In your Handlebars helpers file
-hbs.registerHelper('contains', function(str, substring) {
-    return str && str.toLowerCase().includes(substring.toLowerCase());
-});
+    hbs.registerHelper('contains', function (str, substring) {
+        return str && str.toLowerCase().includes(substring.toLowerCase());
+    });
 
-// Example helpers (you'll need to implement these)
-hbs.registerHelper('countUnread', function(notifications) {
-  return notifications.filter(n => !n.read).length;
-});
+    // Example helpers (you'll need to implement these)
+    hbs.registerHelper('countUnread', function (notifications) {
+        return notifications.filter(n => !n.read).length;
+    });
 
-hbs.registerHelper('countRead', function(notifications) {
-  return notifications.filter(n => n.read).length;
-});
+    hbs.registerHelper('countRead', function (notifications) {
+        return notifications.filter(n => n.read).length;
+    });
 
     hbs.registerHelper("or", function (a, b) {
         return a || b;
@@ -67,8 +67,8 @@ hbs.registerHelper('countRead', function(notifications) {
     });
 
     hbs.registerHelper('eq', function (a, b) {
-  return String(a) === String(b);
-});
+        return String(a) === String(b);
+    });
     hbs.registerHelper("parseStartTime", function (timeSlot) {
         if (!timeSlot) return "08:00:00";
         const start = timeSlot.split("-")[0].trim(); // "7:00 AM"
@@ -127,6 +127,15 @@ hbs.registerHelper('countRead', function(notifications) {
         let day = date.getDate().toString().padStart(2, "0");
         let formattedDateTime = `${year}-${month}-${day}`;
         return formattedDateTime;
+    });
+
+
+    hbs.registerHelper("stars", function (rating) {
+        let stars = "";
+        for (let i = 0; i < rating; i++) {
+            stars += '<i class="fa fa-star" style="color: gold;"></i>';
+        }
+        return new hbs.handlebars.SafeString(stars);
     });
 
 

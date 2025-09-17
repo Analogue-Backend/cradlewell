@@ -6,7 +6,7 @@ const validation = require("../../middlewares/validation")
 
 
 exports.upsertProfile = async (req, res) => {
-    console.log("Request Body:", req.body); // Debugging line
+
     try {
         const userId = req.userId;
         const {
@@ -30,7 +30,6 @@ exports.upsertProfile = async (req, res) => {
             });
         }
 
-        //  Validations
         const validations = [
             validation.requiredFeilds({ fullName, emergencyContactNumber, aadharCardPanCard, address, email }),
             validation.isValidPhoneNumber(emergencyContactNumber),
@@ -42,10 +41,8 @@ exports.upsertProfile = async (req, res) => {
         for (const error of validations) {
             if (error) return res.status(400).json({ message: error });
         }
-
-        // ✅ If profile exists → update, else → create new
         user.profile = {
-            ...user.profile, // keep existing fields if not overwritten
+            ...user.profile, 
             fullName,
             emergencyContactNumber,
             aadharCardPanCard,
@@ -130,7 +127,6 @@ exports.getAllCarePackages = async (req, res) => {
     }
 };
 
-// Get slots of a specific CarePackage by ID
 exports.getCarePackageSlots = async (req, res) => {
     try {
         const packageId = req.params.id; 

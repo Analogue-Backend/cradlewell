@@ -23,7 +23,7 @@ exports.dashboard = async function (req, res) {
     const nurseCount = await Nurse.countDocuments();
     const babyCount = await BabyModel.countDocuments();
     const userSubscriptionsCount = await userSubscription.countDocuments();
-    const kycRequests = await User.countDocuments({ "profile.kycStatus": "notRequested" });   // Users who have submitted but not yet approved/rejected
+    const kycRequests = await User.countDocuments({ "profile.kycStatus": "requested" });
     const kycVerifiedUsers = await User.countDocuments({ "profile.kycStatus": "accepted" }); // Accepted users
     const kycRejectedUsers = await User.countDocuments({ "profile.kycStatus": "rejected" }); // Rejected users
     const allUnapprovedNurse = await NurseModel.countDocuments({ isApproved: false });
@@ -561,16 +561,15 @@ exports.approveNurse = async (req, res) => {
 };
 
 
-
 exports.generateFormattedNurseId = async () => {
-  const lastNurse = await NurseModel.findOne({ nurseId: { $exists: true } })
+  const lastNurse = await NurseModel.findOne({ formattedNurseId: { $exists: true } })
     .sort({ createdAt: -1 })
     .lean();
 
   let newIdNumber = 1;
 
-  if (lastNurse && lastNurse.nurseId) {
-    const match = lastNurse.nurseId.match(/CW-NUR-(\d+)/);
+  if (lastNurse && lastNurse.formattedNurseId) {
+    const match = lastNurse.formattedNurseId.match(/CW-NUR-(\d+)/);
     if (match) {
       newIdNumber = parseInt(match[1]) + 1;
     }
@@ -579,3 +578,4 @@ exports.generateFormattedNurseId = async () => {
   // Format: CW-NUR-001, CW-NUR-002 ...
   return `CW-NUR-${String(newIdNumber).padStart(3, "0")}`;
 };
+

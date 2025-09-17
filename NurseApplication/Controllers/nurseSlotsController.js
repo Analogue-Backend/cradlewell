@@ -259,8 +259,9 @@ exports.getTomorrowSlots = async (req, res) => {
 exports.getUpcomingSlots = async (req, res) => {
   try {
     const nurseId = req.nurseId;
-    const tomorrow = moment().add(1, 'day').startOf('day').toDate();
+    const tomorrow = moment().add(1, "day").startOf("day").toDate();
 
+    // Fetch nurse slots where nurse is assigned for upcoming dates
     const nurseSlots = await SlotAssignment.find({
       dates: {
         $elemMatch: {
@@ -269,27 +270,59 @@ exports.getUpcomingSlots = async (req, res) => {
         }
       }
     })
-      .populate('userId', 'profile phoneNumber')
+      .populate("userId", "profile phoneNumber")
       .lean();
 
+    // Extract userIds from slots
     const userIds = nurseSlots.map(slot => slot.userId?._id).filter(Boolean);
 
+    // Get subscriptions for those users
     const subscriptions = await UserSubscription.find({
       userId: { $in: userIds },
       paymentStatus: "paid"
-    }).select('_id userId').lean();
+    })
+      .select("_id userId")
+      .lean();
 
+    // Build subscription map
     const subscriptionMap = {};
     subscriptions.forEach(sub => {
       subscriptionMap[sub.userId.toString()] = sub._id;
     });
 
+    // Collect all dateIds from slots
+    const dateIds = nurseSlots.flatMap(slot =>
+      slot.dates
+        .filter(
+          dateObj =>
+            moment(dateObj.date).isSameOrAfter(tomorrow, "day") &&
+            String(dateObj.primaryNurse) === String(nurseId)
+        )
+        .map(dateObj => dateObj._id)
+    );
+
+    // Get leave requests for this nurse & those dates
+    const leaveRequests = await leaveRequest
+      .find({
+        nurseId,
+        dateId: { $in: dateIds }
+      })
+      .select("dateId status")
+      .lean();
+
+    // Build leave map
+    const leaveMap = {};
+    leaveRequests.forEach(leave => {
+      leaveMap[leave.dateId.toString()] = leave.status;
+    });
+
+    // Build upcoming slots response
     const upcomingSlots = nurseSlots.flatMap(slot => {
-      const userIdStr = slot.userId?._id?.toString();
       return slot.dates
-        .filter(dateObj =>
-          moment(dateObj.date).isSameOrAfter(tomorrow, 'day') &&
-          String(dateObj.primaryNurse) === String(nurseId)
+        .filter(
+          dateObj =>
+            moment(dateObj.date).isSameOrAfter(tomorrow, "day") &&
+            String(dateObj.primaryNurse) === String(nurseId)
         )
         .map(dateObj => ({
           userName: slot.userId?.profile?.fullName || "N/A",
@@ -299,7 +332,9 @@ exports.getUpcomingSlots = async (req, res) => {
           dateId: dateObj._id || null,
           address: slot.userId?.profile?.address || "Address not available",
           phoneNumber: slot.userId?.phoneNumber || null,
-          subscriptionId: slot.subscriptionId || null,
+          subscriptionId:
+            subscriptionMap[slot.userId?._id?.toString()] || null,
+          status: leaveMap[dateObj._id.toString()] || null
         }));
     });
 
@@ -308,7 +343,6 @@ exports.getUpcomingSlots = async (req, res) => {
       upcomingSlots,
       count: upcomingSlots.length
     });
-
   } catch (error) {
     console.error("Error fetching upcoming slots:", error);
     return res.status(500).json({

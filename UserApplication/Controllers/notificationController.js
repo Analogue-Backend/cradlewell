@@ -8,7 +8,6 @@ exports.getNotificationsByUser = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(userId)) {
       return res.status(400).json({ message: "Invalid userId" });
     }
-
     const notifications = await Notification.find(
       { "recipients.userId": new mongoose.Types.ObjectId(userId) },
       {
@@ -59,8 +58,6 @@ exports.deleteNotification = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(notificationId)) {
       return res.status(400).json({ message: "Invalid notificationId" });
     }
-
-    // Pull this user from recipients array of that notification
     const updatedNotification = await Notification.findOneAndUpdate(
       { _id: notificationId },
       { $pull: { recipients: { userId: new mongoose.Types.ObjectId(userId) } } },
@@ -70,8 +67,6 @@ exports.deleteNotification = async (req, res) => {
     if (!updatedNotification) {
       return res.status(404).json({ message: "Notification not found" });
     }
-
-    // If no recipients left, delete the notification completely
     if (updatedNotification.recipients.length === 0) {
       await Notification.findByIdAndDelete(notificationId);
     }
