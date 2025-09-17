@@ -144,11 +144,11 @@
     border: 1px dashed #ddd;
   }
 
-  .open-doc-btn {
+  /*.open-doc-btn {
   display: inline-block;
   padding: 4px 10px;
   background-color: #5F47FF; /* Bootstrap blue */
-  color: #fff;
+ /* color: #fff;
   text-decoration: none;
   border-radius: 6px;
   font-weight: 500;
@@ -159,6 +159,27 @@
   background-color: #5F47FF;
   text-decoration: none;
   color: #fff;
+}*/
+.medical-files {
+  display: flex;
+  flex-wrap: wrap;   /* allows wrapping if too many files */
+  gap: 12px;         /* space between links */
+  margin-top: 8px;
+}
+
+.open-doc-btn {
+  padding: 6px 12px;
+  background-color: #007bff;
+  color: #fff;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 14px;
+  transition: background 0.3s;
+}
+
+.open-doc-btn:hover {
+  background-color: #0056b3;
+  color:white;
 }
 
   
@@ -241,11 +262,20 @@
           </div>
 
           <div class="detail-item">
-            <span class="detail-label"  style="font-weight: bold; font-size: 18px; color:black;">Medical Files</span>
-           <a href="{{this.medicalHistoryFiles}}" target="_blank" class="open-doc-btn">Open Document</a>
+  <span class="detail-label" style="font-weight: bold; font-size: 18px; color:black;">Medical Files</span>
+   <div class="medical-files">
+  {{#if this.medicalHistoryFiles.length}}
+    {{#each this.medicalHistoryFiles}}
+      <div>
+        <a href="/{{this}}" target="_blank" class="open-doc-btn">Open Document</a>
+      </div>
+    {{/each}}
+  {{else}}
+    <p>No files uploaded</p>
+  {{/if}}
+</div>
+</div>
 
-
-          </div>
 
 
           
