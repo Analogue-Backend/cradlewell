@@ -1,4 +1,4 @@
-{{>header}}
+.{{>header}}
 <style>
   #monthSelector button {
     min-width: 60px;
@@ -51,33 +51,30 @@
     color: white !important;
   }
 
+  
+/* Nurse status backgrounds */
+.status-booked {
+  background-color: #61f194 !important; /* greenish */
+}
 
-  /* Nurse status backgrounds */
-  .status-booked {
-    background-color: #61f194 !important;
-    /* greenish */
-  }
+.status-paused {
+  background-color: #83b6e9 !important; /* gray */
+}
 
-  .status-paused {
-    background-color: #83b6e9 !important;
-    /* gray */
-  }
+.status-sick-leave {
+  background-color: #f17a7a !important; /* red */
+}
 
-  .status-sick-leave {
-    background-color: #f17a7a !important;
-    /* red */
-  }
+.status-casual-leave {
+  background-color: #fef487 !important; /* yellow */
+}
 
-  .status-casual-leave {
-    background-color: #fef487 !important;
-    /* yellow */
-  }
+/* Ensure numbers are visible */
+#calendarGrid div {
+  color: #111;
+  font-weight: 600;
+}
 
-  /* Ensure numbers are visible */
-  #calendarGrid div {
-    color: #111;
-    font-weight: 600;
-  }
 </style>
 
 <title>Nurse Assignment Details</title>
@@ -115,9 +112,10 @@
                       <th>Time Slot</th>
                       <th>Assigned Dates</th>
                       <th>Backup Nurse</th>
-                      <th style="width:160px;">Actions</th>
 
                       <th>Time Served</th>
+                                            <th style="width:160px;">Actions</th>
+
 
                     </tr>
                   </thead>
@@ -144,6 +142,8 @@
                         No Backup Nurse Assigned
                         {{/if}}
                       </td>
+                      <td>{{this.timeServed}}</td>
+
                       <td>
                         {{#if this.isNurseLeave}}
                         <span class="badge bg-danger px-2 py-1">On Leave</span>
@@ -178,11 +178,6 @@
                         <span class="badge bg-info text-dark px-2 py-1">Early Check-Out</span>
                         {{/if}}
                       </td>
-
-                      <td>{{this.timeServed}}</td>
-
-
-
                     </tr>
                     {{/each}}
                   </tbody>
@@ -198,7 +193,7 @@
     <div class="tab-pane fade" id="calendar" role="tabpanel" aria-labelledby="calendar-tab">
       <div class="row p-3">
         <!-- Left Side: Calendar (col-4) -->
-        <div class="col-md-4 p-2" id="calendarContainer">
+        <div class="col-md-3 p-2" id="calendarContainer">
           <div class="card shadow p-3">
             <h5 class="text-center mb-3">Calendar </h5>
             <!-- Month Selector -->
@@ -212,14 +207,14 @@
             <div class="mt-3 text-center">
               <strong>Legend:</strong><br>
               <span class="badge " style=" background-color: #61f194">Booked</span>
-              <span class="badge  text-dark" style="background-color: #83b6e9">Paused</span>
+              <span class="badge  text-dark"  style="background-color: #83b6e9">Paused</span>
               <span class="badge " style=" background-color: #f17a7a ">Sick-leave</span>
               <span class="badge " style="   background-color: #fef487  ">Casual-leave</span>
             </div>
           </div>
         </div>
         <!-- Right Side: Daily Schedule Table (col-8) -->
-        <div class="col-md-8">
+        <div class="col-md-9">
           <div class="card border-0 shadow">
             <div class="card-header bg-white">
               <h5 class="mb-0"><b>{{nurseName}}'s Daily Schedule</b></h5>
@@ -235,11 +230,8 @@
                       <th>User Name</th>
                       <th>Check-In Status</th>
                       <th>Check-In Time</th>
-                      <th>ForecCheckIn Image</th>
                       <th>Check-Out Status</th>
-
                       <th>Check-Out Time</th>
-                      <th>ForceCheckOut Image</th>
                       <th>Early Check-In Reason</th>
                       <th>Late Check-In Reason</th>
                       <th>Early Check-Out Reason</th>
@@ -254,7 +246,7 @@
                   </thead>
                   <tbody id="scheduleTableBody">
                     <tr>
-                      <td colspan="7">Select a date to view schedule</td>
+                      <td colspan="15">Select a date to view schedule</td>
                     </tr>
                   </tbody>
                 </table>
@@ -315,7 +307,6 @@
       return;
     }
 
-
     const dayName = new Date(dateStr).toLocaleDateString('en-US', { weekday: 'long' });
 
     dateData.slots.forEach(slot => {
@@ -327,18 +318,8 @@
           <td>${slot.userName}</td>
           <td>${slot.isCheckInCompleted ? '<span class="text-success">✔ Completed</span>' : '<span class="text-danger">✘ Pending</span>'}</td>
           <td>${slot.checkInTime}</td>
-          <td>
-  ${slot.selfie
-          ? `<img src="${slot.selfie}" alt="Force Check-In" style="width:80px; height:auto; border-radius:8px;" />`
-          : 'N/A'}
-</td>
-<td>${slot.isCheckoutCompleted ? '<span class="text-success">✔ Completed</span>' : '<span class="text-danger">✘ Pending</span>'}</td>
+          <td>${slot.isCheckoutCompleted ? '<span class="text-success">✔ Completed</span>' : '<span class="text-danger">✘ Pending</span>'}</td>
           <td>${slot.checkOutTime}</td>
-          <td>
-      ${slot.selfie2
-          ? `<img src="${slot.selfie2}" alt="Force Check-Out" style="width:80px; height:auto; border-radius:8px;" />`
-          : 'N/A'}
-    </td>
           <td>${slot.earlyCheckInReason || 'N/A'}</td>
           <td>${slot.lateCheckInReason || 'N/A'}</td>
           <td>${slot.earlyCheckOutReason || 'N/A'}</td>
@@ -369,51 +350,51 @@
       grid.appendChild(div);
     }
 
-    for (let day = 1; day <= daysInMonth; day++) {
-      const fullDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const dateData = dateSlotMap[fullDate];
-      const div = document.createElement("div");
-      div.textContent = day;
-      div.style.cursor = "pointer";
+   for (let day = 1; day <= daysInMonth; day++) {
+  const fullDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const dateData = dateSlotMap[fullDate];
+  const div = document.createElement("div");
+  div.textContent = day;
+  div.style.cursor = "pointer";
 
-      if (dateData) {
-        const statuses = [...new Set(dateData.slots.map(s => {
-          if (s.isNurseLeave) return "sick-leave";
-          if (s.isPaused) return "paused";
-          return "booked"; // default active booking
-        }))];
+  if (dateData) {
+    const statuses = [...new Set(dateData.slots.map(s => {
+      if (s.isNurseLeave) return "sick-leave";
+      if (s.isPaused) return "paused";
+      return "booked"; // default active booking
+    }))];
 
-        if (statuses.length === 1) {
-          // Just one status → solid color
-          div.classList.add(`status-${statuses[0]}`);
-        } else {
-          // Multiple statuses → gradient background
-          const colors = {
-            booked: "#dcfce7",
-            paused: "#f1f5f9",
-            "sick-leave": "#fee2e2",
-            "casual-leave": "#fef9c3",
-          };
+    if (statuses.length === 1) {
+      // Just one status → solid color
+      div.classList.add(`status-${statuses[0]}`);
+    } else {
+      // Multiple statuses → gradient background
+      const colors = {
+        booked: "#dcfce7",
+        paused: "#f1f5f9",
+        "sick-leave": "#fee2e2",
+        "casual-leave": "#fef9c3",
+      };
 
-          const step = 100 / statuses.length;
-          const gradient = statuses
-            .map((s, i) => `${colors[s]} ${i * step}% ${(i + 1) * step}%`)
-            .join(", ");
+      const step = 100 / statuses.length;
+      const gradient = statuses
+        .map((s, i) => `${colors[s]} ${i * step}% ${(i + 1) * step}%`)
+        .join(", ");
 
-          div.style.background = `linear-gradient(to bottom, ${gradient})`;
-        }
-      }
-
-      // still keep slot-count overlay
-      if (dateData) {
-        if (dateData.count === 1) div.classList.add("slot-1");
-        else if (dateData.count === 2) div.classList.add("slot-2");
-        else if (dateData.count >= 3) div.classList.add("slot-3");
-      }
-
-      div.onclick = () => updateScheduleTable(fullDate);
-      grid.appendChild(div);
+      div.style.background = `linear-gradient(to bottom, ${gradient})`;
     }
+  }
+
+  // still keep slot-count overlay
+  if (dateData) {
+    if (dateData.count === 1) div.classList.add("slot-1");
+    else if (dateData.count === 2) div.classList.add("slot-2");
+    else if (dateData.count >= 3) div.classList.add("slot-3");
+  }
+
+  div.onclick = () => updateScheduleTable(fullDate);
+  grid.appendChild(div);
+}
   }
 
   renderMonthSelector();
