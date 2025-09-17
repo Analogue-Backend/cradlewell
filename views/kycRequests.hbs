@@ -93,7 +93,7 @@
           <a class="nav-link active" data-bs-toggle="tab" href="#allUsers-tab">All Users</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#requested-tab">Requested</a>
+          <a class="nav-link " data-bs-toggle="tab" href="#requested-tab">Requested</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" data-bs-toggle="tab" href="#notRequested-tab">Not Requested</a>
@@ -329,73 +329,58 @@
 <script>
   $(document).ready(function () {
     // Initialize DataTable with Buttons
-    $('.datatable').DataTable({
-      scrollX: true,
-      responsive: false,
-      paging: true,
-      searching: true,
-      ordering: true,
-      lengthChange: true,
-      autoWidth: false,
-      pageLength: 10,
-      buttons: [
-        {
-          extend: 'pdfHtml5',
-          text: '<i class="fas fa-file-pdf"></i> PDF',
-          orientation: 'landscape',
-          pageSize: 'A3',
-          exportOptions: {
-            columns: ':not(.no-export)',
-            modifier: {
-              page: 'all'
-            }
-          },
-          className: 'btn btn-danger'
-        },
-        {
-          extend: 'excelHtml5',
-          text: '<i class="fas fa-file-excel"></i> Excel',
-          exportOptions: {
-            columns: ':not(.no-export)',
-            modifier: {
-              page: 'all'
-            }
-          },
-          className: 'btn btn-success'
-        },
-        {
-          extend: 'print',
-          text: '<i class="fas fa-print"></i> Print',
-          exportOptions: {
-            columns: ':not(.no-export)',
-            modifier: {
-              page: 'all'
-            }
-          },
-          className: 'btn btn-info'
-        }
-      ],
-      dom: "<'row'<'col-sm-12 col-md-6'B><'col-sm-12 col-md-6'f>>" +
-        "<'row'<'col-sm-12'tr>>" +
-        "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-      language: {
-        search: "_INPUT_",
-        searchPlaceholder: "Search...",
-        lengthMenu: "Show _MENU_ entries",
-        info: "Showing _START_ to _END_ of _TOTAL_ entries",
-        infoEmpty: "Showing 0 to 0 of 0 entries",
-        infoFiltered: "(filtered from _MAX_ total entries)",
-        paginate: {
-          first: "First",
-          last: "Last",
-          next: "Next",
-          previous: "Previous"
-        }
+    const tables = $('.datatable').DataTable({
+    scrollX: true,
+    responsive: false,
+    paging: true,
+    searching: true,
+    ordering: true,
+    lengthChange: true,
+    autoWidth: false,
+    pageLength: 10,
+    buttons: [
+      {
+        extend: 'pdfHtml5',
+        text: '<i class="fas fa-file-pdf"></i> PDF',
+        orientation: 'landscape',
+        pageSize: 'A3',
+        exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
+        className: 'btn btn-danger'
       },
-      initComplete: function () {
-        $('.dt-buttons button').removeClass('dt-button');
+      {
+        extend: 'excelHtml5',
+        text: '<i class="fas fa-file-excel"></i> Excel',
+        exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
+        className: 'btn btn-success'
+      },
+      {
+        extend: 'print',
+        text: '<i class="fas fa-print"></i> Print',
+        exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
+        className: 'btn btn-info'
       }
-    });
+    ],
+    dom: "<'row'<'col-sm-12 col-md-6'B><'col-sm-12 col-md-6'f>>" +
+         "<'row'<'col-sm-12'tr>>" +
+         "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+    language: {
+      search: "_INPUT_",
+      searchPlaceholder: "Search...",
+      lengthMenu: "Show _MENU_ entries",
+      info: "Showing _START_ to _END_ of _TOTAL_ entries",
+      infoEmpty: "Showing 0 to 0 of 0 entries",
+      infoFiltered: "(filtered from _MAX_ total entries)",
+      paginate: { first: "First", last: "Last", next: "Next", previous: "Previous" }
+    },
+    initComplete: function () {
+      $('.dt-buttons button').removeClass('dt-button');
+    }
+  });
+
+  // Fix alignment when switching tabs
+  $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+    $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+  });
 
     // KYC Modal handling
     $('#kycModal').on('show.bs.modal', function (event) {
@@ -425,7 +410,7 @@
     });
   });
 </script>
-<script>
+{{!-- <script>
   document.getElementById('requested').addEventListener('click',()=>{
      document.getElementById("requested").classList="show active";
      document.getElementById('requested').href="#requested"
@@ -436,5 +421,5 @@
      document.getElementById("notRequested").classList="show active";
      document.getElementById('notRequested').href="#notRequested"
   })
-</script>
+</script> --}}
 {{>footer}}
