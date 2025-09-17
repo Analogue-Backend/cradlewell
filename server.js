@@ -19,6 +19,7 @@ const { isAdmin } = require("./middlewares/auth.js");
 const adminAuthController = require("./AdminPanel/Controllers/adminAuthController.js");
 const scheduleSlotNotifications = require("./utils/schedulars.js");
 const { initAgenda } = require("./agenda/index.js");
+const adminNotificationModel = require("./Models/adminNotificationModel.js");
 
 
 connectDatabase();
@@ -78,10 +79,12 @@ app.use(express.urlencoded({ extended: false }));
 hbs.registerPartials(path.join(process.cwd(), "views/partials"));
 hbs.registerPartials(path.join(__dirname, 'views/partials'));
 
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
   const user = req.session.admin;
   res.locals.isAdmin = user ? !user.isSubAdmin : false;
   res.locals.permissions = user?.permissions || [];
+  const allNewNotifications = await adminNotificationModel.find({read:false}).countDocuments();
+  res.locals.notificationCount = allNewNotifications;
   next();
 });
 

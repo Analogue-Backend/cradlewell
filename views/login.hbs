@@ -259,7 +259,6 @@
             <h1>Admin Login</h1>
         </div>
 
-
         <form action="/admin/loginpost" method="POST" id="loginForm">
             <div class="form-group">
                 <label for="email"> Email</label>
@@ -283,9 +282,6 @@
 
     <!-- Toast Container -->
     <div id="toast" class="toast"></div>
-
-
-       
 
     <script>
         // DOM elements
@@ -368,28 +364,14 @@
         });
         
         // Simulate backend messages for demonstration
-       // window.onload = function() {
+        window.onload = function() {
             // Uncomment to test error message
-         // showToast("Invalid email or password", "error");
+            // showToast("Invalid email or password", "error");
             
             // Uncomment to test success message
-            //showToast("Login successful!", "success");
-
-            
-        //};
+            // showToast("Login successful!", "success");
+        };
     </script>
-
-    <script>
-  window.addEventListener("load", function() {
-    <% if (error && error.length > 0) { %>
-      showToast("<%= error[0] %>", "error");
-    <% } %>
-    <% if (success && success.length > 0) { %>
-      showToast("<%= success[0] %>", "success");
-    <% } %>
-  });
-</script>
-
 </body>
 
 </html>
