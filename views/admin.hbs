@@ -120,15 +120,13 @@
         padding-bottom: 0.5rem;
     }
 
-    .profile-edit h2::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 50px;
-        height: 3px;
-        background-color: #5F47FF;
-    }
+    .profile-edit h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #5F47FF;
+  
+}
 
     .profile-edit .form-group {
         margin-bottom: 1.5rem;
@@ -225,7 +223,9 @@
         margin-top: 0.5rem;
         font-size: 0.85rem;
     }
-
+#password{
+    color:#555 !important;
+}
     /* Status message */
     #statusMessage {
         margin-top: 1rem;
@@ -238,6 +238,9 @@
         margin-top: 2rem;
         text-align: center;
     }
+
+   
+
 
     /* Responsive design */
     @media (max-width: 992px) {
@@ -310,15 +313,15 @@
                         </div>
                         <ul class="list-group list-group-unbordered mb-3">
                             <li class="list-group-item">
-                                <b>Full Name</b>
+                                <strong>Full Name</strong>
                                 <p class="float-right">{{admin.name}}</p>
                             </li>
                             <li class="list-group-item">
-                                <b>Email</b>
+                                <strong>Email</strong>
                                 <p class="float-right">{{admin.email}}</p>
                             </li>
                             <li class="list-group-item">
-                                <b>Phone Number</b>
+                                <strong>Phone Number</strong>
                                 <p class="float-right">{{admin.mobile}}</p>
                             </li>
                         </ul>
@@ -335,7 +338,7 @@
 
                             <!-- Full Name -->
                         <div class="form-group col-md-6">
-                            <label for="fullName">Full Name</label>
+                            <label for="fullName"><strong>Full Name</strong> </label>
                             <input type="text" id="fullName" name="name" min="0" maxlength="30" class="form-control" value="{{admin.name}}"
                                 oninput="validateNameInput(this)" required>
                             <small id="fullNameError" style="color: red; display: none;">Invalid Name. Only letters, spaces, one apostrophe, and one hyphen allowed. Name cannot end with a hyphen or apostrophe</small>
@@ -343,7 +346,7 @@
 
                         <!-- Email -->
                         <div class="form-group col-md-6">
-                            <label for="email">Email</label>
+                            <label for="email"><strong>Email</strong></label>
                             <input type="email" id="email" name="email" value="{{admin.email}}" class="form-control"
                                 oninput="validateEmail(this)" required>
                             <small id="emailError" style="color: red; display: none;">Invalid email format.</small>
@@ -351,7 +354,7 @@
 
                         <!-- Phone Number -->
                         <div class="form-group col-md-6">
-                            <label for="phone">Phone Number</label>
+                            <label for="phone"><strong>Phone Number</strong></label>
                             <input type="tel" id="phone" value="{{admin.mobile}}" name="mobile" class="form-control"
                                 oninput="validatePhone(this)" required>
                             <small id="phoneError" style="color: red; display: none;">Phone number must start with 6-9 and contain 10 digits.</small>
@@ -359,7 +362,7 @@
 
                         <!-- Password -->
                       <div class="col-md-6">
-                        <label>Change Password</label>
+                        <label><strong>Change Password</strong></label>
                         <div class="input-group">
                             <input type="password" class="form-control" id="password" 
                                 name="password" placeholder="Enter Password" oninput="validatePassword()">
