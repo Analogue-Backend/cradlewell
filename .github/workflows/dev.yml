@@ -34,7 +34,7 @@ jobs:
             fi
              echo "👉 Stopping & removing old container (if exists)"
             docker stop dev-careCradle || true
-            docker rm dev-careCradle || true
+            docker rm -f dev-careCradle || true
             echo "👉 Removing old image (if exists)"
             docker rmi dev:latest || true
             echo "👉 Building new Docker image"
