@@ -129,36 +129,39 @@ exports.approveSlotChange = async (req, res) => {
         await oneHourBeforeNotification(notifyTime, primaryNurseData?._id, subscription._id, user?._id)
       }))
     }
+   let title;
+let body;
 
-    if (user?.fcmToken && user?.fcmTokenType) {
-      const title = "⏰ Slot Change Approved";
-      const body = `Your slot has been updated to ⏰ ${request.newTimeSlot} starting from 📅 ${today.toDateString()}`;
-    };
+if (user?.fcmToken && user?.fcmTokenType) {
+  title = "⏰ Slot Change Approved";
+  body = `Your slot has been updated to ⏰ ${request.newTimeSlot} starting from 📅 ${today.toDateString()}`;
 
-    const response = await sendPushNotification(
-      user._id,
-      user.fcmToken,
-      user.fcmTokenType,
-      title,
-      body,
-      { type: "slotChangeApproved", role: "user", subscriptionId: subscription._id }
-    );
+  const response = await sendPushNotification(
+    user._id,
+    user.fcmToken,
+    user.fcmTokenType,
+    title,
+    body,
+    { type: "slotChangeApproved", role: "user", subscriptionId: subscription._id }
+  );
 
-    await notificationModel.create({
-      title,
-      body,
-      recipients: [
-        {
-          userId: user._id,
-          fcmToken: user.fcmToken,
-          fcmTokenType: user.fcmTokenType,
-          responseId: response.responseId || null,
-          read: false,
-        },
-      ],
-      status: response.success ? "sent" : "failed",
-      type: "slotChangeApproved",
-    });
+  await notificationModel.create({
+    title,
+    body,
+    recipients: [
+      {
+        userId: user._id,
+        fcmToken: user.fcmToken,
+        fcmTokenType: user.fcmTokenType,
+        responseId: response.responseId || null,
+        read: false,
+      },
+    ],
+    status: response.success ? "sent" : "failed",
+    type: "slotChangeApproved",
+  });
+}
+
     req.flash("success", "Slot change approved and nurses reassigned!");
     res.redirect(`/admin/subscription/${subscription._id}`);
   }

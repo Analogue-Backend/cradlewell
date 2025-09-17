@@ -7,6 +7,7 @@ const CarePackages = require("../../Models/CarePackageModel");
 const BabyModel = require("../../Models/BabyModel");
 const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require("../../Models/notificationModel");
+const adminNotificationModel = require("../../Models/adminNotificationModel");
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -106,6 +107,13 @@ exports.subscribeToPackage = async (req, res) => {
         user.subscriptionStatus = "active";
         await user.save();
       }
+
+      await adminNotificationModel.create({
+        userId: user._id,
+        title:"New Trial Activated",
+        description:`${user.profile.fullName} started a trial for ${carePackage.name}. Please assign a nurse as soon as possible.`,
+        type:"trial",
+      })
       // Send trial notification
       const title = "🎉 Trial Activated";
       const body = `Your free trial for ${carePackage.name} started on ${parsedStartDate.toDateString()} at ${selectedTimeSlot}.`;
@@ -206,6 +214,13 @@ exports.verifySubscriptionPayment = async (req, res) => {
         type: "subscription",
       });
     }
+   await adminNotificationModel.create({
+  userId: user._id,
+  title: "New Subscription",
+  description: `${user.profile.fullName} subscribed to ${carePackage.name}. Please assign a nurse as soon as possible.`,
+  type: "subscription",
+});
+
 
     return res.status(200).json({ message: "Payment verified and subscription activated", subscription });
   } catch (error) {

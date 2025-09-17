@@ -16,6 +16,8 @@ exports.getSettings =  async (req, res) => {
       aboutUs: settings.aboutUs,
       termsAndConditions: settings.termsAndConditions,
       privacyPolicy: settings.exchangePolicy,
+      cancellationPolicy: settings.cancellationPolicy,
+
     });
 
   } catch (error) {

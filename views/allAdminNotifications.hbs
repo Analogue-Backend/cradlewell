@@ -1,0 +1,575 @@
+{{> header}}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<title>All Notifications</title>
+
+<style>
+    :root {
+        --primary-color: #5F47FF;
+        --primary-light: #7B68FF;
+        --primary-dark: #4A37CC;
+        --unread-bg: #E8F4FD;
+        --read-bg: #F8F9FA;
+        --border-color: #E5E7EB;
+        --text-muted: #6B7280;
+        --success-color: #10B981;
+        --warning-color: #F59E0B;
+        --danger-color: #EF4444;
+    }
+
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .notifications-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .notifications-header {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px 20px 0 0;
+        padding: 2rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .notifications-body {
+        background: white;
+        border-radius: 0 0 20px 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .notification-item {
+        border: none;
+        border-bottom: 1px solid var(--border-color);
+        padding: 1.5rem 2rem;
+        transition: all 0.3s ease;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .notification-item:hover {
+        background: #F8FAFC;
+        transform: translateX(5px);
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .notification-item.unread {
+        background: var(--unread-bg);
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .notification-item.unread::before {
+        content: '';
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 8px;
+        height: 8px;
+        background: var(--primary-color);
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; transform: translateY(-50%) scale(1); }
+        50% { opacity: 0.5; transform: translateY(-50%) scale(1.2); }
+    }
+
+    .notification-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+        margin-right: 1rem;
+        flex-shrink: 0;
+    }
+
+    .notification-content {
+        flex: 1;
+    }
+
+    .notification-title {
+        font-weight: 600;
+        color: #1F2937;
+        margin-bottom: 0.5rem;
+        font-size: 1.1rem;
+    }
+
+    .notification-description {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin-bottom: 0.5rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .notification-date {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .notification-actions {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .btn-action {
+        border: none;
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .btn-mark-read {
+        background: var(--success-color);
+        color: white !important;
+    }
+
+    .btn-mark-read:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        color: white !important;
+    }
+
+    .btn-delete {
+        background: var(--danger-color);
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background: #DC2626;
+        transform: translateY(-2px);
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-primary-custom {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        border: none;
+        color: white !important;
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-primary-custom:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(95, 71, 255, 0.3);
+        color: white !important;
+    }
+
+    .stats-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 1rem;
+        text-align: center;
+        color: #5F47FF;
+    }
+
+    .stats-number {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 0.25rem;
+    }
+
+    .stats-label {
+        font-size: 0.85rem;
+        opacity: 0.8;
+        colour:var(--primary-color)
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-muted);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+    }
+
+    .modal-content {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+        border-radius: 15px 15px 0 0;
+        border-bottom: none;
+        padding: 1.5rem 2rem;
+    }
+
+    .btn-close {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.2rem;
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .filter-tab {
+        padding: 0.5rem 1rem;
+        border: 2px solid transparent;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        color: black;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .filter-tab.active {
+        background: #5F47FF;
+        color: white;
+        border-color: white;
+    }
+
+    .alert-flash {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        min-width: 300px;
+        border-radius: 10px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    @media (max-width: 768px) {
+        .notifications-container {
+            margin: 1rem auto;
+        }
+        
+        .notifications-header {
+            padding: 1.5rem 1rem;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .notification-item {
+            padding: 1rem;
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            font-size: 1rem;
+        }
+        
+        .header-actions {
+            justify-content: center;
+        }
+
+        .notification-actions {
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .btn-action {
+            font-size: 0.75rem;
+            padding: 0.4rem 0.8rem;
+        }
+    }
+</style>
+
+
+    <div class="notifications-header">
+        <div class="row align-items-center mb-4">
+            <div class="col-md-4">
+                <h1 class="h2 mb-1" style="color: var(--primary-color); font-weight: 700;">
+                Notifications
+                </h1>
+                <p class="text-muted mb-0">Stay updated with your latest notifications</p>
+            </div>
+            <div class="col-md-6">
+                <div class="row g-3">
+                    <div class="col-4">
+                        <div class="stats-card">
+                            <div class="stats-number" id="totalCount">{{allNotifications.length}}</div>
+                            <div class="stats-label">Total</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stats-card">
+                            <div class="stats-number" id="unreadCount">
+                                {{#countUnread allNotifications}}{{/countUnread}}
+                            </div>
+                            <div class="stats-label">Unread</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stats-card">
+                            <div class="stats-number" id="readCount">
+                                {{#countRead allNotifications}}{{/countRead}}
+                            </div>
+                            <div class="stats-label">Read</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <div class="filter-tabs">
+                    <div class="filter-tab active" onclick="filterNotifications('all')">All</div>
+                    <div class="filter-tab" onclick="filterNotifications('unread')">Unread</div>
+                    <div class="filter-tab" onclick="filterNotifications('read')">Read</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="header-actions justify-content-end">
+                    <a href="/admin/allnotifications/all" class="btn-primary-custom">
+                        <i class="fa-solid fa-check-double"></i>Mark All Read
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Body -->
+    <div class="notifications-body">
+        {{#if allNotifications.length}}
+            {{#each allNotifications}}
+            <div class="notification-item {{#unless this.read}}unread{{/unless}}" data-status="{{#if this.read}}read{{else}}unread{{/if}}">
+                <div class="d-flex">
+                    <div class="notification-icon">
+                        {{#if (contains this.title "User")}}
+                            <i class="fa-solid fa-user-plus"></i>
+                        {{else if (contains this.title "Order")}}
+                            <i class="fa-solid fa-shopping-cart"></i>
+                        {{else if (contains this.title "System")}}
+                            <i class="fa-solid fa-cog"></i>
+                        {{else if (contains this.title "Report")}}
+                            <i class="fa-solid fa-chart-line"></i>
+                        {{else if (contains this.title "Payment")}}
+                            <i class="fa-solid fa-credit-card"></i>
+                        {{else if (contains this.title "Security")}}
+                            <i class="fa-solid fa-shield-alt"></i>
+                        {{else}}
+                            <i class="fa-solid fa-bell"></i>
+                        {{/if}}
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">{{this.title}}</div>
+                        <div class="notification-description">
+                            {{this.description}}
+                        </div>
+                        <div class="notification-date">
+                            <i class="fa-regular fa-clock"></i>
+                            <span>{{formatDateForInput this.date}}</span>
+                        </div>
+                    </div>
+                    <div class="notification-actions">
+                        {{#unless this.read}}
+                        <a href="/admin/allnotifications/{{this._id}}" class="btn-action btn-mark-read">
+                            <i class="fa-solid fa-check"></i>
+                            <span class="d-none d-md-inline">Mark Read</span>
+                        </a>
+                        {{/unless}}
+                        <button class="btn-action btn-delete" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#deleteModal" 
+                                data-id="{{this._id}}">
+                            <i class="fa-solid fa-trash"></i>
+                            <span class="d-none d-md-inline">Delete</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {{/each}}
+        {{else}}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <i class="fa-regular fa-bell"></i>
+                <h4>No notifications found</h4>
+                <p>You're all caught up! Check back later for new notifications.</p>
+            </div>
+        {{/if}}
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: var(--danger-color);">
+                <h5 class="modal-title text-white" id="deleteModalLabel">
+                    <i class="fa-solid fa-exclamation-triangle me-2"></i>Confirm Delete
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">Are you sure you want to delete this notification?</p>
+                <p class="text-muted small mb-0">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a href="#" id="deleteNotificationBtn" class="btn btn-danger">
+                    <i class="fa-solid fa-trash me-2"></i>Delete
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let currentFilter = 'all';
+
+    // Calculate and update stats
+    function updateStats() {
+        const notifications = document.querySelectorAll('.notification-item');
+        const total = notifications.length;
+        const unread = document.querySelectorAll('.notification-item.unread').length;
+        const read = total - unread;
+        
+        document.getElementById('totalCount').textContent = total;
+        document.getElementById('unreadCount').textContent = unread;
+        document.getElementById('readCount').textContent = read;
+    }
+
+    function filterNotifications(filter) {
+        currentFilter = filter;
+        const notifications = document.querySelectorAll('.notification-item');
+        const filterTabs = document.querySelectorAll('.filter-tab');
+        
+        // Update active tab
+        filterTabs.forEach(tab => tab.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        // Filter notifications
+        let visibleCount = 0;
+        notifications.forEach(notification => {
+            const status = notification.dataset.status;
+            if (filter === 'all' || status === filter) {
+                notification.style.display = 'block';
+                visibleCount++;
+            } else {
+                notification.style.display = 'none';
+            }
+        });
+        
+        // Show empty state if no notifications visible
+        checkEmptyState(visibleCount);
+    }
+
+    function checkEmptyState(visibleCount) {
+        const notificationsBody = document.querySelector('.notifications-body');
+        const existingEmptyState = notificationsBody.querySelector('.empty-state');
+        
+        if (visibleCount === 0 && !existingEmptyState) {
+            const emptyState = document.createElement('div');
+            emptyState.className = 'empty-state';
+            emptyState.innerHTML = `
+                <i class="fa-regular fa-bell"></i>
+                <h4>No notifications found</h4>
+                <p>No notifications match the selected filter.</p>
+            `;
+            notificationsBody.appendChild(emptyState);
+        } else if (visibleCount > 0 && existingEmptyState) {
+            existingEmptyState.remove();
+        }
+    }
+
+    // Set up the delete button href when modal is shown
+    document.getElementById('deleteModal').addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const notificationId = button.getAttribute('data-id');
+        const deleteBtn = document.getElementById('deleteNotificationBtn');
+        deleteBtn.href = `/admin/deletenotification/${notificationId}`;
+    });
+
+    // Add click-to-expand functionality for descriptions
+    document.querySelectorAll('.notification-item').forEach(item => {
+        item.addEventListener('click', function(e) {
+            // Don't expand if clicking on action buttons
+            if (e.target.closest('.notification-actions')) {
+                return;
+            }
+            
+            const description = this.querySelector('.notification-description');
+            if (description.style.webkitLineClamp === '2' || !description.style.webkitLineClamp) {
+                description.style.webkitLineClamp = 'unset';
+                description.style.webkitBoxOrient = 'unset';
+                description.style.overflow = 'visible';
+            } else {
+                description.style.webkitLineClamp = '2';
+                description.style.webkitBoxOrient = 'vertical';
+                description.style.overflow = 'hidden';
+            }
+        });
+    });
+
+    // Auto-dismiss flash messages
+    document.addEventListener('DOMContentLoaded', function() {
+        const flashAlerts = document.querySelectorAll('.alert-flash');
+        flashAlerts.forEach(alert => {
+            setTimeout(() => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }, 5000);
+        });
+        
+        // Initial stats calculation
+        updateStats();
+    });
+
+    // Add smooth animations for hover effects
+    document.querySelectorAll('.notification-item').forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateX(5px)';
+        });
+        
+        item.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateX(0)';
+        });
+    });
+</script>
+
+{{> footer}}

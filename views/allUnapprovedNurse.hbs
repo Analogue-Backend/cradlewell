@@ -83,7 +83,7 @@
     <div class="col-md-12">
         <div class="card mt-2" style="border-left: 2px solid black;">
             <div class="card-header" style="background-color:#5F47FF; color:white;">
-                <h4><b>Nurse</b></h4>
+                <h4><b>UnApproved Nurses</b></h4>
             </div>
 
             <div class="card-body p-2">
@@ -105,7 +105,7 @@
                                         <th>Gender</th>
                                         <th>Qualification</th>
                                         <th>Experience</th>
-                                        <th>Specilization</th>
+                                        <th>Specialization</th>
                                         <th>WorkingHours</th>
                                         <th>Timing</th>
                                         <th style="width: 80px;">Address</th>
@@ -117,7 +117,7 @@
                                     {{#each nurse}}
                                     <tr class="odd">
                                         <td>{{inc @index}}</td>
-                                        <td>{{this.profile.fullName}}</td>
+                                        <td>{{#if this.profile.fullName}}{{this.profile.fullName}}{{else}}N/A{{/if}}</td>
                                         <td>
                                             {{#if this.profile.image}}
                                             <img src="{{this.profile.image}}" alt="Profile Image" width="50" height="50"
@@ -126,16 +126,16 @@
                                             <span class="no-image">No Image</span>
                                             {{/if}}
                                         </td>
-                                        <td>{{this.phoneNumber}}</td>
+                                        <td>{{#if this.phoneNumber}}{{this.phoneNumber}}{{else}}N/A{{/if}}</td>
                                         <td>{{#if this.profile.email}}{{this.profile.email}}{{else}}N/A{{/if}}</td>
-                                        <td>{{this.profile.aadhaarNumber}}</td>
-                                        <td>{{this.profile.gender}}</td>
-                                        <td>{{this.profile.qualification}}</td>
-                                        <td>{{this.profile.experience}}</td>
-                                        <td>{{this.profile.specialization}}</td>
-                                        <td>{{this.profile.preferredWorkingHours}} Hrs only</td>
-                                        <td>{{this.profile.time}}</td>
-                                        <td>{{this.profile.address}}</td>
+                                        <td>{{#if this.profile.aadhaarNumber}}{{this.profile.aadhaarNumber}}{{else}}N/A{{/if}}</td>
+                                        <td>{{#if this.profile.gender}}{{this.profile.gender}}{{else}}N/A{{/if}}</td>
+                                        <td>{{#if this.profile.qualification}}{{this.profile.qualification}}{{else}}N/A{{/if}}</td>
+                                        <td>{{#if this.profile.experience}}{{this.profile.experience}}{{else}}N/A{{/if}}</td>
+                                        <td>{{#if this.profile.specialization}}{{this.profile.specialization}}{{else}}N/A{{/if}}</td>
+                                        <td>{{#if this.profile.preferredWorkingHours}}{{this.profile.preferredWorkingHours}} Hrs only{{else}}N/A{{/if}} </td>
+                                        <td>{{#if this.profile.time}}{{this.profile.time}}{{else}}N/A{{/if}}</td>
+                                        <td>{{#if this.profile.address}}{{this.profile.address}}{{else}}N/A{{/if}}</td>
                                         <td>
                                             {{#if this.profile.document.length}}
                                             <div class="document-links">
@@ -160,10 +160,10 @@
                                             <div class="modal fade" id="approveModal-{{this._id}}" tabindex="-1"
                                                 role="dialog" aria-labelledby="approveModalLabel-{{this._id}}"
                                                 aria-hidden="true">
-                                                <div class="modal-dialog modal-dialog-centered" role="document">
+                                                <div class="modal-dialog" role="document">
                                                     <div class="modal-content">
 
-                                                        <div class="modal-header">
+                                                        <div class="modal-header" style="color:white; background-color:#5F47FF">
                                                             <h5 class="modal-title" id="approveModalLabel-{{this._id}}">
                                                                 Confirm Approval</h5>
                                                             <button type="button" class="close" data-dismiss="modal"

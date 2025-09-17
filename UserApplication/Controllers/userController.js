@@ -34,7 +34,7 @@ exports.upsertProfile = async (req, res) => {
         const validations = [
             validation.requiredFeilds({ fullName, emergencyContactNumber, aadharCardPanCard, address, email }),
             validation.isValidPhoneNumber(emergencyContactNumber),
-            validation.isValidAadhaarOrPanCard(aadharCardPanCard),
+            // validation.isValidAadhaarOrPanCard(aadharCardPanCard),
             validation.validEmail(email),
             validation.validateName(fullName),
             validation.validateAddress(address),

@@ -44,6 +44,20 @@ exports.initHelper = () => {
         return a && b;
     });
 
+    // In your Handlebars helpers file
+hbs.registerHelper('contains', function(str, substring) {
+    return str && str.toLowerCase().includes(substring.toLowerCase());
+});
+
+// Example helpers (you'll need to implement these)
+hbs.registerHelper('countUnread', function(notifications) {
+  return notifications.filter(n => !n.read).length;
+});
+
+hbs.registerHelper('countRead', function(notifications) {
+  return notifications.filter(n => n.read).length;
+});
+
     hbs.registerHelper("or", function (a, b) {
         return a || b;
     });
