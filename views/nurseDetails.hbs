@@ -203,61 +203,56 @@
             <h5 class="text-center mb-3">Calendar </h5>
             <!-- Month Selector -->
             <div class="d-flex flex-wrap justify-content-center gap-2 mb-3" id="monthSelector">
-              <!-- JS will render months here -->
-            </div>
-            <!-- Calendar -->
-            <div id="calendarHeader" class="text-center fw-bold mb-2"></div>
-            <div id="calendarGrid" class="row row-cols-7 text-center"></div>
-            <!-- Legend -->
-            <div class="mt-3 text-center">
-              <strong>Legend:</strong><br>
-              <span class="badge " style=" background-color: #61f194">ONE TIME SLOT</span>
-              <span class="badge  text-dark" style="background-color: #83b6e9">TWO TIME SLOTS</span>
-              <span class="badge " style=" background-color: #f17a7a ">MORE THAN 2 TIME SLOTS</span>
-             
+              <div class="mt-3 text-center">
+                <strong>Legend:</strong><br>
+                <span class="badge " style=" background-color: #61f194">Booked</span>
+                <span class="badge  text-dark" style="background-color: #83b6e9">Paused</span>
+                <span class="badge " style=" background-color: #f17a7a ">Sick-leave</span>
+                <span class="badge " style="   background-color: #fef487  ">Casual-leave</span>
+              </div>
             </div>
           </div>
-        </div>
-        <!-- Right Side: Daily Schedule Table (col-8) -->
-        <div class="col-md-8">
-          <div class="card border-0 shadow">
-            <div class="card-header bg-white">
-              <h5 class="mb-0"><b>{{nurseName}}'s Daily Schedule</b></h5>
-            </div>
-            <div class="card-body">
-              <div class="table-responsive">
-                <table class="table table-bordered text-center align-middle">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Day</th>
-                      <th>Time Slot</th>
-                      <th>User Name</th>
-                      <th>Check-In Status</th>
-                      <th>Check-In Time</th>
-                      <th>ForecCheckIn Image</th>
-                      <th>Check-Out Status</th>
+          <!-- Right Side: Daily Schedule Table (col-8) -->
+          <div class="col-md-8">
+            <div class="card border-0 shadow">
+              <div class="card-header bg-white">
+                <h5 class="mb-0"><b>{{nurseName}}'s Daily Schedule</b></h5>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-bordered text-center align-middle">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Day</th>
+                        <th>Time Slot</th>
+                        <th>User Name</th>
+                        <th>Check-In Status</th>
+                        <th>Check-In Time</th>
+                        <th>ForecCheckIn Image</th>
+                        <th>Check-Out Status</th>
 
-                      <th>Check-Out Time</th>
-                      <th>ForceCheckOut Image</th>
-                      <th>Early Check-In Reason</th>
-                      <th>Late Check-In Reason</th>
-                      <th>Early Check-Out Reason</th>
-                      <th>Late Check-Out Reason</th>
-                      <th>Is Nurse Leave</th>
-                      <th>Paused</th>
-
+                        <th>Check-Out Time</th>
+                        <th>ForceCheckOut Image</th>
+                        <th>Early Check-In Reason</th>
+                        <th>Late Check-In Reason</th>
+                        <th>Early Check-Out Reason</th>
+                        <th>Late Check-Out Reason</th>
+                        <th>Is Nurse Leave</th>
+                        <th>Paused</th>
 
 
-                      <th>Package</th>
-                    </tr>
-                  </thead>
-                  <tbody id="scheduleTableBody">
-                    <tr>
-                      <td colspan="7">Select a date to view schedule</td>
-                    </tr>
-                  </tbody>
-                </table>
+
+                        <th>Package</th>
+                      </tr>
+                    </thead>
+                    <tbody id="scheduleTableBody">
+                      <tr>
+                        <td colspan="7">Select a date to view schedule</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
@@ -265,61 +260,60 @@
       </div>
     </div>
   </div>
-</div>
 
-{{>footer}}
-<script>
-  const assignments = {{{ jsonAssignments }}};
+  {{>footer}}
+  <script>
+    const assignments = {{{ jsonAssignments }}};
 
-  const dateSlotMap = {};
-  assignments.forEach(a => {
-    const date = a.date;
-    if (!dateSlotMap[date]) {
-      dateSlotMap[date] = {
-        count: 0,
-        slots: [],
-      };
-    }
-    dateSlotMap[date].count++;
-    dateSlotMap[date].slots.push(a);
-  });
-
-  const today = new Date();
-  let selectedMonth = today.getMonth();
-  let selectedYear = today.getFullYear();
-  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-  function renderMonthSelector() {
-    const monthSelector = document.getElementById("monthSelector");
-    monthSelector.innerHTML = "";
-    monthNames.forEach((m, i) => {
-      const btn = document.createElement("button");
-      btn.textContent = m;
-      btn.className = "btn " + (i === selectedMonth ? "btn-success" : "btn-light");
-      btn.onclick = () => {
-        selectedMonth = i;
-        renderMonthSelector();
-        renderCalendar();
-      };
-      monthSelector.appendChild(btn);
+    const dateSlotMap = {};
+    assignments.forEach(a => {
+      const date = a.date;
+      if (!dateSlotMap[date]) {
+        dateSlotMap[date] = {
+          count: 0,
+          slots: [],
+        };
+      }
+      dateSlotMap[date].count++;
+      dateSlotMap[date].slots.push(a);
     });
-  }
 
-  function updateScheduleTable(dateStr) {
-    const tableBody = document.getElementById("scheduleTableBody");
-    tableBody.innerHTML = "";
+    const today = new Date();
+    let selectedMonth = today.getMonth();
+    let selectedYear = today.getFullYear();
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-    const dateData = dateSlotMap[dateStr];
-    if (!dateData || dateData.count === 0) {
-      tableBody.innerHTML = `<tr><td colspan="9">No assignments on ${dateStr}</td></tr>`;
-      return;
+    function renderMonthSelector() {
+      const monthSelector = document.getElementById("monthSelector");
+      monthSelector.innerHTML = "";
+      monthNames.forEach((m, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = m;
+        btn.className = "btn " + (i === selectedMonth ? "btn-success" : "btn-light");
+        btn.onclick = () => {
+          selectedMonth = i;
+          renderMonthSelector();
+          renderCalendar();
+        };
+        monthSelector.appendChild(btn);
+      });
     }
 
+    function updateScheduleTable(dateStr) {
+      const tableBody = document.getElementById("scheduleTableBody");
+      tableBody.innerHTML = "";
 
-    const dayName = new Date(dateStr).toLocaleDateString('en-US', { weekday: 'long' });
+      const dateData = dateSlotMap[dateStr];
+      if (!dateData || dateData.count === 0) {
+        tableBody.innerHTML = `<tr><td colspan="9">No assignments on ${dateStr}</td></tr>`;
+        return;
+      }
 
-    dateData.slots.forEach(slot => {
-      const row = `
+
+      const dayName = new Date(dateStr).toLocaleDateString('en-US', { weekday: 'long' });
+
+      dateData.slots.forEach(slot => {
+        const row = `
         <tr>
           <td>${dateStr}</td>
           <td>${dayName}</td>
@@ -329,15 +323,15 @@
           <td>${slot.checkInTime}</td>
           <td>
   ${slot.selfie
-          ? `<img src="${slot.selfie}" alt="Force Check-In" style="width:80px; height:auto; border-radius:8px;" />`
-          : 'N/A'}
+            ? `<img src="${slot.selfie}" alt="Force Check-In" style="width:80px; height:auto; border-radius:8px;" />`
+            : 'N/A'}
 </td>
 <td>${slot.isCheckoutCompleted ? '<span class="text-success">✔ Completed</span>' : '<span class="text-danger">✘ Pending</span>'}</td>
           <td>${slot.checkOutTime}</td>
           <td>
       ${slot.selfie2
-          ? `<img src="${slot.selfie2}" alt="Force Check-Out" style="width:80px; height:auto; border-radius:8px;" />`
-          : 'N/A'}
+            ? `<img src="${slot.selfie2}" alt="Force Check-Out" style="width:80px; height:auto; border-radius:8px;" />`
+            : 'N/A'}
     </td>
           <td>${slot.earlyCheckInReason || 'N/A'}</td>
           <td>${slot.lateCheckInReason || 'N/A'}</td>
@@ -349,99 +343,99 @@
           <td>${slot.packageName}</td>
         </tr>
       `;
-      tableBody.innerHTML += row;
-    });
-  }
-
-  function renderCalendar() {
-    const year = selectedYear;
-    const month = selectedMonth;
-    const firstDay = new Date(year, month, 1).getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-    document.getElementById("calendarHeader").textContent = `${monthNames[month]} ${year}`;
-    const grid = document.getElementById("calendarGrid");
-    grid.innerHTML = "";
-
-    for (let i = 0; i < firstDay; i++) {
-      const div = document.createElement("div");
-      div.className = "calendar-day-empty";
-      grid.appendChild(div);
+        tableBody.innerHTML += row;
+      });
     }
 
-    for (let day = 1; day <= daysInMonth; day++) {
-      const fullDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const dateData = dateSlotMap[fullDate];
-      const div = document.createElement("div");
-      div.textContent = day;
-      div.style.cursor = "pointer";
+    function renderCalendar() {
+      const year = selectedYear;
+      const month = selectedMonth;
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
 
-      if (dateData) {
-        const statuses = [...new Set(dateData.slots.map(s => {
-          if (s.isNurseLeave) return "sick-leave";
-          if (s.isPaused) return "paused";
-          return "booked"; // default active booking
-        }))];
+      document.getElementById("calendarHeader").textContent = `${monthNames[month]} ${year}`;
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
 
-        if (statuses.length === 1) {
-          // Just one status → solid color
-          div.classList.add(`status-${statuses[0]}`);
-        } else {
-          // Multiple statuses → gradient background
-          const colors = {
-            booked: "#dcfce7",
-            paused: "#f1f5f9",
-            "sick-leave": "#fee2e2",
-            "casual-leave": "#fef9c3",
-          };
-
-          const step = 100 / statuses.length;
-          const gradient = statuses
-            .map((s, i) => `${colors[s]} ${i * step}% ${(i + 1) * step}%`)
-            .join(", ");
-
-          div.style.background = `linear-gradient(to bottom, ${gradient})`;
-        }
+      for (let i = 0; i < firstDay; i++) {
+        const div = document.createElement("div");
+        div.className = "calendar-day-empty";
+        grid.appendChild(div);
       }
 
-    if (dateData) {
-  const statuses = [...new Set(dateData.slots.map(s => s.status))];
+      for (let day = 1; day <= daysInMonth; day++) {
+        const fullDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dateData = dateSlotMap[fullDate];
+        const div = document.createElement("div");
+        div.textContent = day;
+        div.style.cursor = "pointer";
 
-  if (statuses.length === 1) {
-    div.classList.add(`status-${statuses[0]}`);
-  } else {
-    const colors = {
-      booked: "#61f194",
-      paused: "#83b6e9",
-      "sick-leave": "#f17a7a",
-      "casual-leave": "#fef487",
-    };
-    const step = 100 / statuses.length;
-    const gradient = statuses
-      .map((s, i) => `${colors[s]} ${i * step}% ${(i + 1) * step}%`)
-      .join(", ");
-    div.style.background = `linear-gradient(to bottom, ${gradient})`;
-  }
-}
+        if (dateData) {
+          const statuses = [...new Set(dateData.slots.map(s => {
+            if (s.isNurseLeave) return "sick-leave";
+            if (s.isPaused) return "paused";
+            return "booked"; // default active booking
+          }))];
+
+          if (statuses.length === 1) {
+            // Just one status → solid color
+            div.classList.add(`status-${statuses[0]}`);
+          } else {
+            // Multiple statuses → gradient background
+            const colors = {
+              booked: "#dcfce7",
+              paused: "#f1f5f9",
+              "sick-leave": "#fee2e2",
+              "casual-leave": "#fef9c3",
+            };
+
+            const step = 100 / statuses.length;
+            const gradient = statuses
+              .map((s, i) => `${colors[s]} ${i * step}% ${(i + 1) * step}%`)
+              .join(", ");
+
+            div.style.background = `linear-gradient(to bottom, ${gradient})`;
+          }
+        }
+
+        if (dateData) {
+          const statuses = [...new Set(dateData.slots.map(s => s.status))];
+
+          if (statuses.length === 1) {
+            div.classList.add(`status-${statuses[0]}`);
+          } else {
+            const colors = {
+              booked: "#61f194",
+              paused: "#83b6e9",
+              "sick-leave": "#f17a7a",
+              "casual-leave": "#fef487",
+            };
+            const step = 100 / statuses.length;
+            const gradient = statuses
+              .map((s, i) => `${colors[s]} ${i * step}% ${(i + 1) * step}%`)
+              .join(", ");
+            div.style.background = `linear-gradient(to bottom, ${gradient})`;
+          }
+        }
 
 
-      div.onclick = () => updateScheduleTable(fullDate);
-      grid.appendChild(div);
+        div.onclick = () => updateScheduleTable(fullDate);
+        grid.appendChild(div);
+      }
     }
-  }
 
-  renderMonthSelector();
-  renderCalendar();
-</script>
+    renderMonthSelector();
+    renderCalendar();
+  </script>
 
-<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
-<!-- DataTables Buttons JS and dependencies -->
-<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+  <!-- DataTables Buttons JS and dependencies -->
+  <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+  <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+  <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
