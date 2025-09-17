@@ -17,6 +17,7 @@ const testController = require("../Controllers/testController");
 const deleteAccount = require("../../AdminPanel/Controllers/deleteAccountRequests");
 const reportController = require("../../AdminPanel/Controllers/reportController");
 const reviewController = require("../../AdminPanel/Controllers/reviewController");
+const adminNotificationController = require("../Controllers/adminNotificationController");
 // --- Auth --
 
 
@@ -145,8 +146,9 @@ router.get("/nurseReport",isAdmin,reportController.getDailyNurseReport);
 router.get("/nurseReviews",isAdmin,reviewController.displayReviews);
 
 
-
-
+router.get('/allnotifications', adminNotificationController.renderAllNotifications)
+router.get('/allnotifications/:id', adminNotificationController.markNotificationAsRead)  //mark notification as read
+router.get('/deletenotification/:id', adminNotificationController.deleteNotification)
 
 
 module.exports = router;
