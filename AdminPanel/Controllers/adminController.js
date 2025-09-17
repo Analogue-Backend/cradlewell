@@ -548,11 +548,11 @@ exports.approveNurse = async (req, res) => {
 
     if (!nurse) {
       req.flash("error", "Nurse not found");
-      return res.redirect("/admin/allUnapprovedNurse");
+      return res.redirect("/admin/allUnapprovedNurses");
     }
 
     req.flash("success", "Nurse approved successfully");
-    return res.redirect("/admin/allNurse");
+    return res.redirect("/admin/allUnapprovedNurses");
   } catch (error) {
     console.error(error);
     req.flash("error", "Failed to approve nurse");
