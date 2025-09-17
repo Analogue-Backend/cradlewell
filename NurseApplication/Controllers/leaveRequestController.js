@@ -1,4 +1,5 @@
 const SlotAssignment = require("../../Models/SlotAssignmentModel");
+const adminNotificationModel = require("../../Models/adminNotificationModel");
 const LeaveRequest = require("../../Models/leaveRequest")
 
 exports.applySickLeave = async (req, res) => {
@@ -78,6 +79,11 @@ exports.applySickLeave = async (req, res) => {
             status: "pending"
         });
         await leaveRequest.save();
+        await adminNotificationModel.create({
+            userId:dateEntry.primaryNurse,
+            title:"Nurse Leave Request",
+            description:`${dateEntry.primaryNurseName} requesting for sick leave`,
+        })
       
     if (!dateEntry.backupNurse) {
       return res.status(200).json({
@@ -135,6 +141,11 @@ exports.applyCasualLeave = async (req, res) => {
             status: "pending"
         });
         await leaveRequest.save();
+        await adminNotificationModel.create({
+            userId:dateEntry.primaryNurse,
+            title:"Nurse Leave Request",
+            description:`${dateEntry.primaryNurseName} requesting for casual leave`,
+        })
         if (!dateEntry.backupNurse) {
             return res.status(200).json({
                 message: "No backup nurse available to assign for this slot.Request send to Admin"
