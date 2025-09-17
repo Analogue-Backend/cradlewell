@@ -1,3 +1,4 @@
+const adminNotificationModel = require("../../Models/adminNotificationModel");
 const SlotChangeRequest = require("../../Models/SlotChangeRequest");
 const UserSubscriptionModel = require("../../Models/UserSubscriptionModel");
 const { generateRequestId } = require("../../utils/services")
@@ -27,6 +28,13 @@ exports.requestSlotChange = async (req, res) => {
       oldTimeSlot: subscription.selectedTimeSlot,
       newTimeSlot,
       requestId,
+    });
+
+    await adminNotificationModel.create({
+      userId,
+      title: "Slot Change Request",
+      description: `User requested to change slot from ${slotRequest.oldTimeSlot} to ${slotRequest.newTimeSlot}. Please review and approve/reject the request.`,
+      type: "slotChange",
     });
 
     return res.status(200).json({

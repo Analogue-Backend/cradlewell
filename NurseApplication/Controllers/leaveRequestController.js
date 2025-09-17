@@ -85,6 +85,7 @@ exports.applySickLeave = async (req, res) => {
             userId:dateEntry.primaryNurse,
             title:"Nurse Leave Request",
             description:`${dateEntry.primaryNurseName} requesting for sick leave`,
+            type:"sickLeave",
         })
 
         if (!dateEntry.backupNurse) {
@@ -147,6 +148,7 @@ exports.applyCasualLeave = async (req, res) => {
             userId:dateEntry.primaryNurse,
             title:"Nurse Leave Request",
             description:`${dateEntry.primaryNurseName} requesting for casual leave`,
+            type:"casualLeave",
         })
         if (!dateEntry.backupNurse) {
             return res.status(200).json({
