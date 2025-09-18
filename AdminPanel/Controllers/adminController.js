@@ -563,7 +563,7 @@ exports.approveNurse = async (req, res) => {
 
 exports.generateFormattedNurseId = async () => {
   const lastNurse = await NurseModel.findOne({ formattedNurseId: { $exists: true } })
-    .sort({ createdAt: -1 })
+    .sort({ formattedNurseId: -1 }) 
     .lean();
 
   let newIdNumber = 1;
@@ -575,7 +575,7 @@ exports.generateFormattedNurseId = async () => {
     }
   }
 
-  // Format: CW-NUR-001, CW-NUR-002 ...
   return `CW-NUR-${String(newIdNumber).padStart(3, "0")}`;
 };
+
 

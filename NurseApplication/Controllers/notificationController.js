@@ -22,7 +22,7 @@ exports.getNotificationsByUser = async (req, res) => {
     ).sort({ createdAt: -1 });
 
     const userNotifications = notifications.map(n => ({
-      id: n._id,                     // include notification id
+      id: n._id,                     
       title: n.title,
       body: n.body,
       read: n.recipients[0]?.read || false,
@@ -30,9 +30,12 @@ exports.getNotificationsByUser = async (req, res) => {
       type: n.type || "general"
     }));
 
+    const unreadCount = userNotifications.filter(n => !n.read).length;
+
     res.status(200).json({
       message: "Notifications fetched successfully",
-      count: userNotifications.length,
+      totalCount: userNotifications.length,
+      unreadCount,             // only unread notifications count
       notifications: userNotifications
     });
   } catch (err) {
@@ -40,6 +43,7 @@ exports.getNotificationsByUser = async (req, res) => {
     res.status(500).json({ message: "Server Error", error: err.message });
   }
 };
+
 
 
 
