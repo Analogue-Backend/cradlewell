@@ -95,10 +95,11 @@
 </style>
 
 <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 style="color :#5F47FF">Care Packages</h2>
-        <a href="/admin/care-packages/add" class="btn btn-success">+ Add Package</a>
+    <div class="d-flex justify-content-center align-items-center mb-3" style="background-color:#5F47FF; color:white;">
+        <h2>Care Packages</h2>
+        
     </div>
+    <div class="d-flex justify-content-end mb-3"><a href="/admin/care-packages/add" class="btn btn-success">+ Add Package</a></div>
 
     {{#if packages.length}}
     <div class="row">
@@ -108,11 +109,11 @@
                 <div class="card-actions">
                     <!-- Toggle Yoga Button -->
                     {{#if this.yogaEnabled}}
-                    <button class="btn btn-danger btn-sm" onclick="toggleYoga('{{this._id}}','on')">
+                    <button class="btn btn-success btn-sm" onclick="toggleYoga('{{this._id}}','on')">
                         <i class="fa-brands fa-yoast"></i> On
                     </button>
                     {{else}}
-                    <button class="btn btn-success btn-sm" onclick="toggleYoga('{{this._id}}','off')">
+                    <button class="btn btn-danger btn-sm" onclick="toggleYoga('{{this._id}}','off')">
                         <i class="fa-brands fa-yoast"></i> Off
                     </button>
                     {{/if}}
