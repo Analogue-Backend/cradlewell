@@ -61,7 +61,7 @@ exports.approveSlotChange = async (req, res) => {
 
     const { requestid } = req.params;
     const { primaryNurse, backupNurse } = req.body;
-    // console.log("requestid", requestid)
+    console.log("requestid", requestid)
     // SlotAssignment
     const request = await SlotChangeRequest.findById(requestid)
       .populate('subscriptionId');
@@ -70,11 +70,12 @@ exports.approveSlotChange = async (req, res) => {
       req.flash("error", "Request not found.");
       return res.redirect("/admin/slotChangeRequests");
     }
-    // console.log("Approve Slot Change Request:", request);
+    console.log("Approve Slot Change Request:", request);
 
     const subscription = request.subscriptionId;
     const today = new Date();
     const slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId: subscription._id });
+
 
     // res.status(200).json({SlotAssignmentModel:await SlotAssignmentModel.findOne({subscriptionId:subscription._id})})
     //  Remove future assignments
@@ -82,6 +83,7 @@ exports.approveSlotChange = async (req, res) => {
       { subscriptionId: subscription._id },
       { $pull: { dates: { date: { $gte: today } } } }
     );
+   
 
     //  Assign new nurses for future dates
     const startDate = today;
