@@ -1,4 +1,4 @@
-const { handleFileUpload, updateFileUpload,deleteFile } = require("../../middlewares/auth");
+const { handleFileUpload, updateFileUpload, deleteFile } = require("../../middlewares/auth");
 const Baby = require("../../Models/BabyModel");
 const User = require("../../Models/UserModel")
 const ReviewTag = require("../../Models/reviewTag");
@@ -32,7 +32,6 @@ exports.addBaby = async (req, res) => {
     const user = await User.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
 
-    //validations
     const validations = [
       validation.requiredFeilds({ name, dob, age, gender, birthWeight, birthWeightUnit, height, heightUnit, headCircumference, headCircumferenceUnit, feeding, vaccine, healthStatus, hasMedicalHistory }),
       validation.validateName(name, 2, 50),
@@ -44,7 +43,6 @@ exports.addBaby = async (req, res) => {
       validation.isIn(birthWeightUnit, ["kg", "lb"]),
       validation.isIn(heightUnit, ["cm", "ft"]),
       validation.isIn(headCircumferenceUnit, ["cm"]),
-      // Unit-based numeric validation
       birthWeightUnit === "kg"
         ? validation.isNumber(birthWeight, 0.1, 10, "Birth Weight (kg)")
         : birthWeightUnit === "lb"
@@ -71,33 +69,23 @@ exports.addBaby = async (req, res) => {
     let medicalHistoryFilePaths = [];
     if (hasMedicalHistory === "true" || hasMedicalHistory === true) {
       const files = req.files?.medicalHistoryFiles;
-      console.log("Files received:", files);
-      console.log(req.files);
+
       if (!files) {
         return res.status(400).json({ message: "Medical history files are required" });
       }
-      console.log(files);
-
       const fileArray = Array.isArray(files) ? files : [files];
-
       for (const file of fileArray) {
         if (!["image/png", "image/jpeg", "application/pdf"].includes(file.mimetype)) {
           return res.status(400).json({ message: "Only PNG, JPG, PDF files are allowed" });
         }
-
         const savedPath = await handleFileUpload(file, "medical-history");
         if (savedPath) {
           medicalHistoryFilePaths.push(savedPath);
         }
       }
-
-
       user.profile.medicalHistoryFiles = medicalHistoryFilePaths;
     }
-
-    console.log(medicalHistoryFilePaths);
-
-    const newBaby = new Baby({
+   const newBaby = new Baby({
       userId,
       name,
       dob,
@@ -214,36 +202,25 @@ exports.editBaby = async (req, res) => {
       hasMedicalHistory: req.body.hasMedicalHistory,
       note: req.body.note
     };
-
-    // console.log("Incoming body:", req.body);
-
-    // --- Handle medical history files ---
     let existingFilePaths = [];
-
-    // Files that should be kept (frontend sends them back)
     if (req.body.medicalHistoryFiles) {
       existingFilePaths = Array.isArray(req.body.medicalHistoryFiles)
         ? req.body.medicalHistoryFiles
         : req.body.medicalHistoryFiles.split(",").map(f => f.trim());
     }
 
-    // Handle deleted files
     if (req.body.deletedMedicalHistoryFiles) {
       const deletedFiles = Array.isArray(req.body.deletedMedicalHistoryFiles)
         ? req.body.deletedMedicalHistoryFiles
         : req.body.deletedMedicalHistoryFiles.split(",").map(f => f.trim());
 
       for (const filePath of deletedFiles) {
-        await deleteFile(filePath); // remove from disk
+        await deleteFile(filePath); 
       }
-
-      // Also remove deleted files from DB copy
       existingFilePaths = existingFilePaths.filter(
         file => !deletedFiles.includes(file)
       );
     }
-
-    // Process new uploads
     let uploadedFilePaths = [];
     if (req.files?.medicalHistoryFiles) {
       console.log("Files received for update:", req.files);
@@ -260,16 +237,11 @@ exports.editBaby = async (req, res) => {
         if (savedPath) uploadedFilePaths.push(savedPath);
       }
     }
-
-   
-    updatedData.medicalHistoryFiles = [
+ updatedData.medicalHistoryFiles = [
       ...existingFilePaths,
       ...uploadedFilePaths
     ];
-
-    // console.log("Final updatedData:", updatedData);
-
-    const updatedBaby = await Baby.findByIdAndUpdate(
+const updatedBaby = await Baby.findByIdAndUpdate(
       babyId,
       { $set: updatedData },
       { new: true }

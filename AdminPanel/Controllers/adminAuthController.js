@@ -248,10 +248,6 @@ const sendOtp = async (req, res) => {
             const email = req.query.email || req.body.email
             const password = req.body.password;
             const confirmPassword = req.body.confirm_password;
-            // if (!email || !password || !confirmPassword) {
-            //     req.flash("error", "Email, password, and confirm password are required");
-            //     return res.redirect("/auth/forgotpassword");
-            // }
             if (!confirmPassword) {
                 req.flash('error', 'Confirm password is a required field.');
                 return res.redirect('/admin/forgot-password')
@@ -291,7 +287,6 @@ const sendOtp = async (req, res) => {
         }
     };
 
-// Admin Logout
 const logout = async (req, res) => {
     try {
         req.session.destroy();

@@ -429,3 +429,125 @@
     </script>
 </body>
 </html>
+
+
+
+
+//update slot admin padding-left
+exports.approveSlotChange = async (req, res) => {
+  try {
+
+    const { requestid } = req.params;
+    const { primaryNurse, backupNurse } = req.body;
+    console.log("requestid", requestid)
+    // SlotAssignment
+    const request = await SlotChangeRequest.findById(requestid)
+      .populate('subscriptionId');
+
+    if (!request) {
+      req.flash("error", "Request not found.");
+      return res.redirect("/admin/slotChangeRequests");
+    }
+    console.log("Approve Slot Change Request:", request);
+
+    const subscription = request.subscriptionId;
+    const today = new Date();
+    const slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId: subscription._id });
+
+
+    // res.status(200).json({SlotAssignmentModel:await SlotAssignmentModel.findOne({subscriptionId:subscription._id})})
+    //  Remove future assignments
+    await SlotAssignmentModel.updateOne(
+      { subscriptionId: subscription._id },
+      { $pull: { dates: { date: { $gte: today } } } }
+    );
+   
+
+    //  Assign new nurses for future dates
+    const startDate = today;
+    const endDate = subscription.endDate;
+    const primaryNurseData = await NurseModel.findById(primaryNurse);
+    const backupNurseData = backupNurse ? await NurseModel.findById(backupNurse) : null;
+
+    const dateList = getDateArray(startDate, endDate).map(date => ({
+      date,
+      timeSlot: request.newTimeSlot,
+      primaryNurse,
+      primaryNurseName: primaryNurseData?.profile?.fullName || "N/A",
+      backupNurse: backupNurse || null,
+      backupNurseName: backupNurseData?.profile?.fullName || null,
+      isCheckInCompleted: false,
+      isCheckoutCompleted: false,
+      checkInOtp: generateOtp(),
+      checkOutOtp: null
+    }));
+
+    // await SlotAssignmentModel.updateOne(
+    //   { subscriptionId: subscription._id },
+    //   { $push: { dates: { $each: dateList } } }
+    // );
+    slotAssignment.dates = dateList;
+    await slotAssignment.save()
+
+
+    //  Update subscription slot
+    subscription.selectedTimeSlot = request.newTimeSlot;
+    subscription.updateSlotCount = (subscription.updateSlotCount || 0) + 1;
+    if (subscription.updateSlotCount >= 2) {
+      subscription.canUpdateSlot = false;
+    }
+    await subscription.save();
+    //  Remove request
+    await SlotChangeRequest.findByIdAndDelete(requestid);
+    const user = await UserModel.findById(subscription.userId);
+    if (user?.fcmToken && user?.fcmTokenType) {
+      await Promise.all(dateList.map(async (dateTime) => {
+        const dateStr = dateTime.date instanceof Date
+          ? dateTime.date.toISOString().split('T')[0]
+          : dateTime.date.split('T')[0];
+        const notifyTime = convertUtc(dateStr, dateTime.timeSlot);
+        await oneHourBeforeNotification(notifyTime, primaryNurseData?._id, subscription._id, user?._id)
+      }))
+    }
+   let title;
+let body;
+
+if (user?.fcmToken && user?.fcmTokenType) {
+  title = "⏰ Slot Change Approved";
+  body = `Your slot has been updated to ⏰ ${request.newTimeSlot} starting from 📅 ${today.toDateString()}`;
+
+  const response = await sendPushNotification(
+    user._id,
+    user.fcmToken,
+    user.fcmTokenType,
+    title,
+    body,
+    { type: "slotChangeApproved", role: "user", subscriptionId: subscription._id }
+  );
+
+  await notificationModel.create({
+    title,
+    body,
+    recipients: [
+      {
+        userId: user._id,
+        fcmToken: user.fcmToken,
+        fcmTokenType: user.fcmTokenType,
+        responseId: response.responseId || null,
+        read: false,
+      },
+    ],
+    status: response.success ? "sent" : "failed",
+    type: "slotChangeApproved",
+  });
+}
+
+    req.flash("success", "Slot change approved and nurses reassigned!");
+    res.redirect(`/admin/subscription/${subscription._id}`);
+  }
+  catch (err) {
+    console.error("Approve error:", err);
+    req.flash("error", "Something went wrong.");
+    res.redirect("/admin/slotChangeRequests");
+  }
+}

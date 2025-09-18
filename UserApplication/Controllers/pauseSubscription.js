@@ -10,13 +10,11 @@ const getDateArray = (start, end) => {
 
   let currentDate = new Date(start);
   let finalDate = new Date(end);
-
-  // Set to start of day in UTC (so no timezone offset issues)
   currentDate.setUTCHours(0, 0, 0, 0);
   finalDate.setUTCHours(0, 0, 0, 0);
 
   while (currentDate <= finalDate) {
-    dateArray.push(new Date(currentDate)); // this will now be UTC midnight
+    dateArray.push(new Date(currentDate)); 
     currentDate.setUTCDate(currentDate.getUTCDate() + 1);
   }
 
@@ -28,38 +26,27 @@ exports.pauseSubscription = async (req, res) => {
   try {
     const { subscriptionId } = req.params;
     const { pauseDates, reason } = req.body;
-
-    // Validate inputs
     if (!pauseDates || !Array.isArray(pauseDates) || pauseDates.length === 0) {
       return res.status(400).json({ message: "Pause dates are required" });
     }
-
     if (!reason || typeof reason !== "string" || reason.trim() === "") {
       return res.status(400).json({ message: "Pause reason is required" });
     }
-
-    // Find subscription
     const subscription = await UserSubscription.findById(subscriptionId);
     if (!subscription) {
       return res.status(404).json({ message: "Subscription not found" });
     }
-
     const startDate = new Date(subscription.startDate);
     const currentEndDate = new Date(subscription.endDate);
-
-    // ✅ Already paused count
     const alreadyPausedCount = subscription.pauseDates.length;
     if (alreadyPausedCount >= 3) {
       return res.status(400).json({ message: "Pause limit reached (3 days max)" });
     }
-
-    // ✅ Parse and validate new pause dates (strings)
     let parsedPauseDates = pauseDates.map(d => ({
       date: new Date(d),
       reason
     })).filter(entry => entry.date >= startDate && entry.date <= currentEndDate);
 
-    // ✅ Remove duplicates
     const existingPauseTimestamps = subscription.pauseDates.map(
       d => new Date(d.date).getTime()
     );
@@ -70,30 +57,19 @@ exports.pauseSubscription = async (req, res) => {
     if (parsedPauseDates.length === 0) {
       return res.status(400).json({ message: "No new valid pause dates to add" });
     }
-
-    // ✅ Prevent exceeding 3
     const totalAfterThisPause = alreadyPausedCount + parsedPauseDates.length;
     if (totalAfterThisPause > 3) {
       const allowed = 3 - alreadyPausedCount;
       parsedPauseDates = parsedPauseDates.slice(0, allowed);
     }
-
-    // Update subscription
     subscription.pauseDates.push(...parsedPauseDates);
     subscription.isPaused = true;
-
-    // Extend subscription end date
     const extraDays = parsedPauseDates.length;
     const newEndDate = new Date(currentEndDate);
     newEndDate.setDate(newEndDate.getDate() + extraDays);
     subscription.endDate = newEndDate;
-
-    // ✅ Disable pause button if reached limit
     subscription.pauseButton = subscription.pauseDates.length < 3;
-
     await subscription.save();
-
-    // Slot assignment update
     const slotAssignment = await SlotAssignment.findOne({ subscriptionId: subscription._id });
     if (!slotAssignment) {
       return res.status(404).json({ message: "Slot assignment not found" });
@@ -103,16 +79,13 @@ exports.pauseSubscription = async (req, res) => {
     if (!nurseId) {
       return res.status(404).json({ message: "No nurse assigned to this subscription" });
     }
-
-    const primaryNurseData = await NurseModel.findById(nurseId);
-
-    // ✅ Prevent duplicate slot creation
+     const primaryNurseData = await NurseModel.findById(nurseId);
     const existingDates = new Set(
       slotAssignment.dates.map(d => new Date(d.date).getTime())
     );
 
     const dateList = getDateArray(currentEndDate, subscription.endDate)
-      .filter(date => !existingDates.has(date.getTime())) // only new ones
+      .filter(date => !existingDates.has(date.getTime())) 
       .map(date => ({
         date,
         timeSlot: subscription.selectedTimeSlot,
@@ -127,8 +100,6 @@ exports.pauseSubscription = async (req, res) => {
       }));
 
     slotAssignment.dates.push(...dateList);
-
-    // Reset nurse assignment for paused dates
     const pauseDateTimestamps = parsedPauseDates.map(p => p.date.getTime());
     slotAssignment.dates = slotAssignment.dates.map(slot => {
       if (pauseDateTimestamps.includes(new Date(slot.date).getTime())) {
@@ -160,8 +131,6 @@ exports.pauseSubscription = async (req, res) => {
     });
 
     await slotAssignment.save();
-
-    // Update nurse booking
     const bookingDoc = await Booking.findOne({ nurseId });
     if (bookingDoc) {
       for (const entry of parsedPauseDates) {
@@ -182,7 +151,6 @@ exports.pauseSubscription = async (req, res) => {
       await bookingDoc.save();
     }
 
-    // ✅ Final response
     return res.status(200).json({
       message: "Subscription paused successfully",
       pauseDates: subscription.pauseDates,

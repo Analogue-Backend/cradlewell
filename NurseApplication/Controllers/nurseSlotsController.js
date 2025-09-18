@@ -151,7 +151,6 @@ exports.getTodaysSlots = async (req, res) => {
         timeSlot: todayDateEntry.timeSlot || "N/A",
         date: todayDateEntry.date || null,
         dateId: todayDateEntry._id || null,
-        // Take from root, not from `dates`
         babyId: slot.babyId || null,
         babyName: slot.babyName || null,
         isCheckInCompleted: todayDateEntry.isCheckInCompleted,
@@ -160,7 +159,6 @@ exports.getTodaysSlots = async (req, res) => {
         address: slot.userId?.profile?.address || "Address not available",
         phoneNumber: slot.userId?.phoneNumber || null,
         checkOutTime: todayDateEntry.checkOutTime || null,
-        // Use directly from slot instead of mapping  dont use userId here
         subscriptionId: slot.subscriptionId || null,
         isReviewSubmitted: todayDateEntry.isReviewSubmitted,
         status: leaveMap[todayDateEntry._id.toString()] || "null",
@@ -192,8 +190,6 @@ exports.getTomorrowSlots = async (req, res) => {
 
     const startOfTomorrow = moment().add(1, 'day').startOf('day').toDate();
     const endOfTomorrow = moment().add(1, 'day').endOf('day').toDate();
-
-    // Fetch tomorrow's slots for this nurse
     const nurseSlots = await SlotAssignment.find({
       dates: {
         $elemMatch: {
@@ -259,7 +255,7 @@ exports.getTomorrowSlots = async (req, res) => {
 exports.getUpcomingSlots = async (req, res) => {
   try {
     const nurseId = req.nurseId;
-    const tomorrow = moment().add(1, 'day').startOf('day').toDate();
+    const tomorrow = moment().add(1, "day").startOf("day").toDate();
 
     const nurseSlots = await SlotAssignment.find({
       dates: {
@@ -269,27 +265,50 @@ exports.getUpcomingSlots = async (req, res) => {
         }
       }
     })
-      .populate('userId', 'profile phoneNumber')
+      .populate("userId", "profile phoneNumber")
       .lean();
 
     const userIds = nurseSlots.map(slot => slot.userId?._id).filter(Boolean);
-
     const subscriptions = await UserSubscription.find({
       userId: { $in: userIds },
       paymentStatus: "paid"
-    }).select('_id userId').lean();
-
+    })
+      .select("_id userId")
+      .lean();
     const subscriptionMap = {};
     subscriptions.forEach(sub => {
       subscriptionMap[sub.userId.toString()] = sub._id;
     });
 
+    const dateIds = nurseSlots.flatMap(slot =>
+      slot.dates
+        .filter(
+          dateObj =>
+            moment(dateObj.date).isSameOrAfter(tomorrow, "day") &&
+            String(dateObj.primaryNurse) === String(nurseId)
+        )
+        .map(dateObj => dateObj._id)
+    );
+
+    const leaveRequests = await leaveRequest
+      .find({
+        nurseId,
+        dateId: { $in: dateIds }
+      })
+      .select("dateId status")
+      .lean();
+
+    const leaveMap = {};
+    leaveRequests.forEach(leave => {
+      leaveMap[leave.dateId.toString()] = leave.status;
+    });
+
     const upcomingSlots = nurseSlots.flatMap(slot => {
-      const userIdStr = slot.userId?._id?.toString();
       return slot.dates
-        .filter(dateObj =>
-          moment(dateObj.date).isSameOrAfter(tomorrow, 'day') &&
-          String(dateObj.primaryNurse) === String(nurseId)
+        .filter(
+          dateObj =>
+            moment(dateObj.date).isSameOrAfter(tomorrow, "day") &&
+            String(dateObj.primaryNurse) === String(nurseId)
         )
         .map(dateObj => ({
           userName: slot.userId?.profile?.fullName || "N/A",
@@ -299,7 +318,9 @@ exports.getUpcomingSlots = async (req, res) => {
           dateId: dateObj._id || null,
           address: slot.userId?.profile?.address || "Address not available",
           phoneNumber: slot.userId?.phoneNumber || null,
-          subscriptionId: slot.subscriptionId || null,
+          subscriptionId:
+            subscriptionMap[slot.userId?._id?.toString()] || null,
+          status: leaveMap[dateObj._id.toString()] || "null"
         }));
     });
 
@@ -308,7 +329,6 @@ exports.getUpcomingSlots = async (req, res) => {
       upcomingSlots,
       count: upcomingSlots.length
     });
-
   } catch (error) {
     console.error("Error fetching upcoming slots:", error);
     return res.status(500).json({
@@ -371,15 +391,13 @@ exports.getPreviousSlots = async (req, res) => {
 
 exports.validateCheckInOtp = async (req, res) => {
   try {
-    const nurseId = req.nurseId; // ensure this is set by middleware
+    const nurseId = req.nurseId;
     const { subscriptionId, dateId, otp, earlyReason, lateReason } = req.body;
     console.log("subscriptionId", subscriptionId)
 
     if (!subscriptionId || !dateId || !otp) {
       return res.status(400).json({ message: "Missing parameters." });
     }
-
-    // Find slot where subscription matches AND nurse is assigned for that date
     const slot = await SlotAssignment.findOne({
       subscriptionId,
       dates: {
@@ -408,7 +426,6 @@ exports.validateCheckInOtp = async (req, res) => {
       return res.status(401).json({ message: "Invalid OTP." });
     }
 
-    // Step 1: Parse slot start time
     const slotStartStr = dateEntry.timeSlot.split(" - ")[0];
     const slotStartTime = new Date(dateEntry.date);
     const [startHour, startMinute, meridian] = slotStartStr.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
@@ -423,7 +440,6 @@ exports.validateCheckInOtp = async (req, res) => {
     const now = new Date();
     const diffInMinutes = (now - slotStartTime) / 60000;
 
-    // Step 2: Early or late check-in
     if (diffInMinutes < -10) {
       if (!earlyReason) {
         return res.status(201).json({
@@ -444,7 +460,7 @@ exports.validateCheckInOtp = async (req, res) => {
       dateEntry.lateCheckInReason = lateReason;
     }
 
-    // Step 3: Record check-in
+  
     const checkInDate = new Date();
     const checkInTimeString = checkInDate.toLocaleTimeString("en-IN", {
       hour: "2-digit",
@@ -453,7 +469,7 @@ exports.validateCheckInOtp = async (req, res) => {
     });
     dateEntry.checkInTime = checkInTimeString;
     dateEntry.isCheckInCompleted = true;
-    dateEntry.isForceCheckin = true; // reset force check-in flag
+    dateEntry.isForceCheckin = true;
 
     await slot.save();
 
@@ -478,7 +494,7 @@ exports.validateCheckInOtp = async (req, res) => {
         body,
         recipients: [
           {
-            userId: primaryNurseData._id, // nurseId saved as userId
+            userId: primaryNurseData._id, 
             fcmToken: primaryNurseData.fcmToken,
             fcmTokenType: primaryNurseData.fcmTokenType,
             responseId: response.responseId || null,
@@ -532,10 +548,8 @@ exports.validateCheckoutOtp = async (req, res) => {
     if (dateEntry.checkOutOtp !== otp) {
       return res.status(401).json({ message: "Invalid OTP." });
     }
-
-    // Step 1: Parse slot end time from timeSlot string
-    const slotEndStr = dateEntry.timeSlot.split(" - ")[1]; // e.g., "1:00PM"
-    const slotEndTime = new Date(dateEntry.date); // Clone base date
+    const slotEndStr = dateEntry.timeSlot.split(" - ")[1];
+    const slotEndTime = new Date(dateEntry.date);
 
     const [endHour, endMinute, meridian] = slotEndStr.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
 
@@ -547,11 +561,9 @@ exports.validateCheckoutOtp = async (req, res) => {
     );
 
     const now = new Date();
-    const diffInMinutes = (now - slotEndTime) / 60000; // Difference in minutes
+    const diffInMinutes = (now - slotEndTime) / 60000; 
 
-    // Step 2: Detect early/late checkout
     if (diffInMinutes < -10) {
-      // More than 10 min early
       if (!earlyReason) {
         return res.status(201).json({
           message: "Early checkout detected. Please provide a earlyReason.",
@@ -561,7 +573,6 @@ exports.validateCheckoutOtp = async (req, res) => {
       dateEntry.isEarlyCheckOut = true;
       dateEntry.earlyCheckOutReason = earlyReason;
     } else if (diffInMinutes > 10) {
-      // More than 10 min late
       if (!lateReason) {
         return res.status(202).json({
           message: "Late checkout detected. Please provide a lateReason.",
@@ -580,14 +591,12 @@ exports.validateCheckoutOtp = async (req, res) => {
     dateEntry.checkOutTime = checkOutTimeString;
     dateEntry.isCheckoutCompleted = true;
 
-
-    //  Calculate timeServed (minutes between check-in and checkout)
     if (dateEntry.checkInTime) {
       const [inHour, inMinute, inMeridian] = dateEntry.checkInTime.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
       const [outHour, outMinute, outMeridian] = checkOutTimeString.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
 
       const checkInDateObj = new Date(dateEntry.date);
-      checkInDateObj.setHours(
+      checkInDateObj.setHours(                         
         inMeridian.toUpperCase() === "PM" && inHour !== "12" ? parseInt(inHour) + 12 : parseInt(inHour),
         parseInt(inMinute),
         0,
@@ -606,7 +615,7 @@ exports.validateCheckoutOtp = async (req, res) => {
       const hours = Math.floor(servedMinutes / 60);
       const minutes = servedMinutes % 60;
       const formattedTime = `${hours}h ${minutes}m`;
-      dateEntry.timeServed = formattedTime; // store as minutes
+      dateEntry.timeServed = formattedTime;
     }
 
     await slot.save();
@@ -660,30 +669,26 @@ exports.validateCheckoutOtp = async (req, res) => {
 
 exports.generateCheckoutOtp = async (req, res) => {
   try {
-    const { dateId, subscriptionId } = req.body; // ✅ include subscriptionId
+    const { dateId, subscriptionId } = req.body; 
     console.log(req.body);
     if (!dateId || !subscriptionId) {
       return res.status(400).json({ message: "Missing dateId or subscriptionId." });
     }
 
-    // Find slot
     const slot = await SlotAssignment.findOne({ "dates._id": dateId, subscriptionId });
     if (!slot) {
       return res.status(404).json({ message: "Slot or date entry not found." });
     }
 
-    // Find the specific date entry
     const dateEntry = slot.dates.id(dateId);
     if (!dateEntry) {
       return res.status(404).json({ message: "Date entry not found in slot." });
     }
 
-    // Generate OTP
     const otp = generateOtp();
     dateEntry.checkOutOtp = otp;
     await slot.save();
 
-    // Fetch user details from subscription
     const subscription = await UserSubscription.findById(subscriptionId).populate("userId");
     if (!subscription || !subscription.userId) {
       return res.status(404).json({ message: "User not found for this subscription." });
@@ -692,9 +697,6 @@ exports.generateCheckoutOtp = async (req, res) => {
 
     const title = "🔑 Checkout OTP";
     const body = ` OTP: ${otp}`;
-
-
-    // Send push to user
     if (user?.fcmToken && user?.fcmTokenType) {
       const response = await sendPushNotification(
         user._id,
@@ -705,7 +707,6 @@ exports.generateCheckoutOtp = async (req, res) => {
         { type: "checkoutOtp", role: "user", subscriptionId }
       );
 
-      // Save notification in DB
       await notificationModel.create({
         title,
         body,
@@ -763,7 +764,6 @@ exports.resendCheckoutOtp = async (req, res) => {
     const title = "🔁 Resend Checkout OTP";
     const body = `Your new Checkout OTP is: ${otp}`;
 
-    // Send push notification
     if (user?.fcmToken && user?.fcmTokenType) {
       const response = await sendPushNotification(
         user._id,
@@ -774,7 +774,6 @@ exports.resendCheckoutOtp = async (req, res) => {
         { type: "checkoutOtpResend", role: "user", subscriptionId }
       );
 
-      // Save notification in DB
       await notificationModel.create({
         title,
         body,

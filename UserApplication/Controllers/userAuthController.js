@@ -1,5 +1,5 @@
 const User = require("../../Models/UserModel");
-const { generateOtp } = require("../../middlewares/handlers");
+const { generateOtp, sendOtp } = require("../../middlewares/handlers");
 const { generateToken } = require("../../middlewares/auth")
 const validation = require("../../middlewares/validation")
 
@@ -7,9 +7,7 @@ module.exports = {
   login: async (req, res) => {
     try {
       const { phoneNumber,fcmToken ,fcmTokenType } = req.body;
-      console.log(fcmToken);
-      console.log(fcmTokenType);
-      if (!phoneNumber) return res.status(400).json({ message: "Phone Number is required" });
+     if (!phoneNumber) return res.status(400).json({ message: "Phone Number is required" });
       const phoneValidation = validation.isValidPhoneNumber(phoneNumber);
       if (phoneValidation) return res.status(400).json({ message: phoneValidation });
       let user = await User.findOne({ phoneNumber });
@@ -19,6 +17,8 @@ module.exports = {
       let otp = generateOtp();
       if (phoneNumber === "6303755548") otp = "1234";
       if(phoneNumber === "8012981059") otp = "1234";
+      await sendOtp(otp,phoneNumber)
+
       const token = generateToken(user._id, "user");
       user.otp = otp;
       user.authtoken = token;

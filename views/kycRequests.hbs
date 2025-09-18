@@ -47,11 +47,11 @@
     border: 1px solid #c3e6cb;
   }
 
-  .kyc-not-verified {
+  /*.kyc-not-verified {
     color: #721c24;
     background-color: #f8d7da;
     border: 1px solid #f5c6cb;
-  }
+  }*/
 
   .kyc-pending {
     color: #856404;
@@ -75,8 +75,9 @@
   .verify-btn {
     cursor: pointer;
     color: #007bff;
-    text-decoration: underline;
+   
   }
+
 </style>
 
 
@@ -84,7 +85,7 @@
   <div class="col-md-12">
     <div class="card mt-2" style="border-left: 2px solid #5F47FF;">
       <div class="card-header" style="background-color:#5F47FF; color:white;">
-        <h4><b>Pending KYC Requests</b></h4>
+        <h4><b> All Users</b></h4>
       </div>
 
       <!-- Tabs -->
@@ -152,10 +153,10 @@
                         {{else}}kyc-not-verified{{/if}}">
                           {{#if this.profile.isKycVerified}}Verified
                           {{else}}
-                          <span class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal"
+                          <button class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal" style="background-color:#5F74FF; color:white"
                             data-userid="{{this._id}}">
                             Verify Now
-                          </span>
+                          </button>
                           {{/if}}
                         </span>
                       </td>
@@ -174,7 +175,7 @@
                     <tr>
                       <th>S.No</th>
                       <th>Name</th>
-                      <th style="width:50px">KYC Date</th>
+                      <th>KYC Date</th>
                       <th>KYC Time Slot</th>
                       <th>Phone Number</th>
                       <th>Emergency Phone Number</th>
@@ -190,7 +191,7 @@
                     <tr>
                       <td>{{inc @index}}</td>
                       <td>{{this.profile.fullName}}</td>
-                      <td style="width:50px">{{DateTime7 this.profile.kycVerificationDate}}</td>
+                      <td>{{DateTime7 this.profile.kycVerificationDate}}</td>
                       <td>{{this.profile.kycTimeSlot}}</td>
                       <td>{{this.phoneNumber}}</td>
                       <td>{{this.profile.emergencyContactNumber}}</td>
@@ -338,6 +339,11 @@
     lengthChange: true,
     autoWidth: false,
     pageLength: 10,
+     columnDefs: [
+    { targets: 2, width: "150px" },  // KYC Date
+    { targets: 3, width: "120px" },  // KYC Time Slot
+     // Phone Number
+  ],
     buttons: [
       {
         extend: 'pdfHtml5',

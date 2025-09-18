@@ -13,9 +13,7 @@ exports.getVideoConsultationSlots = async (req, res) => {
       filter.date = { $gte: queryDate, $lt: nextDay };
     }
     const slots = await VideoConsultationSlot.find(filter).sort({ date: 1 });
-    // if (!slots || slots.length === 0) {
-    //   return res.status(404).json({ message: "No consultation slots found" });
-    // }
+   
     res.json(slots);
   } catch (error) {
     console.error("Error fetching consultation slots:", error.message);

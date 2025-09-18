@@ -112,13 +112,13 @@
 
                     <div class="row mt-2">
                         <!-- Row 2 -->
-                        <div class="form-group col-md-4">
+                        {{!-- <div class="form-group col-md-4">
                             <label>Days<span class="text-danger">*</span></label>
                             <select name="days" class="form-control" required>
                                 <option value="15" {{#if (eq pkg.days 15)}}selected{{/if}}>15</option>
                                 <option value="30" {{#if (eq pkg.days 30)}}selected{{/if}}>30</option>
                             </select>
-                        </div>
+                        </div> --}}
 
                         <div class="form-group col-md-4">
                             <label>Original Price<span class="text-danger">*</span></label>
@@ -208,6 +208,25 @@
 </div>
 {{> footer}}
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+  document.getElementById("packageImage").addEventListener("change", function () {
+    const file = this.files[0];
+    if (file) {
+      const validTypes = ["image/jpeg", "image/png"];
+      if (!validTypes.includes(file.type)) {
+        Swal.fire({
+          //icon: "error",
+          title: "Invalid File Type",
+          text: "Please upload only JPG or PNG images.",
+          confirmButtonColor: "#3085d6"
+        });
+        this.value = ""; // reset input
+      }
+    }
+  });
+</script>
+
 <script>
     document.querySelector("form").addEventListener("submit", function (e) {
         const textarea = document.getElementById("description");

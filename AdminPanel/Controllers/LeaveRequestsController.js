@@ -311,7 +311,7 @@ exports.approveLeaveRequest = async (req, res) => {
           status: "casual-leave",
         });
       }
-      console.log("bookingDoc", bookingDoc);
+      // console.log("bookingDoc", bookingDoc);
 
       await bookingDoc.save();
     }
