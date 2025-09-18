@@ -14,7 +14,7 @@ const getDateArray = (start, end) => {
   finalDate.setUTCHours(0, 0, 0, 0);
 
   while (currentDate <= finalDate) {
-    dateArray.push(new Date(currentDate)); 
+    dateArray.push(new Date(currentDate));
     currentDate.setUTCDate(currentDate.getUTCDate() + 1);
   }
 
@@ -57,6 +57,15 @@ exports.pauseSubscription = async (req, res) => {
     if (parsedPauseDates.length === 0) {
       return res.status(400).json({ message: "No new valid pause dates to add" });
     }
+
+    const duplicateDates = pauseDates.filter(d =>
+      existingPauseTimestamps.includes(new Date(d).getTime())
+    );
+
+    if (duplicateDates.length > 0) {
+      return res.status(400).json({ message: "Same pause dates cannot be paused" });
+    }
+
     const totalAfterThisPause = alreadyPausedCount + parsedPauseDates.length;
     if (totalAfterThisPause > 3) {
       const allowed = 3 - alreadyPausedCount;
@@ -79,13 +88,13 @@ exports.pauseSubscription = async (req, res) => {
     if (!nurseId) {
       return res.status(404).json({ message: "No nurse assigned to this subscription" });
     }
-     const primaryNurseData = await NurseModel.findById(nurseId);
+    const primaryNurseData = await NurseModel.findById(nurseId);
     const existingDates = new Set(
       slotAssignment.dates.map(d => new Date(d.date).getTime())
     );
 
     const dateList = getDateArray(currentEndDate, subscription.endDate)
-      .filter(date => !existingDates.has(date.getTime())) 
+      .filter(date => !existingDates.has(date.getTime()))
       .map(date => ({
         date,
         timeSlot: subscription.selectedTimeSlot,
