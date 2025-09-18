@@ -13,15 +13,17 @@ const sendOtp = async(otp, phone) => {
     const params = {
         authkey: process.env.MSG91_AUTH_KEY,
         mobiles: `${phone}`,
-        message:`Your one time passcode ${otp}.Thank you for choosing Care Cradle.\n-TENDERKIN WELLNESS PRIVATE LIMITED`,
+       message: `Your one time passcode ${otp}.Thank you for choosing Care Cradle
+-TENDERKIN WELLNESS PRIVATE LIMITED`,
         sender: process.env.SENDER_ID,
         route: '4',
         country: '91',
         DLT_TE_ID: process.env.DLT_TEMPLATE_ID,
     };
     const response = await axios.post('https://api.msg91.com/api/sendhttp.php', null, { params });
-    // console.log(response);
+  
     if (response.status === 200) {
+      console.log("otpsent")
         return {
             message: "Otp sent successfully",
             otp: otp,
