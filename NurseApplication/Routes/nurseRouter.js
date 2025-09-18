@@ -45,7 +45,7 @@ router
  .get("/get-policies",SettingsController.getSettings)
  .get("/get-nurse-leaves",nurseAuthenticated,nurseAttendanceController.getNurseLeavesHistory)
  .get("/nurse-notifications",nurseAuthenticated,notificationController.getNotificationsByUser)
- .patch("/notifications", nurseAuthenticated, notificationController.markAllNotificationsAsRead)
+ .put("/notifications/:notificationId",nurseAuthenticated,notificationController.markNotificationAsRead)
 
  .post("/resend-checkout",nurseAuthenticated,nurseSlotsController.resendCheckoutOtp);
 

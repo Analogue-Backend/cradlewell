@@ -1,5 +1,5 @@
 const { generateToken } = require("../../middlewares/auth");
-const { generateOtp } = require("../../middlewares/handlers");
+const { generateOtp, sendOtp } = require("../../middlewares/handlers");
 const validation = require("../../middlewares/validation");
 const NurseModel = require("../../Models/NurseModel");
 const UserModel = require("../../Models/UserModel");
@@ -25,6 +25,7 @@ module.exports = {
       if (phoneNumber === "6303755548") otp = "1234"; 
       if(phoneNumber === "8122371059") otp = "1234";
       if(phoneNumber === "7207602533") otp = "1234";
+      await sendOtp(otp,phoneNumber);
 
       const token = generateToken(nurse._id, "nurse");
 
