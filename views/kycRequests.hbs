@@ -74,9 +74,38 @@
 
   .verify-btn {
     cursor: pointer;
-    color: #007bff;
+    color: #5F47FF;
 
   }
+  <style>
+/* Scoped styles for only this tabs section */
+.custom-tabs .nav-pills .nav-link {
+  border-radius: 6px;
+  background-color: #f8f9fa;
+  border: 1px solid #ccc;
+  color: #333;
+  padding: 6px 14px;
+  margin-right: 6px;
+  font-weight: 500;
+  transition: all 0.2s ease-in-out;
+  cursor: pointer;
+  text-align: center;
+}
+
+.custom-tabs .nav-pills .nav-link:hover {
+  background-color: #e9ecef;
+  border-color: #bbb;
+  color: #000;
+}
+
+.custom-tabs .nav-pills .nav-link.active {
+  background-color: #5F47FF;
+  color: #fff !important;
+  border-color: #5F47FF;
+}
+</style>
+
+  
 </style>
 
 
@@ -87,21 +116,22 @@
         <h4><b> All Users</b></h4>
       </div>
 
-      <!-- Tabs -->
-      <ul class="nav nav-pills" role="tablist">
-        <li class="nav-item">
-          <a class="nav-link active" data-bs-toggle="tab" href="#allUsers-tab">All Users</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link " data-bs-toggle="tab" href="#requested-tab">Requested</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#notRequested-tab">Not Requested</a>
-        </li>
-        {{!-- <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#pending">Pending</a>
-        </li> --}}
-      </ul>
+   <div class="custom-tabs">
+  <ul class="nav nav-pills" role="tablist">
+    <li class="nav-item">
+      <a class="nav-link active" data-bs-toggle="tab" href="#allUsers-tab">All Users</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="tab" href="#requested-tab">Requested</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="tab" href="#notRequested-tab">Not Requested</a>
+    </li>
+    {{!-- <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="tab" href="#pending">Pending</a>
+    </li> --}}
+  </ul>
+</div>
 
       <!-- Tab Content -->
       <div class="card-body p-2">

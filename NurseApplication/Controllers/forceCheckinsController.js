@@ -104,6 +104,34 @@ exports.forceCheckOut = async (req, res) => {
       longitude: parseFloat(longitude),
     };
     dateEntry.checkOutAddress = address || "Not Provided";
+    
+      if (dateEntry.checkInTime) {
+      const [inHour, inMinute, inMeridian] = dateEntry.checkInTime.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
+      const [outHour, outMinute, outMeridian] = formattedTime.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
+
+      const checkInDateObj = new Date(dateEntry.date);
+      checkInDateObj.setHours(
+        inMeridian.toUpperCase() === "PM" && inHour !== "12" ? parseInt(inHour) + 12 : parseInt(inHour),
+        parseInt(inMinute),
+        0,
+        0
+      );
+
+      const checkOutDateObj = new Date(dateEntry.date);
+      checkOutDateObj.setHours(
+        outMeridian.toUpperCase() === "PM" && outHour !== "12" ? parseInt(outHour) + 12 : parseInt(outHour),
+        parseInt(outMinute),
+        0,
+        0
+      );
+
+      const servedMinutes = Math.max(0, Math.floor((checkOutDateObj - checkInDateObj) / 60000));
+      const hours = Math.floor(servedMinutes / 60);
+      const minutes = servedMinutes % 60;
+      const formattedServed = `${hours}h ${minutes}m`;
+
+      dateEntry.timeServed = formattedServed;
+    }
 
     await slot.save();
 
