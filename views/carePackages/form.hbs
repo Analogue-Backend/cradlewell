@@ -95,36 +95,29 @@
                             {{/if}}
                         </div>
 
-                        <div class="form-group col-md-4">
-                            <label>Name<span class="text-danger">*</span></label>
-                            <input type="text" name="name" class="form-control" value="{{pkg.name}}"
-                                pattern="^(?!\s*$)(?!\d+$)(?![^\w\s]+$).+"
+                        <!-- Name -->
+                        <div class="form-group">
+                            <label for="name">Package Name</label>
+                            <input type="text" id="name" name="name" class="form-control" value="{{pkg.name}}"
+                                maxlength="100" pattern="^(?!\s*$)(?!\d+$)(?![^\w\s]+$).+"
                                 title="Name should not be empty, only spaces, only numbers, or only special characters"
                                 required>
+                            <small id="nameCounter" class="form-text text-muted">0 / 100 characters</small>
                         </div>
 
                         <div class="form-group col-md-4">
                             <label>Price<span class="text-danger">*</span></label>
-                            <input type="number" name="price"  id="price" class="form-control" min="1" max="999999" value="{{pkg.price}}"
-                                 title="Enter up to 6 digits only" required>
+                            <input type="number" name="price" id="price" class="form-control" min="1" max="999999"
+                                value="{{pkg.price}}" title="Enter up to 6 digits only" required>
                         </div>
                     </div>
 
                     <div class="row mt-2">
-                        <!-- Row 2 -->
-                        {{!-- <div class="form-group col-md-4">
-                            <label>Days<span class="text-danger">*</span></label>
-                            <select name="days" class="form-control" required>
-                                <option value="15" {{#if (eq pkg.days 15)}}selected{{/if}}>15</option>
-                                <option value="30" {{#if (eq pkg.days 30)}}selected{{/if}}>30</option>
-                            </select>
-                        </div> --}}
 
                         <div class="form-group col-md-4">
                             <label>Original Price<span class="text-danger">*</span></label>
-                            <input type="number" name="originalPrice" id="originalprice"  class="form-control"  min="1" max="999999"
-                                value="{{pkg.originalPrice}}" 
-                                title="Enter up to 6 digits only" required>
+                            <input type="number" name="originalPrice" id="originalprice" class="form-control" min="1"
+                                max="999999" value="{{pkg.originalPrice}}" title="Enter up to 6 digits only" required>
                         </div>
 
                         <div class="form-group col-md-4">
@@ -160,39 +153,49 @@
                         </div>
                         <button type="button" class="btn btn-success mt-2" id="add-slot">+ Add Slot</button>
                     </div>
-
                     <div class="form-group col-md-12">
-                        <label>Features<span class="text-danger">*</span></label>
+                        <label>Features <span class="text-danger">*</span></label>
                         <div id="feature-wrapper">
                             {{#if pkg.features}}
                             {{#each pkg.features}}
-                            <div class="input-group mb-2 feature-item">
-                                <input type="text" name="features" class="form-control" value="{{this}}"
-                                     pattern="^(?!\s*$)(?!\d+$)(?![^\w\s]+$).+"
-                                title="Features should not be empty, only spaces, only numbers, or only special characters"
-                                required>
-                                <div class="input-group-append">
-                                    <button type="button" class="remove-feature">&times;</button>
+                            <div class="feature-item mb-2">
+                                <div class="input-group">
+                                    <input type="text" name="features" class="form-control feature-input"
+                                        value="{{this}}" maxlength="500" pattern="^(?!\s*$)(?!\d+$)(?![^\w\s]+$).+"
+                                        title="Features should not be empty, only spaces, only numbers, or only special characters"
+                                        required>
+                                    <div class="input-group-append">
+                                        <button type="button" class="remove-feature">&times;</button>
+                                    </div>
                                 </div>
+                                <small class="form-text text-muted feature-counter">0 / 500 characters</small>
                             </div>
                             {{/each}}
                             {{else}}
-                            <div class="input-group mb-2 feature-item">
-                                <input type="text" name="features" class="form-control" placeholder="Enter a feature" required>
-                                <div class="input-group-append">
-                                    <button type="button" class="remove-feature">&times;</button>
+                            <div class="feature-item mb-2">
+                                <div class="input-group">
+                                    <input type="text" name="features" class="form-control feature-input"
+                                        placeholder="Enter a feature" maxlength="500" required>
+                                    <div class="input-group-append">
+                                        <button type="button" class="remove-feature">&times;</button>
+                                    </div>
                                 </div>
+                                <small class="form-text text-muted feature-counter">0 / 500 characters</small>
                             </div>
                             {{/if}}
                         </div>
                         <button type="button" class="btn btn-success mt-2" id="add-feature">+ Add Point</button>
                     </div>
 
+
+
                     <div class="row">
                         <div class="form-group col-md-12">
                             <label>Description<span class="text-danger">*</span></label>
                             <textarea name="description" id="description" class="form-control" rows="3" required
+                                maxlength="1000"
                                 title="Description cannot be empty, only spaces, only numbers, or only special characters">{{pkg.description}}</textarea>
+                            <small id="descriptionCounter" class="form-text text-muted">0 / 1000 characters</small>
                         </div>
                     </div>
 
@@ -210,21 +213,21 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-  document.getElementById("packageImage").addEventListener("change", function () {
-    const file = this.files[0];
-    if (file) {
-      const validTypes = ["image/jpeg", "image/png"];
-      if (!validTypes.includes(file.type)) {
-        Swal.fire({
-          //icon: "error",
-          title: "Invalid File Type",
-          text: "Please upload only JPG or PNG images.",
-          confirmButtonColor: "#3085d6"
-        });
-        this.value = ""; // reset input
-      }
-    }
-  });
+    document.getElementById("packageImage").addEventListener("change", function () {
+        const file = this.files[0];
+        if (file) {
+            const validTypes = ["image/jpeg", "image/png"];
+            if (!validTypes.includes(file.type)) {
+                Swal.fire({
+                    //icon: "error",
+                    title: "Invalid File Type",
+                    text: "Please upload only JPG or PNG images.",
+                    confirmButtonColor: "#3085d6"
+                });
+                this.value = ""; // reset input
+            }
+        }
+    });
 </script>
 
 <script>
@@ -247,76 +250,54 @@
 </script>
 
 <script>
-  // prevent duplicate time slots
-  document.addEventListener("input", function (e) {
-    if (e.target.classList.contains("start-time")) {
-      const allTimes = Array.from(document.querySelectorAll(".start-time"))
-        .map(input => input.value)
-        .filter(val => val !== "");
+    // prevent duplicate time slots
+    document.addEventListener("input", function (e) {
+        if (e.target.classList.contains("start-time")) {
+            const allTimes = Array.from(document.querySelectorAll(".start-time"))
+                .map(input => input.value)
+                .filter(val => val !== "");
 
-      const duplicates = allTimes.filter((time, idx, arr) => arr.indexOf(time) !== idx);
+            const duplicates = allTimes.filter((time, idx, arr) => arr.indexOf(time) !== idx);
 
-      if (duplicates.includes(e.target.value)) {
-       
-     Swal.fire({
-          icon: 'warning',
-          title: 'Duplicate Slot',
-          text: 'This time slot is already added!',
-          confirmButtonColor: '#3085d6',
-          confirmButtonText: 'OK'
-        });
-        e.target.value = ""; 
-      }
-    }
-  });
+            if (duplicates.includes(e.target.value)) {
 
-  // handle slot removal
-  document.addEventListener("click", function (e) {
-    if (e.target.classList.contains("remove-slot")) {
-      e.target.closest(".time-slot-item").remove();
-    }
-  });
-
-</script>
-
-<script>
-  function enforceMaxLength(input) {
-    if (input.value.length > 6) {
-      input.value = input.value.slice(0, 6); // trim to 6 digits
-    }
-  }
-
-  document.getElementById("price").addEventListener("input", function () {
-    enforceMaxLength(this);
-  });
-
-  document.getElementById("originalprice").addEventListener("input", function () {
-    enforceMaxLength(this);
-  });
-</script>
-{{!-- script for generate points --}}
-<script>
-    document.getElementById('add-feature').addEventListener('click', function () {
-        const wrapper = document.getElementById('feature-wrapper');
-
-        const div = document.createElement('div');
-        div.className = 'input-group mb-2 feature-item';
-        div.innerHTML = `
-            <input type="text" name="features" class="form-control" placeholder="Enter a feature" />
-            <div class="input-group-append">
-                <button type="button" class="remove-feature">&times;</button>
-            </div>
-        `;
-        wrapper.appendChild(div);
-    });
-
-    // Delegate delete action
-    document.getElementById('feature-wrapper').addEventListener('click', function (e) {
-        if (e.target.classList.contains('remove-feature')) {
-            e.target.closest('.feature-item').remove();
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Duplicate Slot',
+                    text: 'This time slot is already added!',
+                    confirmButtonColor: '#3085d6',
+                    confirmButtonText: 'OK'
+                });
+                e.target.value = "";
+            }
         }
     });
+
+    // handle slot removal
+    document.addEventListener("click", function (e) {
+        if (e.target.classList.contains("remove-slot")) {
+            e.target.closest(".time-slot-item").remove();
+        }
+    });
+
 </script>
+
+<script>
+    function enforceMaxLength(input) {
+        if (input.value.length > 6) {
+            input.value = input.value.slice(0, 6); // trim to 6 digits
+        }
+    }
+
+    document.getElementById("price").addEventListener("input", function () {
+        enforceMaxLength(this);
+    });
+
+    document.getElementById("originalprice").addEventListener("input", function () {
+        enforceMaxLength(this);
+    });
+</script>
+
 
 {{!-- script for generation of slots --}}
 <script>
@@ -385,4 +366,131 @@
     document.querySelectorAll('.start-time').forEach(input => {
         input.dispatchEvent(new Event('change'));
     });
+</script>
+
+{{!-- counters for name descriptiona nd features --}}
+<script>
+    function updateCounter(input, counterId, limit) {
+        const counter = document.getElementById(counterId);
+
+        function refreshCounter() {
+            let length = input.value.length;
+            counter.textContent = `${length} / ${limit} characters`;
+
+            if (length >= limit * 0.9) {
+                counter.style.color = "red";
+            } else {
+                counter.style.color = "#6c757d";
+            }
+        }
+
+        input.addEventListener("input", function () {
+            if (this.value.length > limit) {
+                this.value = this.value.slice(0, limit);
+            }
+            refreshCounter();
+        });
+        refreshCounter();
+    }
+
+    updateCounter(document.getElementById("name"), "nameCounter", 100);
+
+</script>
+
+<script>
+    function updateCounter(input, counterId, limit) {
+        const counter = document.getElementById(counterId);
+
+        function refreshCounter() {
+            let length = input.value.length;
+            counter.textContent = `${length} / ${limit} characters`;
+
+            if (length >= limit * 0.9) {
+                counter.style.color = "red";
+            } else {
+                counter.style.color = "#6c757d";
+            }
+        }
+
+        input.addEventListener("input", function () {
+            if (this.value.length > limit) {
+                this.value = this.value.slice(0, limit);
+            }
+            refreshCounter();
+        });
+        refreshCounter();
+    }
+    updateCounter(document.getElementById("description"), "descriptionCounter", 1000);
+</script>
+
+<script>
+    // Generic counter function
+    function updateCounter(input, counter, limit) {
+        function refreshCounter() {
+            let length = input.value.length;
+            counter.textContent = `${length} / ${limit} characters`;
+            counter.style.color = length >= limit * 0.9 ? "red" : "#6c757d";
+        }
+
+        input.addEventListener("input", function () {
+            if (this.value.length > limit) {
+                this.value = this.value.slice(0, limit);
+            }
+            refreshCounter();
+        });
+
+        refreshCounter(); // init
+    }
+
+    // Attach counters to all feature inputs (only once)
+    function attachCounters() {
+        document.querySelectorAll(".feature-item").forEach(item => {
+            const input = item.querySelector(".feature-input");
+            const counter = item.querySelector(".feature-counter");
+            if (input && counter && !input.dataset.counterAttached) {
+                updateCounter(input, counter, 500);
+                input.dataset.counterAttached = "true"; // prevent duplicate binding
+            }
+        });
+    }
+
+    // Add new feature
+    document.getElementById("add-feature").addEventListener("click", function () {
+        const wrapper = document.getElementById("feature-wrapper");
+
+        const newItem = document.createElement("div");
+        newItem.className = "feature-item mb-2";
+        newItem.innerHTML = `
+        <div class="input-group">
+            <input type="text" 
+                   name="features" 
+                   class="form-control feature-input" 
+                   placeholder="Enter a feature" 
+                   maxlength="500"
+                   required>
+            <div class="input-group-append">
+                <button type="button" class="remove-feature">&times;</button>
+            </div>
+        </div>
+        <small class="form-text text-muted feature-counter">0 / 500 characters</small>
+    `;
+
+        wrapper.appendChild(newItem);
+
+        // Attach counter only for this new input
+        const input = newItem.querySelector(".feature-input");
+        const counter = newItem.querySelector(".feature-counter");
+        updateCounter(input, counter, 500);
+        input.dataset.counterAttached = "true";
+    });
+
+    // Remove feature (event delegation)
+    document.getElementById("feature-wrapper").addEventListener("click", function (e) {
+        if (e.target.classList.contains("remove-feature")) {
+            e.target.closest(".feature-item").remove();
+        }
+    });
+
+    // Initialize on page load
+    document.addEventListener("DOMContentLoaded", attachCounters);
 </script>

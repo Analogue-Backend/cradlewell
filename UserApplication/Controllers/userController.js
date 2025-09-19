@@ -23,6 +23,7 @@ exports.upsertProfile = async (req, res) => {
         if (!user) {
             return res.status(404).json({ message: "User not found" });
         }
+        const existingEmail = await User.findById(email)
         
          if (user.phoneNumber === emergencyContactNumber) {
             return res.status(400).json({
