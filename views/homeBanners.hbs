@@ -21,7 +21,7 @@
                             </ol>
                         </div>
                         <div class="col-sm-12 table-responsive">
-                            <table id="example2" class="table table-bordered datatable" style="width: 100%;">
+                            <table id="example" class="table table-bordered datatable" style="width: 100%;">
                                 <thead>
                                     <tr>
                                         <th>S.No</th>
@@ -108,6 +108,73 @@
         const deleteBtn = document.getElementById('deleteBannerBtn');
         deleteBtn.href = `/admin/homeBanners/delete/${bannerId}`;
     });
+</script>
+<script>
+  $(document).ready(function () {
+    // Initialize DataTable with Buttons
+    const tables = $('.example').DataTable({
+    scrollX: true,
+    responsive: false,
+    paging: true,
+    searching: false,
+    ordering: true,
+    lengthChange: true,
+    autoWidth: false,
+    pageLength: 10,
+     columnDefs: [
+    { targets: 2, width: "150px" },  // KYC Date
+    { targets: 3, width: "120px" },  // KYC Time Slot
+     // Phone Number
+  ],
+    buttons: [
+      {
+        extend: 'pdfHtml5',
+        text: '<i class="fas fa-file-pdf"></i> PDF',
+        orientation: 'landscape',
+        pageSize: 'A3',
+        exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
+        className: 'btn btn-danger'
+      },
+      {
+        extend: 'excelHtml5',
+        text: '<i class="fas fa-file-excel"></i> Excel',
+        exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
+        className: 'btn btn-success'
+      },
+      {
+        extend: 'print',
+        text: '<i class="fas fa-print"></i> Print',
+        exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
+        className: 'btn btn-info'
+      }
+    ],
+    dom: "<'row'<'col-sm-12 col-md-6'B><'col-sm-12 col-md-6'f>>" +
+         "<'row'<'col-sm-12'tr>>" +
+         "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+    language: {
+      search: "_INPUT_",
+      searchPlaceholder: "Search...",
+      lengthMenu: "Show _MENU_ entries",
+      info: "Showing _START_ to _END_ of _TOTAL_ entries",
+      infoEmpty: "Showing 0 to 0 of 0 entries",
+      infoFiltered: "(filtered from _MAX_ total entries)",
+      paginate: { first: "First", last: "Last", next: "Next", previous: "Previous" }
+    },
+    initComplete: function () {
+      $('.dt-buttons button').removeClass('dt-button');
+    }
+  });
+
+  // Fix alignment when switching tabs
+  $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+    $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+  });
+
+   
+    // Form submission handling
+   
+      });
+   
 </script>
 
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">

@@ -59,11 +59,11 @@ exports.getSlotChangeRequests = async (req, res) => {
 exports.approveSlotChange = async (req, res) => {
   try {
 
-    const { requestid } = req.params;
+    const { requestId } = req.params;
     const { primaryNurse, backupNurse } = req.body;
-    console.log("requestid", requestid)
+    console.log("requestid", requestId)
     // SlotAssignment
-    const request = await SlotChangeRequest.findById(requestid)
+    const request = await SlotChangeRequest.findById(requestId)
       .populate('subscriptionId');
 
     if (!request) {
@@ -120,7 +120,7 @@ exports.approveSlotChange = async (req, res) => {
     }
     await subscription.save();
     //  Remove request
-    await SlotChangeRequest.findByIdAndDelete(requestid);
+    await SlotChangeRequest.findByIdAndDelete(requestId);
     const user = await UserModel.findById(subscription.userId);
     if (user?.fcmToken && user?.fcmTokenType) {
       await Promise.all(dateList.map(async (dateTime) => {
