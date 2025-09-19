@@ -109,8 +109,8 @@ router.post("/cancel-subscription/:id/reject", isAdmin, cancelSubscriptionReques
 
 
 router.get('/slotChangeRequests', isAdmin, slotChangeRequestsController.getSlotChangeRequests);
-router.post('/slotChangeRequests/approve/:requestid', isAdmin, slotChangeRequestsController.approveSlotChange);
-router.post('/slotChangeRequests/reject/:requestid', isAdmin, slotChangeRequestsController.rejectSlotChange);
+router.post('/slotChangeRequests/approve/:requestId', isAdmin, slotChangeRequestsController.approveSlotChange);
+router.post('/slotChangeRequests/reject/:requestId', isAdmin, slotChangeRequestsController.rejectSlotChange);
 
 // casual leaves
 router.get('/leaveRequests',isAdmin,SickLeaveRequestsController.getCasualLeaveRequests);

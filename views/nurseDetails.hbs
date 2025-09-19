@@ -1,4 +1,6 @@
 .{{>header}}
+<head><link rel="icon" href="/admin/images/logo.png" type="image/x-icon">
+</head>
 <style>
   #monthSelector button {
     min-width: 60px;
@@ -265,6 +267,26 @@
 </div>
 
 {{>footer}}
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const currentUrl = window.location.pathname;
+  const nurseMenu = document.getElementById('nurseManagement');
+  if (!nurseMenu) return;
+
+  const links = nurseMenu.querySelectorAll('a.nav-link');
+
+  links.forEach(link => {
+    const linkHref = link.getAttribute('href');
+    if (currentUrl.includes(linkHref) && linkHref !== "#") {
+      link.classList.add('active');
+      nurseMenu.classList.add('menu-open');
+      nurseMenu.querySelector('a.nav-link').classList.add('active');
+    }
+  });
+});
+</script>
+
 <script>
   const assignments = {{{ jsonAssignments }}};
 

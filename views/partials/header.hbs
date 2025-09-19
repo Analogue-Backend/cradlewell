@@ -580,8 +580,8 @@
               </ul>
             </li>
 
-            <li class="nav-item has-treeview" id="nurseManagement">
-              <a href="#" class="nav-link">
+            <li class="nav-item has-treeview {{#if isNurseManagementActive}}menu-open{{/if}}" id="nurseManagement">
+              <a href="#" class="nav-link {{#if isNurseManagementActive}}active{{/if}}">
                 <i class="nav-icon fas fa-user-nurse"></i>
                 <p>
                   Nurse Management
@@ -590,31 +590,31 @@
               </a>
               <ul class="nav nav-treeview">
                 <li class="nav-item">
-                  <a href="/admin/allNurse" class="nav-link">
+                  <a href="/admin/allNurse" class="nav-link {{#if isNurseViewActive}}active{{/if}}">
                     <i class="nav-icon fa-solid fa-user-nurse"></i>
                     <p>Nurse</p>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a href="/admin/allUnapprovedNurses" class="nav-link">
+                  <a href="/admin/allUnapprovedNurses" class="nav-link {{#if isUnapprovedNursesActive}}active{{/if}}">
                     <i class="nav-icon fa-solid fa-user-clock"></i>
                     <p>Unapproved Nurses</p>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a href="/admin/leaveRequests" class="nav-link">
+                  <a href="/admin/leaveRequests" class="nav-link {{#if isCasualLeaveActive}}active{{/if}}">
                     <i class="fa-solid fa-umbrella-beach"></i>
                     <p>Casual Leave Requests</p>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a href="/admin/sick-leave" class="nav-link">
+                  <a href="/admin/sick-leave" class="nav-link {{#if isSickLeaveActive}}active{{/if}}">
                     <i class="nav-icon fa-solid fa-notes-medical"></i>
                     <p>Sick Leave Requests</p>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a href="/admin/nurseReviews" class="nav-link">
+                  <a href="/admin/nurseReviews" class="nav-link {{#if isNurseReviewsActive}}active{{/if}}">
                     <i class="nav-icon fa-solid fa-star-half-stroke"></i>
                     <p>Nurse Reviews</p>
                   </a>
