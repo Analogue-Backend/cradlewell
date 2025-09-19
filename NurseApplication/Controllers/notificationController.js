@@ -21,10 +21,8 @@ exports.getNotificationsByUser = async (req, res) => {
       }
     ).sort({ createdAt: -1 });
 
-
-
     const userNotifications = notifications.map(n => ({
-      id: n._id,                     // include notification id
+      id: n._id,                     
       title: n.title,
       body: n.body,
       read: n.recipients[0]?.read || false,
@@ -32,9 +30,12 @@ exports.getNotificationsByUser = async (req, res) => {
       type: n.type || "general"
     }));
 
+    const unreadCount = userNotifications.filter(n => !n.read).length;
+
     res.status(200).json({
       message: "Notifications fetched successfully",
-      count: userNotifications.length,
+      totalCount: userNotifications.length,
+      unreadCount,             // only unread notifications count
       notifications: userNotifications
     });
   } catch (err) {
@@ -45,20 +46,21 @@ exports.getNotificationsByUser = async (req, res) => {
 
 
 
+
 exports.markNotificationAsRead = async (req, res) => {
   try {
-    const userId = req.userId;
-    const { notificationId } = req.params; 
+    const nurseId = req.nurseId;  
+    const { notificationId } = req.params;
 
-    if (!mongoose.Types.ObjectId.isValid(userId)) {
-      return res.status(400).json({ message: "Invalid userId" });
+    if (!mongoose.Types.ObjectId.isValid(nurseId)) {
+      return res.status(400).json({ message: "Invalid nurseId" });
     }
     if (!mongoose.Types.ObjectId.isValid(notificationId)) {
       return res.status(400).json({ message: "Invalid notificationId" });
     }
 
     const updatedNotification = await Notification.findOneAndUpdate(
-      { _id: notificationId, "recipients.userId": userId },
+      { _id: notificationId, "recipients.userId": new mongoose.Types.ObjectId(nurseId) },
       { $set: { "recipients.$.read": true } },
       { new: true }
     );
@@ -67,12 +69,20 @@ exports.markNotificationAsRead = async (req, res) => {
       return res.status(404).json({ message: "Notification not found for this user" });
     }
 
+    // Find the specific recipient object for this nurse
+    const recipient = updatedNotification.recipients.find(r => 
+      r.userId.toString() === nurseId.toString()
+    );
+
     res.status(200).json({
       message: "Notification marked as read",
       notification: {
+        id: updatedNotification._id,
         title: updatedNotification.title,
         body: updatedNotification.body,
-        read: true
+        read: recipient?.read || false,
+        createdAt: updatedNotification.createdAt,
+        type: updatedNotification.type || "general"
       }
     });
   } catch (err) {
@@ -80,3 +90,4 @@ exports.markNotificationAsRead = async (req, res) => {
     res.status(500).json({ message: "Server Error", error: err.message });
   }
 };
+

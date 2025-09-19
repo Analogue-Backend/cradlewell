@@ -37,7 +37,7 @@ const userSchema = new mongoose.Schema({
   subscriptionStatus: {
     type: String,
     enum: ["inactive", "active", "assigned", "expired"],
-    default: "inactive", // Initially inactive
+    default: "inactive",
   },
 
   createdAt: { type: Date, default: Date.now },

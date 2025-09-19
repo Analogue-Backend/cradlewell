@@ -149,7 +149,7 @@ exports.getNurseTomorrowReminders = async (req, res) => {
 };
 
 
-const Booking = require("../../Models/Booking"); // adjust path
+const Booking = require("../../Models/Booking"); 
 
 exports.getNurseLeavesHistory = async (req, res) => {
   try {
@@ -162,8 +162,9 @@ exports.getNurseLeavesHistory = async (req, res) => {
       });
     }
 
-    // Fetch bookings for this nurse
-    const nurseBookings = await Booking.findOne({ nurseId }).lean();
+    const nurseBookings = await Booking.findOne({ nurseId })
+      .populate("userId", "profile.fullName") 
+      .lean();
 
     if (!nurseBookings || !nurseBookings.bookings.length) {
       return res.status(200).json({
@@ -173,7 +174,6 @@ exports.getNurseLeavesHistory = async (req, res) => {
       });
     }
 
-    // Transform bookings into UI-friendly response
     const leaves = nurseBookings.bookings
       .filter(
         (b) =>
@@ -188,12 +188,13 @@ exports.getNurseLeavesHistory = async (req, res) => {
         else if (b.status === "paused") leaveType = "Paused";
 
         return {
-          date: moment(b.date),
+          date: moment(b.date).format("YYYY-MM-DD"),
           timeSlot: b.timeSlot,
           leaveType,
-          checkIn: "--", // extend schema if you want real times
+          checkIn: "--",
           checkOut: "--",
           totalHours: "--",
+          userName: nurseBookings.userId?.profile?.fullName || "Unknown",
         };
       });
 
@@ -211,4 +212,5 @@ exports.getNurseLeavesHistory = async (req, res) => {
     });
   }
 };
+
 

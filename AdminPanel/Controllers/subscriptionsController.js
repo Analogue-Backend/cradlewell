@@ -150,7 +150,7 @@ exports.assignNurseToSlot = async (req, res) => {
     }));
 
     // 4. Create / Update Slot Assignment
-    let slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId });
+    let slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId ,babyId});
     if (!slotAssignment) {
       slotAssignment = new SlotAssignmentModel({
         subscriptionId,

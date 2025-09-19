@@ -171,6 +171,7 @@ exports.getCurrentPlans = async (req, res) => {
         pauseDates: validPauseDates,     
         pauseRanges: pauseDaysFormatted, 
         daysLeft,
+        isNurseAssigned: subscription.isNurseAssigned,
         price: subscription.amountInRupees || subscription.amountPaid / 100 || 0,
         paymentStatus: subscription.paymentStatus,
         pauseButton: subscription.pauseButton,
