@@ -49,7 +49,6 @@ const parseTimeRange = (rangeStr) => {
   return [timeToMinutes(start), timeToMinutes(end)];
 };
 
-// ✅ GET all subscriptions
 exports.getAllSubscriptions = async (req, res) => {
   try {
      const subscriptions = await CarePackageSubscription.find({
@@ -57,7 +56,7 @@ exports.getAllSubscriptions = async (req, res) => {
     })
       .populate("userId", "profile.fullName phoneNumber")
       .populate("babyId", "name")
-      .populate("carePackageId", "name price");
+      .populate("carePackageId", "name price").sort({ createdAt: -1 });
 
     const validSubs = subscriptions.filter(sub => sub.userId); // Remove deleted users
 
@@ -89,7 +88,7 @@ exports.getAllSubscriptions = async (req, res) => {
   }
 };
 
-// ✅ View subscription and render nurse assignment page
+
 exports.viewSubscriptionAndAssignNurse = async (req, res) => {
   const subscriptionId = req.params.id;
   const subscription = await CarePackageSubscription.findById(subscriptionId)
@@ -119,7 +118,6 @@ exports.assignNurseToSlot = async (req, res) => {
     const { primaryNurse, backupNurse } = req.body;
     const subscriptionId = req.params.id;
 
-    // 1. Find subscription
     const subscription = await CarePackageSubscription.findById(subscriptionId);
     if (!subscription) {
       req.flash("error", "Subscription not found!");
@@ -135,7 +133,7 @@ exports.assignNurseToSlot = async (req, res) => {
     const primaryNurseData = await Nurse.findById(primaryNurse);
     const backupNurseData = backupNurse ? await Nurse.findById(backupNurse) : null;
 
-    // 3. Generate date list
+
     const dateList = getDateArray(startDate, endDate).map(date => ({
       date,
       timeSlot: selectedTimeSlot,
@@ -149,7 +147,6 @@ exports.assignNurseToSlot = async (req, res) => {
       checkOutOtp: null
     }));
 
-    // 4. Create / Update Slot Assignment
     let slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId ,babyId});
     if (!slotAssignment) {
       slotAssignment = new SlotAssignmentModel({
@@ -174,13 +171,11 @@ exports.assignNurseToSlot = async (req, res) => {
 
     await slotAssignment.save();
 
-    // 5. Mark subscription nurse assignment
     await CarePackageSubscription.findByIdAndUpdate(subscriptionId, {
       isNurseAssigned: true,
     });
     await Nurse.findByIdAndUpdate(primaryNurse, { status: "Assigned" });
 
-    // 6. Store in bookings
     const bookingData = dateList.map(d => ({
       date: d.date,
       timeSlot: d.timeSlot,
@@ -189,7 +184,7 @@ exports.assignNurseToSlot = async (req, res) => {
 
     // console.log("Booking data:", bookingData);
 
-    // ✅ Update or create booking for primary nurse
+
     let nurseBooking = await Booking.findOne({ nurseId: primaryNurse });
 
     if (!nurseBooking) {
@@ -213,7 +208,7 @@ exports.assignNurseToSlot = async (req, res) => {
 
 
     const title = "Nurse Assignment Update";
-    // 🔔 Notify User
+
     if (user?.fcmToken && user?.fcmTokenType) {
       const body = `A nurse (${primaryNurseData?.profile?.fullName || "N/A"}) has been assigned to your care package (${carePackage?.name}).`;
       const response = await sendPushNotification(
@@ -258,7 +253,7 @@ exports.assignNurseToSlot = async (req, res) => {
         body,
         recipients: [
           {
-            userId: primaryNurseData._id, // for nurses we store nurseId as userId
+            userId: primaryNurseData._id, 
             fcmToken: primaryNurseData.fcmToken,
             fcmTokenType: primaryNurseData.fcmTokenType,
             responseId: response.responseId || null,

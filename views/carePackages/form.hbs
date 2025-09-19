@@ -85,7 +85,7 @@
                         <div class="form-group col-md-4">
                             <label>Upload Package Image<span class="text-danger">*</span></label>
                             <input type="file" name="pic" id="packageImage" accept=".jpg,.jpeg,.png"
-                                class="form-control" required>
+                                class="form-control" required  {{#unless pkg.pic}}required{{/unless}}>
                             <p class="file-type-hint">Valid file types: <strong>.jpg, .jpeg, .png</strong></p>
 
                             {{#if pkg.pic}}
@@ -363,9 +363,25 @@
 </script>
 
 <script>
-    document.querySelectorAll('.start-time').forEach(input => {
-        input.dispatchEvent(new Event('change'));
+  // On edit load, auto-fill end times for existing slots
+document.addEventListener("DOMContentLoaded", () => {
+    const duration = parseInt(document.getElementById("duration").value);
+    document.querySelectorAll(".time-slot-item").forEach(item => {
+        const startInput = item.querySelector(".start-time");
+        const endInput = item.querySelector(".end-time");
+        if (startInput.value && duration) {
+            const [startHour, startMin] = startInput.value.split(":").map(Number);
+            const totalStartMinutes = startHour * 60 + startMin;
+            const totalEndMinutes = totalStartMinutes + duration * 60;
+            const endHour = Math.floor(totalEndMinutes / 60) % 24;
+            const endMin = totalEndMinutes % 60;
+
+            const formattedEnd = `${String(endHour).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`;
+            endInput.value = convertTo12Hour(startInput.value) + " - " + convertTo12Hour(formattedEnd);
+        }
     });
+});
+
 </script>
 
 {{!-- counters for name descriptiona nd features --}}

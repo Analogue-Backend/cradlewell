@@ -317,7 +317,7 @@ exports.getUser = async (req, res) => {
     const userIds = users.map(u => u._id);
     const subscriptions = await UserSubscriptionModel.find({ userId: { $in: userIds } })
       .populate("carePackageId", "name duration")
-      .lean();
+      .lean().sort({ createdAt: -1 });
 
     const subscriptionsMap = {};
     subscriptions.forEach(sub => {
@@ -363,7 +363,8 @@ exports.getUserSubscription = async (req, res) => {
       paymentStatus: "paid"
     })
       .populate("carePackageId", "name duration")
-      .lean();
+      .lean()
+      .sort({ createdAt: -1 });
 
     if (!subscription) {
       return res.json({ success: false, message: "No active subscription" });
@@ -408,7 +409,7 @@ exports.getKycRequests = async (req, res) => {
   try {
     const users = await User.find({
       "profile.kycStatus": { $in: ["notRequested", "requested", "pending"] }
-});
+}).sort({ createdAt: -1 });
     res.render("kycRequests", {
       allUsers: users,
      pendingUsers: users.filter(u => u.profile.kycStatus === "pending"),
@@ -502,7 +503,7 @@ exports.updateKycStatus = async (req, res) => {
 
 exports.getRejectedKycUsers = async (req, res) => {
   try {
-    const rejectedUsers = await User.find({ "profile.kycStatus": "rejected" });
+    const rejectedUsers = await User.find({ "profile.kycStatus": "rejected" }).sort({ createdAt: -1 });
     res.render("rejectedKycUsers", {
       users: rejectedUsers,
       messages: req.flash("success"),
@@ -520,7 +521,7 @@ exports.getRejectedKycUsers = async (req, res) => {
 
 exports.getNurse = async (req, res) => {
   try {
-    const nurse = await NurseModel.find({ isApproved: false }).lean();
+    const nurse = await NurseModel.find({ isApproved: false }).lean().sort({ createdAt: -1 });
     return res.render("allUnapprovedNurse", {
       nurse,
       success: req.flash("success"),
