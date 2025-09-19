@@ -1,6 +1,5 @@
 {{> header}}
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <title>Delete Accounts</title>
 <div class="row p-2" style="margin: 0px !important;">
     <div class="col-md-12">
@@ -9,51 +8,48 @@
                 <h4><b>Delete Accounts</b></h4>
             </div>
             <div class="card-body p-2">
-                <div id="example1_wrapper">
+                <div id="example2_wrapper">
                     <div class="row">
-                        <div class="col-sm-12">
-                            <ol class="float-sm-right">
-
-                            </ol>
-                        </div>
-                        <div class="col-sm-12 table-responsive">
-                            <table id="example2" class="table table-bordered datatable" style="width: 100%;">
-                                <thead>
-                                    <tr>
-                                        <th>S.No</th>
-                                        <th>User Name</th>
-                                        <th>Phone Number</th>
-                                        <th>Reason</th>
-                                        <th>Deleted Date</th>
-                                        <th>Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {{#each deleteAccountRequests}}
-                                    <tr>
-                                        <td>{{inc @index}}</td>
-                                        <td>{{this.userName}}</td>
-                                        <td>{{this.phone}}</td>
-                                        <td>{{this.reason}}</td>
-                                        <td>{{DateTime2 this.deletedAt}}</td>
-                                        <td>
-                                            <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
-                                                data-bs-target="#deleteModal" class="btn btn-danger btn-md">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </a>
-                                        </td>
-                                    </tr>
-                                    {{/each}}
-                                </tbody>
-                            </table>
-                        </div>
+                    <div class="col-sm-12" style="overflow-x: auto;">
+                        <table id="example2" class="datatable table table-bordered table-striped" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>User Name</th>
+                                    <th>Phone Number</th>
+                                    <th>Reason</th>
+                                    <th>Deleted Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each deleteAccountRequests}}
+                                <tr>
+                                    <td>{{inc @index}}</td>
+                                    <td>{{this.userName}}</td>
+                                    <td>{{this.phone}}</td>
+                                    <td>{{this.reason}}</td>
+                                    <td>{{DateTime2 this.deletedAt}}</td>
+                                    <td>
+                                        <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
+                                            data-bs-target="#deleteModal" class="btn btn-danger btn-md">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
                     </div>
+                </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-{{> footer}}
+</div>
+</div>
+
 
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -75,21 +71,16 @@
 </div>
 
 <script>
-document.getElementById('deleteModal').addEventListener('show.bs.modal', function (event) {
-    const button = event.relatedTarget; // The trash icon clicked
-    const deleteAccountId = button.getAttribute('data-id'); // Get ID from data-id
-    const deleteBtn = document.getElementById('deleteAccountBtn');
-
-    // Point delete button to GET route
-    deleteBtn.href = `/admin/deleteAccounts/${deleteAccountId}`;
-});
+    document.getElementById('deleteModal').addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const deleteAccountId = button.getAttribute('data-id');
+        const deleteBtn = document.getElementById('deleteAccountBtn');
+        deleteBtn.href = `/admin/deleteAccounts/${deleteAccountId}`;
+    });
 </script>
-
 
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-
-<!-- DataTables Buttons JS and dependencies -->
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
@@ -97,3 +88,5 @@ document.getElementById('deleteModal').addEventListener('show.bs.modal', functio
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+
+{{> footer}}
