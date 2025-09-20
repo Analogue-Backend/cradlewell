@@ -15,6 +15,7 @@ const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require("../../Models/notificationModel");
 const UserSubscriptionModel = require("../../Models/UserSubscriptionModel");
 const NurseModel = require("../../Models/NurseModel");
+const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
 
 exports.dashboard = async function (req, res) {
   try {
@@ -399,22 +400,46 @@ exports.getUserSubscription = async (req, res) => {
 };
 
 
-
-
 exports.viewUserBabies = async (req, res) => {
   try {
     const userId = req.params.userId;
 
+    // 1. Find the user
     const user = await User.findById(userId);
-    // if (!user) return res.status(404).render("404", { message: "User not found" });
+    if (!user) {
+      return res.status(404).render("404", { message: "User not found" });
+    }
 
+    // 2. Find all babies linked to this user
     const babies = await Baby.find({ userId });
 
-    res.render("userBabies", { user, babies });
+    // 3. Find subscriptions linked to this user
+    const subscriptions = await UserSubscriptionModel.find({ userId })
+      .populate("babyId")
+      .populate("carePackageId");
+
+    const subscriptionIds = subscriptions.map((sub) => sub._id);
+
+    const slotAssignments = await SlotAssignmentModel.find({
+      subscriptionId: { $in: subscriptionIds }
+    }).populate("dates.primaryNurse");
+
+    res.render("userBabies", {
+      user,
+      babies,
+      subscriptions,
+      slotAssignments
+    });
+
   } catch (error) {
-    res.status(500).render("500", { message: "Server error", error: error.message });
+    console.error("viewUserBabies error:", error);
+    res.status(500).render("500", {
+      message: "Server error",
+      error: error.message
+    });
   }
 };
+
 
 
 exports.getKycRequests = async (req, res) => {
