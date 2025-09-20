@@ -313,16 +313,12 @@ exports.updateProfile = async (req, res) => {
 
 exports.getUser = async (req, res) => {
   try {
-<<<<<<< Updated upstream
 
 
-    const users = await User.find({ "profile.kycStatus": "accepted" }).sort({ createdAt: -1 }); ;
 
-=======
     const users = await User.find({ "profile.kycStatus": "accepted" })
       .sort({ createdAt: -1 })
       .lean();
->>>>>>> Stashed changes
     const userIds = users.map(u => u._id);
     const subscriptions = await UserSubscriptionModel.find({ userId: { $in: userIds } })
       .populate("carePackageId", "name duration")
@@ -407,16 +403,13 @@ exports.viewUserBabies = async (req, res) => {
   try {
     const userId = req.params.userId;
 
-    // 1. Find the user
     const user = await User.findById(userId);
     if (!user) {
       return res.status(404).render("404", { message: "User not found" });
     }
 
-    // 2. Find all babies linked to this user
     const babies = await Baby.find({ userId });
 
-    // 3. Find subscriptions linked to this user
     const subscriptions = await UserSubscriptionModel.find({ userId })
       .populate("babyId")
       .populate("carePackageId");
