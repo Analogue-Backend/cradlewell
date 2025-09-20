@@ -314,14 +314,9 @@ exports.updateProfile = async (req, res) => {
 exports.getUser = async (req, res) => {
   try {
 
-<<<<<<< Updated upstream
-    const users = await User.find({ "profile.kycStatus": "accepted" })
-      .sort({ createdAt: -1 })
-      .lean();
 
-=======
     const users = await User.find({ "profile.kycStatus": "accepted" }).sort({ createdAt: -1 }); ;
->>>>>>> Stashed changes
+
     const userIds = users.map(u => u._id);
 
 
