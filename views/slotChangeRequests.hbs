@@ -84,6 +84,7 @@
           <div class="row">
             <div class="col-sm-12" style="overflow-x: auto;">
               {{#if requests.length}}
+              {{#if requests.length}}
               <table id="example2" class="datatable table table-bordered table-striped" style="width: 100%;">
                 <thead>
                   <tr>
@@ -94,6 +95,7 @@
                     <th>Old Slot</th>
                     <th>Requested Slot</th>
                     <th>Requested On</th>
+                    <th>Status</th>
                     <th class="no-export">Action</th>
                   </tr>
                 </thead>
@@ -108,6 +110,16 @@
                     <td><span class="fw-bold text-primary">{{this.newTimeSlot}}</span></td>
                     <td>{{formatDate this.createdAt}}</td>
                     <td>
+                      {{#if (eq this.status "pending")}}
+                      <span class="badge bg-warning text-dark">Pending</span>
+                      {{else if (eq this.status "approved")}}
+                      <span class="badge bg-success">Approved</span>
+                      {{else if (eq this.status "rejected")}}
+                      <span class="badge bg-danger">Rejected</span>
+                      {{/if}}
+                    </td>
+                    <td>
+                      {{#if (eq this.status "pending")}}
                       <button class="btn btn-success btn-sm" data-toggle="modal" data-target="#approveModal"
                         data-id="{{this._id}}" data-newslot="{{this.newTimeSlot}}">
                         Approve
@@ -116,11 +128,16 @@
                         data-id="{{this._id}}">
                         Reject
                       </button>
+                      {{/if}}
                     </td>
                   </tr>
                   {{/each}}
                 </tbody>
               </table>
+              {{else}}
+              <div class="alert alert-info">No pending slot change requests found.</div>
+              {{/if}}
+
               {{else}}
               <div class="alert alert-info">No pending slot change requests found.</div>
               {{/if}}

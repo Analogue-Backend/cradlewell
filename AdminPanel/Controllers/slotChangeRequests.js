@@ -76,16 +76,11 @@ exports.approveSlotChange = async (req, res) => {
     const today = new Date();
     const slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId: subscription._id });
 
-
-    // res.status(200).json({SlotAssignmentModel:await SlotAssignmentModel.findOne({subscriptionId:subscription._id})})
-    //  Remove future assignments
     await SlotAssignmentModel.updateOne(
       { subscriptionId: subscription._id },
       { $pull: { dates: { date: { $gte: today } } } }
     );
    
-
-    //  Assign new nurses for future dates
     const startDate = today;
     const endDate = subscription.endDate;
     const primaryNurseData = await NurseModel.findById(primaryNurse);
@@ -104,15 +99,9 @@ exports.approveSlotChange = async (req, res) => {
       checkOutOtp: null
     }));
 
-    // await SlotAssignmentModel.updateOne(
-    //   { subscriptionId: subscription._id },
-    //   { $push: { dates: { $each: dateList } } }
-    // );
     slotAssignment.dates = dateList;
     await slotAssignment.save()
 
-
-    //  Update subscription slot
     subscription.selectedTimeSlot = request.newTimeSlot;
     subscription.updateSlotCount = (subscription.updateSlotCount || 0) + 1;
     if (subscription.updateSlotCount >= 2) {

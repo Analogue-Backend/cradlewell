@@ -103,7 +103,7 @@ router.get('/settings', settingsController.allSettings)
   videoConsultations.approveVideoConsultation
 );
 router.post('/video-consultations/reject/:id',isAdmin, videoConsultations.rejectVideoConsultation);
-router.post('/video-consultations/delete/:id', videoConsultations.deleteVideoConsultation);
+router.post('/video-consultations/delete/:id',videoConsultations .deleteVideoConsultation);
 router.get('/cancelSubscriptionRequests', isAdmin, cancelSubscriptionRequests.getCancelSubscriptionRequests);
 router.post("/cancel-subscription/:id/approve",isAdmin,cancelSubscriptionRequests.approveRequest);
 router.post("/cancel-subscription/:id/reject", isAdmin, cancelSubscriptionRequests.rejectRequest);

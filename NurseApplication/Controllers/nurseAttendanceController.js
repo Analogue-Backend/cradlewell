@@ -15,7 +15,7 @@ exports.getAttendance = async (req, res) => {
         }
       }
     })
-      .populate('userId', 'profile phoneNumber')
+      .populate('userId', 'profile phoneNumber fullName')
       .lean();
 
    const previousSlots = nurseSlots.flatMap(slot =>

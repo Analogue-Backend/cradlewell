@@ -133,15 +133,15 @@ exports.deleteVideoConsultation = async (req, res) => {
 
     if (!deleted) {
       req.flash('error', 'Video consultation not found');
-      return res.redirect('/admin/videoConsultations');
+      return res.redirect('/admin/videoConsultationRequests');
     }
 
     req.flash('success', 'Video consultation deleted successfully');
-    return res.redirect('/admin/videoConsultations');
+    return res.redirect('/admin/videoConsultationRequests');
   } catch (error) {
     console.error('Error deleting consultation:', error);
     req.flash('error', 'Failed to delete video consultation');
-    return res.redirect('/admin/videoConsultations');
+    return res.redirect('/admin/videoConsultationRequests');
   }
 };
 

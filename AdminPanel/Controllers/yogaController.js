@@ -38,6 +38,12 @@ exports.addSession = async (req, res) => {
       req.flash('error', 'All fields are required');
       return res.redirect('/admin/yoga-sessions');
     }
+
+    const existingSession = await YogaSessions.findOne({ date, startTime });
+    if (existingSession) {
+      req.flash('error', 'A session already exists for this date and time slot');
+      return res.redirect('/admin/yoga-sessions');
+    }
     const instructorImagePath = await handleFileUpload(instructorImage, "Yogainstructors");
 
 
