@@ -65,10 +65,10 @@ module.exports = {
       if (user.phoneNumber === "6303755548") otp = "1234"; 
       if(user.phoneNumber === "8012981059") otp = "1234";
       if(user.phoneNumber === "7207602533") otp = "1234";
-      await sendOtp(otp) 
+      await sendOtp(otp,user.phoneNumber) 
       user.otp = otp;
       await user.save();
-      return res.status(200).json({ message: `OTP resent successfully ${otp}`, otp });
+      return res.status(200).json({ message: "OTP resent successfully" });
     } catch (error) {
       return res.status(500).json({message: "Internal Server Error",error: error.message,});
     }
