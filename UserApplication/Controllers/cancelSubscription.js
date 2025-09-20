@@ -1,4 +1,7 @@
+const adminNotificationController = require("../../AdminPanel/Controllers/adminNotificationController");
+const UserModel = require("../../Models/UserModel");
 const UserSubscription = require("../../Models/UserSubscriptionModel");
+const adminNotificationModel = require("../../Models/adminNotificationModel");
 const SubscriptionDeleteRequest = require("../../Models/subscriptionDeleteRequests");
 const moment = require("moment"); 
 
@@ -14,7 +17,7 @@ exports.requestCancelSubscription = async (req, res) => {
       subscriptionId,
       status: "pending"
     });
-    console.log(existingRequest);
+  
     if (existingRequest) {
       return res.status(400).json({ success: false, message: "Cancellation request already pending" });
     }
@@ -23,6 +26,17 @@ exports.requestCancelSubscription = async (req, res) => {
       subscriptionId,
       userId,
     });
+        const user = await UserModel.findById(userId).select("profile.fullName").lean();
+    const username = user?.profile?.fullName || "Unknown User";
+
+     await adminNotificationModel.create({
+      userId,
+      title: "Cancellation Request",
+      description: `Cancellation for ${subscription.carePackageId?.name || "Unknown Package"} by ${username}`,
+      type: "cancellationPlan",
+      subscriptionId
+    });
+
    return res.status(200).json({
       success: true,
       message: "Cancellation request submitted",

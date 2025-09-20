@@ -313,11 +313,19 @@ exports.updateProfile = async (req, res) => {
 exports.getUser = async (req, res) => {
   try {
 
-    const users = (await User.find({ "profile.kycStatus": "accepted" })).sort({ createdAt: -1 }); ;
+    const users = await User.find({ "profile.kycStatus": "accepted" })
+      .sort({ createdAt: -1 })
+      .lean();
+
     const userIds = users.map(u => u._id);
+
+
     const subscriptions = await UserSubscriptionModel.find({ userId: { $in: userIds } })
       .populate("carePackageId", "name duration")
-      .lean().sort({ createdAt: -1 });
+      .populate("babyId","name")
+      .sort({ createdAt: -1 })
+      .lean();
+
 
     const subscriptionsMap = {};
     subscriptions.forEach(sub => {
@@ -329,14 +337,17 @@ exports.getUser = async (req, res) => {
 
       subscriptionsMap[sub.userId].push({
         ...sub,
-        ...(isExpired && { subscriptionStatus: "expired" }) // ✅ only add when expired
+        subscriptionStatus: isExpired ? "expired" : (sub.subscriptionStatus || "active")
       });
     });
+
 
     const usersWithSubscriptions = users.map(user => {
       return {
         ...user,
         subscriptions: subscriptionsMap[user._id] || [],
+   
+        subscriptionStatus: subscriptionsMap[user._id]?.[0]?.subscriptionStatus || "inactive"
       };
     });
 
@@ -351,6 +362,7 @@ exports.getUser = async (req, res) => {
     return res.redirect("/admin/dashboard");
   }
 };
+
 
 
 
