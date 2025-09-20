@@ -21,14 +21,15 @@ exports.createNurseProfile = async (req, res) => {
     } = req.body;
     console.log("Request Body:", req.body);
 
-
-    // ✅ Check nurse exists
     const nurse = await NurseModel.findById(nurseId);
     if (!nurse) {
       return res.status(404).json({ message: "Nurse not found" });
     }
 
-    // ✅ Upload profile image
+    const existingEmail = await NurseModel.findOne({ "profile.email":email });
+      if( existingEmail ){
+       return res.status(404).json({ message: "Email already exists" });
+      }
     let imagePath;
     const image = req?.files?.image;
     if (!image) {
@@ -167,7 +168,7 @@ exports.editNurseProfile = async (req, res) => {
         : [req.files.document];
 
       const uploadedDocs = await Promise.all(
-        documents.map(async (doc) => await updateFileUpload(doc, "nurseDocuments"))
+        documents.map(async (doc) => await handleFileUpload(doc, "nurseDocuments"))
       );
       console.log("Uploaded Docs:", uploadedDocs);
 
