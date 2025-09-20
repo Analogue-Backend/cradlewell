@@ -313,13 +313,17 @@ exports.updateProfile = async (req, res) => {
 
 exports.getUser = async (req, res) => {
   try {
+<<<<<<< Updated upstream
 
 
     const users = await User.find({ "profile.kycStatus": "accepted" }).sort({ createdAt: -1 }); ;
 
+=======
+    const users = await User.find({ "profile.kycStatus": "accepted" })
+      .sort({ createdAt: -1 })
+      .lean();
+>>>>>>> Stashed changes
     const userIds = users.map(u => u._id);
-
-
     const subscriptions = await UserSubscriptionModel.find({ userId: { $in: userIds } })
       .populate("carePackageId", "name duration")
       .populate("babyId","name")
