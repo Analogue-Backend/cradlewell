@@ -60,18 +60,17 @@
                                         </td>
 
                                         <td>
-                                            <a href="javascript:void(0);" class="btn btn-danger btn-md"
-                                                data-bs-toggle="modal" data-bs-target="#deleteModal"
-                                                data-id="{{this._id}}">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </a>
-
                                             <a href="javascript:void(0);" class="btn btn-warning btn-md"
                                                 data-bs-toggle="modal" data-bs-target="#editModal"
                                                 data-id="{{this._id}}" data-instructor="{{this.instructorName}}"
                                                 data-date="{{this.date}}" data-time="{{this.startTime}}"
                                                 data-zoom="{{this.zoomLink}}">
                                                 <i class="fa-solid fa-pen"></i>
+                                            </a>
+                                              <a href="javascript:void(0);" class="btn btn-danger btn-md"
+                                                data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                                data-id="{{this._id}}">
+                                                <i class="fa-solid fa-trash"></i>
                                             </a>
                                         </td>
                                     </tr>
@@ -173,8 +172,10 @@
                         <label class="form-label">Instructor Image</label>
                         <input type="file" class="form-control" name="instructorImage" accept=".jpg,.jpeg,.png"
                             id="edit-instructor-image">
+                        <input type="hidden" name="existingImage" id="edit-existing-image">
                         <small class="form-text text-muted">Leave empty if you don't want to change the image.</small>
                     </div>
+
                     <div class="mb-3">
                         <label class="form-label">Date</label>
                         <input type="date" class="form-control" name="date" id="edit-date" required>
@@ -198,6 +199,43 @@
     </div>
 </div>
 
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const editModal = document.getElementById('editModal');
+    const editDate = document.getElementById('edit-date');
+    const editTime = document.getElementById('edit-time');
+
+    editModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const dateValue = button.getAttribute('data-date');
+        const timeValue = button.getAttribute('data-time');
+
+        // Set the values in the form
+        editDate.value = dateValue;
+        editTime.value = timeValue;
+
+        // Set min date to today
+        const today = new Date().toISOString().split("T")[0];
+        editDate.setAttribute("min", today);
+
+        // Function to restrict time if the date is today
+        function restrictTime() {
+            const selectedDate = editDate.value;
+            const now = new Date();
+            if (selectedDate === now.toISOString().split("T")[0]) {
+                const currentTime = now.toTimeString().slice(0,5); // HH:MM
+                editTime.setAttribute("min", currentTime);
+            } else {
+                editTime.removeAttribute("min");
+            }
+        }
+
+        // Apply restriction immediately and on date change
+        restrictTime();
+        editDate.addEventListener("change", restrictTime);
+    });
+});
+</script>
 
 <script>
     document.getElementById('deleteModal').addEventListener('show.bs.modal', function (event) {
@@ -209,41 +247,44 @@
 </script>
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-    const today = new Date().toISOString().split("T")[0];
+    document.addEventListener("DOMContentLoaded", function () {
+        const today = new Date().toISOString().split("T")[0];
 
-    const addDate = document.getElementById("add-date");
-    const addTime = document.getElementById("add-time");
-    {{!-- const editDate = document.getElementById("edit-date");
-    const editTime = document.getElementById("edit-time"); --}}
-    addDate.setAttribute("min", today);
-
-    function restrictTime(dateInput, timeInput) {
-        const selectedDate = dateInput.value;
-        const now = new Date();
-        if (selectedDate === now.toISOString().split("T")[0]) {
-            const currentTime = now.toISOString().split("T")[1].slice(0, 5); 
-            timeInput.setAttribute("min", currentTime);
-        } else {
-            timeInput.removeAttribute("min"); 
+        const addDate = document.getElementById("add-date");
+        const addTime = document.getElementById("add-time");
+        {
+            {
+                !-- const editDate = document.getElementById("edit-date");
+                const editTime = document.getElementById("edit-time"); --}
         }
-    }
+        addDate.setAttribute("min", today);
 
-    addDate.addEventListener("change", () => restrictTime(addDate, addTime));
-    if (editDate) {
-        editDate.addEventListener("change", () => restrictTime(editDate, editTime));
-    }
+        function restrictTime(dateInput, timeInput) {
+            const selectedDate = dateInput.value;
+            const now = new Date();
+            if (selectedDate === now.toISOString().split("T")[0]) {
+                const currentTime = now.toISOString().split("T")[1].slice(0, 5);
+                timeInput.setAttribute("min", currentTime);
+            } else {
+                timeInput.removeAttribute("min");
+            }
+        }
 
-    const editModal = document.getElementById('editModal');
-    editModal.addEventListener('show.bs.modal', function (event) {
-        const button = event.relatedTarget;
-        editDate.value = button.getAttribute('data-date');
-        editTime.value = button.getAttribute('data-time');
+        addDate.addEventListener("change", () => restrictTime(addDate, addTime));
+        if (editDate) {
+            editDate.addEventListener("change", () => restrictTime(editDate, editTime));
+        }
 
-        editDate.setAttribute("min", today);
-        restrictTime(editDate, editTime);
+        const editModal = document.getElementById('editModal');
+        editModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            editDate.value = button.getAttribute('data-date');
+            editTime.value = button.getAttribute('data-time');
+
+            editDate.setAttribute("min", today);
+            restrictTime(editDate, editTime);
+        });
     });
-});
 </script>
 
 
@@ -254,10 +295,11 @@ document.addEventListener("DOMContentLoaded", function () {
         const button = event.relatedTarget;
         document.getElementById('edit-id').value = button.getAttribute('data-id');
         document.getElementById('edit-instructor').value = button.getAttribute('data-instructor');
-        document.getElementById('edit-instructor-image').value = '';
+
         document.getElementById('edit-date').value = button.getAttribute('data-date');
         document.getElementById('edit-time').value = button.getAttribute('data-time');
         document.getElementById('edit-zoom').value = button.getAttribute('data-zoom');
+        document.getElementById('edit-existing-image').value = button.getAttribute('data-image');
     });
 </script>
 
