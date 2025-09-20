@@ -37,6 +37,20 @@ exports.initHelper = () => {
     });
 
 
+    const moment = require('moment'); // for date comparison
+
+    // Helper to check if a date is past today
+    hbs.registerHelper('isPastDate', function (date) {
+        if (!date) return false;
+        return moment(date).isBefore(moment(), 'day'); // true if date < today
+    });
+
+    // Helper to do logical OR
+    hbs.registerHelper('or', function (a, b) {
+        return a || b;
+    });
+
+
     hbs.registerHelper('inc', function (value) {
         return parseInt(value) + 1;
     });

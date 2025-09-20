@@ -186,22 +186,24 @@
                                             No
                                             {{/if}}
                                         </td>
-                                        <td>
-                                            <div class="eye d-flex justify-content-center position-relative">
-                                                {{#if this.isNurseAssigned}}
-                                                <a class="btn btn-md btn-info m-1 eye-btn disabled position-relative">
-                                                    <i class="fa-solid fa-eye normal-eye"></i>
-                                                    <i class="fa-solid fa-ban ban-icon"></i>
-                                                </a>
-                                                {{else}}
-                                                <a href="/admin/subscription/{{this._id}}"
-                                                    class="btn btn-md btn-info m-1">
-                                                    <i class="fa-solid fa-eye"></i>
-                                                </a>
-                                                {{/if}}
-                                            </div>
+<td>
+  <div class="eye d-flex justify-content-center position-relative">
+    {{#if (or this.isNurseAssigned (isPastDate this.endDate))}}
+      <!-- Disabled if nurse assigned OR end date passed -->
+      <a class="btn btn-md btn-info m-1 eye-btn disabled position-relative">
+        <i class="fa-solid fa-eye normal-eye"></i>
+        <i class="fa-solid fa-ban ban-icon"></i>
+      </a>
+    {{else}}
+      <!-- Enabled if nurse not assigned AND end date not passed -->
+      <a href="/admin/subscription/{{this._id}}" class="btn btn-md btn-info m-1">
+        <i class="fa-solid fa-eye"></i>
+      </a>
+    {{/if}}
+  </div>
+</td>
 
-                                        </td>
+
 
                                     </tr>
                                     {{/each}}
@@ -226,80 +228,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
 
-<script>
-    $(document).ready(function () {
-        // Initialize DataTable with Buttons
-        if (!$.fn.DataTable.isDataTable('#subscriptionsTable')) {
-            $('#subscriptionsTable').DataTable({
-                scrollX: true,
-                responsive: false,
-                paging: true,
-                searching: true,
-                ordering: true,
-                lengthChange: true,
-                autoWidth: false,
-                pageLength: 10,
-                buttons: [
-                    {
-                        extend: 'pdfHtml5',
-                        text: '<i class="fas fa-file-pdf"></i> PDF',
-                        orientation: 'landscape',
-                        pageSize: 'A3',
-                        exportOptions: {
-                            columns: ':not(.no-export)',
-                            modifier: {
-                                page: 'all'
-                            }
-                        },
-                        className: 'btn btn-danger'
-                    },
-                    {
-                        extend: 'excelHtml5',
-                        text: '<i class="fas fa-file-excel"></i> Excel',
-                        exportOptions: {
-                            columns: ':not(.no-export)',
-                            modifier: {
-                                page: 'all'
-                            }
-                        },
-                        className: 'btn btn-success'
-                    },
-                    {
-                        extend: 'print',
-                        text: '<i class="fas fa-print"></i> Print',
-                        exportOptions: {
-                            columns: ':not(.no-export)',
-                            modifier: {
-                                page: 'all'
-                            }
-                        },
-                        className: 'btn btn-info'
-                    }
-                ],
-                dom: "<'row'<'col-sm-12 col-md-6'B><'col-sm-12 col-md-6'f>>" +
-                    "<'row'<'col-sm-12'tr>>" +
-                    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-                language: {
-                    search: "_INPUT_",
-                    searchPlaceholder: "Search...",
-                    lengthMenu: "Show _MENU_ entries",
-                    info: "Showing _START_ to _END_ of _TOTAL_ entries",
-                    infoEmpty: "Showing 0 to 0 of 0 entries",
-                    infoFiltered: "(filtered from _MAX_ total entries)",
-                    paginate: {
-                        first: "First",
-                        last: "Last",
-                        next: "Next",
-                        previous: "Previous"
-                    }
-                },
-                initComplete: function () {
-                    // Apply Bootstrap styling to buttons
-                    $('.dt-buttons button').removeClass('dt-button');
-                }
-            });
-        }
-    });
-</script>
+
 
 {{>footer}}

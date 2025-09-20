@@ -114,17 +114,22 @@
                           </td>
                           <td>
                             <div class="btn-group btn-group-sm">
-                              <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal"
-                                data-bs-target="#editModal"
+                              <!-- Edit button: disabled for past dates -->
+                              <button type="button" class="btn btn-outline-primary" {{#if this.isPast}}disabled{{/if}}
+                                data-bs-toggle="modal" data-bs-target="#editModal"
                                 onclick="loadEditForm('{{this.date}}', {{json this.slots}})">
                                 <i class="bi bi-pencil"></i>
                               </button>
+
+                              <!-- Delete button: always enabled -->
                               <button type="button" class="btn btn-outline-danger"
                                 onclick="confirmDelete('{{this.date}}')">
                                 <i class="bi bi-trash"></i>
                               </button>
                             </div>
+
                           </td>
+
                         </tr>
                         {{/each}}
                       </tbody>
@@ -179,14 +184,14 @@
     <div class="modal-content">
       <div class="modal-header text-white" style="background-color: #5F47FF;">
         <h5 class="modal-title">Confirm Delete</h5>
-           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <p>Are you sure you want to delete all slots for <span id="deleteDate" class="fw-semibold"></span>?</p>
         <p class="text-danger"><small>This action cannot be undone.</small></p>
       </div>
       <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
         <form id="deleteForm" method="POST" action="/admin/deleteVideoConsultationSlots" style="display: inline;">
           <input type="hidden" name="date" id="deleteDateField">
           <button type="submit" class="btn btn-danger">Delete Slots</button>
@@ -328,7 +333,7 @@
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     const datePicker = document.getElementById("datePicker");
-    const today = new Date().toISOString().split("T")[0]; 
+    const today = new Date().toISOString().split("T")[0];
     datePicker.setAttribute("min", today); // ⛔ disables past dates
   });
 </script>

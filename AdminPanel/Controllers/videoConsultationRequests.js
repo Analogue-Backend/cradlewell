@@ -125,6 +125,29 @@ exports.rejectVideoConsultation = async (req, res) => {
   }
 };
 
+exports.deleteVideoConsultation = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const deleted = await videoConsultations.findByIdAndDelete(id);
+
+    if (!deleted) {
+      req.flash('error', 'Video consultation not found');
+      return res.redirect('/admin/videoConsultations');
+    }
+
+    req.flash('success', 'Video consultation deleted successfully');
+    return res.redirect('/admin/videoConsultations');
+  } catch (error) {
+    console.error('Error deleting consultation:', error);
+    req.flash('error', 'Failed to delete video consultation');
+    return res.redirect('/admin/videoConsultations');
+  }
+};
+
+
+
+
 
 
 const VideoConsultationSlot = require('../../Models/ConsultationSlot');
