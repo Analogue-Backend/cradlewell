@@ -138,7 +138,7 @@
                             <div class="form-row align-items-center mb-2 time-slot-item">
                                 <div class="col">
                                     <input type="time" name="startTimes" class="form-control start-time"
-                                        value="{{this}}">
+                                        value="{{this}} required">
                                 </div>
                                 <div class="col">
                                     <input type="text" class="form-control end-time" readonly
@@ -509,4 +509,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Initialize on page load
     document.addEventListener("DOMContentLoaded", attachCounters);
+</script>
+
+<script>
+document.querySelector("form").addEventListener("submit", function(e) {
+    const slotWrapper = document.getElementById("time-slot-wrapper");
+    const slots = slotWrapper.querySelectorAll(".time-slot-item");
+
+    if (slots.length === 0) {
+        e.preventDefault();
+        alert("At least one time slot is required!");
+        return false;
+    }
+
+    // Optionally, also check that each slot has a valid start time
+    let valid = true;
+    slots.forEach(slot => {
+        const startTime = slot.querySelector(".start-time").value;
+        if (!startTime) {
+            valid = false;
+        }
+    });
+
+    if (!valid) {
+        e.preventDefault();
+        alert("Please fill in all time slots.");
+        return false;
+    }
+});
 </script>

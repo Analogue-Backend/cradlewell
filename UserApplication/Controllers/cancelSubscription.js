@@ -32,7 +32,7 @@ exports.requestCancelSubscription = async (req, res) => {
      await adminNotificationModel.create({
       userId,
       title: "Cancellation Request",
-      description: `Cancellation for ${subscription.carePackageId?.name || "Unknown Package"} by ${username}`,
+      description: `Cancellation for ${subscription.carePackageId?.packageName || "Unknown Package"} by ${username}`,
       type: "cancellationPlan",
       subscriptionId
     });
