@@ -13,7 +13,7 @@ RUN npm install --production
 COPY . .
 
 # Expose application port
-EXPOSE 8002
+EXPOSE 8001
 
 # Start app
 CMD ["node", "server.js"]
