@@ -535,7 +535,6 @@
 
         const allValid = isNameValid && isEmailValid && isPhoneValid && (password ? isPasswordValid : true);
         const hasErrors = fullNameError || emailError || phoneError || passwordError;
-        if(isNameValid && isEmailValid && isPhoneValid && password ? isPasswordValid : true){}
         document.getElementById('updateButton').disabled = !(allValid && !hasErrors);
     }
 </script>
