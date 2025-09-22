@@ -82,18 +82,24 @@
 
                     <div class="row">
                         <!-- Row 1 -->
-                        <div class="form-group col-md-4">
-                            <label>Upload Package Image<span class="text-danger">*</span></label>
-                            <input type="file" name="pic" id="packageImage" accept=".jpg,.jpeg,.png"
-                                class="form-control" required  {{#unless pkg.pic}}required{{/unless}}>
-                            <p class="file-type-hint">Valid file types: <strong>.jpg, .jpeg, .png</strong></p>
+                       <div class="form-group col-md-4">
+  <label>Upload Package Image<span class="text-danger">*</span></label>
+  <input type="file" 
+         name="pic" 
+         id="packageImage" 
+         accept=".jpg,.jpeg,.png"
+         class="form-control"
+         {{#unless pkg.pic}}required{{/unless}}>  
 
-                            {{#if pkg.pic}}
-                            <div class="mt-2">
-                                <img src="{{pkg.pic}}" alt="Current Image" style="max-height: 100px;">
-                            </div>
-                            {{/if}}
-                        </div>
+  <p class="file-type-hint">Valid file types: <strong>.jpg, .jpeg, .png</strong></p>
+
+  {{#if pkg.pic}}
+    <div class="mt-2">
+      <label>Current Image:</label><br>
+      <img src="{{pkg.pic}}" alt="Current Image" style="max-height: 100px; border-radius: 6px;">
+    </div>
+  {{/if}}
+</div>
 
                         <!-- Name -->
                         <div class="form-group">
@@ -138,7 +144,7 @@
                             <div class="form-row align-items-center mb-2 time-slot-item">
                                 <div class="col">
                                     <input type="time" name="startTimes" class="form-control start-time"
-                                        value="{{this}} required">
+                                        value="{{this}}" required>
                                 </div>
                                 <div class="col">
                                     <input type="text" class="form-control end-time" readonly
