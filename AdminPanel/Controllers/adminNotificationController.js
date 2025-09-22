@@ -7,7 +7,7 @@ module.exports = {
     renderAllNotifications:async(req,res) =>{
         try {
             const allNotifications = await adminNotificationModel.find({}).sort({createdAt:-1});
-
+            console.log(req.session);
             return res.render('allAdminNotifications',{
                 allNotifications,
                 success:req.flash("success"),
