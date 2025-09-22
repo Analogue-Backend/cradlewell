@@ -23,7 +23,8 @@ exports.dashboard = async function (req, res) {
     const userCount = await User.countDocuments();
     const nurseCount = await Nurse.countDocuments();
     const babyCount = await BabyModel.countDocuments();
-    const userSubscriptionsCount = await userSubscription.countDocuments();
+    const paidUserSubscriptionsCount = await userSubscription.countDocuments({paymentStatus:  "paid"});
+    const pendingUserSubscriptionsCount = await userSubscription.countDocuments({paymentStatus:  "pending"});
     const kycRequests = await User.countDocuments({ "profile.kycStatus": "requested" });
     const kycVerifiedUsers = await User.countDocuments({ "profile.kycStatus": "accepted" }); // Accepted users
     const kycRejectedUsers = await User.countDocuments({ "profile.kycStatus": "rejected" }); // Rejected users
@@ -221,7 +222,8 @@ exports.dashboard = async function (req, res) {
       userCount,
       nurseCount,
       babyCount,
-      userSubscriptionsCount,
+      paidUserSubscriptionsCount,
+      pendingUserSubscriptionsCount,
       kycRequests,
       kycVerifiedUsers,
       kycRejectedUsers,

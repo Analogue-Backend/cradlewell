@@ -96,6 +96,8 @@
                           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="fas fa-times"></i></button>
                         </div>
                         <form class="approveVideoForm" action="/admin/video-consultations/approve/{{this._id}}" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="date" value="{{this.date}}">
+  <input type="hidden" name="time" value="{{this.time}}">
                           <div class="modal-body">
                             <div class="form-group">
                               <label>Enter Zoom Meeting Link</label>
@@ -185,6 +187,55 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const forms = document.querySelectorAll('.approveVideoForm');
+
+  function parseDateTime(dateStr, timeStr) {
+    const [hourMin, modifier] = timeStr.split(" ");
+    let [hours, minutes] = hourMin.split(":").map(Number);
+
+    if (modifier) {
+      if (modifier.toUpperCase() === "PM" && hours !== 12) hours += 12;
+      if (modifier.toUpperCase() === "AM" && hours === 12) hours = 0;
+    }
+
+    const date = new Date(dateStr);
+    date.setHours(hours, minutes, 0, 0);
+    return date;
+  }
+
+  forms.forEach(form => {
+    form.addEventListener('submit', function (e) {
+      const zoomInput = form.querySelector('.zoomLink');
+      const zoomError = form.querySelector('.zoomError');
+      const zoomRegex = /^https:\/\/(www\.)?zoom\.us\/(j|my)\/[a-zA-Z0-9?=&]+$/;
+
+      const dateInput = form.querySelector('input[name="date"]');
+      const timeInput = form.querySelector('input[name="time"]');
+
+      if (dateInput && timeInput) {
+        const selectedDateTime = parseDateTime(dateInput.value, timeInput.value);
+        const now = new Date();
+        if (selectedDateTime < now) {
+          e.preventDefault();
+          alert("Cannot approve a video consultation for a past date or time.");
+          return;
+        }
+      }
+
+      if (!zoomRegex.test(zoomInput.value.trim())) {
+        e.preventDefault();
+        zoomError.classList.remove('d-none');
+        zoomInput.focus();
+      } else {
+        zoomError.classList.add('d-none');
+      }
+    });
+  });
+});
+
+</script>
 
 <script>
   document.addEventListener('DOMContentLoaded', function () {

@@ -372,7 +372,7 @@ const sendNotifications = async (req, res) => {
 
       req.flash(
         "success",
-        `Notification sent successfully to ${recipients.length} users!`
+        `Notification sent successfully !`
       );
     } else {
       req.flash("error", "Notification failed to send to all users");
