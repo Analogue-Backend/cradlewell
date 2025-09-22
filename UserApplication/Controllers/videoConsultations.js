@@ -14,7 +14,7 @@ exports.makeVideoConsultation = async (req, res) => {
       status: { $in: ["requested", "completed"] }
     });
 
-    // Check against package limit
+ 
     const maxConsultations = parseInt(carePackage.videoConsultationCount || 0);
     if (existingConsultations >= maxConsultations) {
       return res.status(400).json({
