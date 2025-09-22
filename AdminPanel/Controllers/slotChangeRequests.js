@@ -41,7 +41,7 @@ exports.getSlotChangeRequests = async (req, res) => {
       .populate({
         path: 'userId',
         select: 'profile.fullName phoneNumber email'
-      });
+      }) .sort({ createdAt: -1 });
 
 
     res.render("slotChangeRequests", {

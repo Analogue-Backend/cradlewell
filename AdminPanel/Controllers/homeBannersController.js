@@ -3,7 +3,7 @@ const HomeBanners = require("../../Models/HomeBanners")
 
 exports.getAllHomeBanners = async (req, res) => {
     try {
-        const banners = await HomeBanners.find();
+        const banners = await HomeBanners.find().sort({ createdAt: -1 });
         res.render('homeBanners', {
             banners: banners,
             success: req.flash('success'),

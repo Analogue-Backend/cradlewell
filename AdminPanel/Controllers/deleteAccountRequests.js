@@ -2,7 +2,7 @@ const deleteAccountModel = require("../../Models/deleteAccountModel")
 
 exports.getAllDeleteAccount = async (req,res) =>{
 try{
-    const deleteAccountRequests = await deleteAccountModel.find();
+    const deleteAccountRequests = await deleteAccountModel.find().sort({ createdAt: -1 });
     console.log(deleteAccountRequests);
     res.render('deleteAccounts',{
         deleteAccountRequests:deleteAccountRequests,

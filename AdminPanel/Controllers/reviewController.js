@@ -12,7 +12,7 @@ exports.displayReviews =  async (req, res) => {
 })
   .populate("userId", "fullName")
   .populate("dates.primaryNurse", "fullName")
-  .lean();
+  .lean().sort({ createdAt: -1 });
 
 
     // Transform reviews
