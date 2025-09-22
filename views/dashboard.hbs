@@ -282,12 +282,12 @@
         .recent-activity h4 {
             font-weight: 600;
             color: var(--medical-blue);
-          /*  margin-bottom: 0.6rem;
+            /*  margin-bottom: 0.6rem;
             /* reduced from 1rem */
             font-size: 0.95rem;
             /* slightly smaller */
-          
-           /* padding-bottom: 0.3rem;
+
+            /* padding-bottom: 0.3rem;
             /* reduced */
         }
 
@@ -469,6 +469,11 @@
 
         /* User Subscriptions */
         .medical-card.lab-reports {
+            --card-color: var(--medical-green);
+            --card-color-dark: #03110d;
+        }
+
+        .medical-card.pending {
             --card-color: var(--medical-red);
             --card-color-dark: #c1121f;
         }
@@ -759,8 +764,9 @@
                             <h5 class="card-title">kyc-Requests</h5>
                             <p class="card-text">Total registered users</p>
                         </div>
-                        <div class="card-footer">
-                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <span class="me-auto">View Details</span>
+                            <i class="fas fa-arrow-circle-right fa-2x "></i>
                         </div>
                     </div>
                 </a>
@@ -776,8 +782,9 @@
                             <h5 class="card-title">Kyc-Verified-Users</h5>
                             <p class="card-text">Scheduled today</p>
                         </div>
-                        <div class="card-footer">
-                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <span class="me-auto">View Details</span>
+                            <i class="fas fa-arrow-circle-right fa-2x "></i>
                         </div>
                     </div>
                 </a>
@@ -792,8 +799,9 @@
                             <h5 class="card-title">Kyc-Rejected-Users</h5>
                             <p class="card-text">Scheduled today</p>
                         </div>
-                        <div class="card-footer">
-                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <span class="me-auto">View Details</span>
+                            <i class="fas fa-arrow-circle-right fa-2x "></i>
                         </div>
                     </div>
                 </a>
@@ -811,8 +819,9 @@
                             <h5 class="card-title">Nurses</h5>
                             <p class="card-text">Issued this month</p>
                         </div>
-                        <div class="card-footer">
-                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <span class="me-auto">View Details</span>
+                            <i class="fas fa-arrow-circle-right fa-2x "></i>
                         </div>
                     </div>
                 </a>
@@ -826,12 +835,29 @@
                     <div class="medical-card lab-reports">
                         <div class="card-body1">
                             <i class="fas fa-microscope card-icon"></i>
-                            <p class="card-value count" data-target="{{userSubscriptionsCount}}">0</p>
-                            <h5 class="card-title">User Subscriptions</h5>
-                            <p class="card-text">Pending review</p>
+                            <p class="card-value count" data-target="{{paidUserSubscriptionsCount}}">0</p>
+                            <h5 class="card-title">Paid Subscriptions</h5>
+                            <p class="card-text">Active users with payment completed</p>
                         </div>
-                        <div class="card-footer">
-                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <span class="me-auto">View Details</span>
+                            <i class="fas fa-arrow-circle-right fa-2x "></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <a href="/admin/allSubscriptions" style="text-decoration: none; color: inherit;">
+                    <div class="medical-card pending">
+                        <div class="card-body1">
+                            <i class="fas fa-microscope card-icon"></i>
+                            <p class="card-value count" data-target="{{pendingUserSubscriptionsCount}}">0</p>
+                            <h5 class="card-title">Pending Subscriptions</h5>
+                            <p class="card-text">Awaiting payment or approval</p>
+                        </div>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <span class="me-auto">View Details</span>
+                            <i class="fas fa-arrow-circle-right fa-2x "></i>
                         </div>
                     </div>
                 </a>
@@ -845,8 +871,9 @@
                             <h5 class="card-title">Sick Leave Requests</h5>
                             <p class="card-text">Scheduled today</p>
                         </div>
-                        <div class="card-footer">
-                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <span class="me-auto">View Details</span>
+                            <i class="fas fa-arrow-circle-right fa-2x "></i>
                         </div>
                     </div>
                 </a>
@@ -857,11 +884,15 @@
                         <div class="card-body1">
                             <i class="fas fa-calendar-check card-icon"></i>
                             <p class="card-value count" data-target="{{videoConsultationRequestsCount }}">0</p>
-                            <h5 class="card-title">Video Consultation Requests</h5>
+                            <h5 class="card-title">
+                                Video Consultation {{#if (eq videoConsultationRequestsCount
+                                1)}}Request{{else}}Requests{{/if}}
+                            </h5>
                             <p class="card-text">Scheduled today</p>
                         </div>
-                        <div class="card-footer">
-                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <span class="me-auto">View Details</span>
+                            <i class="fas fa-arrow-circle-right fa-2x "></i>
                         </div>
                     </div>
                 </a>
@@ -875,8 +906,9 @@
                             <h5 class="card-title">Cancel Subscription Requests</h5>
                             <p class="card-text">Scheduled today</p>
                         </div>
-                        <div class="card-footer">
-                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <span class="me-auto">View Details</span>
+                            <i class="fas fa-arrow-circle-right fa-2x "></i>
                         </div>
                     </div>
                 </a>
@@ -893,8 +925,9 @@
                             <h5 class="card-title">Slot-Change Requests</h5>
                             <p class="card-text">Scheduled today</p>
                         </div>
-                        <div class="card-footer">
-                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <span class="me-auto">View Details</span>
+                            <i class="fas fa-arrow-circle-right fa-2x "></i>
                         </div>
                     </div>
                 </a>
@@ -909,8 +942,9 @@
                             <h5 class="card-title">UnApproved Nurse</h5>
                             <p class="card-text">Issued this month</p>
                         </div>
-                        <div class="card-footer">
-                            View Details <i class="fas fa-arrow-circle-right ms-1"></i>
+                        <div class="card-footer d-flex justify-content-between align-items-center">
+                            <span class="me-auto">View Details</span>
+                            <i class="fas fa-arrow-circle-right fa-2x "></i>
                         </div>
                     </div>
                 </a>

@@ -5,7 +5,7 @@ const { sendPushNotification } = require("../../middlewares/notification");
 
 exports.getAllVideoConsultationRequests = async (req, res) => {
   try {
-    const consultations = await videoConsultations.find().populate('userId', 'profile.fullName email').populate('babyId', 'name');
+    const consultations = await videoConsultations.find().populate('userId', 'profile.fullName email').populate('babyId', 'name').sort({ createdAt: -1 });
    
     res.render('videoConsultationRequests', {
       consultations,
@@ -30,6 +30,13 @@ exports.approveVideoConsultation = async (req, res) => {
       req.flash("error", "Zoom link and doctor name are required");
       return res.redirect("/admin/videoConsultationRequests");
     }
+
+     const zoomRegex = /^https:\/\/(www\.)?zoom\.us\/(j|my)\/[a-zA-Z0-9?=&]+$/;
+    if (!zoomRegex.test(zoomLink.trim())) {
+      req.flash("error", "Please approve  with a valid Zoom Link.");
+      return res.redirect("/admin/videoConsultationRequests");
+    }
+
 
     if (!doctorImage) {
       req.flash("error", "Doctor Image is required");
@@ -102,7 +109,7 @@ exports.rejectVideoConsultation = async (req, res) => {
       { status: "rejected" },
       { new: true }
     );
-1
+
     if (!updated) {
       req.flash("error", "Consultation not found");
       return res.redirect("/admin/videoConsultationRequests");
@@ -117,6 +124,29 @@ exports.rejectVideoConsultation = async (req, res) => {
     return res.redirect("/admin/videoConsultationRequests");
   }
 };
+
+exports.deleteVideoConsultation = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const deleted = await videoConsultations.findByIdAndDelete(id);
+
+    if (!deleted) {
+      req.flash('error', 'Video consultation not found');
+      return res.redirect('/admin/videoConsultationRequests');
+    }
+
+    req.flash('success', 'Video consultation deleted successfully');
+    return res.redirect('/admin/videoConsultationRequests');
+  } catch (error) {
+    console.error('Error deleting consultation:', error);
+    req.flash('error', 'Failed to delete video consultation');
+    return res.redirect('/admin/videoConsultationRequests');
+  }
+};
+
+
+
 
 
 

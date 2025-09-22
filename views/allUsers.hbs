@@ -210,31 +210,6 @@
     font-weight: 500;
   }
 
-  /* DataTables Controls */
-  /*.dt-buttons {
-    margin-bottom: 20px;
-    display: flex;
-   
-    flex-wrap: wrap;
-  }*/
-
- /* .dt-button {
-    background: linear-gradient(135deg, #6c757d 0%, #495057 100%) !important;
-    color: white !important;
-    border: none !important;
-   /* border-radius: 8px !important;*/
-   /* padding: 8px 16px !important;
-    font-weight: 600 !important;
-    transition: all 0.3s ease !important;
-    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4) !important;
-  }*/
-
-  /*.dt-button:hover {
-    background: linear-gradient(135deg, #495057 0%, #343a40 100%) !important;
-    transform: translateY(-2px) !important;
-    box-shadow: 0 8px 25px rgba(108, 117, 125, 0.5) !important;
-  }*/
-
   /* DataTables Search */
   .dataTables_filter input {
     border: 2px solid #e9ecef;
@@ -350,6 +325,8 @@
 </style>
 
 <title> Users</title>
+
+     
 <div class="row p-2" style="margin: 0px !important;">
   <div class="col-md-12">
     <div class="card mt-2" style="border-left: 2px solid black;">
@@ -368,9 +345,7 @@
                 <thead>
                   <tr>
                     <th>S.No</th>
-                    
                     <th>Name</th>
-                   
                     <th>Phone Number</th>
                     <th>Emergency Phone Number</th>
                     <th>Email</th>
@@ -385,44 +360,39 @@
                   {{#each users}}
                   <tr class="odd">
                     <td>{{inc @index}}</td>
-                   
                     <td>{{this.profile.fullName}}</td>
-                 
                     <td>{{this.phoneNumber}}</td>
                     <td>{{this.profile.emergencyContactNumber}}</td>
                     <td>{{#if this.profile.email}}{{this.profile.email}}{{else}}N/A{{/if}}</td>
                     <td>{{this.profile.aadharCardPanCard}}</td>
 
-                    <!-- ✅ KYC Status with colors -->
+                    <!-- ✅ KYC Status -->
                     <td style="font-weight: bold; color:
-        {{#if (eq this.profile.kycStatus 'accepted')}}green
-        {{else if (eq this.profile.kycStatus 'rejected')}}red
-        {{else if (eq this.profile.kycStatus 'pending')}}orange
-        {{else}}black{{/if}}">
+                      {{#if (eq this.profile.kycStatus 'accepted')}}green
+                      {{else if (eq this.profile.kycStatus 'rejected')}}red
+                      {{else if (eq this.profile.kycStatus 'pending')}}orange
+                      {{else}}black{{/if}}">
                       {{this.profile.kycStatus}}
                     </td>
 
-                    <!--Subscription Status with colors -->
-                    
+                    <!-- ✅ Subscription Status -->
                     <td style="font-weight: bold; color: 
-        {{#if (eq this.subscriptionStatus 'active')}}green
-        {{else if (eq this.subscriptionStatus 'inactive')}}gray
-        {{else if (eq this.subscriptionStatus 'assigned')}}blue
-        {{else if (eq this.subscriptionStatus 'expired')}}red
-        {{else}}black{{/if}}">
-
+                      {{#if (eq this.subscriptionStatus 'active')}}green
+                      {{else if (eq this.subscriptionStatus 'inactive')}}gray
+                      {{else if (eq this.subscriptionStatus 'assigned')}}blue
+                      {{else if (eq this.subscriptionStatus 'expired')}}red
+                      {{else}}black{{/if}}">
                       {{this.subscriptionStatus}}
 
-                      {{#if (or (eq this.subscriptionStatus "active") (eq this.subscriptionStatus "assigned") (eq
-                      this.subscriptionStatus "expired"))}}
-                      <!-- Show button to open modal -->
-                       <div class="eye d-flex ">
-                      <button class="btn btn-sm btn-success mt-1 view-subscription" data-user="{{this._id}}">
-                        View
-                      </button></div>
+                      {{#if this.subscriptions.length}}
+                        <div class="eye d-flex">
+                          <button class="btn btn-sm btn-success mt-1 view-subscription"
+                            data-subs='{{json this.subscriptions}}'>
+                            View
+                          </button>
+                        </div>
                       {{/if}}
                     </td>
-                   
 
                     <td>{{this.profile.address}}</td>
                     <td>
@@ -441,6 +411,74 @@
           </div>
         </div>
       </div>
+   
+
+<!-- ✅ Subscription Details Modal -->
+<div class="modal fade" id="subscriptionModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Subscription Details</h5>
+      <button type="button" class="btn btn-light" data-bs-dismiss="modal" aria-label="Close">
+  <i class="fas fa-times"></i>
+</button>
+
+      </div>
+      <div class="modal-body">
+        <table class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Package Name</th>
+              {{!-- <th>NurseName</th> --}}
+              <th>babyName</th>
+              <th>Trial/Regular</th>
+              <th>Duration</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Amount Paid</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="subscriptionTableBody">
+            <!-- Filled dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Handle "View" button click
+  document.addEventListener("click", function (e) {
+    if (e.target.classList.contains("view-subscription")) {
+      const subs = JSON.parse(e.target.dataset.subs);
+      const tbody = document.getElementById("subscriptionTableBody");
+      tbody.innerHTML = "";
+
+      subs.forEach((sub, idx) => {
+        tbody.insertAdjacentHTML("beforeend", `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${sub.carePackageId?.name || '-'}</td>
+
+            <td>${sub.babyId?.name || '-'}</td>
+            <td>${sub.isTrial ? 'Trial' : 'Regular'}</td>
+            <td>${sub.carePackageId?.duration || '-'}</td>
+            <td>${sub.startDate ? new Date(sub.startDate).toLocaleDateString() : '-'}</td>
+            <td>${sub.endDate ? new Date(sub.endDate).toLocaleDateString() : '-'}</td>
+            <td>${sub.amountPaid || '-'}</td>
+            <td>${sub.subscriptionStatus}</td>
+          </tr>
+        `);
+      });
+
+      $("#subscriptionModal").modal("show");
+    }
+  });
+</script>
+
     </div>
   </div>
 </div>
@@ -506,7 +544,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<script>
+{{!-- <script>
   document.addEventListener("DOMContentLoaded", function () {
     const modal = new bootstrap.Modal(document.getElementById("subscriptionModal"));
 
@@ -550,7 +588,7 @@
       });
     });
   });
-</script>
+</script> --}}
 
 
 

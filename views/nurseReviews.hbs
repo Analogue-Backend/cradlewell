@@ -30,7 +30,10 @@
                                     <tr>
                                         <td>{{this.userName}}</td>
                                         <td>{{this.nurseName}}</td>
-                                        <td>{{{stars this.rating}}}</td>
+                                        <td>
+                                            {{{stars this.rating}}}
+                                            <span class="ms-1">({{this.rating}})</span> 
+                                        </td>
 
                                         <td>{{this.reviewText}}</td>
                                         <td>{{DateTime7 this.date}}</td>

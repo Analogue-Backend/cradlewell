@@ -37,17 +37,25 @@ exports.getAvailableNursesForSickLeave = async (req, res) => {
   try {
     const { slotId, dateId } = req.params;
 
+    // Fetch all nurses with basic profile details
     const nurses = await NurseModel.find(
       { "profile.fullName": { $exists: true, $ne: "" } },
       "profile.fullName profile.email phoneNumber"
     ).lean();
 
-    const bookings = await Booking.find().populate("nurseId", "profile.fullName").lean();
+    // Fetch bookings and populate nurseId
+    const bookings = await Booking.find()
+      .populate("nurseId", "profile.fullName")
+      .lean();
 
     const bookingMap = {};
     bookings.forEach(b => {
-      if (!bookingMap[b.nurseId._id]) bookingMap[b.nurseId._id] = [];
-      bookingMap[b.nurseId._id].push(...b.bookings);
+      if (b.nurseId && b.nurseId._id) {   // ✅ check nurseId is not null
+        if (!bookingMap[b.nurseId._id]) bookingMap[b.nurseId._id] = [];
+        if (Array.isArray(b.bookings)) {
+          bookingMap[b.nurseId._id].push(...b.bookings);
+        }
+      }
     });
 
     const result = nurses.map(nurse => ({
@@ -214,20 +222,28 @@ exports.getAvailableNursesForCasualLeave = async (req, res) => {
   try {
     const { slotId, dateId } = req.params;
 
-    // Only fetch nurses that have profile.fullName (non-empty)
+    // Fetch all nurses with profile details
     const nurses = await NurseModel.find(
       { "profile.fullName": { $exists: true, $ne: "" } },
       "profile.fullName profile.email phoneNumber"
     ).lean();
 
-    const bookings = await Booking.find().populate("nurseId", "profile.fullName").lean();
+    // Fetch bookings and populate nurse details
+    const bookings = await Booking.find()
+      .populate("nurseId", "profile.fullName")
+      .lean();
 
     const bookingMap = {};
     bookings.forEach(b => {
-      if (!bookingMap[b.nurseId._id]) bookingMap[b.nurseId._id] = [];
-      bookingMap[b.nurseId._id].push(...b.bookings);
+      if (b.nurseId && b.nurseId._id) {   // ✅ check if nurseId is valid
+        if (!bookingMap[b.nurseId._id]) bookingMap[b.nurseId._id] = [];
+        if (Array.isArray(b.bookings)) {
+          bookingMap[b.nurseId._id].push(...b.bookings);
+        }
+      }
     });
 
+    // Prepare final result
     const result = nurses.map(nurse => ({
       _id: nurse._id,
       profile: nurse.profile,
@@ -239,10 +255,11 @@ exports.getAvailableNursesForCasualLeave = async (req, res) => {
 
     res.json(result);
   } catch (error) {
-    console.error("Error fetching available nurses:", error);
+    console.error("Error fetching available nurses (casual leave):", error);
     res.status(500).json([]);
   }
 };
+
 
 exports.approveLeaveRequest = async (req, res) => {
   try {

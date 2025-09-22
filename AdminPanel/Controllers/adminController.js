@@ -15,6 +15,7 @@ const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require("../../Models/notificationModel");
 const UserSubscriptionModel = require("../../Models/UserSubscriptionModel");
 const NurseModel = require("../../Models/NurseModel");
+const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
 
 exports.dashboard = async function (req, res) {
   try {
@@ -22,7 +23,8 @@ exports.dashboard = async function (req, res) {
     const userCount = await User.countDocuments();
     const nurseCount = await Nurse.countDocuments();
     const babyCount = await BabyModel.countDocuments();
-    const userSubscriptionsCount = await userSubscription.countDocuments();
+    const paidUserSubscriptionsCount = await userSubscription.countDocuments({paymentStatus:  "paid"});
+    const pendingUserSubscriptionsCount = await userSubscription.countDocuments({paymentStatus:  "pending"});
     const kycRequests = await User.countDocuments({ "profile.kycStatus": "requested" });
     const kycVerifiedUsers = await User.countDocuments({ "profile.kycStatus": "accepted" }); // Accepted users
     const kycRejectedUsers = await User.countDocuments({ "profile.kycStatus": "rejected" }); // Rejected users
@@ -220,7 +222,8 @@ exports.dashboard = async function (req, res) {
       userCount,
       nurseCount,
       babyCount,
-      userSubscriptionsCount,
+      paidUserSubscriptionsCount,
+      pendingUserSubscriptionsCount,
       kycRequests,
       kycVerifiedUsers,
       kycRejectedUsers,
@@ -313,11 +316,18 @@ exports.updateProfile = async (req, res) => {
 exports.getUser = async (req, res) => {
   try {
 
-    const users = await User.find({ "profile.kycStatus": "accepted" }).lean();
+    const users = await User.find({ "profile.kycStatus": "accepted" })
+      .sort({ createdAt: -1 })
+      .lean();
+
+
     const userIds = users.map(u => u._id);
     const subscriptions = await UserSubscriptionModel.find({ userId: { $in: userIds } })
       .populate("carePackageId", "name duration")
+      .populate("babyId","name")
+      .sort({ createdAt: -1 })
       .lean();
+
 
     const subscriptionsMap = {};
     subscriptions.forEach(sub => {
@@ -329,14 +339,17 @@ exports.getUser = async (req, res) => {
 
       subscriptionsMap[sub.userId].push({
         ...sub,
-        ...(isExpired && { subscriptionStatus: "expired" }) // ✅ only add when expired
+        subscriptionStatus: isExpired ? "expired" : (sub.subscriptionStatus || "active")
       });
     });
+
 
     const usersWithSubscriptions = users.map(user => {
       return {
         ...user,
         subscriptions: subscriptionsMap[user._id] || [],
+   
+        subscriptionStatus: subscriptionsMap[user._id]?.[0]?.subscriptionStatus || "inactive"
       };
     });
 
@@ -354,6 +367,7 @@ exports.getUser = async (req, res) => {
 
 
 
+
 exports.getUserSubscription = async (req, res) => {
   try {
     const { userId } = req.params;
@@ -363,7 +377,8 @@ exports.getUserSubscription = async (req, res) => {
       paymentStatus: "paid"
     })
       .populate("carePackageId", "name duration")
-      .lean();
+      .lean()
+      .sort({ createdAt: -1 });
 
     if (!subscription) {
       return res.json({ success: false, message: "No active subscription" });
@@ -386,29 +401,50 @@ exports.getUserSubscription = async (req, res) => {
 };
 
 
-
-
 exports.viewUserBabies = async (req, res) => {
   try {
     const userId = req.params.userId;
 
     const user = await User.findById(userId);
-    // if (!user) return res.status(404).render("404", { message: "User not found" });
+    if (!user) {
+      return res.status(404).render("404", { message: "User not found" });
+    }
 
     const babies = await Baby.find({ userId });
 
-    res.render("userBabies", { user, babies });
+    const subscriptions = await UserSubscriptionModel.find({ userId })
+      .populate("babyId")
+      .populate("carePackageId");
+
+    const subscriptionIds = subscriptions.map((sub) => sub._id);
+
+    const slotAssignments = await SlotAssignmentModel.find({
+      subscriptionId: { $in: subscriptionIds }
+    }).populate("dates.primaryNurse");
+
+    res.render("userBabies", {
+      user,
+      babies,
+      subscriptions,
+      slotAssignments
+    });
+
   } catch (error) {
-    res.status(500).render("500", { message: "Server error", error: error.message });
+    console.error("viewUserBabies error:", error);
+    res.status(500).render("500", {
+      message: "Server error",
+      error: error.message
+    });
   }
 };
+
 
 
 exports.getKycRequests = async (req, res) => {
   try {
     const users = await User.find({
       "profile.kycStatus": { $in: ["notRequested", "requested", "pending"] }
-});
+}).sort({ createdAt: -1 });
     res.render("kycRequests", {
       allUsers: users,
      pendingUsers: users.filter(u => u.profile.kycStatus === "pending"),
@@ -502,7 +538,7 @@ exports.updateKycStatus = async (req, res) => {
 
 exports.getRejectedKycUsers = async (req, res) => {
   try {
-    const rejectedUsers = await User.find({ "profile.kycStatus": "rejected" });
+    const rejectedUsers = await User.find({ "profile.kycStatus": "rejected" }).sort({ createdAt: -1 });
     res.render("rejectedKycUsers", {
       users: rejectedUsers,
       messages: req.flash("success"),
@@ -520,7 +556,7 @@ exports.getRejectedKycUsers = async (req, res) => {
 
 exports.getNurse = async (req, res) => {
   try {
-    const nurse = await NurseModel.find({ isApproved: false }).lean();
+    const nurse = await NurseModel.find({ isApproved: false }).lean().sort({ createdAt: -1 });
     return res.render("allUnapprovedNurse", {
       nurse,
       success: req.flash("success"),
@@ -563,7 +599,7 @@ exports.approveNurse = async (req, res) => {
 
 exports.generateFormattedNurseId = async () => {
   const lastNurse = await NurseModel.findOne({ formattedNurseId: { $exists: true } })
-    .sort({ createdAt: -1 })
+    .sort({ formattedNurseId: -1 }) 
     .lean();
 
   let newIdNumber = 1;
@@ -575,7 +611,7 @@ exports.generateFormattedNurseId = async () => {
     }
   }
 
-  // Format: CW-NUR-001, CW-NUR-002 ...
   return `CW-NUR-${String(newIdNumber).padStart(3, "0")}`;
 };
+
 

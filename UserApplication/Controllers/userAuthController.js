@@ -7,6 +7,7 @@ module.exports = {
   login: async (req, res) => {
     try {
       const { phoneNumber,fcmToken ,fcmTokenType } = req.body;
+      console.log(req.body)
      if (!phoneNumber) return res.status(400).json({ message: "Phone Number is required" });
       const phoneValidation = validation.isValidPhoneNumber(phoneNumber);
       if (phoneValidation) return res.status(400).json({ message: phoneValidation });
@@ -17,7 +18,8 @@ module.exports = {
       let otp = generateOtp();
       if (phoneNumber === "6303755548") otp = "1234";
       if(phoneNumber === "8012981059") otp = "1234";
-      await sendOtp(otp,phoneNumber)
+      await sendOtp(otp,phoneNumber);
+       console.log(`OTP ${otp} sent to ${phoneNumber}`);
 
       const token = generateToken(user._id, "user");
       user.otp = otp;
@@ -26,7 +28,7 @@ module.exports = {
       user.fcmToken=fcmToken;
       user.fcmTokenType=fcmTokenType;
       await user.save();
-      const response = { message: `OTP sent successfully ${otp}`, token, otp, };
+      const response = { message: "OTP sent successfully", token, otp, };
       return res.status(200).json(response);
     } catch (error) {
       return res.status(500).json({ message: "Internal Server Error", error: error.message });
@@ -65,9 +67,10 @@ module.exports = {
       if (user.phoneNumber === "6303755548") otp = "1234"; 
       if(user.phoneNumber === "8012981059") otp = "1234";
       if(user.phoneNumber === "7207602533") otp = "1234";
+      await sendOtp(otp,user.phoneNumber) 
       user.otp = otp;
       await user.save();
-      return res.status(200).json({ message: `OTP resent successfully ${otp}`, otp });
+      return res.status(200).json({ message: "OTP resent successfully" });
     } catch (error) {
       return res.status(500).json({message: "Internal Server Error",error: error.message,});
     }

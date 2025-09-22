@@ -59,11 +59,11 @@ exports.getSlotChangeRequests = async (req, res) => {
 exports.approveSlotChange = async (req, res) => {
   try {
 
-    const { requestid } = req.params;
+    const { requestId } = req.params;
     const { primaryNurse, backupNurse } = req.body;
-    console.log("requestid", requestid)
+    console.log("requestid", requestId)
     // SlotAssignment
-    const request = await SlotChangeRequest.findById(requestid)
+    const request = await SlotChangeRequest.findById(requestId)
       .populate('subscriptionId');
 
     if (!request) {
@@ -76,16 +76,11 @@ exports.approveSlotChange = async (req, res) => {
     const today = new Date();
     const slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId: subscription._id });
 
-
-    // res.status(200).json({SlotAssignmentModel:await SlotAssignmentModel.findOne({subscriptionId:subscription._id})})
-    //  Remove future assignments
     await SlotAssignmentModel.updateOne(
       { subscriptionId: subscription._id },
       { $pull: { dates: { date: { $gte: today } } } }
     );
    
-
-    //  Assign new nurses for future dates
     const startDate = today;
     const endDate = subscription.endDate;
     const primaryNurseData = await NurseModel.findById(primaryNurse);
@@ -104,15 +99,9 @@ exports.approveSlotChange = async (req, res) => {
       checkOutOtp: null
     }));
 
-    // await SlotAssignmentModel.updateOne(
-    //   { subscriptionId: subscription._id },
-    //   { $push: { dates: { $each: dateList } } }
-    // );
     slotAssignment.dates = dateList;
     await slotAssignment.save()
 
-
-    //  Update subscription slot
     subscription.selectedTimeSlot = request.newTimeSlot;
     subscription.updateSlotCount = (subscription.updateSlotCount || 0) + 1;
     if (subscription.updateSlotCount >= 2) {
@@ -120,7 +109,7 @@ exports.approveSlotChange = async (req, res) => {
     }
     await subscription.save();
     //  Remove request
-    await SlotChangeRequest.findByIdAndDelete(requestid);
+    await SlotChangeRequest.findByIdAndDelete(requestId);
     const user = await UserModel.findById(subscription.userId);
     if (user?.fcmToken && user?.fcmTokenType) {
       await Promise.all(dateList.map(async (dateTime) => {

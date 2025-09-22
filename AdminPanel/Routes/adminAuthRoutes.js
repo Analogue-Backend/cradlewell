@@ -71,6 +71,7 @@ router.get('/yoga-sessions', isAdmin, yogaController.getAllSessions)
   .post('/yoga-sessions/update', isAdmin, yogaController.updateSession)
   .get('/yoga-sessions/delete/:id', isAdmin, yogaController.deleteSession)
   .patch('/care-packages/:packageId/toggle-yoga', isAdmin, yogaController.toggleYogaSession)
+  
 
 
 router.get('/allNurse', isAdmin, nurseController.getNurse)
@@ -102,6 +103,7 @@ router.get('/settings', settingsController.allSettings)
   videoConsultations.approveVideoConsultation
 );
 router.post('/video-consultations/reject/:id',isAdmin, videoConsultations.rejectVideoConsultation);
+router.post('/video-consultations/delete/:id',videoConsultations .deleteVideoConsultation);
 router.get('/cancelSubscriptionRequests', isAdmin, cancelSubscriptionRequests.getCancelSubscriptionRequests);
 router.post("/cancel-subscription/:id/approve",isAdmin,cancelSubscriptionRequests.approveRequest);
 router.post("/cancel-subscription/:id/reject", isAdmin, cancelSubscriptionRequests.rejectRequest);
@@ -109,8 +111,8 @@ router.post("/cancel-subscription/:id/reject", isAdmin, cancelSubscriptionReques
 
 
 router.get('/slotChangeRequests', isAdmin, slotChangeRequestsController.getSlotChangeRequests);
-router.post('/slotChangeRequests/approve/:requestid', isAdmin, slotChangeRequestsController.approveSlotChange);
-router.post('/slotChangeRequests/reject/:requestid', isAdmin, slotChangeRequestsController.rejectSlotChange);
+router.post('/slotChangeRequests/approve/:requestId', isAdmin, slotChangeRequestsController.approveSlotChange);
+router.post('/slotChangeRequests/reject/:requestId', isAdmin, slotChangeRequestsController.rejectSlotChange);
 
 // casual leaves
 router.get('/leaveRequests',isAdmin,SickLeaveRequestsController.getCasualLeaveRequests);

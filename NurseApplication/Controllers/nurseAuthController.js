@@ -79,6 +79,7 @@ module.exports = {
       if (nurse.phoneNumber === "6303755548") {
         otp = "1234";
       }
+       await sendOtp(otp,nurse.phoneNumber)
       nurse.otp = otp;
       await nurse.save();
       return res.status(200).json({ message: `OTP resent successfully ${otp}`, otp });

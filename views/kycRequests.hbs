@@ -74,10 +74,38 @@
 
   .verify-btn {
     cursor: pointer;
-    color: #007bff;
-   
-  }
+    color: #5F47FF;
 
+  }
+  <style>
+/* Scoped styles for only this tabs section */
+.custom-tabs .nav-pills .nav-link {
+  border-radius: 6px;
+  background-color: #f8f9fa;
+  border: 1px solid #ccc;
+  color: #333;
+  padding: 6px 14px;
+  margin-right: 6px;
+  font-weight: 500;
+  transition: all 0.2s ease-in-out;
+  cursor: pointer;
+  text-align: center;
+}
+
+.custom-tabs .nav-pills .nav-link:hover {
+  background-color: #e9ecef;
+  border-color: #bbb;
+  color: #000;
+}
+
+.custom-tabs .nav-pills .nav-link.active {
+  background-color: #5F47FF;
+  color: #fff !important;
+  border-color: #5F47FF;
+}
+</style>
+
+  
 </style>
 
 
@@ -88,21 +116,22 @@
         <h4><b> All Users</b></h4>
       </div>
 
-      <!-- Tabs -->
-      <ul class="nav nav-pills" role="tablist">
-        <li class="nav-item">
-          <a class="nav-link active" data-bs-toggle="tab" href="#allUsers-tab">All Users</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link " data-bs-toggle="tab" href="#requested-tab">Requested</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#notRequested-tab">Not Requested</a>
-        </li>
-        {{!-- <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#pending">Pending</a>
-        </li> --}}
-      </ul>
+   <div class="custom-tabs">
+  <ul class="nav nav-pills" role="tablist">
+    <li class="nav-item">
+      <a class="nav-link active" data-bs-toggle="tab" href="#allUsers-tab">All Users</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="tab" href="#requested-tab">Requested</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="tab" href="#notRequested-tab">Not Requested</a>
+    </li>
+    {{!-- <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="tab" href="#pending">Pending</a>
+    </li> --}}
+  </ul>
+</div>
 
       <!-- Tab Content -->
       <div class="card-body p-2">
@@ -144,22 +173,31 @@
                         Not Requested
                         {{else if (eq this.profile.kycStatus "requested")}}
                         Requested
-        
                         {{/if}}
                       </td>
                       <td>
-                        <span class="kyc-status 
-                        {{#if this.profile.isKycVerified}}kyc-verified
-                        {{else}}kyc-not-verified{{/if}}">
-                          {{#if this.profile.isKycVerified}}Verified
+                        <span
+                          class="kyc-status {{#if this.profile.isKycVerified}}kyc-verified{{else}}kyc-not-verified{{/if}}">
+                          {{#if this.profile.isKycVerified}}
+                          Verified
                           {{else}}
-                          <button class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal" style="background-color:#5F74FF; color:white"
-                            data-userid="{{this._id}}">
+                          {{#if (eq this.profile.kycStatus "requested")}}
+                          <!-- Active button if requested -->
+                          <button class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal"
+                            style="background-color:#5F74FF; color:white" data-userid="{{this._id}}">
+                            Verify Now
+                          </button>
+                          {{else}}
+                          <!-- Blurred / disabled button otherwise -->
+                          <button class="verify-btn"
+                            style="background-color:#5F74FF; color:white; filter: blur(1px); pointer-events: none; opacity: 0.6;">
                             Verify Now
                           </button>
                           {{/if}}
+                          {{/if}}
                         </span>
                       </td>
+
                     </tr>
                     {{/each}}
                   </tbody>
@@ -170,7 +208,7 @@
             <!-- Requested -->
             <div class="tab-pane fade" id="requested-tab">
               <div class="col-md-12 table-responsive">
-                <table id="requestedUsersTable" class="table table-bordered datatable"  >
+                <table id="requestedUsersTable" class="table table-bordered datatable">
                   <thead>
                     <tr>
                       <th>S.No</th>
@@ -198,17 +236,18 @@
                       <td>{{this.profile.email}}</td>
                       <td>{{this.profile.aadharCardPanCard}}</td>
                       <td>{{this.profile.address}}</td>
-                      <td>  {{#if (eq this.profile.kycStatus "requested")}}Requested{{/if}}</td>
+                      <td> {{#if (eq this.profile.kycStatus "requested")}}Requested{{/if}}</td>
                       <td>
                         <span class="kyc-status 
                         {{#if this.profile.isKycVerified}}kyc-verified
                         {{else}}kyc-not-verified{{/if}}">
                           {{#if this.profile.isKycVerified}}Verified
                           {{else}}
-                          <span class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal"
-                            data-userid="{{this._id}}">
+                          <button class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal"
+                            style="background-color:#5F74FF; color:white;" data-userid="{{this._id}}">
                             Verify Now
-                          </span>
+                          </button>
+
                           {{/if}}
                         </span>
                       </td>
@@ -252,15 +291,19 @@
                       <td>{{this.profile.address}}</td>
                       <td> {{#if (eq this.profile.kycStatus "notRequested")}}Not Requested{{/if}}</td>
                       <td>
-                        <span class="kyc-status 
+                        <span class="kyc-status     
                         {{#if this.profile.isKycVerified}}kyc-verified
                         {{else}}kyc-not-verified{{/if}}">
                           {{#if this.profile.isKycVerified}}Verified
                           {{else}}
-                          <span class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal"
+                          <button class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal"
+                            style="background-color:#5F74FF; color:white; filter: blur(1px); pointer-events: none;"
                             data-userid="{{this._id}}">
                             Verify Now
-                          </span>
+                          </button>
+
+
+
                           {{/if}}
                         </span>
                       </td>
@@ -278,15 +321,12 @@
   </div>
 </div>
 
-
-<div class="modal fade" id="kycModal" tabindex="-1" role="dialog" aria-labelledby="kycModalLabel" aria-hidden="true">
-  <div class="modal-dialog" role="document">
+<div class="modal fade" id="kycModal" tabindex="-1" aria-labelledby="kycModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header text-white" style="background-color: #5F47FF;">
         <h5 class="modal-title" id="kycModalLabel">KYC Verification</h5>
-        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form id="kycForm" action="/admin/verify-kyc" method="POST">
         <input type="hidden" name="userId" id="modalUserId" value="">
@@ -309,13 +349,14 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
           <button type="submit" class="btn btn-success">Submit</button>
         </div>
       </form>
     </div>
   </div>
 </div>
+
 
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -331,62 +372,62 @@
   $(document).ready(function () {
     // Initialize DataTable with Buttons
     const tables = $('.datatable').DataTable({
-    scrollX: true,
-    responsive: false,
-    paging: true,
-    searching: true,
-    ordering: true,
-    lengthChange: true,
-    autoWidth: false,
-    pageLength: 10,
-     columnDefs: [
-    { targets: 2, width: "150px" },  // KYC Date
-    { targets: 3, width: "120px" },  // KYC Time Slot
-     // Phone Number
-  ],
-    buttons: [
-      {
-        extend: 'pdfHtml5',
-        text: '<i class="fas fa-file-pdf"></i> PDF',
-        orientation: 'landscape',
-        pageSize: 'A3',
-        exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
-        className: 'btn btn-danger'
+      scrollX: true,
+      responsive: false,
+      paging: true,
+      searching: true,
+      ordering: true,
+      lengthChange: true,
+      autoWidth: false,
+      pageLength: 10,
+      columnDefs: [
+        { targets: 2, width: "150px" },  // KYC Date
+        { targets: 3, width: "120px" },  // KYC Time Slot
+        // Phone Number
+      ],
+      buttons: [
+        {
+          extend: 'pdfHtml5',
+          text: '<i class="fas fa-file-pdf"></i> PDF',
+          orientation: 'landscape',
+          pageSize: 'A3',
+          exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
+          className: 'btn btn-danger'
+        },
+        {
+          extend: 'excelHtml5',
+          text: '<i class="fas fa-file-excel"></i> Excel',
+          exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
+          className: 'btn btn-success'
+        },
+        {
+          extend: 'print',
+          text: '<i class="fas fa-print"></i> Print',
+          exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
+          className: 'btn btn-info'
+        }
+      ],
+      dom: "<'row'<'col-sm-12 col-md-6'B><'col-sm-12 col-md-6'f>>" +
+        "<'row'<'col-sm-12'tr>>" +
+        "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+      language: {
+        search: "_INPUT_",
+        searchPlaceholder: "Search...",
+        lengthMenu: "Show _MENU_ entries",
+        info: "Showing _START_ to _END_ of _TOTAL_ entries",
+        infoEmpty: "Showing 0 to 0 of 0 entries",
+        infoFiltered: "(filtered from _MAX_ total entries)",
+        paginate: { first: "First", last: "Last", next: "Next", previous: "Previous" }
       },
-      {
-        extend: 'excelHtml5',
-        text: '<i class="fas fa-file-excel"></i> Excel',
-        exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
-        className: 'btn btn-success'
-      },
-      {
-        extend: 'print',
-        text: '<i class="fas fa-print"></i> Print',
-        exportOptions: { columns: ':not(.no-export)', modifier: { page: 'all' } },
-        className: 'btn btn-info'
+      initComplete: function () {
+        $('.dt-buttons button').removeClass('dt-button');
       }
-    ],
-    dom: "<'row'<'col-sm-12 col-md-6'B><'col-sm-12 col-md-6'f>>" +
-         "<'row'<'col-sm-12'tr>>" +
-         "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-    language: {
-      search: "_INPUT_",
-      searchPlaceholder: "Search...",
-      lengthMenu: "Show _MENU_ entries",
-      info: "Showing _START_ to _END_ of _TOTAL_ entries",
-      infoEmpty: "Showing 0 to 0 of 0 entries",
-      infoFiltered: "(filtered from _MAX_ total entries)",
-      paginate: { first: "First", last: "Last", next: "Next", previous: "Previous" }
-    },
-    initComplete: function () {
-      $('.dt-buttons button').removeClass('dt-button');
-    }
-  });
+    });
 
-  // Fix alignment when switching tabs
-  $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-    $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
-  });
+    // Fix alignment when switching tabs
+    $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+      $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+    });
 
     // KYC Modal handling
     $('#kycModal').on('show.bs.modal', function (event) {
@@ -416,16 +457,17 @@
     });
   });
 </script>
-{{!-- <script>
-  document.getElementById('requested').addEventListener('click',()=>{
-     document.getElementById("requested").classList="show active";
-     document.getElementById('requested').href="#requested"
-     document.getElementById
+{{!--
+<script>
+  document.getElementById('requested').addEventListener('click', () => {
+    document.getElementById("requested").classList = "show active";
+    document.getElementById('requested').href = "#requested"
+    document.getElementById
   })
 
-  document.getElementById('notRequested').addEventListener('click',()=>{
-     document.getElementById("notRequested").classList="show active";
-     document.getElementById('notRequested').href="#notRequested"
+  document.getElementById('notRequested').addEventListener('click', () => {
+    document.getElementById("notRequested").classList = "show active";
+    document.getElementById('notRequested').href = "#notRequested"
   })
 </script> --}}
 {{>footer}}

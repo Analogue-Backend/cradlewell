@@ -57,9 +57,9 @@ exports.getYogaAccess = async (req, res) => {
    if (!subscription) {
       return res.status(403).json({ success: false, message: "No active subscription found" });
     }
-    if (!subscription.carePackageId.yogaEnabled) {
-      return res.status(403).json({ success: false, message: "Yoga not available in your package" });
-    }
+    // if (!subscription.carePackageId.yogaEnabled) {
+    //   return res.status(403).json({ success: false, message: "Yoga not available in your package" });
+    // }
     const today = new Date().toISOString().split("T")[0]; 
     const yogaSessions = await YogaSessions.find({ date: { $gte: today } }).sort({ date: 1, startTime: 1 });
    if (yogaSessions.length === 0) {

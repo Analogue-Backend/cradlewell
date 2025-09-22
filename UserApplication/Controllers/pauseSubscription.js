@@ -3,7 +3,10 @@ const SlotAssignment = require("../../Models/SlotAssignmentModel");
 const Booking = require("../../Models/Booking")
 const NurseModel = require("../../Models/NurseModel");
 const { generateOtp } = require("../../middlewares/handlers");
-
+const adminNotificationModel = require("../../Models/adminNotificationModel");
+const notificationModel = require("../../Models/notificationModel");
+const User = require("../../Models/UserModel")
+const { sendPushNotification } = require("../../middlewares/notification");
 
 const getDateArray = (start, end) => {
   const dateArray = [];
@@ -160,12 +163,57 @@ exports.pauseSubscription = async (req, res) => {
       await bookingDoc.save();
     }
 
+    const userId = subscription.userId; 
+    const user = await User.findById(userId);
+    const pauseDatesStr = parsedPauseDates
+      .map(d => `${d.date.toISOString().split("T")[0]} (Reason: ${d.reason})`)
+      .join(", ");
+
+    await adminNotificationModel.create({
+      userId,
+      title: "Subscription Paused",
+      description: `User has requested to pause the subscription for the following date(s): ${pauseDatesStr}. Please review.`,
+      type: "pause"
+    });
+
+    if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType) {
+  const title = "Subscription Paused";
+  const body = `User (${user?.profile?.fullName || "N/A"}) has paused the subscription for: ${pauseDatesStr}. Please take note.`;
+
+  const response = await sendPushNotification(
+    primaryNurseData._id,
+    primaryNurseData.fcmToken,
+    primaryNurseData.fcmTokenType,
+    title,
+    body,
+    { type: "subscriptionPause", role: "nurse", subscriptionId }
+  );
+
+  await notificationModel.create({
+    title,
+    body,
+    recipients: [
+      {
+        userId: primaryNurseData._id,
+        fcmToken: primaryNurseData.fcmToken,
+        fcmTokenType: primaryNurseData.fcmTokenType,
+        responseId: response.responseId || null,
+        read: false,
+      },
+    ],
+    status: response.success ? "sent" : "failed",
+    type: "subscriptionPause",
+  });
+}
+
+
     return res.status(200).json({
       message: "Subscription paused successfully",
       pauseDates: subscription.pauseDates,
       newEndDate: subscription.endDate,
       pauseButton: subscription.pauseButton
     });
+  
 
   } catch (error) {
     console.error("Pause Subscription Error:", error);
