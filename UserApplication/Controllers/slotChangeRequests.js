@@ -15,6 +15,10 @@ exports.requestSlotChange = async (req, res) => {
       return res.status(400).json({ message: "You have already updated your slot 2 times. Further changes are not allowed." });
     }
 
+     if (!subscription.isNurseAssigned) {
+      return res.status(400).json({ message: "Nurse is not assigned yet to change slot" });
+    }
+
     if (subscription.selectedTimeSlot === newTimeSlot) {
       return res.status(400).json({ message: "New slot is same as current slot" });
     }
