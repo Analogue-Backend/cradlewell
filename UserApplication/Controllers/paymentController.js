@@ -48,6 +48,7 @@ exports.subscribeToPackage = async (req, res) => {
 
     if (isTrial) {
       const existingTrial = await UserSubscription.findOne({ userId, isTrial: true });
+      //dont change this message
       if (existingTrial) return res.status(400).json({ message: "Your free trial has ended. Each user is entitled to only one free trial. Please subscribe to continue enjoying premium features" });
 
       endDate.setDate(parsedStartDate.getDate());

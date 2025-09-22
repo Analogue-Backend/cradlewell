@@ -9,7 +9,8 @@ exports.requestCancelSubscription = async (req, res) => {
   try {
     const { subscriptionId } = req.body;
     const userId = req.userId;
-    const subscription = await UserSubscription.findById(subscriptionId);
+    const subscription = await UserSubscription.findById(subscriptionId)
+    .populate("carePackageId", "name");
     if (!subscription) {
       return res.status(404).json({ success: false, message: "Subscription not found" });
     }
@@ -32,7 +33,7 @@ exports.requestCancelSubscription = async (req, res) => {
      await adminNotificationModel.create({
       userId,
       title: "Cancellation Request",
-      description: `Cancellation for ${subscription.carePackageId?.packageName || "Unknown Package"} by ${username}`,
+      description: `Cancellation for ${subscription.carePackageId?.name || "Unknown Package"} by ${username}`,
       type: "cancellationPlan",
       subscriptionId
     });
