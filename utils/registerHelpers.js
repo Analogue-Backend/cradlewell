@@ -33,7 +33,7 @@ exports.initHelper = () => {
         const year = d.getFullYear();
         const month = String(d.getMonth() + 1).padStart(2, '0');
         const day = String(d.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`; // This is required for input[type=date]
+        return `${day}-${month}-${year}`; // This is required for input[type=date]
     });
 
 
@@ -139,7 +139,7 @@ exports.initHelper = () => {
         let year = date.getFullYear().toString();
         let month = (date.getMonth() + 1).toString().padStart(2, "0");
         let day = date.getDate().toString().padStart(2, "0");
-        let formattedDateTime = `${year}-${month}-${day}`;
+        let formattedDateTime = `${day}-${month}-${year}`;
         return formattedDateTime;
     });
 

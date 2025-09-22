@@ -41,7 +41,7 @@
 
                     <td>{{this.subscriptionId.packageName}}</td>
                     <td>{{this.subscriptionId.selectedTimeSlot}}</td>
-                    <td>{{formatDate11 this.subscriptionId.startDate}} To {{formatDate11 this.subscriptionId.endDate}}
+                    <td>{{DateTime7 this.subscriptionId.startDate}} To {{DateTime7 this.subscriptionId.endDate}}
                     </td>
 
                     <td>
@@ -55,7 +55,7 @@
                       <span class="badge badge-secondary">{{this.status}}</span>
                       {{/if}}
                     </td>
-                    <td>{{formatDate this.requestedAt}}</td>
+                    <td>{{DateTime7 this.requestedAt}}</td>
                     <td>
                       {{#if (eq this.status "pending")}}
                       <button class="btn btn-success btn-sm" onclick="openApproveModal('{{this._id}}')">

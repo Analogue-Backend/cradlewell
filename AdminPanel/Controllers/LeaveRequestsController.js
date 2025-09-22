@@ -189,7 +189,7 @@ exports.approveSickLeaveRequest = async (req, res) => {
     }
 
     // 2. Notify NEW NURSE
-    const newNurse = await Nurse.findById(newNurseId);
+    const newNurse = await NurseModel.findById(newNurseId);
     if (newNurse?.fcmToken && newNurse?.fcmTokenType) {
       const title = "📅 New Slot Assigned";
       const body = `You have been assigned a new slot on 📅 ${dateEntry.date.toDateString()} at ⏰ ${dateEntry.timeSlot}.`;
@@ -221,7 +221,7 @@ exports.approveSickLeaveRequest = async (req, res) => {
     }
 
     // 3. Notify OLD NURSE
-    const oldNurse = await Nurse.findById(originalNurseId);
+    const oldNurse = await NurseModel.findById(originalNurseId);
     if (oldNurse?.fcmToken && oldNurse?.fcmTokenType) {
       const title = "✅ Sick Leave Approved";
       const body = `Your sick leave for 📅 ${dateEntry.date.toDateString()} at ⏰ ${dateEntry.timeSlot} has been approved.`;
@@ -604,7 +604,7 @@ exports.approveLeaveRequest = async (req, res) => {
     }
 
     // 2. Notify NEW NURSE
-    const newNurse = await Nurse.findById(newNurseId);
+    const newNurse = await NurseModel.findById(newNurseId);
     if (newNurse?.fcmToken && newNurse?.fcmTokenType) {
       const title = "📅 New Slot Assigned";
       const body = `You have been assigned a new slot on 📅 ${normalizedDate.toDateString()} at ⏰ ${dateEntry.timeSlot}.`;
@@ -640,7 +640,7 @@ exports.approveLeaveRequest = async (req, res) => {
     }
 
     // 3. Notify OLD NURSE
-    const oldNurse = await Nurse.findById(originalNurseId);
+    const oldNurse = await NurseModel.findById(originalNurseId);
     if (oldNurse?.fcmToken && oldNurse?.fcmTokenType) {
       const title = "✅ Casual Leave Approved";
       const body = `Your casual leave for 📅 ${normalizedDate.toDateString()} at ⏰ ${dateEntry.timeSlot} has been approved.`;
