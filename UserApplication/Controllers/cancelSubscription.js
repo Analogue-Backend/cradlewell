@@ -68,11 +68,8 @@ exports.getSubscriptionStatus = async (req, res) => {
       });
     }
     const today = moment(startDate);
-    console.log(today)
     const expiryDate = moment(endDate);
-    console.log(expiryDate)
-   
-    const daysCount = expiryDate.diff(today, "days") +1;
+   const daysCount = expiryDate.diff(today, "days") +1;
     console.log(daysCount)
    
 
