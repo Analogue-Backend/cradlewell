@@ -56,6 +56,9 @@ app.use(
 
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 app.use(express.json({ limit: "50mb" }));
+// ... later ...
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
 
 const corsOptions = {
   origin: "*",
@@ -89,10 +92,7 @@ app.use(async (req, res, next) => {
 });
 
 app.get("/", (req, res) => {
-  res.render("login", {
-    title: "Care Cradle - Home",
-    message: "Welcome to Care Cradle"
-  });
+  res.redirect("/admin/login")
 });
 
 

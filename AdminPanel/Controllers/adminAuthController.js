@@ -57,33 +57,27 @@ const isValidEmail = async (email) => {
 };
 
 //register admin by postaman localhost:8002/admin/register-admin
-// const registerAdmin = async (req, res) => {
-//   try {
-//    const { name, mobile, email, password } = req.body;
-//    const existingAdmin = await Admin.findOne({ email });
-//        if (existingAdmin) {
-//            return res.status(400).json({ message: "Admin already exists" });
-//        }
-//    const newAdmin = new Admin({ name, mobile, email, password}); 
-//      await newAdmin.save();
-//          res.status(201).json({ message: "Admin registered successfully" });
-//   } catch (error) {
-//     res.status(500).json({ message: error.message });
-//   }
-// };
+const registerAdmin = async (req, res) => {
+  try {
+   const { name, mobile, email, password } = req.body;
+   const existingAdmin = await Admin.findOne({ email });
+       if (existingAdmin) {
+           return res.status(400).json({ message: "Admin already exists" });
+       }
+   const newAdmin = new Admin({ name, mobile, email, password}); 
+     await newAdmin.save();
+         res.status(201).json({ message: "Admin registered successfully" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 
 // Render Login Page
 const index = async (req, res) => {
-    try {
-        return res.render("login", {
-            success: req.flash("success"),
-            error: req.flash("error"),
-        });
-    } catch (error) {
-        console.error("Error rendering login page:", error);
-        req.flash("error", "Internal server error");
-        return res.redirect("/admin/login");
-    }
+   res.render('login', {
+      success: req.flash('success')[0],
+      error: req.flash('error')[0]
+    });
 };
 
 // Admin Login threw admin panel
@@ -91,7 +85,6 @@ const loginAdmin = async (req, res) => {
     try {
         const { email, password } = req.body;
         const admin = await Admin.findOne({ email });
-      
         if (!admin) {
             req.flash("error", "Invalid login credentials. Please try again");
             return res.redirect("/admin/login");
@@ -387,7 +380,7 @@ const sendNotifications = async (req, res) => {
 
 
 module.exports = {
-    // registerAdmin,
+    registerAdmin,
     index,
     loginAdmin,
     logout,

@@ -282,35 +282,36 @@ exports.updateProfile = async (req, res) => {
     const adminExists = await Admin.findById(adminId);
     if (!adminExists) {
       req.flash("error", "Admin not found");
-      return res.redirect("/admin/dashboard")
+      return res.redirect("/admin/dashboard");
     }
+
     if (adminExists.email !== email) {
       const existingByEmail = await Admin.findOne({ email });
       if (existingByEmail) {
         req.flash("error", "Email already exists");
-        return res.redirect("/admin/adminProfile")
+        return res.redirect("/admin/adminProfile");
       }
       adminExists.email = email || adminExists.email;
     }
-    if (password && password.trim().length > 0) {
-      const hashedPassword = await bcrypt.hash(password.trim(), 10);
-      console.log(hashedPassword)
-      adminExists.password = hashedPassword;
-    }
-
     adminExists.name = name || adminExists.name;
     adminExists.mobile = mobile || adminExists.mobile;
-    console.log(adminExists.name)
+
+    if (password && password.trim().length > 0) {
+      adminExists.password = password;
+    }
+    //hello
     await adminExists.save();
     req.flash("success", "Profile updated successfully");
     return res.redirect("/admin/adminProfile");
 
   } catch (error) {
-    console.log(error);
+    console.error("Update profile error:", error);
     req.flash("error", "Internal server error");
     return res.redirect("/admin/dashboard");
   }
-}
+};
+
+
 
 exports.getUser = async (req, res) => {
   try {

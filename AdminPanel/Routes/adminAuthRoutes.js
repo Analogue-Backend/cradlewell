@@ -22,7 +22,7 @@ const adminNotificationController = require("../Controllers/adminNotificationCon
 
 
 router
-  // .post("/register-admin", adminAuthController.registerAdmin)
+  .post("/register-admin", adminAuthController.registerAdmin)
   .get("/login", adminAuthController.index)
   .post("/loginpost", adminAuthController.loginAdmin)
   .get("/logout", adminAuthController.logout)
@@ -32,6 +32,7 @@ router
  .post('/verifyotp', adminAuthController.verifyOtp)
  .get('/updatePassword', adminAuthController.updatePasswordGet)
  .post('/updatepassword', adminAuthController.updatePasswordPost)
+
 
 // --- Admin ---
 router
