@@ -162,6 +162,8 @@ exports.pauseSubscription = async (req, res) => {
       await bookingDoc.save();
     }
 
+    const userId = subscription.userId; 
+    const user = await User.findById(userId);
     const pauseDatesStr = parsedPauseDates
       .map(d => `${d.date.toISOString().split("T")[0]} (Reason: ${d.reason})`)
       .join(", ");
@@ -210,9 +212,7 @@ exports.pauseSubscription = async (req, res) => {
       newEndDate: subscription.endDate,
       pauseButton: subscription.pauseButton
     });
-
-
-    
+  
 
   } catch (error) {
     console.error("Pause Subscription Error:", error);
