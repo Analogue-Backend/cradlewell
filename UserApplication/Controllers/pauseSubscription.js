@@ -3,6 +3,7 @@ const SlotAssignment = require("../../Models/SlotAssignmentModel");
 const Booking = require("../../Models/Booking")
 const NurseModel = require("../../Models/NurseModel");
 const { generateOtp } = require("../../middlewares/handlers");
+const adminNotificationModel = require("../../Models/adminNotificationModel");
 
 
 const getDateArray = (start, end) => {
@@ -159,6 +160,18 @@ exports.pauseSubscription = async (req, res) => {
       }
       await bookingDoc.save();
     }
+
+    const pauseDatesStr = parsedPauseDates
+      .map(d => `${d.date.toISOString().split("T")[0]} (Reason: ${d.reason})`)
+      .join(", ");
+
+    await adminNotificationModel.create({
+      userId,
+      title: "Subscription Paused",
+      description: `User has requested to pause the subscription for the following date(s): ${pauseDatesStr}. Please review.`,
+      type: "pause"
+    });
+
 
     return res.status(200).json({
       message: "Subscription paused successfully",
