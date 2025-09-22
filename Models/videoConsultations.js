@@ -6,7 +6,7 @@ const videoConsultationSchema = new mongoose.Schema({
   babyId: { type: mongoose.Schema.Types.ObjectId, ref: "Baby", required: true },
   date: { type: String, required: true },
   time: { type: String, required: true },
-  status: { type: String, enum: ["requested", "confirmed", "completed", "cancelled"], default: "requested" },
+  status: { type: String, enum: ["requested", "approved", "completed", "cancelled"], default: "requested" },
   zoomLink: { type: String },
   doctorName: { type: String},
   doctorImage:{ type: String },
