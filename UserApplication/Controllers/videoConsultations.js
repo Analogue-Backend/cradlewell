@@ -8,6 +8,20 @@ exports.makeVideoConsultation = async (req, res) => {
     if (!subscriptionId || !babyId || !date || !time) {
       return res.status(400).json({ success: false, message: "All fields are required" });
     }
+
+       const existingConsultations = await videoConsultations.countDocuments({
+      subscriptionId,
+      status: { $in: ["requested", "completed"] }
+    });
+
+    // Check against package limit
+    const maxConsultations = parseInt(carePackage.videoConsultationCount || 0);
+    if (existingConsultations >= maxConsultations) {
+      return res.status(400).json({
+        success: false,
+        message: `Video consultation limit exceeded. Maximum allowed: ${maxConsultations}`
+      });
+    }
     const newConsultation = new videoConsultations({
       userId,
       subscriptionId,
