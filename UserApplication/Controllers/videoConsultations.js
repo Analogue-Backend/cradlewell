@@ -8,14 +8,11 @@ exports.makeVideoConsultation = async (req, res) => {
     if (!subscriptionId || !babyId || !date || !time) {
       return res.status(400).json({ success: false, message: "All fields are required" });
     }
-
-<<<<<<< Updated upstream
        const existingConsultations = await videoConsultations.countDocuments({
       subscriptionId,
       status: { $in: ["requested", "completed"] }
     });
 
- 
     const maxConsultations = parseInt(carePackage.videoConsultationCount || 0);
     if (existingConsultations >= maxConsultations) {
       return res.status(400).json({
@@ -23,7 +20,6 @@ exports.makeVideoConsultation = async (req, res) => {
         message: `Video consultation limit exceeded. Maximum allowed: ${maxConsultations}`
       });
     }
-=======
     // --- Parse date & time ---
     const parseDateTime = (dateStr, timeStr) => {
       // Expecting dateStr in DD-MM-YYYY
@@ -60,7 +56,7 @@ exports.makeVideoConsultation = async (req, res) => {
     }
 
     // --- Save consultation ---
->>>>>>> Stashed changes
+
     const newConsultation = new videoConsultations({
       userId,
       subscriptionId,
