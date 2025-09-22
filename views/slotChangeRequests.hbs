@@ -108,7 +108,7 @@
                     <td>{{this.subscriptionId.carePackageId.name}}</td>
                     <td>{{this.oldTimeSlot}}</td>
                     <td><span class="fw-bold text-primary">{{this.newTimeSlot}}</span></td>
-                    <td>{{formatDate this.createdAt}}</td>
+                    <td>{{DateTime7 this.createdAt}}</td>
                     <td>
                       {{#if (eq this.status "pending")}}
                       <span class="badge bg-warning text-dark">Pending</span>
