@@ -24,10 +24,14 @@ exports.upsertProfile = async (req, res) => {
             return res.status(404).json({ message: "User not found" });
         }
 
-        const existingEmail = await User.findOne({ "profile.email": profile.email });
+        const existingEmail = await User.findOne({
+            "profile.email": email,
+            _id: { $ne: userId } // exclude current user
+        });
         if (existingEmail) {
-            return res.status(404).json({ message: "Email already exists" });
+            return res.status(400).json({ message: "Email already exists" });
         }
+
 
 
         if (user.phoneNumber === emergencyContactNumber) {
