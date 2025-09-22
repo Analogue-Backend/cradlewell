@@ -1,6 +1,7 @@
 const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require("../../Models/notificationModel");
 const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteRequests");
+const UserModel = require("../../Models/UserModel");
 const UserSubscription = require("../../Models/UserSubscriptionModel")
 exports.getCancelSubscriptionRequests = async (req, res) => {
   try {
@@ -15,9 +16,6 @@ exports.getCancelSubscriptionRequests = async (req, res) => {
         select: 'profile.fullName phoneNumber email'
       })
       .sort({ createdAt: -1 }); // latest requests first
-
-
-
 
     res.render('cancelSubscriptionRequests', {
       requests,
@@ -50,30 +48,36 @@ exports.approveRequest = async (req, res) => {
       const title = "✅ Subscription Cancelled";
       const body = `Your subscription ${subscription?.packageName || "Unknown Package"} has been cancelled successfully.`;
 
-      const response = await sendPushNotification(
-        user._id,
-        user.fcmTokenType,
-        title,
-        body,
-        { type: "subscriptionCancelled", subscriptionId: subscription?._id }
-      );
+      try {
+        const response = await sendPushNotification(
+           user._id,
+          user.fcmToken,      // FCM token here
+          user.fcmTokenType,  // token type
+          title,
+          body,
+          { type: "subscriptionCancelled", subscriptionId: subscription?._id }
+        );
 
-      await notificationModel.create({
-        title,
-        body,
-        recipients: [
-          {
-            userId: user._id,
-            fcmToken: user.fcmToken,
-            fcmTokenType: user.fcmTokenType,
-            responseId: response.responseId || null,
-            read: false,
-          },
-        ],
-        status: response.success ? "sent" : "failed",
-        type: "subscriptionCancelled",
-      });
+        await notificationModel.create({
+          title,
+          body,
+          recipients: [
+            {
+              userId: user._id,
+              fcmToken: user.fcmToken,
+              fcmTokenType: user.fcmTokenType,
+              responseId: response.responseId || null,
+              read: false,
+            },
+          ],
+          status: response.success ? "sent" : "failed",
+          type: "subscriptionCancelled",
+        });
+      } catch (err) {
+        console.error("Notification sending failed:", err);
+      }
     }
+
 
     req.flash("success", "Cancellation request approved and user notified!");
     res.redirect("/admin/cancelSubscriptionRequests");

@@ -148,9 +148,9 @@ router.get("/nurseReport",isAdmin,reportController.getDailyNurseReport);
 router.get("/nurseReviews",isAdmin,reviewController.displayReviews);
 
 
-router.get('/allnotifications', adminNotificationController.renderAllNotifications)
-router.get('/allnotifications/:id', adminNotificationController.markNotificationAsRead)  //mark notification as read
-router.get('/deletenotification/:id', adminNotificationController.deleteNotification)
+router.get('/allnotifications',isAdmin, adminNotificationController.renderAllNotifications)
+router.get('/allnotifications/:id',isAdmin, adminNotificationController.markNotificationAsRead)  //mark notification as read
+router.get('/deletenotification/:id', isAdmin,adminNotificationController.deleteNotification)
 
 
 module.exports = router;

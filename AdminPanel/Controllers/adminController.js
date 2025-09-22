@@ -523,7 +523,7 @@ exports.updateKycStatus = async (req, res) => {
       req.flash("success", `KYC rejected successfully for ${user.profile.fullName}`);
       return res.redirect("/admin/rejectedKycUsers");
     } else {
-      req.flash("info", `KYC status set to pending for ${user.profile.fullName}`);
+      req.flash("success", `KYC status set to pending for ${user.profile.fullName}`);
       return res.redirect("/admin/kyc-verification");
     }
   } catch (err) {
