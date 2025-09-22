@@ -67,7 +67,7 @@
                                                 data-zoom="{{this.zoomLink}}">
                                                 <i class="fa-solid fa-pen"></i>
                                             </a>
-                                              <a href="javascript:void(0);" class="btn btn-danger btn-md"
+                                            <a href="javascript:void(0);" class="btn btn-danger btn-md"
                                                 data-bs-toggle="modal" data-bs-target="#deleteModal"
                                                 data-id="{{this._id}}">
                                                 <i class="fa-solid fa-trash"></i>
@@ -178,7 +178,7 @@
 
                     <div class="mb-3">
                         <label class="form-label">Date</label>
-                        <input type="date" class="form-control" name="date" id="edit-date" required>
+                        <input type="date" class="form-control" name="date" id="edit-date" id="datePicker" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Start Time</label>
@@ -200,41 +200,41 @@
 </div>
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-    const editModal = document.getElementById('editModal');
-    const editDate = document.getElementById('edit-date');
-    const editTime = document.getElementById('edit-time');
+    document.addEventListener("DOMContentLoaded", function () {
+        const editModal = document.getElementById('editModal');
+        const editDate = document.getElementById('edit-date');
+        const editTime = document.getElementById('edit-time');
 
-    editModal.addEventListener('show.bs.modal', function (event) {
-        const button = event.relatedTarget;
-        const dateValue = button.getAttribute('data-date');
-        const timeValue = button.getAttribute('data-time');
+        editModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const dateValue = button.getAttribute('data-date');
+            const timeValue = button.getAttribute('data-time');
 
-        // Set the values in the form
-        editDate.value = dateValue;
-        editTime.value = timeValue;
+            // Set the values in the form
+            editDate.value = dateValue;
+            editTime.value = timeValue;
 
-        // Set min date to today
-        const today = new Date().toISOString().split("T")[0];
-        editDate.setAttribute("min", today);
+            // Set min date to today
+            const today = new Date().toISOString().split("T")[0];
+            editDate.setAttribute("min", today);
 
-        // Function to restrict time if the date is today
-        function restrictTime() {
-            const selectedDate = editDate.value;
-            const now = new Date();
-            if (selectedDate === now.toISOString().split("T")[0]) {
-                const currentTime = now.toTimeString().slice(0,5); // HH:MM
-                editTime.setAttribute("min", currentTime);
-            } else {
-                editTime.removeAttribute("min");
+            // Function to restrict time if the date is today
+            function restrictTime() {
+                const selectedDate = editDate.value;
+                const now = new Date();
+                if (selectedDate === now.toISOString().split("T")[0]) {
+                    const currentTime = now.toTimeString().slice(0, 5); // HH:MM
+                    editTime.setAttribute("min", currentTime);
+                } else {
+                    editTime.removeAttribute("min");
+                }
             }
-        }
 
-        // Apply restriction immediately and on date change
-        restrictTime();
-        editDate.addEventListener("change", restrictTime);
+            // Apply restriction immediately and on date change
+            restrictTime();
+            editDate.addEventListener("change", restrictTime);
+        });
     });
-});
 </script>
 
 <script>
@@ -301,6 +301,12 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById('edit-zoom').value = button.getAttribute('data-zoom');
         document.getElementById('edit-existing-image').value = button.getAttribute('data-image');
     });
+</script>
+
+<script>
+  // Prevent past dates in Add Session date picker
+  const today = new Date().toISOString().split("T")[0];
+  document.getElementById("add-date").setAttribute("min", today);
 </script>
 
 
