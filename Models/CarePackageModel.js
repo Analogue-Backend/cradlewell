@@ -15,6 +15,7 @@ const carePackageSchema = new mongoose.Schema({
     default: false,
   },
   isEnabled:{ type: Boolean, default: true },
+  videoConsultationCount:{type: String }
 });
 
 module.exports = mongoose.model('CarePackage', carePackageSchema);

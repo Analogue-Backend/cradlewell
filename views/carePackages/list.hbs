@@ -86,12 +86,37 @@
         }
     }
 
-    /* Custom modal position */
     .modal-dialog-top {
         margin: 1.5rem auto;
-        /* Top spacing */
         top: 0 !important;
     }
+
+    .videoConsultationCount {
+    margin-top: 1rem; 
+    padding: 10px 15px;
+    background-color: #f8f9fa;
+    border-radius: 8px; 
+    border: 1px solid #e0e0e0; 
+}
+
+.videoConsultationCount h6 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.videoConsultationCount ul {
+    list-style-type: disc; /* or circle, decimal if you like */
+    padding-left: 20px; /* space for bullet */
+    margin: 0;
+    color: #555;
+}
+
+.videoConsultationCount ul li {
+    margin-bottom: 4px; /* spacing between list items */
+}
+
 </style>
 
 <div class="container mt-4">
@@ -164,6 +189,13 @@
                         {{/each}}
                     </ul>
                 </div>
+
+                    <div class="videoConsultationCount mt-3">
+                        <h6><strong>videoConsultationCount</strong></h6>
+                        <ul>
+                            {{ this.videoConsultationCount}} </ul> </div>
+
+
                 <div class="mt-3 text-center">
                     <!-- Toggle Care Package -->
                     {{#if this.isEnabled}}
@@ -370,12 +402,12 @@
 </script>
 
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
-    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-    tooltipTriggerList.forEach(function (tooltipTriggerEl) {
-      new bootstrap.Tooltip(tooltipTriggerEl)
-    })
-  });
+    document.addEventListener("DOMContentLoaded", function () {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+            new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    });
 </script>
 
 

@@ -27,7 +27,7 @@ exports.getAddCarePackage = (req, res) => {
 };
 
 exports.saveCarePackage = async (req, res) => {
-    const { id, name, price, originalPrice, duration,days, description } = req.body;
+    const { id, name, price, originalPrice, duration,days, description,videoConsultationCount } = req.body;
 
     const features = Array.isArray(req.body.features)
         ? req.body.features
@@ -84,6 +84,7 @@ exports.saveCarePackage = async (req, res) => {
             timeSlots,
             days,
             features,
+            videoConsultationCount,
         };
 
         if (picPath) carePackageData.pic = picPath;
