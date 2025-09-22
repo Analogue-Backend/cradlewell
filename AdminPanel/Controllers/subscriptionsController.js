@@ -66,7 +66,7 @@ exports.getAllSubscriptions = async (req, res) => {
       const today = new Date();
 
       const timeDiff = endDate - today;
-      const daysLeft = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+      const daysLeft = Math.floor(timeDiff / (1000 * 60 * 60 * 24))+1;
       const hoursLeft = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
 
       return {

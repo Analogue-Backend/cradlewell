@@ -60,30 +60,25 @@ exports.getSubscriptionStatus = async (req, res) => {
       });
     }
    const endDate = subscription.endDate;
+   const startDate = subscription.startDate;
    if (!endDate) {
       return res.status(400).json({
         success: false,
         message: "Subscription has no expiry date"
       });
     }
-    const today = moment();
+    const today = moment(startDate);
+    console.log(today)
     const expiryDate = moment(endDate);
+    console.log(expiryDate)
    
-    const diffDays = expiryDate.diff(today, "days");
-     let statusMessage = "";
-    if (diffDays < 0) {
-      statusMessage = `Your subscription has expired`;
-    } else if (diffDays === 0) {
-      statusMessage = "Your subscription expires today";
-    } else {
-      statusMessage = `Your subscription will expire in ${diffDays} days`;
-    }
+    const daysCount = expiryDate.diff(today, "days") +1;
+    console.log(daysCount)
+   
 
     res.status(200).json({
       success: true,
-      subscription: {
-        statusMessage
-      }
+     daysCount,
     });
   } catch (error) {
     console.error("Error fetching subscription status:", error);

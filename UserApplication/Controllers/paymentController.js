@@ -8,6 +8,7 @@ const BabyModel = require("../../Models/BabyModel");
 const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require("../../Models/notificationModel");
 const adminNotificationModel = require("../../Models/adminNotificationModel");
+const SubscriptionDeleteRequest = require("../../Models/subscriptionDeleteRequests")
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -221,51 +222,61 @@ exports.getSubscriptionStatus = async (req, res) => {
       .populate("carePackageId")
       .populate("babyId");
 
-
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const result = subscriptions.map((subscription) => {
-      const startDate = new Date(subscription.startDate);
-      const endDate = new Date(subscription.endDate);
-      startDate.setHours(0, 0, 0, 0);
-      endDate.setHours(0, 0, 0, 0);
+    // Use Promise.all to allow async inside map
+    const result = await Promise.all(
+      subscriptions.map(async (subscription) => {
+        const startDate = new Date(subscription.startDate);
+        const endDate = new Date(subscription.endDate);
+        startDate.setHours(0, 0, 0, 0);
+        endDate.setHours(0, 0, 0, 0);
 
-      const totalDays = Math.floor((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+        const totalDays =
+          Math.floor((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
 
-      const daysPaused = subscription.pauseDates
-        ? subscription.pauseDates.filter((pause) => {
-          const d = new Date(pause.date);
-          d.setHours(0, 0, 0, 0);
-          return d >= startDate && d <= endDate;
-        }).length
-        : 0;
+        const daysPaused = subscription.pauseDates
+          ? subscription.pauseDates.filter((pause) => {
+              const d = new Date(pause.date);
+              d.setHours(0, 0, 0, 0);
+              return d >= startDate && d <= endDate;
+            }).length
+          : 0;
 
-      const effectiveToday = today < startDate ? startDate : today;
-      const remainingDaysRaw = endDate >= effectiveToday
-        ? Math.floor((endDate - effectiveToday) / (1000 * 60 * 60 * 24)) + 1
-        : 0;
-      const daysLeft = Math.max(remainingDaysRaw - daysPaused, 0);
+        const effectiveToday = today < startDate ? startDate : today;
+        const remainingDaysRaw =
+          endDate >= effectiveToday
+            ? Math.floor((endDate - effectiveToday) / (1000 * 60 * 60 * 24)) + 1
+            : 0;
+        const daysLeft = Math.max(remainingDaysRaw - daysPaused, 0);
 
-      return {
-        subscriptionId: subscription._id,
-        carePackageId: subscription.carePackageId._id,
-        carePackage: subscription.carePackageId?.name || "N/A",
-        hours: subscription.carePackageId?.duration || 0,
-        timeSlot: subscription.selectedTimeSlot,
-        babyName: subscription.babyId?.name || "Unnamed",
-        babyId: subscription.babyId?._id,
-        isTrial: subscription.isTrial,
-        startDate: subscription.startDate,
-        endDate: subscription.endDate,
-        isNurseAssigned: subscription.isNurseAssigned,
-        canUpdateNurseVisit: subscription.canUpdateNurseVisit,
-        canUpdateNurseVisitCount: subscription.canUpdateNurseVisitCount,
-        daysPaused,
-        daysLeft,
-        status: endDate < today ? "expired" : "active",
-      };
-    });
+        const existingRequest = await SubscriptionDeleteRequest.findOne({
+          subscriptionId: subscription._id,
+          status: { $in: ["pending"] },
+        });
+
+        return {
+          subscriptionId: subscription._id,
+          carePackageId: subscription.carePackageId._id,
+          carePackage: subscription.carePackageId?.name || "N/A",
+          hours: subscription.carePackageId?.duration || 0,
+          timeSlot: subscription.selectedTimeSlot,
+          babyName: subscription.babyId?.name || "Unnamed",
+          babyId: subscription.babyId?._id,
+          isTrial: subscription.isTrial,
+          cancelRequest:existingRequest?.status ||null,
+          startDate: subscription.startDate,
+          endDate: subscription.endDate,
+          isNurseAssigned: subscription.isNurseAssigned,
+          canUpdateNurseVisit: subscription.canUpdateNurseVisit,
+          canUpdateNurseVisitCount: subscription.canUpdateNurseVisitCount,
+          daysPaused,
+          daysLeft,
+          status: endDate < today ? "expired" : "active",
+        };
+      })
+    );
 
     return res.status(200).json({ subscriptions: result });
   } catch (error) {
@@ -276,6 +287,7 @@ exports.getSubscriptionStatus = async (req, res) => {
     });
   }
 };
+
 
 
 exports.getPausedDays = async (req, res) => {

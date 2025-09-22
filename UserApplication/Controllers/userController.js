@@ -124,7 +124,7 @@ exports.getAllCarePackages = async (req, res) => {
         const user = await User.findById(userId);
         if (!user)
             return res.status(404).json({ message: "User not found" });
-        const packages = await CarePackages.find();
+        const packages = await CarePackages.find({ isEnabled: true });
         res.status(200).json(packages);
 
     } catch (error) {
@@ -132,6 +132,7 @@ exports.getAllCarePackages = async (req, res) => {
 
     }
 };
+
 
 exports.getCarePackageSlots = async (req, res) => {
     try {
