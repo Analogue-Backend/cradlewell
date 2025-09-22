@@ -5,6 +5,7 @@ const NurseModel = require("../../Models/NurseModel");
 const { generateOtp } = require("../../middlewares/handlers");
 const adminNotificationModel = require("../../Models/adminNotificationModel");
 const notificationModel = require("../../Models/notificationModel");
+const User = require("../../Models/UserModel")
 const { sendPushNotification } = require("../../middlewares/notification");
 
 const getDateArray = (start, end) => {
