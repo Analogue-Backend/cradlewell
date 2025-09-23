@@ -47,7 +47,7 @@ exports.approveRequest = async (req, res) => {
     request.status = "approved";
     request.approvedAt = new Date();
     await request.save();
-    
+
 
     const user = await UserModel.findById(request.userId);
     if (user?.fcmToken && user?.fcmTokenType) {
@@ -83,6 +83,8 @@ exports.approveRequest = async (req, res) => {
         console.error("Notification sending failed:", err);
       }
     }
+
+        await subscriptionDeleteRequests.findByIdAndDelete(req.params.id);
 
 
     req.flash("success", "Cancellation request approved and user notified!");

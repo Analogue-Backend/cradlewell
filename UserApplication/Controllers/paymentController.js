@@ -279,7 +279,8 @@ exports.getSubscriptionStatus = async (req, res) => {
           status: "active", // since expired ones are filtered out
         };
       })
-    );
+    )
+    console.log(subscriptions)
 
     const filteredResult = result.filter((sub) => sub !== null);
     return res.status(200).json({ subscriptions: filteredResult });
