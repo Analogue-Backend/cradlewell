@@ -26,7 +26,7 @@ exports.upsertProfile = async (req, res) => {
 
         const existingEmail = await User.findOne({
             "profile.email": email,
-            _id: { $ne: userId } 
+            _id: { $ne: userId }
         });
         if (existingEmail) {
             return res.status(400).json({ message: "Email already exists" });
@@ -190,7 +190,8 @@ exports.getHomeBanners = async (req, res) => {
         const user = await User.findById(userId);
         if (!user)
             return res.status(404).json({ message: "User not found" });
-        const banners = await HomeBanners.find().sort({ createdAt: -1 });
+        const banners = await HomeBanners.find({ isActive: true }).sort({ createdAt: -1 });
+
         res.status(200).json(banners);
     } catch (error) {
         console.error("Error fetching home banners:", error);

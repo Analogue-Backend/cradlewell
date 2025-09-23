@@ -281,9 +281,7 @@ exports.getSubscriptionStatus = async (req, res) => {
       })
     );
 
-    // Filter out nulls (expired subscriptions)
     const filteredResult = result.filter((sub) => sub !== null);
- console.log(filteredResult)
     return res.status(200).json({ subscriptions: filteredResult });
     
   } catch (error) {
