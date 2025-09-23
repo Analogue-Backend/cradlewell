@@ -477,13 +477,13 @@ exports.updateKycStatus = async (req, res) => {
 
     if (action === "accept") {
       user.profile.kycStatus = "accepted"; 
-      body = "Your KYC has been verified successfully ✅";
+      body = "Your KYC has been verified successfully ";
     } else if (action === "reject") {
       user.profile.kycStatus = "rejected"; 
-      body = "Your KYC verification has been rejected ❌. Please update your details.";
+      body = "Your KYC verification has been rejected . Please update your details.";
     } else {
       user.profile.kycStatus = "pending";
-      body = "Your KYC is still pending ⏳.";
+      body = "Your KYC is still pending .";
     }
 
     await user.save();
