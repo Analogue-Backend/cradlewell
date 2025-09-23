@@ -235,9 +235,12 @@
                       <th>User Name</th>
                       <th>Check-In Status</th>
                       <th>Check-In Time</th>
+                      <th>CheckIn-Address</th>
                       <th>Check-In Image</th>
                       <th>Check-Out Status</th>
                       <th>Check-Out Time</th>
+                      <th>CheckOut-Address</th>
+                      
                       <th>Check-Out Image</th>
                       <th>Early Check-In Reason</th>
                       <th>Late Check-In Reason</th>
@@ -345,9 +348,11 @@ document.addEventListener("DOMContentLoaded", function() {
           <td>${slot.userName}</td>
           <td>${slot.isCheckInCompleted ? '<span class="text-success">✔ Completed</span>' : '<span class="text-danger">✘ Pending</span>'}</td>
           <td>${slot.checkInTime}</td>
+          <td>${slot.checkInAddress}</td>
 <td>${slot.selfie ? `<img src="${slot.selfie}" style="width:60px; border-radius:5px;" />` : 'N/A'}</td>
           <td>${slot.isCheckoutCompleted ? '<span class="text-success">✔ Completed</span>' : '<span class="text-danger">✘ Pending</span>'}</td>
           <td>${slot.checkOutTime}</td>
+          <td>${slot.checkOutAddress}</td>
            <td>${slot.selfie2 ? `<img src="${slot.selfie2}" style="width:60px; border-radius:5px;" />` : 'N/A'}</td>
           <td>${slot.earlyCheckInReason || 'N/A'}</td>
           <td>${slot.lateCheckInReason || 'N/A'}</td>

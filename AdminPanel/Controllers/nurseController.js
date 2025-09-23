@@ -62,8 +62,10 @@ exports.viewNurseDetails = async (req, res) => {
 
             isCheckInCompleted: dateObj.isCheckInCompleted || false,
             checkInTime: dateObj.checkInTime || "-",
+            checkInAddress:dateObj.checkInAddress,
             isCheckoutCompleted: dateObj.isCheckoutCompleted || false,
             checkOutTime: dateObj.checkOutTime || "-",
+            checkOutAddress:dateObj.checkOutAddress,
             primaryNurseName: dateObj.primaryNurseName || "-",
             backupNurseName: dateObj.backupNurseName || "No BackUp Nurse Assigned",
             isEarlyCheckIn: dateObj.isEarlyCheckIn || false,
