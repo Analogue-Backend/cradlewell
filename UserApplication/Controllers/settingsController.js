@@ -178,6 +178,7 @@ exports.getCurrentPlans = async (req, res) => {
         status,
       };
     });
+   
 
     return res.status(200).json({ subscriptions: result });
   } catch (error) {

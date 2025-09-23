@@ -3,19 +3,22 @@ const notificationModel = require("../../Models/notificationModel");
 const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteRequests");
 const UserModel = require("../../Models/UserModel");
 const UserSubscription = require("../../Models/UserSubscriptionModel")
+
+
+
 exports.getCancelSubscriptionRequests = async (req, res) => {
   try {
 
     const requests = await subscriptionDeleteRequests.find({})
       .populate({
-        path: 'subscriptionId', // populate subscription
+        path: 'subscriptionId',
         select: 'packageName selectedTimeSlot startDate endDate'
       })
       .populate({
-        path: 'userId', // populate user
+        path: 'userId', 
         select: 'profile.fullName phoneNumber email'
       })
-      .sort({ createdAt: -1 }); // latest requests first
+      .sort({ _id: -1 });
 
     res.render('cancelSubscriptionRequests', {
       requests,

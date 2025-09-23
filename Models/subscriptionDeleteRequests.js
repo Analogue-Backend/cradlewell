@@ -8,6 +8,7 @@ const subscriptionDeleteRequestSchema = new mongoose.Schema({
   requestedAt: { type: Date, default: Date.now },
   approvedAt: { type: Date },
   rejectedAt: { type: Date }
-});
+} ,{ timestamps: true });
+
 
 module.exports = mongoose.model("SubscriptionDeleteRequest", subscriptionDeleteRequestSchema);
