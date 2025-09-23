@@ -157,8 +157,6 @@ exports.getCarePackageSlots = async (req, res) => {
 };
 
 
-
-
 exports.setKycSlot = async (req, res) => {
     try {
         const userId = req.userId;

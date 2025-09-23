@@ -103,10 +103,6 @@ const parseDateTime = (dateStr, timeStr) => {
   return dateObj;
 };
 
-
-    console.log(consultation.date)
-    console.log(consultation.time)
-
     const selectedDateTime = parseDateTime(consultation.date, consultation.time);
     if (!selectedDateTime) {
       req.flash("error", "Invalid consultation date/time");
@@ -118,10 +114,8 @@ const parseDateTime = (dateStr, timeStr) => {
       return res.redirect("/admin/videoConsultationRequests");
     }
 
-    // Upload doctor image
     const doctorImagePath = await handleFileUpload(doctorImage, "DoctorImages");
 
-    // Approve consultation
     consultation.status = "approved";
     consultation.zoomLink = zoomLink;
     consultation.doctorName = doctorName;
@@ -129,7 +123,6 @@ const parseDateTime = (dateStr, timeStr) => {
 
     await consultation.save();
 
-    // Send push notification (optional)
     const title = "Video Consultation Approved";
     const body = `Your consultation with Dr. ${doctorName} has been approved. Please join using the provided Zoom link.`;
 
