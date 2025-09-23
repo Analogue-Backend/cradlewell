@@ -468,7 +468,8 @@
             <td>${sub.carePackageId?.duration || '-'}</td>
 <td>${sub.startDate ? formatDate(sub.startDate) : '-'}</td>
 <td>${sub.endDate ? formatDate(sub.endDate) : '-'}</td>
-            <td>${sub.amountPaid || '-'}</td>
+            <td>₹${sub.amountPaid ? (sub.amountPaid / 100).toFixed(2) : '-'}</td>
+
             <td>${sub.subscriptionStatus}</td>
           </tr>
         `);
