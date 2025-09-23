@@ -82,24 +82,21 @@
 
                     <div class="row">
                         <!-- Row 1 -->
-                       <div class="form-group col-md-4">
-  <label>Upload Package Image<span class="text-danger">*</span></label>
-  <input type="file" 
-         name="pic" 
-         id="packageImage" 
-         accept=".jpg,.jpeg,.png"
-         class="form-control"
-         {{#unless pkg.pic}}required{{/unless}}>  
+                        <div class="form-group col-md-4">
+                            <label>Upload Package Image<span class="text-danger">*</span></label>
+                            <input type="file" name="pic" id="packageImage" accept=".jpg,.jpeg,.png"
+                                class="form-control" {{#unless pkg.pic}}required{{/unless}}>
 
-  <p class="file-type-hint">Valid file types: <strong>.jpg, .jpeg, .png</strong></p>
+                            <p class="file-type-hint">Valid file types: <strong>.jpg, .jpeg, .png</strong></p>
 
-  {{#if pkg.pic}}
-    <div class="mt-2">
-      <label>Current Image:</label><br>
-      <img src="{{pkg.pic}}" alt="Current Image" style="max-height: 100px; border-radius: 6px;">
-    </div>
-  {{/if}}
-</div>
+                            {{#if pkg.pic}}
+                            <div class="mt-2">
+                                <label>Current Image:</label><br>
+                                <img src="{{pkg.pic}}" alt="Current Image"
+                                    style="max-height: 100px; border-radius: 6px;">
+                            </div>
+                            {{/if}}
+                        </div>
 
                         <!-- Name -->
                         <div class="form-group">
@@ -205,13 +202,14 @@
                         </div>
                     </div>
 
-                      <div class="form-group col-md-4">
-                            <label>videoConsultationCount<span class="text-danger">*</span></label>
-                            <input type="number" name="videoConsultationCount" id="videoConsultationCount" class="form-control" min="1"
-                                max="99" value="{{pkg.videoConsultationCount}}" title="Enter up to 2 digits only" required>
-                        </div>
+                    <div class="form-group col-md-4">
+                        <label>videoConsultationCount<span class="text-danger">*</span></label>
+                        <input type="number" name="videoConsultationCount" id="videoConsultationCount"
+                            class="form-control" min="1" max="99" value="{{pkg.videoConsultationCount}}"
+                            title="Enter up to 2 digits only" required>
+                    </div>
 
-                    
+
 
                     <div class="mt-3">
                         <button type="submit" class="btn btn-primary">{{#if pkg}}Update{{else}}Add{{/if}}
@@ -377,24 +375,24 @@
 </script>
 
 <script>
-  // On edit load, auto-fill end times for existing slots
-document.addEventListener("DOMContentLoaded", () => {
-    const duration = parseInt(document.getElementById("duration").value);
-    document.querySelectorAll(".time-slot-item").forEach(item => {
-        const startInput = item.querySelector(".start-time");
-        const endInput = item.querySelector(".end-time");
-        if (startInput.value && duration) {
-            const [startHour, startMin] = startInput.value.split(":").map(Number);
-            const totalStartMinutes = startHour * 60 + startMin;
-            const totalEndMinutes = totalStartMinutes + duration * 60;
-            const endHour = Math.floor(totalEndMinutes / 60) % 24;
-            const endMin = totalEndMinutes % 60;
+    // On edit load, auto-fill end times for existing slots
+    document.addEventListener("DOMContentLoaded", () => {
+        const duration = parseInt(document.getElementById("duration").value);
+        document.querySelectorAll(".time-slot-item").forEach(item => {
+            const startInput = item.querySelector(".start-time");
+            const endInput = item.querySelector(".end-time");
+            if (startInput.value && duration) {
+                const [startHour, startMin] = startInput.value.split(":").map(Number);
+                const totalStartMinutes = startHour * 60 + startMin;
+                const totalEndMinutes = totalStartMinutes + duration * 60;
+                const endHour = Math.floor(totalEndMinutes / 60) % 24;
+                const endMin = totalEndMinutes % 60;
 
-            const formattedEnd = `${String(endHour).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`;
-            endInput.value = convertTo12Hour(startInput.value) + " - " + convertTo12Hour(formattedEnd);
-        }
+                const formattedEnd = `${String(endHour).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`;
+                endInput.value = convertTo12Hour(startInput.value) + " - " + convertTo12Hour(formattedEnd);
+            }
+        });
     });
-});
 
 </script>
 
@@ -526,29 +524,29 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 <script>
-document.querySelector("form").addEventListener("submit", function(e) {
-    const slotWrapper = document.getElementById("time-slot-wrapper");
-    const slots = slotWrapper.querySelectorAll(".time-slot-item");
+    document.querySelector("form").addEventListener("submit", function (e) {
+        const slotWrapper = document.getElementById("time-slot-wrapper");
+        const slots = slotWrapper.querySelectorAll(".time-slot-item");
 
-    if (slots.length === 0) {
-        e.preventDefault();
-        alert("At least one time slot is required!");
-        return false;
-    }
+        if (slots.length === 0) {
+            e.preventDefault();
+            alert("At least one time slot is required!");
+            return false;
+        }
 
-    // Optionally, also check that each slot has a valid start time
-    let valid = true;
-    slots.forEach(slot => {
-        const startTime = slot.querySelector(".start-time").value;
-        if (!startTime) {
-            valid = false;
+        // Optionally, also check that each slot has a valid start time
+        let valid = true;
+        slots.forEach(slot => {
+            const startTime = slot.querySelector(".start-time").value;
+            if (!startTime) {
+                valid = false;
+            }
+        });
+
+        if (!valid) {
+            e.preventDefault();
+            alert("Please fill in all time slots.");
+            return false;
         }
     });
-
-    if (!valid) {
-        e.preventDefault();
-        alert("Please fill in all time slots.");
-        return false;
-    }
-});
 </script>
