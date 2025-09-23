@@ -5,6 +5,7 @@ const UserSubscriptionModel = require("../../Models/UserSubscriptionModel");
 const notificationModel = require("../../Models/notificationModel");
 const { sendPushNotification } = require("../../middlewares/notification");
 const NurseModel = require('../../Models/NurseModel');
+const adminNotificationModel = require("../../Models/adminNotificationModel");
 
 exports.forceCheckin = async (req, res) => {
   try {
@@ -14,7 +15,7 @@ exports.forceCheckin = async (req, res) => {
     if (!subscriptionId || !dateId || !latitude || !longitude || !selfie) {
       return res.status(400).json({ message: "Missing required fields." });
     }
-    const slot = await SlotAssignment.findOne({ subscriptionId });
+    const slot = await SlotAssignment.findOne({ subscriptionId }).populate("nurseId","name");
     if (!slot) {
       return res.status(404).json({ message: "Slot not found." });
     }
@@ -46,11 +47,24 @@ exports.forceCheckin = async (req, res) => {
     };
     dateEntry.checkInAddress = address || "Not Provided";
     await slot.save();
+  
+    const nurseName = slot.nurseId?.name || "Unknown Nurse";
+
+    await adminNotificationModel.create({
+      subscriptionId,
+      title: "Force Check-in",
+      description: `Force check-in was performed by Nurse ${nurseName} for subscription ${subscriptionId} on ${now.toDateString()} at ${formattedTime}.`,
+      type: "forceCheckin",
+    });
+
     return res.status(200).json({
       message: "Force checkin successful.",
       checkOutTime: formattedTime,
       selfieUrl,
     });
+
+    
+
   } catch (error) {
     console.error("Force Checkout Error:", error);
     return res.status(500).json({ message: "Internal Server Error" });
@@ -67,7 +81,8 @@ exports.forceCheckOut = async (req, res) => {
       return res.status(400).json({ message: "Missing required fields." });
     }
 
-    const slot = await SlotAssignment.findOne({ subscriptionId });
+    const slot = await SlotAssignment.findOne({ subscriptionId })
+    .populate("nurseId","name");
     if (!slot) {
       return res.status(404).json({ message: "Slot not found." });
     }
@@ -173,6 +188,14 @@ exports.forceCheckOut = async (req, res) => {
         dateId,          
       });
     }
+const nurseName = slot.nurseId?.name || "Unknown Nurse";
+
+       await adminNotificationModel.create({
+      subscriptionId,
+      title: "Force Check-Out",
+      description: `Force check-out was performed by Nurse ${nurseName}  on ${now.toDateString()} at ${formattedTime}.`,
+      type: "forceCheckout",
+    });
 
     return res.status(200).json({
       message: "Force checkout successful.",
