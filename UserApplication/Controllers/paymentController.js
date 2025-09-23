@@ -226,13 +226,15 @@ exports.getSubscriptionStatus = async (req, res) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    // Use Promise.all to allow async inside map
     const result = await Promise.all(
       subscriptions.map(async (subscription) => {
         const startDate = new Date(subscription.startDate);
         const endDate = new Date(subscription.endDate);
         startDate.setHours(0, 0, 0, 0);
         endDate.setHours(0, 0, 0, 0);
+
+        // Ignore expired subscriptions
+        if (endDate < today) return null;
 
         const totalDays =
           Math.floor((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
@@ -266,7 +268,7 @@ exports.getSubscriptionStatus = async (req, res) => {
           babyName: subscription.babyId?.name || "Unnamed",
           babyId: subscription.babyId?._id,
           isTrial: subscription.isTrial,
-          cancelRequest:existingRequest?.status ||null,
+          cancelRequest: existingRequest?.status || null,
           startDate: subscription.startDate,
           endDate: subscription.endDate,
           isNurseAssigned: subscription.isNurseAssigned,
@@ -274,12 +276,16 @@ exports.getSubscriptionStatus = async (req, res) => {
           canUpdateNurseVisitCount: subscription.canUpdateNurseVisitCount,
           daysPaused,
           daysLeft,
-          status: endDate < today ? "expired" : "active",
+          status: "active", // since expired ones are filtered out
         };
       })
     );
 
-    return res.status(200).json({ subscriptions: result });
+    // Filter out nulls (expired subscriptions)
+    const filteredResult = result.filter((sub) => sub !== null);
+ console.log(filteredResult)
+    return res.status(200).json({ subscriptions: filteredResult });
+    
   } catch (error) {
     console.error("Subscription status error:", error.message);
     return res.status(500).json({
@@ -288,6 +294,7 @@ exports.getSubscriptionStatus = async (req, res) => {
     });
   }
 };
+
 
 
 

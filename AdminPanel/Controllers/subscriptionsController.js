@@ -106,18 +106,22 @@ exports.viewSubscriptionAndAssignNurse = async (req, res) => {
   //     { $pull: { bookings: { timeSlot } } }
   //   );
 
-
   res.render("assignNurse", {
     subscription,
     success: req.flash('success'),
     error: req.flash('error')
   });
 };
+
+
+
+
 exports.assignNurseToSlot = async (req, res) => {
   try {
     const { primaryNurse, backupNurse } = req.body;
     const subscriptionId = req.params.id;
 
+    // Fetch subscription
     const subscription = await CarePackageSubscription.findById(subscriptionId);
     if (!subscription) {
       req.flash("error", "Subscription not found!");
@@ -126,14 +130,14 @@ exports.assignNurseToSlot = async (req, res) => {
 
     const { startDate, endDate, userId, babyId, carePackageId, selectedTimeSlot } = subscription;
 
-
+    // Fetch related data
     const user = await User.findById(userId);
     const baby = await Baby.findById(babyId);
     const carePackage = await CarePackage.findById(carePackageId);
     const primaryNurseData = await Nurse.findById(primaryNurse);
     const backupNurseData = backupNurse ? await Nurse.findById(backupNurse) : null;
 
-
+    // Generate date list for slot assignment
     const dateList = getDateArray(startDate, endDate).map(date => ({
       date,
       timeSlot: selectedTimeSlot,
@@ -147,7 +151,23 @@ exports.assignNurseToSlot = async (req, res) => {
       checkOutOtp: null
     }));
 
-    let slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId ,babyId});
+    // --------------- Check if primary nurse is already booked ---------------
+    const existingBooking = await Booking.findOne({ nurseId: primaryNurse });
+    const conflict = existingBooking?.bookings.some(b =>
+      dateList.some(d =>
+        new Date(b.date).toISOString().split('T')[0] === new Date(d.date).toISOString().split('T')[0] &&
+        b.timeSlot === d.timeSlot
+      )
+    );
+
+    if (conflict) {
+      req.flash("error", "Primary nurse is already assigned to another user in this time slot.");
+      return res.redirect("/admin/allSubscriptions");
+    }
+    // ------------------------------------------------------------------------
+
+    // Slot assignment creation or update
+    let slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId, babyId });
     if (!slotAssignment) {
       slotAssignment = new SlotAssignmentModel({
         subscriptionId,
@@ -171,42 +191,35 @@ exports.assignNurseToSlot = async (req, res) => {
 
     await slotAssignment.save();
 
-    await CarePackageSubscription.findByIdAndUpdate(subscriptionId, {
-      isNurseAssigned: true,
-    });
+    // Update subscription and nurse status
+    await CarePackageSubscription.findByIdAndUpdate(subscriptionId, { isNurseAssigned: true });
     await Nurse.findByIdAndUpdate(primaryNurse, { status: "Assigned" });
 
+    // Booking handling
     const bookingData = dateList.map(d => ({
       date: d.date,
       timeSlot: d.timeSlot,
       status: "booked"
     }));
 
-    // console.log("Booking data:", bookingData);
-
-
     let nurseBooking = await Booking.findOne({ nurseId: primaryNurse });
-
     if (!nurseBooking) {
       nurseBooking = new Booking({
         nurseId: primaryNurse,
         bookings: bookingData
       });
-      // console.log("Created new booking:", nurseBooking);
     } else {
       nurseBooking.bookings.push(...bookingData);
-
     }
-
     await nurseBooking.save();
 
+    // Update user subscription status
     if (user) {
       user.subscriptionStatus = "assigned";
-
       await user.save();
     }
 
-
+    // Notifications
     const title = "Nurse Assignment Update";
 
     if (user?.fcmToken && user?.fcmTokenType) {
@@ -253,7 +266,7 @@ exports.assignNurseToSlot = async (req, res) => {
         body,
         recipients: [
           {
-            userId: primaryNurseData._id, 
+            userId: primaryNurseData._id,
             fcmToken: primaryNurseData.fcmToken,
             fcmTokenType: primaryNurseData.fcmTokenType,
             responseId: response.responseId || null,
@@ -265,19 +278,15 @@ exports.assignNurseToSlot = async (req, res) => {
       });
     }
 
-
-
-
+    // One hour before notification scheduling
     if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType && user?.fcmToken && user?.fcmTokenType) {
-      if (user?.fcmToken && user?.fcmTokenType) {
-        await Promise.all(dateList.map(async (dateTime) => {
-          const dateStr = dateTime.date instanceof Date
-            ? dateTime.date.toISOString().split('T')[0]
-            : dateTime.date.split('T')[0];
-          const changeDateTime = convertUtc(dateStr, dateTime?.timeSlot.split("-")[0]);
-          await oneHourBeforeNotification(changeDateTime, primaryNurseData._id, subscriptionId, user._id);
-        }))
-      }
+      await Promise.all(dateList.map(async (dateTime) => {
+        const dateStr = dateTime.date instanceof Date
+          ? dateTime.date.toISOString().split('T')[0]
+          : dateTime.date.split('T')[0];
+        const changeDateTime = convertUtc(dateStr, dateTime?.timeSlot.split("-")[0]);
+        await oneHourBeforeNotification(changeDateTime, primaryNurseData._id, subscriptionId, user._id);
+      }));
     }
 
     req.flash("success", "Nurse assigned successfully!");
@@ -289,6 +298,7 @@ exports.assignNurseToSlot = async (req, res) => {
     res.redirect("/admin/allSubscriptions");
   }
 };
+
 
 
 
