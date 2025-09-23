@@ -32,12 +32,12 @@ exports.requestSlotChange = async (req, res) => {
       requestId,
     });
 
-    await adminNotificationModel.create({
-      userId,
-      title: "Slot Change Request",
-      description: `User requested to change slot from ${slotRequest.oldTimeSlot} to ${slotRequest.newTimeSlot}. Please review and approve/reject the request.`,
-      type: "slotChange",
-    });
+      await adminNotificationModel.create({
+        userId,
+        title: "Slot Change Request",
+        description: `User requested to change slot from ${slotRequest.oldTimeSlot} to ${slotRequest.newTimeSlot}. Please review and approve/reject the request.`,
+        type: "slotChange",
+      });
 
     return res.status(200).json({
       message: "Slot change request submitted for admin approval",

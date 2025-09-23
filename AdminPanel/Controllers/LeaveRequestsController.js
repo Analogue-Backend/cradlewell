@@ -39,13 +39,11 @@ exports.getAvailableNursesForSickLeave = async (req, res) => {
   try {
     const { slotId, dateId } = req.params;
 
-    // Fetch all nurses with basic profile details
     const nurses = await NurseModel.find(
       { "profile.fullName": { $exists: true, $ne: "" } },
       "profile.fullName profile.email phoneNumber"
     ).lean();
 
-    // Fetch bookings and populate nurseId
     const bookings = await Booking.find()
       .populate("nurseId", "profile.fullName")
       .lean();

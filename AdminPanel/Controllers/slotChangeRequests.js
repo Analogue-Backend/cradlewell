@@ -29,28 +29,28 @@ const getDateArray = (start, end) => {
 
 exports.getSlotChangeRequests = async (req, res) => {
   try {
-   const requests = await SlotChangeRequest.find()
-  .populate({
-    path: "subscriptionId",
-    select: "selectedTimeSlot carePackageId babyId", // include babyId
-    populate: [
-      {
-        path: "carePackageId",
-        select: "name"
-      },
-      {
-        path: "babyId",
-        select: "name" // 👈 will fetch baby name
-      }
-    ]
-  })
-  .populate({
-    path: "userId",
-    select: "profile.fullName phoneNumber email"
-  })
-  .sort({ createdAt: -1 });
+    const requests = await SlotChangeRequest.find()
+      .populate({
+        path: "subscriptionId",
+        select: "selectedTimeSlot carePackageId babyId", // include babyId
+        populate: [
+          {
+            path: "carePackageId",
+            select: "name"
+          },
+          {
+            path: "babyId",
+            select: "name" // 👈 will fetch baby name
+          }
+        ]
+      })
+      .populate({
+        path: "userId",
+        select: "profile.fullName phoneNumber email"
+      })
+      .sort({ createdAt: -1 });
 
-  res.render("slotChangeRequests", {
+    res.render("slotChangeRequests", {
       requests,
       success: req.flash("success"),
       error: req.flash("error")
@@ -68,7 +68,6 @@ exports.approveSlotChange = async (req, res) => {
     const { requestId } = req.params;
     const { primaryNurse, backupNurse } = req.body;
     console.log("requestid", requestId)
-    // SlotAssignment
     const request = await SlotChangeRequest.findById(requestId)
       .populate('subscriptionId');
 
@@ -86,7 +85,7 @@ exports.approveSlotChange = async (req, res) => {
       { subscriptionId: subscription._id },
       { $pull: { dates: { date: { $gte: today } } } }
     );
-   
+
     const startDate = today;
     const endDate = subscription.endDate;
     const primaryNurseData = await NurseModel.findById(primaryNurse);
@@ -126,38 +125,38 @@ exports.approveSlotChange = async (req, res) => {
         await oneHourBeforeNotification(notifyTime, primaryNurseData?._id, subscription._id, user?._id)
       }))
     }
-   let title;
-let body;
+    let title;
+    let body;
 
-if (user?.fcmToken && user?.fcmTokenType) {
-  title = "⏰ Slot Change Approved";
-  body = `Your slot has been updated to ⏰ ${request.newTimeSlot} starting from 📅 ${today.toDateString()}`;
+    if (user?.fcmToken && user?.fcmTokenType) {
+      title = "⏰ Slot Change Approved";
+      body = `Your slot has been updated to ⏰ ${request.newTimeSlot} starting from 📅 ${today.toDateString()}`;
 
-  const response = await sendPushNotification(
-    user._id,
-    user.fcmToken,
-    user.fcmTokenType,
-    title,
-    body,
-    { type: "slotChangeApproved", role: "user", subscriptionId: subscription._id }
-  );
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmToken,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "slotChangeApproved", role: "user", subscriptionId: subscription._id }
+      );
 
-  await notificationModel.create({
-    title,
-    body,
-    recipients: [
-      {
-        userId: user._id,
-        fcmToken: user.fcmToken,
-        fcmTokenType: user.fcmTokenType,
-        responseId: response.responseId || null,
-        read: false,
-      },
-    ],
-    status: response.success ? "sent" : "failed",
-    type: "slotChangeApproved",
-  });
-}
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "slotChangeApproved",
+      });
+    }
 
     req.flash("success", "Slot change approved and nurses reassigned!");
     res.redirect(`/admin/subscription/${subscription._id}`);
@@ -182,6 +181,39 @@ exports.rejectSlotChange = async (req, res) => {
 
     request.status = "rejected";
     await request.save();
+
+    let title;
+    let body;
+
+    if (user?.fcmToken && user?.fcmTokenType) {
+      title = "⏰ Slot Change Rejected";
+      body = `Your slot has not been changed it is Rejected from admin.Please contact support for more info`;
+
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmToken,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "slotChangeApproved", role: "user", subscriptionId: subscription._id }
+      );
+
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "slotChangeApproved",
+      });
+    }
 
     req.flash("success", "Slot change request rejected");
     res.redirect("/admin/slotChangeRequests");

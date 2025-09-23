@@ -6,6 +6,7 @@ const leaveRequest = require('../../Models/leaveRequest');
 const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require("../../Models/notificationModel");
 const NurseModel = require('../../Models/NurseModel');
+const adminNotificationModel = require('../../Models/adminNotificationModel');
 
 function parseDuration(durationStr) {
   if (!durationStr) return 0;
@@ -458,6 +459,17 @@ exports.validateCheckInOtp = async (req, res) => {
       }
       dateEntry.isLateCheckIn = true;
       dateEntry.lateCheckInReason = lateReason;
+
+      const primaryNurseData = await NurseModel.findById(nurseId);
+
+
+      await adminNotificationModel.create({
+      
+      title: "⚠️ Late Check-In Alert",
+      description: `Nurse ${primaryNurseData.profile.fullName} checked in late on ${dateEntry.date.toDateString()} for slot ${dateEntry.timeSlot}. Reason: ${lateReason || "Not provided"}.`,
+      type: "lateCheckIn",
+    });
+  
     }
 
   
@@ -563,6 +575,8 @@ exports.validateCheckoutOtp = async (req, res) => {
     const now = new Date();
     const diffInMinutes = (now - slotEndTime) / 60000; 
 
+
+
     if (diffInMinutes < -10) {
       if (!earlyReason) {
         return res.status(201).json({
@@ -572,6 +586,14 @@ exports.validateCheckoutOtp = async (req, res) => {
       }
       dateEntry.isEarlyCheckOut = true;
       dateEntry.earlyCheckOutReason = earlyReason;
+      await adminNotificationModel.create({
+      
+      title: "⚠️ Early Check-In Alert",
+      description: `Nurse ${primaryNurseData.profile.fullName} checked in early on ${dateEntry.date.toDateString()} for slot ${dateEntry.timeSlot}. Reason: ${lateReason || "Not provided"}.`,
+      type: "lateCheckIn",
+     
+    });
+  
     } else if (diffInMinutes > 10) {
       if (!lateReason) {
         return res.status(202).json({
