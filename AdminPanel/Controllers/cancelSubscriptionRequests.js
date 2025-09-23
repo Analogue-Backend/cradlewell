@@ -47,6 +47,7 @@ exports.approveRequest = async (req, res) => {
     request.status = "approved";
     request.approvedAt = new Date();
     await request.save();
+    
 
     const user = await UserModel.findById(request.userId);
     if (user?.fcmToken && user?.fcmTokenType) {
