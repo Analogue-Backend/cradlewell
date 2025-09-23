@@ -143,6 +143,16 @@ exports.initHelper = () => {
         return formattedDateTime;
     });
 
+hbs.registerHelper('formatDateForInput', function(date) {
+  if (!date) return '';
+  const d = new Date(date);
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const year = d.getFullYear();
+  return `${year}-${month}-${day}`; // YYYY-MM-DD
+});
+
+
 
     hbs.registerHelper("stars", function (rating) {
         let stars = "";
