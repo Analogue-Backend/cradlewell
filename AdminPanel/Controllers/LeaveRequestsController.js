@@ -130,7 +130,6 @@ exports.approveSickLeaveRequest = async (req, res) => {
       await bookingDoc.save();
     }
 
-    // Create booking for new nurse
     let newNurseBookingDoc = await Booking.findOne({ nurseId: newNurseId });
     if (!newNurseBookingDoc) {
       newNurseBookingDoc = new Booking({

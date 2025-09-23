@@ -179,5 +179,37 @@
   });
 </script>
 
+{{!-- <script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.replacement-nurse-dropdown').forEach(async function (dropdown) {
+    const slotId = dropdown.getAttribute('data-slot');
+    const dateId = dropdown.getAttribute('data-date');
+    const originalNurseId = dropdown.closest('form').querySelector('input[name="originalNurseId"]').value;
+
+    try {
+      const res = await fetch(`/admin/sick-leave-requests/available-nurses/${slotId}/${dateId}`);
+      let nurses = await res.json();
+      nurses = nurses.filter(n => n._id !== originalNurseId);
+
+      dropdown.innerHTML = '<option value="">Select Nurse</option>';
+      nurses.forEach(n => {
+        dropdown.innerHTML += `<option value="${n._id}" data-name="${n.profile.fullName}">${n.profile.fullName}</option>`;
+      });
+
+      dropdown.addEventListener('change', function () {
+        const selectedOption = dropdown.options[dropdown.selectedIndex];
+        const nurseName = selectedOption.getAttribute('data-name') || '';
+        dropdown.closest('form').querySelector('.new-nurse-name').value = nurseName;
+      });
+
+    } catch (err) {
+      console.error('Error fetching nurses:', err);
+      dropdown.innerHTML = '<option value="">Error loading</option>';
+    }
+  });
+});
+</script> --}}
+
+
 
 {{>footer}}
