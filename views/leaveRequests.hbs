@@ -56,30 +56,28 @@
                       {{/if}}
                     </td>
 
-                    <td>
-                      {{#if this.slotAssignmentId}}
-                      <form action="/admin/casual-leave-requests/approve/{{this._id}}" method="POST"
-                        class="assign-form">
+                   <td>
+  <span class="assigned-nurse-name">{{this.assignedNurseName}}</span>
+  {{#if this.slotAssignmentId}}
+  <form action="/admin/casual-leave-requests/approve/{{this._id}}" method="POST"
+        class="assign-form mt-1">
 
-                        <!-- hidden fields -->
-                        <input type="hidden" name="slotId" value="{{this.slotAssignmentId._id}}">
-                        <input type="hidden" name="dateId" value="{{this.dateId}}">
-                        <input type="hidden" name="originalNurseId" value="{{this.nurseId._id}}">
-                        <input type="hidden" name="newNurseName" class="new-nurse-name">
+    <input type="hidden" name="slotId" value="{{this.slotAssignmentId._id}}">
+    <input type="hidden" name="dateId" value="{{this.dateId}}">
+    <input type="hidden" name="originalNurseId" value="{{this.nurseId._id}}">
+    <input type="hidden" name="newNurseName" class="new-nurse-name">
 
-                        <div class="input-group input-group-sm">
-                          <select name="newNurseId" class="form-select form-select-sm replacement-nurse-dropdown"
-                            data-slot="{{this.slotAssignmentId._id}}" data-date="{{this.dateId}}" required>
-                            <option value="">Loading nurses...</option>
-                          </select>
-                          <button type="submit" class="btn btn-success btn-sm">Assign
-                          </button>
-                        </div>
-                      </form>
-                      {{else}}
-                      <span class="text-muted">No slot assigned</span>
-                      {{/if}}
-                    </td>
+    <div class="input-group input-group-sm">
+      <select name="newNurseId" class="form-select form-select-sm replacement-nurse-dropdown"
+              data-slot="{{this.slotAssignmentId._id}}" data-date="{{this.dateId}}" required>
+        <option value="">Loading nurses...</option>
+      </select>
+      <button type="submit" class="btn btn-success btn-sm">Assign</button>
+    </div>
+  </form>
+  {{/if}}
+</td>
+
 
                     <td>
                       <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal"
@@ -171,4 +169,86 @@
           }
         });
       });
+    </script>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.replacement-nurse-dropdown').forEach(async function (dropdown) {
+    const slotId = dropdown.getAttribute('data-slot');
+    const dateId = dropdown.getAttribute('data-date');
+    const originalNurseId = dropdown.closest('form').querySelector('input[name="originalNurseId"]').value;
+
+    try {
+      const res = await fetch(`/admin/casual-leave-requests/available-nurses/${slotId}/${dateId}`);
+      let nurses = await res.json();
+
+      // Exclude original nurse
+      nurses = nurses.filter(n => n._id !== originalNurseId);
+
+      dropdown.innerHTML = '<option value="">Select Nurse</option>';
+      nurses.forEach(n => {
+        dropdown.innerHTML += `<option value="${n._id}" data-name="${n.profile.fullName}">${n.profile.fullName}</option>`;
+      });
+
+      // update hidden input with nurse name
+      dropdown.addEventListener('change', function () {
+        const selectedOption = dropdown.options[dropdown.selectedIndex];
+        const nurseName = selectedOption.getAttribute('data-name') || '';
+        dropdown.closest('form').querySelector('.new-nurse-name').value = nurseName;
+      });
+
+    } catch (err) {
+      console.error('Error fetching nurses:', err);
+      dropdown.innerHTML = '<option value="">Error loading</option>';
+    }
+  });
+});
+
+    </script>
+
+
+    <script>
+     document.querySelectorAll('.assign-form').forEach(form => {
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+    const assignButton = form.querySelector('button[type="submit"]');
+    const replacementCell = form.closest('td');
+
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: formData
+      });
+      const result = await res.json();
+
+      if (res.ok && result.success) {
+        // Disable assign button
+        assignButton.disabled = true;
+        assignButton.innerText = "Assigned";
+
+        // Update the nurse name in the dedicated span
+        const nameSpan = replacementCell.querySelector('.assigned-nurse-name');
+        nameSpan.innerText = result.newNurseName;
+
+        // Optional: flash message
+        const flashDiv = document.createElement('div');
+        flashDiv.className = 'alert alert-success mt-1';
+        flashDiv.innerText = result.message;
+        replacementCell.appendChild(flashDiv);
+
+        // Remove flash after 3 seconds
+        setTimeout(() => flashDiv.remove(), 3000);
+
+      } else {
+        alert(result.message || 'Failed to assign nurse');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Something went wrong');
+    }
+  });
+});
+
     </script>

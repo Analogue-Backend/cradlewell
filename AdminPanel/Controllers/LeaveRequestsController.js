@@ -317,43 +317,44 @@ exports.getAvailableNursesForCasualLeave = async (req, res) => {
   try {
     const { slotId, dateId } = req.params;
 
-    // Fetch all nurses with profile details
-    const nurses = await NurseModel.find(
-      { "profile.fullName": { $exists: true, $ne: "" } },
+    // Ensure dateId is a number (timestamp in ms) or parseable string
+    let targetDate = new Date(dateId);
+    if (isNaN(targetDate.valueOf())) {
+      // If invalid, try parsing as number (milliseconds)
+      const timestamp = parseInt(dateId);
+      if (!isNaN(timestamp)) {
+        targetDate = new Date(timestamp);
+      } else {
+        return res.status(400).json({ message: "Invalid date provided" });
+      }
+    }
+
+    // Start and end of the day to match any booking on that date
+    const startOfDay = new Date(targetDate.setHours(0, 0, 0, 0));
+    const endOfDay = new Date(targetDate.setHours(23, 59, 59, 999));
+
+    // Step 1: Get nurseIds who are already booked on that date
+    const bookedNurses = await Booking.find({
+      "bookings.date": { $gte: startOfDay, $lte: endOfDay }
+    }).distinct("nurseId");
+
+    // Step 2: Fetch only nurses not in bookedNurses
+    const availableNurses = await NurseModel.find(
+      { 
+        "profile.fullName": { $exists: true, $ne: "" },
+        _id: { $nin: bookedNurses } // exclude already booked nurses
+      },
       "profile.fullName profile.email phoneNumber"
     ).lean();
 
-    // Fetch bookings and populate nurse details
-    const bookings = await Booking.find()
-      .populate("nurseId", "profile.fullName")
-      .lean();
-
-    const bookingMap = {};
-    bookings.forEach(b => {
-      if (b.nurseId && b.nurseId._id) {   // ✅ check if nurseId is valid
-        if (!bookingMap[b.nurseId._id]) bookingMap[b.nurseId._id] = [];
-        if (Array.isArray(b.bookings)) {
-          bookingMap[b.nurseId._id].push(...b.bookings);
-        }
-      }
-    });
-
-    // Prepare final result
-    const result = nurses.map(nurse => ({
-      _id: nurse._id,
-      profile: nurse.profile,
-      email: nurse.profile.email,
-      phoneNumber: nurse.phoneNumber,
-      slots: bookingMap[nurse._id] || [],
-      availability: bookingMap[nurse._id] ? "Assigned" : "Available"
-    }));
-
-    res.json(result);
+    res.json(availableNurses);
   } catch (error) {
     console.error("Error fetching available nurses (casual leave):", error);
     res.status(500).json([]);
   }
 };
+
+
 
 
 // exports.approveLeaveRequest = async (req, res) => {
@@ -678,7 +679,13 @@ exports.approveLeaveRequest = async (req, res) => {
     // Run all notifications in parallel
     await Promise.all(notifications);
 
-    req.flash("success", "Leave approved, replacement nurse booked and notifications sent");
+    // req.flash("success", "Leave approved, replacement nurse booked and notifications sent");
+    
+res.status(200).json({ 
+  success: true, 
+  message: "Nurse assigned successfully", // flash message text
+  newNurseName: newNurseName 
+});
     res.redirect("/admin/leaveRequests");
 
   } catch (error) {
