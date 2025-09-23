@@ -4,8 +4,11 @@ const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteReque
 const UserModel = require("../../Models/UserModel");
 const UserSubscription = require("../../Models/UserSubscriptionModel")
 
+<<<<<<< Updated upstream
 
 
+=======
+>>>>>>> Stashed changes
 exports.getCancelSubscriptionRequests = async (req, res) => {
   try {
 
@@ -18,7 +21,11 @@ exports.getCancelSubscriptionRequests = async (req, res) => {
         path: 'userId', 
         select: 'profile.fullName phoneNumber email'
       })
+<<<<<<< Updated upstream
       .sort({ _id: -1 });
+=======
+      .sort({ createdAt: -1 }); 
+>>>>>>> Stashed changes
 
     res.render('cancelSubscriptionRequests', {
       requests,

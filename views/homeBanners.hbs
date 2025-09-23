@@ -112,38 +112,44 @@
 </div>
 <!-- Edit Banner Modal -->
 <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <form id="editBannerForm" method="POST" enctype="multipart/form-data">
-        <div class="modal-header text-white" style="background-color:#5F47FF;">
-          <h5 class="modal-title">Edit Banner</h5>
-       
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        
-        <div class="modal-body">
-          <input type="hidden" name="id" id="editBannerId" />
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="editBannerForm" method="POST" enctype="multipart/form-data">
+                <div class="modal-header text-white" style="background-color:#5F47FF;">
+                    <h5 class="modal-title">Edit Banner</h5>
 
-          <div class="mb-3 text-center">
-            <img id="currentBannerImg" src="" alt="Banner Image" 
-                 width="200" class="img-thumbnail mb-2" />
-          </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> <i
+                            class="fas fa-times"></i></button>
+                </div>
 
-          <div class="mb-3">
-            <label for="isActive" class="form-label">Status</label>
-            <select name="isActive" id="editStatus" class="form-control">
-              <option value="true">Active</option>
-              <option value="false">Inactive</option>
-            </select>
-          </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="editBannerId" />
+
+                    {{!-- <div class="mb-3 text-center">
+                        <img id="currentBannerImg" src="" alt="Banner Image" width="200" class="img-thumbnail mb-2" />
+                    </div> --}}
+
+                    <div class="mb-3">
+                        <label for="bannerImage" class="form-label">Upload New Banner</label>
+                        <input type="file" name="bannerImage" id="bannerImage" class="form-control"
+                            accept="image/png, image/jpeg, image/jpg, image/webp">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="isActive" class="form-label">Status</label>
+                        <select name="isActive" id="editStatus" class="form-control">
+                            <option value="true">Active</option>
+                            <option value="false">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Update</button>
+                </div>
+            </form>
         </div>
-        
-        <div class="modal-footer">
-          <button type="submit" class="btn btn-success">Update</button>
-        </div>
-      </form>
     </div>
-  </div>
 </div>
 
 <!-- Delete Confirmation Modal -->
@@ -167,23 +173,23 @@
 </div>
 
 <script>
- document.querySelectorAll(".editBtn").forEach(button => {
-  button.addEventListener("click", function () {
-    const id = this.getAttribute("data-id");
-    const img = this.getAttribute("data-img");
-    const status = this.getAttribute("data-status"); 
+    document.querySelectorAll(".editBtn").forEach(button => {
+        button.addEventListener("click", function () {
+            const id = this.getAttribute("data-id");
+            const img = this.getAttribute("data-img");
+            const status = this.getAttribute("data-status");
 
-    // Set form action dynamically
-    document.getElementById("editBannerForm").action = `/admin/updateBanners/${id}`;
+            // Set form action dynamically
+            document.getElementById("editBannerForm").action = `/admin/updateBanners/${id}`;
 
-    // Populate fields
-    document.getElementById("editBannerId").value = id;
-    document.getElementById("currentBannerImg").src = img;
+            // Populate fields
+            document.getElementById("editBannerId").value = id;
+            document.getElementById("currentBannerImg").src = img;
 
-    // Fix: Ensure proper string mapping for dropdown
-    document.getElementById("editStatus").value = (status === "true" || status === true) ? "true" : "false";
-  });
-});
+            // Fix: Ensure proper string mapping for dropdown
+            document.getElementById("editStatus").value = (status === "true" || status === true) ? "true" : "false";
+        });
+    });
 
 </script>
 
@@ -199,13 +205,14 @@
 </script>
 
 
-<!-- Bootstrap CSS -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-
-<!-- Bootstrap JS (includes Popper) -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
 <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+
 {{> footer}}
