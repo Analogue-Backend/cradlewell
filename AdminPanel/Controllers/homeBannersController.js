@@ -44,24 +44,23 @@ exports.addHomeBanner = async (req, res) => {
 exports.updateHomeBanner = async (req, res) => {
   try {
     const { id } = req.params; 
-    const file = req.files ? req.files.bannerImg : null;
+    const file = req.files ? req.files.bannerImage : null; 
     const banner = await HomeBanners.findById(id);
+    
     if (!banner) {
       req.flash("error", "Banner not found");
       return res.redirect("/admin/homeBanners");
     }
+
     if (file) {
-      const allowedTypes = ["image/jpeg", "image/png", "image/jpg"];
-      if (!allowedTypes.includes(file.mimetype)) {
-        req.flash("error", "Invalid file type. Only JPG and PNG are allowed.");
-        return res.redirect("/admin/homeBanners");
-      }
       const bannerPath = await handleFileUpload(file, "homeBanners");
       banner.bannerImg = bannerPath;
     }
+
     if (req.body.isActive !== undefined) {
       banner.isActive = req.body.isActive === "true"; 
     }
+
     await banner.save();
     req.flash("success", "Banner updated successfully");
     res.redirect("/admin/homeBanners");
@@ -71,7 +70,6 @@ exports.updateHomeBanner = async (req, res) => {
     res.redirect("/admin/homeBanners");
   }
 };
-
 
 exports.deleteHomeBanners = async (req, res) => {
     try {

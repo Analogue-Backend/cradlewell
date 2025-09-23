@@ -55,11 +55,10 @@
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-warning btn-md editBtn"
                                                 data-bs-toggle="modal" data-bs-target="#editModal"
-                                                data-id="{{this._id}}" data-img="{{this.bannerImg}}"
+                                                data-id="{{this._id}}" data-img="{{this.bannerImge}}"
                                                 data-status="{{this.isActive}}">
                                                 <i class="fa-solid fa-pen"></i>
                                             </a>
-
                                             <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
                                                 data-bs-target="#deleteModal" class="btn btn-danger btn-sm">
                                                 <i class="fa-solid fa-trash"></i>
@@ -67,13 +66,8 @@
                                         </td>
                                     </tr>
                                     {{/each}}
-
-
-
-
                                 </tbody>
                             </table>
-
                         </div>
                     </div>
                 </div>
@@ -117,11 +111,9 @@
             <form id="editBannerForm" method="POST" enctype="multipart/form-data">
                 <div class="modal-header text-white" style="background-color:#5F47FF;">
                     <h5 class="modal-title">Edit Banner</h5>
-
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> <i
                             class="fas fa-times"></i></button>
                 </div>
-
                 <div class="modal-body">
                     <input type="hidden" name="id" id="editBannerId" />
 
@@ -130,7 +122,7 @@
                     </div> --}}
 
                     <div class="mb-3">
-                        <label for="bannerImage" class="form-label">Upload New Banner</label>
+                        <label for="bannerImage" id="editBannerImage" class="form-label">Upload New Banner</label>
                         <input type="file" name="bannerImage" id="bannerImage" class="form-control"
                             accept="image/png, image/jpeg, image/jpg, image/webp">
                     </div>
@@ -171,7 +163,6 @@
         </div>
     </div>
 </div>
-
 <script>
     document.querySelectorAll(".editBtn").forEach(button => {
         button.addEventListener("click", function () {
@@ -182,17 +173,16 @@
             // Set form action dynamically
             document.getElementById("editBannerForm").action = `/admin/updateBanners/${id}`;
 
-            // Populate fields
+            // Set hidden input
             document.getElementById("editBannerId").value = id;
-            document.getElementById("currentBannerImg").src = img;
+            document.getElementById("editBannerImage").value = img;
 
-            // Fix: Ensure proper string mapping for dropdown
-            document.getElementById("editStatus").value = (status === "true" || status === true) ? "true" : "false";
+
+            // Fix dropdown selection
+            document.getElementById("editStatus").value = status === "true" ? "true" : "false";
         });
     });
-
 </script>
-
 
 <script>
 
