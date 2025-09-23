@@ -64,7 +64,9 @@ router
 router
   .get("/homeBanners", isAdmin, homeBannersControllers.getAllHomeBanners)
   .post("/homeBanners/add", isAdmin, homeBannersControllers.addHomeBanner)
+  .post("/updateBanners/:id", isAdmin, homeBannersControllers.updateHomeBanner)
   .get("/homeBanners/delete/:bannerId", isAdmin, homeBannersControllers.deleteHomeBanners);
+
 
 // --- Yoga Sessions ---
 router.get('/yoga-sessions', isAdmin, yogaController.getAllSessions)
