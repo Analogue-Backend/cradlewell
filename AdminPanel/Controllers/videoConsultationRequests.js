@@ -49,30 +49,63 @@ exports.approveVideoConsultation = async (req, res) => {
       return res.redirect("/admin/videoConsultationRequests");
     }
 
-    // --- Validate that date/time is not in the past ---
-    const parseDateTime = (dateStr, timeStr) => {
-      // dateStr expected in DD-MM-YYYY format
-      const dateMatch = dateStr.match(/(\d{2})-(\d{2})-(\d{4})/);
-      if (!dateMatch) return null;
+   /**
+ * Parses date and time strings into a JavaScript Date object.
+ * Supports:
+ * - dateStr in YYYY-MM-DD or DD-MM-YYYY format
+ * - timeStr in 24-hour format "HH:mm" or 12-hour format "hh:mmAM/PM"
+ * Returns null if parsing fails.
+ */
+const parseDateTime = (dateStr, timeStr) => {
+  if (!dateStr || !timeStr) return null;
 
-      let [_, dd, mm, yyyy] = dateMatch;
-      dd = parseInt(dd);
-      mm = parseInt(mm) - 1; // JS months are 0-indexed
-      yyyy = parseInt(yyyy);
+  dateStr = dateStr.trim();
+  timeStr = timeStr.trim().toUpperCase();
 
-      // timeStr expected in 12-hour format, e.g., "10:30AM"
-      const timeMatch = timeStr.match(/(\d{1,2}):(\d{2})(AM|PM)/i);
-      if (!timeMatch) return null;
+  let year, month, day;
 
-      let [__, hh, min, period] = timeMatch;
-      hh = parseInt(hh);
-      min = parseInt(min);
+  // Detect format: YYYY-MM-DD
+  const isoDateMatch = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoDateMatch) {
+    [, year, month, day] = isoDateMatch.map(Number);
+    month -= 1; // JS months are 0-indexed
+  } else {
+    // Try DD-MM-YYYY
+    const dmyMatch = dateStr.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    if (!dmyMatch) return null;
+    [, day, month, year] = dmyMatch.map(Number);
+    month -= 1;
+  }
 
-      if (period.toUpperCase() === 'PM' && hh !== 12) hh += 12;
-      if (period.toUpperCase() === 'AM' && hh === 12) hh = 0;
+  let hours, minutes;
 
-      return new Date(yyyy, mm, dd, hh, min, 0);
-    };
+  // Check if 24-hour format HH:mm
+  const time24Match = timeStr.match(/^(\d{1,2}):(\d{2})$/);
+  if (time24Match) {
+    [, hours, minutes] = time24Match.map(Number);
+  } else {
+    // Check 12-hour format hh:mmAM/PM
+    const time12Match = timeStr.match(/^(\d{1,2}):(\d{2})(AM|PM)$/);
+    if (!time12Match) return null;
+    let [_, hh, min, period] = time12Match;
+    hh = parseInt(hh, 10);
+    min = parseInt(min, 10);
+    if (period === 'PM' && hh !== 12) hh += 12;
+    if (period === 'AM' && hh === 12) hh = 0;
+    hours = hh;
+    minutes = min;
+  }
+
+  const dateObj = new Date(year, month, day, hours, minutes, 0);
+
+  if (isNaN(dateObj.getTime())) return null;
+
+  return dateObj;
+};
+
+
+    console.log(consultation.date)
+    console.log(consultation.time)
 
     const selectedDateTime = parseDateTime(consultation.date, consultation.time);
     if (!selectedDateTime) {

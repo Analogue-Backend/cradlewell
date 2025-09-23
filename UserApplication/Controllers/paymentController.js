@@ -280,7 +280,7 @@ exports.getSubscriptionStatus = async (req, res) => {
         };
       })
     )
-    console.log(subscriptions)
+    console.log("subscriptions",subscriptions)
 
     const filteredResult = result.filter((sub) => sub !== null);
     return res.status(200).json({ subscriptions: filteredResult });
