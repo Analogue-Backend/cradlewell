@@ -5,7 +5,7 @@ const homeBannerSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  isActive:{type: Boolean, default: false},
+  isActive:{type: Boolean, default: true},
   
   createdAt: {
     type: Date,

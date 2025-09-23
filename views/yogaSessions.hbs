@@ -198,6 +198,14 @@
         </form>
     </div>
 </div>
+<script>
+  // Reset Add Session form when modal is closed
+  const addModal = document.getElementById('addModal');
+  addModal.addEventListener('hidden.bs.modal', function () {
+    const form = addModal.querySelector('form');
+    form.reset(); // Clears all inputs
+  });
+</script>
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
