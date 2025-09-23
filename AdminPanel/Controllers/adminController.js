@@ -23,8 +23,8 @@ exports.dashboard = async function (req, res) {
     const userCount = await User.countDocuments();
     const nurseCount = await Nurse.countDocuments();
     const babyCount = await BabyModel.countDocuments();
-    const paidUserSubscriptionsCount = await userSubscription.countDocuments({paymentStatus:  "paid"});
-    const pendingUserSubscriptionsCount = await userSubscription.countDocuments({paymentStatus:  "pending"});
+    const paidUserSubscriptionsCount = await userSubscription.countDocuments({ paymentStatus: "paid" });
+    const pendingUserSubscriptionsCount = await userSubscription.countDocuments({ paymentStatus: "pending" });
     const kycRequests = await User.countDocuments({ "profile.kycStatus": "requested" });
     const kycVerifiedUsers = await User.countDocuments({ "profile.kycStatus": "accepted" }); // Accepted users
     const kycRejectedUsers = await User.countDocuments({ "profile.kycStatus": "rejected" }); // Rejected users
@@ -324,7 +324,7 @@ exports.getUser = async (req, res) => {
     const userIds = users.map(u => u._id);
     const subscriptions = await UserSubscriptionModel.find({ userId: { $in: userIds } })
       .populate("carePackageId", "name duration")
-      .populate("babyId","name")
+      .populate("babyId", "name")
       .sort({ createdAt: -1 })
       .lean();
 
@@ -348,7 +348,7 @@ exports.getUser = async (req, res) => {
       return {
         ...user,
         subscriptions: subscriptionsMap[user._id] || [],
-   
+
         subscriptionStatus: subscriptionsMap[user._id]?.[0]?.subscriptionStatus || "inactive"
       };
     });
@@ -444,13 +444,13 @@ exports.getKycRequests = async (req, res) => {
   try {
     const users = await User.find({
       "profile.kycStatus": { $in: ["notRequested", "requested", "pending"] }
-}).sort({ createdAt: -1 });
+    }).sort({ createdAt: -1 });
     res.render("kycRequests", {
       allUsers: users,
-     pendingUsers: users.filter(u => u.profile.kycStatus === "pending"),
+      pendingUsers: users.filter(u => u.profile.kycStatus === "pending"),
       requestedUsers: users.filter(u => u.profile.kycStatus === "requested"),
       notRequestedUsers: users.filter(u => u.profile.kycStatus === "notRequested"),
-   
+
       success: req.flash("success"),
       error: req.flash("error"),
     });
@@ -476,10 +476,10 @@ exports.updateKycStatus = async (req, res) => {
     let body = "";
 
     if (action === "accept") {
-      user.profile.kycStatus = "accepted"; 
+      user.profile.kycStatus = "accepted";
       body = "Your KYC has been verified successfully ";
     } else if (action === "reject") {
-      user.profile.kycStatus = "rejected"; 
+      user.profile.kycStatus = "rejected";
       body = "Your KYC verification has been rejected . Please update your details.";
     } else {
       user.profile.kycStatus = "pending";
@@ -541,7 +541,7 @@ exports.getRejectedKycUsers = async (req, res) => {
     const rejectedUsers = await User.find({ "profile.kycStatus": "rejected" }).sort({ createdAt: -1 });
     res.render("rejectedKycUsers", {
       users: rejectedUsers,
-      messages: req.flash("success"),
+      success: req.flash("success"),
       error: req.flash("error"),
     });
   } catch (err) {
@@ -571,11 +571,12 @@ exports.getNurse = async (req, res) => {
 exports.approveNurse = async (req, res) => {
   try {
     const nurseId = req.params.nurseId;
-      const formattedNurseId = await exports.generateFormattedNurseId();
+    const formattedNurseId = await exports.generateFormattedNurseId();
 
     const nurse = await NurseModel.findByIdAndUpdate(
       nurseId,
-      { isApproved: true,
+      {
+        isApproved: true,
         formattedNurseId: formattedNurseId,
         status: "Active"
       },
@@ -599,7 +600,7 @@ exports.approveNurse = async (req, res) => {
 
 exports.generateFormattedNurseId = async () => {
   const lastNurse = await NurseModel.findOne({ formattedNurseId: { $exists: true } })
-    .sort({ formattedNurseId: -1 }) 
+    .sort({ formattedNurseId: -1 })
     .lean();
 
   let newIdNumber = 1;
