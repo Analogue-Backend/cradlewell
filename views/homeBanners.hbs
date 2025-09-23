@@ -3,8 +3,7 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <title>Home Banners</title>
 <style>
-    div.dt-buttons 
-    {
+    div.dt-buttons {
         display: none;
     }
 </style>
@@ -27,29 +26,54 @@
                             </ol>
                         </div>
                         <div class="col-sm-12 table-responsive">
-                            <table id="example" class="table table-bordered datatable" style="width: 100%;">
+
+                            <table id="example2" class="table table-bordered datatable" style="width: 100%;">
                                 <thead>
                                     <tr>
                                         <th>S.No</th>
                                         <th>Picture</th>
-                                        <th>Actions</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {{#each banners}}
                                     <tr>
                                         <td>{{inc @index}}</td>
-                                        <td><img src="{{this.bannerImg}}" alt="Banner Image" width="200" /></td>
+                                        <td><img src="{{this.bannerImg}}" alt="Banner Image" width="200"
+                                                class="img-thumbnail" /></td>
+
                                         <td>
+                                            {{#if this.isActive}}
+                                            <a href="/admin/homeBanners/toggle/{{this._id}}"
+                                                class="btn btn-success btn-sm">Active</a>
+                                            {{else}}
+                                            <a href="/admin/homeBanners/toggle/{{this._id}}"
+                                                class="btn btn-warning btn-sm">Inactive</a>
+                                            {{/if}}
+                                        </td>
+                                        <td>
+                                            <a href="javascript:void(0);" class="btn btn-warning btn-md editBtn"
+                                                data-bs-toggle="modal" data-bs-target="#editModal"
+                                                data-id="{{this._id}}" data-img="{{this.bannerImg}}"
+                                                data-status="{{this.isActive}}">
+                                                <i class="fa-solid fa-pen"></i>
+                                            </a>
+
                                             <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
-                                                data-bs-target="#deleteModal" class="btn btn-danger btn-md">
+                                                data-bs-target="#deleteModal" class="btn btn-danger btn-sm">
                                                 <i class="fa-solid fa-trash"></i>
                                             </a>
                                         </td>
                                     </tr>
                                     {{/each}}
+
+
+
+
                                 </tbody>
                             </table>
+
                         </div>
                     </div>
                 </div>
@@ -73,8 +97,9 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label for="bannerImg" class="form-label">Banner Image</label>
-                        <input type="file" class="form-control" id="bannerImg" name="bannerImg" required accept="image/jpeg, image/png, image/jpg" >
-            
+                        <input type="file" class="form-control" id="bannerImg" name="bannerImg" required
+                            accept="image/jpeg, image/png, image/jpg">
+
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -84,6 +109,46 @@
             </form>
         </div>
     </div>
+</div>
+<!-- Edit Banner Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="editBannerForm" method="POST" enctype="multipart/form-data">
+        <div class="modal-header text-white" style="background-color:#5F47FF;">
+          <h5 class="modal-title">Edit Banner</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        
+        <div class="modal-body">
+          <input type="hidden" name="id" id="editBannerId" />
+
+          {{!-- <div class="mb-3 text-center">
+            <img id="currentBannerImg" src="" alt="Banner Image" 
+                 width="200" class="img-thumbnail mb-2" />
+          </div> --}}
+
+          {{!-- <div class="mb-3">
+            <label for="bannerImg" class="form-label">Update Banner</label>
+            <input type="file" class="form-control" id="bannerImg" 
+                   name="bannerImg" accept="image/jpeg,image/png,image/jpg" />
+          </div> --}}
+
+          <div class="mb-3">
+            <label for="isActive" class="form-label">Status</label>
+            <select name="isActive" id="editStatus" class="form-control">
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
 
 <!-- Delete Confirmation Modal -->
@@ -106,13 +171,30 @@
     </div>
 </div>
 
+<script>
+  document.querySelectorAll(".editBtn").forEach(button => {
+    button.addEventListener("click", function () {
+      const id = this.getAttribute("data-id");
+      const img = this.getAttribute("data-img");
+      const status = this.getAttribute("data-status");
+
+      // Set form action dynamically
+      document.getElementById("editBannerForm").action = `/admin/updateBanners/${id}`;
+
+      // Populate fields
+      document.getElementById("editBannerId").value = id;
+      document.getElementById("currentBannerImg").src = img;
+      document.getElementById("editStatus").value = status;
+    });
+  });
+</script>
 
 
 <script>
-    
+
     document.getElementById('deleteModal').addEventListener('show.bs.modal', function (event) {
-        const button = event.relatedTarget; 
-        const bannerId = button.getAttribute('data-id'); 
+        const button = event.relatedTarget;
+        const bannerId = button.getAttribute('data-id');
         const deleteBtn = document.getElementById('deleteBannerBtn');
         deleteBtn.href = `/admin/homeBanners/delete/${bannerId}`;
     });

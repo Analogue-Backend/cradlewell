@@ -2,14 +2,14 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="/admin/images/logo.png" type="image/x-icon">
     <title>CradleWell | Dashboard Login</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 
     <style>
-       body {
+        body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-image: url('/admin/images/Desktop - 1.png');
 
@@ -255,29 +255,29 @@
 
 <body>
     <div class="toast-container" id="toast-container">
-    <div class="toast success">
-      <div class="toast-icon"><i class="fas fa-check-circle"></i></div>
-      <div class="toast-message"></div> <!-- Message will be set dynamically -->
-      <div class="close-btn" onclick="closeToast(this)">&times;</div>
+        <div class="toast success">
+            <div class="toast-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="toast-message"></div> <!-- Message will be set dynamically -->
+            <div class="close-btn" onclick="closeToast(this)">&times;</div>
+        </div>
+        <div class="toast error">
+            <div class="toast-icon"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="toast-message"></div>
+            <div class="close-btn" onclick="closeToast(this)">&times;</div>
+        </div>
+        <div class="toast warning">
+            <div class="toast-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="toast-message"></div>
+            <div class="close-btn" onclick="closeToast(this)">&times;</div>
+        </div>
+        <div class="toast info">
+            <div class="toast-icon"><i class="fas fa-info-circle"></i></div>
+            <div class="toast-message"></div>
+            <div class="close-btn" onclick="closeToast(this)">&times;</div>
+        </div>
     </div>
-    <div class="toast error">
-      <div class="toast-icon"><i class="fas fa-exclamation-circle"></i></div>
-      <div class="toast-message"></div>
-      <div class="close-btn" onclick="closeToast(this)">&times;</div>
-    </div>
-    <div class="toast warning">
-      <div class="toast-icon"><i class="fas fa-exclamation-triangle"></i></div>
-      <div class="toast-message"></div>
-      <div class="close-btn" onclick="closeToast(this)">&times;</div>
-    </div>
-    <div class="toast info">
-      <div class="toast-icon"><i class="fas fa-info-circle"></i></div>
-      <div class="toast-message"></div>
-      <div class="close-btn" onclick="closeToast(this)">&times;</div>
-    </div>
-  </div>
     <div class="login-container">
-         <div class="logo-container">
+        <div class="logo-container">
             <img src="/admin/images/logo.png" alt="Company Logo">
             <h1>Admin Login</h1>
         </div>
@@ -287,90 +287,90 @@
                 <label for="email"> Email</label>
                 <input type="email" id="email" name="email" required placeholder="Enter your email">
                 <div class="error-message" id="email-error"></div>
-             
+
             </div>
-           <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required placeholder="Enter your password">
-            <i class="fa-solid fa-eye eye-icon" onclick="togglePassword()" id="togglePassword"></i>
-            <div class="error-message"  id="password-error"></div>
-        </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter your password">
+                <i class="fa-solid fa-eye eye-icon" onclick="togglePassword()" id="togglePassword"></i>
+                <div class="error-message" id="password-error"></div>
+            </div>
             <button type="submit" class="login-button">LOGIN</button>
         </form>
         <div class="forgot-password">
             <a href="/admin/forgot-password">Forgot Password?</a>
         </div>
     </div>
-<script>
-  const successMsg = "{{success}}";
-  const errorMsg = "{{error}}";
+    <script>
+        const successMsg = "{{success}}";
+        const errorMsg = "{{error}}";
 
-  if (successMsg && successMsg.trim() !== "") {
-      showToast("success", successMsg);
-  }
-  if (errorMsg && errorMsg.trim() !== "") {
-      showToast("error", errorMsg);
-  }
+        if (successMsg && successMsg.trim() !== "") {
+            showToast("success", successMsg);
+        }
+        if (errorMsg && errorMsg.trim() !== "") {
+            showToast("error", errorMsg);
+        }
 
 
-function showToast(type, message) {
-    const toast = document.querySelector(`.toast.${type}`);
-    const toastMessage = toast.querySelector('.toast-message');
-    toastMessage.textContent = message;
+        function showToast(type, message) {
+            const toast = document.querySelector(`.toast.${type}`);
+            const toastMessage = toast.querySelector('.toast-message');
+            toastMessage.textContent = message;
 
-    let bgColor;
-    switch (type) {
-        case 'success':
-            bgColor = '#4CAF50';
-            break;
-        case 'error':
-            bgColor = '#f44336';
-            break;
-        case 'warning':
-            bgColor = '#ff9800';
-            break;
-        case 'info':
-            bgColor = '#2196F3';
-            break;
-        default:
-            bgColor = '#323232';
-    }
-    toast.style.backgroundColor = bgColor;
+            let bgColor;
+            switch (type) {
+                case 'success':
+                    bgColor = '#4CAF50';
+                    break;
+                case 'error':
+                    bgColor = '#f44336';
+                    break;
+                case 'warning':
+                    bgColor = '#ff9800';
+                    break;
+                case 'info':
+                    bgColor = '#2196F3';
+                    break;
+                default:
+                    bgColor = '#323232';
+            }
+            toast.style.backgroundColor = bgColor;
 
-    toast.style.display = 'flex';
-    toast.style.opacity = '1';
+            toast.style.display = 'flex';
+            toast.style.opacity = '1';
 
-    setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => {
-            toast.style.display = 'none';
-        }, 300);
-    }, 3000);
-}
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 300);
+            }, 3000);
+        }
 
-function closeToast(element) {
-    const toast = element.closest('.toast');
-    toast.style.opacity = "0";
-    setTimeout(() => {
-        toast.style.display = "none";
-    }, 300);
-}
+        function closeToast(element) {
+            const toast = element.closest('.toast');
+            toast.style.opacity = "0";
+            setTimeout(() => {
+                toast.style.display = "none";
+            }, 300);
+        }
 
-</script>
-<script>
-    function togglePassword() {
-    const passwordInput = document.getElementById('password');
-    const toggleIcon = document.getElementById('togglePassword');
+    </script>
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('togglePassword');
 
-    if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        toggleIcon.classList.replace('fa-eye', 'fa-eye-slash');
-    } else {
-        passwordInput.type = 'password';
-        toggleIcon.classList.replace('fa-eye-slash', 'fa-eye');
-    }
-}
-</script>
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+    </script>
 </body>
 
 </html>
