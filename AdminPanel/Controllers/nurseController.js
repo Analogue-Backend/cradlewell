@@ -59,7 +59,6 @@ exports.viewNurseDetails = async (req, res) => {
             userName,
             babyName,
             packageName,
-
             isCheckInCompleted: dateObj.isCheckInCompleted || false,
             checkInTime: dateObj.checkInTime || "-",
             checkInAddress:dateObj.checkInAddress,

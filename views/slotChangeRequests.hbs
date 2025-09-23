@@ -92,6 +92,7 @@
                     <th>User</th>
                     <th>Request Id</th>
                     <th>Package</th>
+                    <th>Baby Name</th>
                     <th>Old Slot</th>
                     <th>Requested Slot</th>
                     <th>Requested On</th>
@@ -106,6 +107,7 @@
                     <td>{{this.userId.profile.fullName}}</td>
                     <td>{{this.requestId}}</td>
                     <td>{{this.subscriptionId.carePackageId.name}}</td>
+                    <td>{{this.subscriptionId.babyId.name}}</td>
                     <td>{{this.oldTimeSlot}}</td>
                     <td><span class="fw-bold text-primary">{{this.newTimeSlot}}</span></td>
                     <td>{{DateTime7 this.createdAt}}</td>

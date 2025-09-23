@@ -29,22 +29,28 @@ const getDateArray = (start, end) => {
 
 exports.getSlotChangeRequests = async (req, res) => {
   try {
-    const requests = await SlotChangeRequest.find()
-      .populate({
-        path: 'subscriptionId',
-        select: 'selectedTimeSlot carePackageId',
-        populate: {
-          path: 'carePackageId',
-          select: 'name'
-        }
-      })
-      .populate({
-        path: 'userId',
-        select: 'profile.fullName phoneNumber email'
-      }) .sort({ createdAt: -1 });
+   const requests = await SlotChangeRequest.find()
+  .populate({
+    path: "subscriptionId",
+    select: "selectedTimeSlot carePackageId babyId", // include babyId
+    populate: [
+      {
+        path: "carePackageId",
+        select: "name"
+      },
+      {
+        path: "babyId",
+        select: "name" // 👈 will fetch baby name
+      }
+    ]
+  })
+  .populate({
+    path: "userId",
+    select: "profile.fullName phoneNumber email"
+  })
+  .sort({ createdAt: -1 });
 
-
-    res.render("slotChangeRequests", {
+  res.render("slotChangeRequests", {
       requests,
       success: req.flash("success"),
       error: req.flash("error")
