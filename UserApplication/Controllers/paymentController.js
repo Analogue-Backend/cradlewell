@@ -333,7 +333,7 @@ exports.getSubscriptionStatus = async (req, res) => {
           canUpdateNurseVisitCount: subscription.canUpdateNurseVisitCount,
           daysPaused,
           daysLeft,
-          status: "active", // since expired ones are filtered out
+          status: "active", 
         };
       })
     )
