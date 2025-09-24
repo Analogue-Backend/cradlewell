@@ -1,5 +1,7 @@
 .{{>header}}
-<head><link rel="icon" href="/admin/images/logo.png" type="image/x-icon">
+
+<head>
+  <link rel="icon" href="/admin/images/logo.png" type="image/x-icon">
 </head>
 <style>
   #monthSelector button {
@@ -209,10 +211,10 @@
             <div id="calendarHeader" class="text-center fw-bold mb-2"></div>
             <div id="calendarGrid" class="row row-cols-7 text-center"></div>
             <!-- Legend -->
-         <div class="mt-3 text-center">
+            <div class="mt-3 text-center">
               <strong>Legend:</strong><br>
               <span class="badge " style=" background-color: #61f194">Booked</span>
-              <span class="badge  text-dark"  style="background-color: #83b6e9">Paused</span>
+              <span class="badge  text-dark" style="background-color: #83b6e9">Paused</span>
               <span class="badge " style=" background-color: #f17a7a ">Sick-leave</span>
               <span class="badge " style="   background-color: #fef487  ">Casual-leave</span>
             </div>
@@ -240,7 +242,7 @@
                       <th>Check-Out Status</th>
                       <th>Check-Out Time</th>
                       <th>CheckOut-Address</th>
-                      
+
                       <th>Check-Out Image</th>
                       <th>Early Check-In Reason</th>
                       <th>Late Check-In Reason</th>
@@ -272,22 +274,22 @@
 
 
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-  const currentUrl = window.location.pathname;
-  const nurseMenu = document.getElementById('nurseManagement');
-  if (!nurseMenu) return;
+  document.addEventListener("DOMContentLoaded", function () {
+    const currentUrl = window.location.pathname;
+    const nurseMenu = document.getElementById('nurseManagement');
+    if (!nurseMenu) return;
 
-  const links = nurseMenu.querySelectorAll('a.nav-link');
+    const links = nurseMenu.querySelectorAll('a.nav-link');
 
-  links.forEach(link => {
-    const linkHref = link.getAttribute('href');
-    if (currentUrl.includes(linkHref) && linkHref !== "#") {
-      link.classList.add('active');
-      nurseMenu.classList.add('menu-open');
-      nurseMenu.querySelector('a.nav-link').classList.add('active');
-    }
+    links.forEach(link => {
+      const linkHref = link.getAttribute('href');
+      if (currentUrl.includes(linkHref) && linkHref !== "#") {
+        link.classList.add('active');
+        nurseMenu.classList.add('menu-open');
+        nurseMenu.querySelector('a.nav-link').classList.add('active');
+      }
+    });
   });
-});
 </script>
 
 <script>
@@ -346,11 +348,39 @@ document.addEventListener("DOMContentLoaded", function() {
           <td>${dayName}</td>
           <td>${slot.timeSlot}</td>
           <td>${slot.userName}</td>
-          <td>${slot.isCheckInCompleted ? '<span class="text-success">✔ Completed</span>' : '<span class="text-danger">✘ Pending</span>'}</td>
+       <td>
+       ${(() => {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const slotDate = new Date(dateStr);
+          slotDate.setHours(0, 0, 0, 0);
+
+          if (slot.checkInStatus === 'Completed') return '<span class="text-success">✔ Completed</span>';
+          else if (slotDate < today) return '<span class="text-secondary">✘ Not Checked In</span>';
+          else return '<span class="text-danger">✘ Pending</span>';
+        })()}
+     </td>
+
           <td>${slot.checkInTime}</td>
           <td>${slot.checkInAddress}</td>
 <td>${slot.selfie ? `<img src="${slot.selfie}" style="width:60px; border-radius:5px;" />` : 'N/A'}</td>
-          <td>${slot.isCheckoutCompleted ? '<span class="text-success">✔ Completed</span>' : '<span class="text-danger">✘ Pending</span>'}</td>
+  <td>
+  ${(() => {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const slotDate = new Date(dateStr);
+          slotDate.setHours(0, 0, 0, 0);
+
+          if (slot.checkOutStatus === 'Completed') {
+            return '<span class="text-success">✔ Completed</span>';
+          } else if (slotDate < today) {
+            return '<span class="text-secondary">✘ Not Checked Out</span>';
+          } else {
+            return '<span class="text-danger">✘ Pending</span>';
+          }
+        })()}
+         </td>
+
           <td>${slot.checkOutTime}</td>
           <td>${slot.checkOutAddress}</td>
            <td>${slot.selfie2 ? `<img src="${slot.selfie2}" style="width:60px; border-radius:5px;" />` : 'N/A'}</td>
