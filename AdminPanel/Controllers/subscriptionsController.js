@@ -280,15 +280,15 @@ exports.assignNurseToSlot = async (req, res) => {
     }
 
     // One hour before notification scheduling
-    if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType && user?.fcmToken && user?.fcmTokenType) {
-      await Promise.all(dateList.map(async (dateTime) => {
-        const dateStr = dateTime.date instanceof Date
-          ? dateTime.date.toISOString().split('T')[0]
-          : dateTime.date.split('T')[0];
-        const changeDateTime = convertUtc(dateStr, dateTime?.timeSlot.split("-")[0]);
-        await oneHourBeforeNotification(changeDateTime, primaryNurseData._id, subscriptionId, user._id);
-      }));
-    }
+    // if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType && user?.fcmToken && user?.fcmTokenType) {
+    //   await Promise.all(dateList.map(async (dateTime) => {
+    //     const dateStr = dateTime.date instanceof Date
+    //       ? dateTime.date.toISOString().split('T')[0]
+    //       : dateTime.date.split('T')[0];
+    //     const changeDateTime = convertUtc(dateStr, dateTime?.timeSlot.split("-")[0]);
+    //     await oneHourBeforeNotification(changeDateTime, primaryNurseData._id, subscriptionId, user._id);
+    //   }));
+    // }
 
     req.flash("success", "Nurse assigned successfully!");
     res.redirect("/admin/allSubscriptions");
