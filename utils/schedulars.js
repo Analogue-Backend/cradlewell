@@ -1,4 +1,3 @@
-
 const cron = require("node-cron");
 const moment = require("moment-timezone");
 const SlotAssignment = require("../Models/SlotAssignmentModel");
@@ -13,7 +12,7 @@ async function scheduleSlotNotifications() {
 
   // Runs every minute to check for upcoming slots
   cron.schedule(
-    "*/1 * * * *",
+    "*/5 * * * *",
     async () => {
       const TIMEZONE = "Asia/Kolkata";
       const now = moment().tz(TIMEZONE);
