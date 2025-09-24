@@ -4,13 +4,13 @@ const sentPasswordMail = async (generatePassword, email) => {
     const transporter = nodemailer.createTransport({
         service: "gmail",
         auth: {
-            user: "sravanivoggu123@gmail.com",
-            pass: "rcuy pnez bxyl bjby" 
+            user: "sravanivoggu64@gmail.com",
+            pass: "khxs nmjf vzik mhdo" 
         }
     });
 
     const mailOptions = {
-        from: "sravanivoggu123@gmail.com",
+        from: "sravanivoggu64@gmail.com",
         to: email,
         subject: "Cradlewell - Your New Password",
         html: `
