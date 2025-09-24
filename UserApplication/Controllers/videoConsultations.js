@@ -43,6 +43,20 @@ exports.makeVideoConsultation = async (req, res) => {
       });
     }
 
+    const duplicateConsultation = await videoConsultations.findOne({
+      subscriptionId,
+      date,
+      status: { $in: ["requested", "approved"] },
+    });
+
+    if (duplicateConsultation) {
+      return res.status(400).json({
+        success: false,
+        message: "You already have a requested consultation for this date.",
+      });
+    }
+
+
     // ✅ Date-Time parser (supports multiple formats)
     const parseDateTime = (dateStr, timeStr) => {
       let dd, mm, yyyy;
@@ -130,12 +144,12 @@ exports.getUserVideoConsultations = async (req, res) => {
   try {
     const userId = req.userId;
     const consultations = await videoConsultations
-      .find({ userId, status: "approved" }) 
+      .find({ userId, status: "approved" })
       .select('doctorName zoomLink date time doctorImage')
-      .populate("babyId", "name") 
+      .populate("babyId", "name")
       .sort({ date: -1, time: -1 });
 
-   res.status(200).json({ success: true, consultations });
+    res.status(200).json({ success: true, consultations });
   } catch (error) {
     console.error("Error fetching user video consultations:", error);
     res.status(500).json({ success: false, message: "Server error" });
