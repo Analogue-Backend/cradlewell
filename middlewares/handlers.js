@@ -6,6 +6,17 @@ const moment = require('moment')
 const generateOtp = () => {
     return Math.floor(1000 + Math.random() * 9000);
 }
+
+const generatePassword =(length = 12) => {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+";
+    let password = "";
+    for (let i = 0; i < length; i++) {
+        const randomIndex = Math.floor(Math.random() * chars.length);
+        password += chars[randomIndex];
+    }
+
+    return password;
+}
 const sendOtp = async(otp, phone) => {
   try {
     const otpExpiry = new Date();
@@ -224,5 +235,6 @@ module.exports = {
     sendOtp,
     sendEmails,
     dateFormater,
+    generatePassword 
     
 }

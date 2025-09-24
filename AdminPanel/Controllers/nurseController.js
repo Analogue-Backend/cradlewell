@@ -32,7 +32,6 @@ exports.viewNurseDetails = async (req, res) => {
     });
 
     const flatAssignments = [];
-    let timeServed = "0";
 
     for (const assignment of assignments) {
       const {
@@ -51,7 +50,24 @@ exports.viewNurseDetails = async (req, res) => {
           dateObj.isNurseLeave === true;
 
         if (isNurseInvolved) {
-          const formattedDate = new Date(dateObj.date).toISOString().split("T")[0];
+          const dateObjDate = new Date(dateObj.date);
+          const today = new Date();
+          today.setHours(0, 0, 0, 0); // reset time to midnight
+          const formattedDate = dateObjDate.toISOString().split("T")[0];
+
+          // Default statuses
+          let checkInStatus = "Pending";
+          let checkOutStatus = "Pending";
+
+          if (dateObjDate < today) {
+            // Past dates
+            checkInStatus = dateObj.isCheckInCompleted ? "Completed" : "Not Checked In";
+            checkOutStatus = dateObj.isCheckoutCompleted ? "Completed" : "Not Checked Out";
+          } else {
+            // Today / future
+            checkInStatus = dateObj.isCheckInCompleted ? "Completed" : "Pending";
+            checkOutStatus = dateObj.isCheckoutCompleted ? "Completed" : "Pending";
+          }
 
           flatAssignments.push({
             date: formattedDate,
@@ -59,17 +75,17 @@ exports.viewNurseDetails = async (req, res) => {
             userName,
             babyName,
             packageName,
-            isCheckInCompleted: dateObj.isCheckInCompleted || false,
+            checkInStatus,
+            checkOutStatus,
             checkInTime: dateObj.checkInTime || "-",
-            checkInAddress:dateObj.checkInAddress,
-            isCheckoutCompleted: dateObj.isCheckoutCompleted || false,
+            checkInAddress: dateObj.checkInAddress || "-",
             checkOutTime: dateObj.checkOutTime || "-",
-            checkOutAddress:dateObj.checkOutAddress,
+            checkOutAddress: dateObj.checkOutAddress || "-",
             primaryNurseName: dateObj.primaryNurseName || "-",
             backupNurseName: dateObj.backupNurseName || "No BackUp Nurse Assigned",
             isEarlyCheckIn: dateObj.isEarlyCheckIn || false,
             isLateCheckIn: dateObj.isLateCheckIn || false,
-            selfie: dateObj.selfie ||null,
+            selfie: dateObj.selfie || null,
             earlyCheckInReason: dateObj.earlyCheckInReason || "-",
             lateCheckInReason: dateObj.lateCheckInReason || "-",
             selfie2: dateObj.selfie2 || null,
@@ -77,15 +93,13 @@ exports.viewNurseDetails = async (req, res) => {
             isLateCheckOut: dateObj.isLateCheckOut || false,
             earlyCheckOutReason: dateObj.earlyCheckOutReason || "-",
             lateCheckOutReason: dateObj.lateCheckOutReason || "-",
-            isPaused: dateObj.isPaused,
-            isNurseLeave: dateObj.isNurseLeave,
-            timeServed: dateObj.timeServed,
+            isPaused: dateObj.isPaused || false,
+            isNurseLeave: dateObj.isNurseLeave || false,
+            timeServed: dateObj.timeServed || "0",
           });
         }
       }
     }
-
-    // console.log("Flat Assignments:", flatAssignments);
 
     res.render("nurseDetails", {
       nurse,
@@ -100,8 +114,6 @@ exports.viewNurseDetails = async (req, res) => {
     res.status(500).send("Error loading nurse details");
   }
 };
-
-
 
 
 
