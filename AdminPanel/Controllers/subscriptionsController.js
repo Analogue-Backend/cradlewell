@@ -51,9 +51,10 @@ const parseTimeRange = (rangeStr) => {
 
 exports.getAllSubscriptions = async (req, res) => {
   try {
-     const subscriptions = await CarePackageSubscription.find({
-      paymentStatus: { $ne: "cancelled" } 
-    })
+   const subscriptions = await CarePackageSubscription.find({
+  paymentStatus: "paid"
+})
+
       .populate("userId", "profile.fullName phoneNumber")
       .populate("babyId", "name")
       .populate("carePackageId", "name price").sort({ createdAt: -1 });

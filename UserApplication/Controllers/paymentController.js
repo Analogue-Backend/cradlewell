@@ -48,10 +48,8 @@ exports.subscribeToPackage = async (req, res) => {
     const parsedStartDate = new Date(startDate);
     const endDate = new Date(parsedStartDate);
 
-
     if (isTrial) {
       const existingTrial = await UserSubscription.findOne({ userId, isTrial: true });
-  
       if (existingTrial) {
         return res.status(400).json({
           message:
@@ -62,33 +60,29 @@ exports.subscribeToPackage = async (req, res) => {
       endDate.setDate(parsedStartDate.getDate());
       price = 0;
     } else {
-      if (![15, 30].includes(Number(duration))) {
+      if (![15, 30].includes(Number(duration)))
         return res.status(400).json({ message: "Invalid duration. Must be 15 or 30 days" });
-      }
 
       price = duration === 15 ? Math.floor(carePackage.price / 2) : carePackage.price;
       endDate.setDate(parsedStartDate.getDate() + Number(duration) - 1);
+    }
 
-      if (activeSubscription) {
-        const currentPackage = await CarePackages.findById(activeSubscription.carePackageId);
-        const currentPrice =
-          activeSubscription.duration === 15
-            ? Math.floor(currentPackage.price / 2)
-            : currentPackage.price;
+    
+    if (activeSubscription) {
+      const currentPackage = await CarePackages.findById(activeSubscription.carePackageId);
+      const currentPrice =
+        activeSubscription.duration === 15 ? Math.floor(currentPackage.price / 2) : currentPackage.price;
 
-        if (price <= currentPrice) {
-          return res.status(400).json({ message: "Upgrade must be higher package or longer duration" });
-        }
-
-        price = price - currentPrice;
+      if (price <= currentPrice) {
+        return res.status(400).json({ message: "Upgrade must be higher package or longer duration" });
       }
+
+      price = price - currentPrice;
     }
 
     const amountInPaise = price * 100;
-    if (amountInPaise > 5000000) {
+    if (amountInPaise > 5000000)
       return res.status(400).json({ message: "Amount exceeds Razorpay limit of ₹5,00,000" });
-    }
-    console.log("amountInPaise",amountInPaise)
 
     const newSubscription = new UserSubscription({
       userId,
@@ -102,10 +96,10 @@ exports.subscribeToPackage = async (req, res) => {
       duration: finalDuration,
       paymentStatus: isTrial ? "paid" : "pending",
       amountPaid: isTrial ? 0 : amountInPaise,
-      upgradeFrom: activeSubscription ? activeSubscription._id : null, // 👈 Track old sub
     });
 
     await newSubscription.save();
+
 
     if (isTrial) {
       user.subscriptionStatus = "active";
@@ -151,7 +145,6 @@ exports.subscribeToPackage = async (req, res) => {
       return res.status(200).json({ message: "Trial Activated", subscription: newSubscription });
     }
 
-
     const razorpayOrder = await razorpay.orders.create({
       amount: amountInPaise,
       currency: "INR",
@@ -175,10 +168,10 @@ exports.subscribeToPackage = async (req, res) => {
   }
 };
 
+
 exports.verifySubscriptionPayment = async (req, res) => {
   try {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, carePackageId } = req.body;
-    console.log(req.body)
     const userId = req.userId;
 
     const sign = razorpay_order_id + "|" + razorpay_payment_id;
@@ -199,22 +192,25 @@ exports.verifySubscriptionPayment = async (req, res) => {
 
     if (!subscription) return res.status(404).json({ message: "Subscription not found" });
 
-    // Mark new subscription as paid
+   
     subscription.paymentStatus = "paid";
     subscription.razorpayPaymentId = razorpay_payment_id;
     subscription.subscribedAt = new Date();
     subscription.expiresAt = subscription.endDate;
     await subscription.save();
 
-    // Cancel old subscription only after successful payment
-    if (subscription.upgradeFrom) {
-      const oldSub = await UserSubscription.findById(subscription.upgradeFrom);
-      if (oldSub) {
-        oldSub.paymentStatus = "cancelled";
-        await oldSub.save();
-      }
-    }
+  
+    await UserSubscription.updateMany(
+      {
+        userId,
+        babyId: subscription.babyId,
+        paymentStatus: "paid",
+        _id: { $ne: subscription._id },
+      },
+      { $set: { paymentStatus: "cancelled" } }
+    );
 
+  
     const user = await UserModel.findById(userId);
     if (user) {
       user.subscriptionStatus = "active";
@@ -273,7 +269,6 @@ exports.verifySubscriptionPayment = async (req, res) => {
 
 
 
-
 exports.getSubscriptionStatus = async (req, res) => {
   try {
     const userId = req.userId;
@@ -303,10 +298,10 @@ exports.getSubscriptionStatus = async (req, res) => {
 
         const daysPaused = subscription.pauseDates
           ? subscription.pauseDates.filter((pause) => {
-              const d = new Date(pause.date);
-              d.setHours(0, 0, 0, 0);
-              return d >= startDate && d <= endDate;
-            }).length
+            const d = new Date(pause.date);
+            d.setHours(0, 0, 0, 0);
+            return d >= startDate && d <= endDate;
+          }).length
           : 0;
 
         const effectiveToday = today < startDate ? startDate : today;
@@ -342,11 +337,11 @@ exports.getSubscriptionStatus = async (req, res) => {
         };
       })
     )
-    console.log("subscriptions",subscriptions)
+    console.log("subscriptions", subscriptions)
 
     const filteredResult = result.filter((sub) => sub !== null);
     return res.status(200).json({ subscriptions: filteredResult });
-    
+
   } catch (error) {
     console.error("Subscription status error:", error.message);
     return res.status(500).json({
@@ -387,7 +382,7 @@ exports.getPausedDays = async (req, res) => {
       subscriptionId: subscription._id,
       totalPausedDays: pauseDatesArray.length,
       pauseDetails,
-      canPauseMore: pauseDatesArray.length < 3, 
+      canPauseMore: pauseDatesArray.length < 3,
     });
   } catch (error) {
     console.error("Paused days error:", error.message);
