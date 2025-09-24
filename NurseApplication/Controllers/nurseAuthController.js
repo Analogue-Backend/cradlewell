@@ -12,10 +12,10 @@ module.exports = {
       if (!phoneNumber) return res.status(400).json({ message: "Phone number is required" });
       const phoneValidation = validation.isValidPhoneNumber(phoneNumber);
       if (phoneValidation) return res.status(400).json({ message: phoneValidation });
-      // const userExists = await UserModel.findOne({ phoneNumber });
-      // if (userExists) {
-      //   return res.status(400).json({ message: "This phone number is already registered as a user." });
-      // }
+      const userExists = await UserModel.findOne({ phoneNumber });
+      if (userExists) {
+        return res.status(400).json({ message: "This phone number is already registered as a user." });
+      }
      let nurse = await NurseModel.findOne({ phoneNumber });
       if (!nurse) {
         nurse = new NurseModel({ phoneNumber });
