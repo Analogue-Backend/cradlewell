@@ -319,11 +319,11 @@ exports.getUpcomingSlots = async (req, res) => {
           dateId: dateObj._id || null,
           address: slot.userId?.profile?.address || "Address not available",
           phoneNumber: slot.userId?.phoneNumber || null,
-          subscriptionId:
-            subscriptionMap[slot.userId?._id?.toString()] || null,
+          subscriptionId: slot.subscriptionId || null,
           status: leaveMap[dateObj._id.toString()] || "null"
         }));
     });
+    console.log("upcomingSlots",upcomingSlots)
 
     return res.status(200).json({
       success: true,
@@ -518,8 +518,6 @@ exports.validateCheckInOtp = async (req, res) => {
       });
     }
 
-
-
     return res.status(200).json({
       message: "Check-in successful.",
       checkInTime: checkInTimeString,
@@ -546,9 +544,7 @@ exports.validateCheckoutOtp = async (req, res) => {
     if (!slot) {
       return res.status(404).json({ message: "Slot not found." });
     }
-
-
-    const dateEntry = slot.dates.id(dateId);
+     const dateEntry = slot.dates.id(dateId);
     if (!dateEntry) {
       return res.status(404).json({ message: "Date entry not found." });
     }
@@ -575,9 +571,7 @@ exports.validateCheckoutOtp = async (req, res) => {
     const now = new Date();
     const diffInMinutes = (now - slotEndTime) / 60000; 
 
-
-
-    if (diffInMinutes < -10) {
+   if (diffInMinutes < -10) {
       if (!earlyReason) {
         return res.status(201).json({
           message: "Early checkout detected. Please provide a earlyReason.",

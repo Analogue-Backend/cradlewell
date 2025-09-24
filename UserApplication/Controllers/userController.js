@@ -189,6 +189,10 @@ exports.getHomeBanners = async (req, res) => {
         if (!user)
             return res.status(404).json({ message: "User not found" });
         const banners = await HomeBanners.find({ isActive: true }).sort({ createdAt: -1 });
+           // Explicitly handle no banners
+        if (!banners || banners.length === 0) {
+            return res.status(200).json([]);
+        }
 
         res.status(200).json(banners);
     } catch (error) {

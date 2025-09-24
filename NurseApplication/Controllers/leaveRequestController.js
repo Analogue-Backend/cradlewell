@@ -118,10 +118,15 @@ exports.applyCasualLeave = async (req, res) => {
     try {
         const { subscriptionId, dateId, reason } = req.body;
 
+        console.log("subscriptionId",subscriptionId)
+        console.log("dateId",dateId)
+        console.log("reason",reason)
+
         if (!subscriptionId || !dateId || !reason) {
             return res.status(400).json({ message: "Slot not found" })
         }
         const slot = await SlotAssignment.findOne({ subscriptionId });
+        console.log("slot",slot)
         if (!slot) {
             return res.status(404).json({ message: "Slot not found." });
         }

@@ -1,553 +1,195 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Care Packages</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --primary-color: #5F47FF;
-            --secondary-color: #6c757d;
-            --success-color: #198754;
-            --danger-color: #dc3545;
-            --dark-color: #000;
-            --light-color: #f8f9fa;
-        }
-        
-        body {
-            background-color: #f5f7fb;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            padding: 20px;
-        }
-        
-        .card {
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            border-left: 3px solid var(--primary-color);
-        }
-        
-        .card-header {
-            background-color: var(--primary-color) !important;
-            color: white;
-            padding: 15px 20px;
-        }
-        
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            padding: 8px 15px;
-            font-size: 1rem;
-            font-weight: bold;
-            border-radius: 5px;
-            text-decoration: none;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-            margin-right: 10px;
-            border: none;
-        }
-        
-        .btn-primary {
-            background-color: var(--primary-color);
-            color: white;
-        }
-        
-        .btn-primary:hover {
-            background-color: #402ac9;
-        }
-        
-        .btn-secondary {
-            background-color: var(--secondary-color);
-            color: white;
-        }
-        
-        .btn-secondary:hover {
-            background-color: #5a6268;
-        }
-        
-        .btn-success {
-            background-color: var(--success-color);
-        }
-        
-        textarea.form-control {
-            resize: vertical;
-            min-height: 100px;
-        }
-        
-        /* Small X delete buttons */
-        .remove-feature,
-        .remove-slot {
-            border: none;
-            background: transparent;
-            font-size: 1.5rem;
-            color: var(--danger-color);
-            cursor: pointer;
-            padding: 0 10px;
-            line-height: 1;
-        }
-        
-        .remove-feature:hover,
-        .remove-slot:hover {
-            color: #a71d2a;
-        }
-        
-        .form-group label {
-            font-weight: 600;
-            margin-bottom: 5px;
-            color: #495057;
-        }
-        
-        .form-group {
-            margin-bottom: 15px;
-        }
-        
-        .input-group {
-            margin-bottom: 10px;
-        }
-        
-        .current-image {
-            max-height: 150px;
-            border-radius: 6px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-            margin-top: 10px;
-            border: 1px solid #dee2e6;
-            padding: 4px;
-        }
-        
-        .file-input-container {
-            position: relative;
-            overflow: hidden;
-            display: inline-block;
-            width: 100%;
-        }
-        
-        .file-input-label {
-            display: block;
-            padding: 10px 15px;
-            background: #f8f9fa;
-            border: 1px solid #ced4da;
-            border-radius: 5px;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.3s ease;
-        }
-        
-        .file-input-label:hover {
-            background: #e9ecef;
-        }
-        
-        .file-input-container input[type="file"] {
-            position: absolute;
-            left: 0;
-            top: 0;
-            opacity: 0;
-            cursor: pointer;
-            width: 100%;
-            height: 100%;
-        }
-        
-        .file-type-hint {
-            font-size: 0.85rem;
-            color: var(--secondary-color);
-            margin-top: 5px;
-        }
-        
-        .time-display {
-            background-color: #f8f9fa;
-        }
-        
-        .form-row {
-            margin-bottom: 10px;
-            align-items: center;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-10">
-                <div class="card mt-4">
-                    <div class="card-header">
-                        <h4 class="mb-0"><i class="fas fa-box-open me-2"></i><b>Add Care Package</b></h4>
-                    </div>
-
-                    <div class="card-body">
-                        <form action="/admin/care-packages/save" method="POST" enctype="multipart/form-data" id="packageForm">
-                            <input type="hidden" name="id" value="">
-
-                            <div class="row">
-                                <!-- Row 1 -->
-                                <div class="form-group col-md-4">
-                                    <label>Upload Package Image</label>
-                                    <div class="file-input-container">
-                                        <label class="file-input-label">
-                                            <i class="fas fa-cloud-upload-alt me-2"></i>Choose Image
-                                        </label>
-                                        <input type="file" name="pic" id="packageImage" accept=".jpg,.jpeg,.png" class="form-control-file">
-                                    </div>
-                                    <p class="file-type-hint">Only JPG and PNG files are allowed</p>
-                                    <div class="image-preview mt-2" id="imagePreview">
-                                        <img src="#" alt="Image preview" class="current-image" style="display: none;">
-                                    </div>
-                                </div>
-
-                                <div class="form-group col-md-4">
-                                    <label>Name</label>
-                                    <input type="text" name="name" class="form-control" value="" placeholder="Package Name">
-                                </div>
-
-                                <div class="form-group col-md-4">
-                                    <label>Price</label>
-                                    <input type="number" name="price" class="form-control" value="" placeholder="0.00" step="0.01">
-                                </div>
-                            </div>
-
-                            <div class="row mt-3">
-                                <!-- Row 2 -->
-                                <div class="form-group col-md-4">
-                                    <label>Days</label>
-                                    <input type="number" name="days" class="form-control" value="" placeholder="Number of days">
-                                </div>
-
-                                <div class="form-group col-md-4">
-                                    <label>Original Price</label>
-                                    <input type="number" name="originalPrice" class="form-control" value="" placeholder="0.00" step="0.01">
-                                </div>
-
-                                <div class="form-group col-md-4">
-                                    <label>Duration (in hours)</label>
-                                    <input type="number" name="duration" id="duration" class="form-control" value="" min="1" max="24" placeholder="Duration in hours">
-                                </div>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label>Time Slots</label>
-                                <div id="time-slot-wrapper">
-                                    <div class="form-row time-slot-item">
-                                        <div class="col-md-4">
-                                            <input type="time" name="startTimes" class="form-control start-time">
-                                        </div>
-                                        <div class="col-md-6">
-                                            <input type="text" class="form-control end-time time-display" readonly placeholder="End time will be calculated">
-                                        </div>
-                                        <div class="col-md-2">
-                                            <button type="button" class="remove-slot">&times;</button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <button type="button" class="btn btn-success mt-2" id="add-slot">
-                                    <i class="fas fa-plus me-1"></i> Add Slot
-                                </button>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Features</label>
-                                <div id="feature-wrapper">
-                                    <div class="input-group feature-item">
-                                        <input type="text" name="features" class="form-control" placeholder="Enter a feature">
-                                        <div class="input-group-append">
-                                            <button type="button" class="remove-feature">&times;</button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <button type="button" class="btn btn-success mt-2" id="add-feature">
-                                    <i class="fas fa-plus me-1"></i> Add Feature
-                                </button>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Description</label>
-                                <textarea name="description" class="form-control" rows="4" placeholder="Package description"></textarea>
-                            </div>
-
-                            <div class="mt-4">
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="fas fa-save me-2"></i>Add Package
-                                </button>
-                                <a href="#" class="btn btn-secondary">
-                                    <i class="fas fa-times me-2"></i>Cancel
-                                </a>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Feature management
-            const featureWrapper = document.getElementById('feature-wrapper');
-            const addFeatureBtn = document.getElementById('add-feature');
-            
-            addFeatureBtn.addEventListener('click', function() {
-                const div = document.createElement('div');
-                div.className = 'input-group mb-2 feature-item';
-                div.innerHTML = `
-                    <input type="text" name="features" class="form-control" placeholder="Enter a feature">
-                    <div class="input-group-append">
-                        <button type="button" class="remove-feature">&times;</button>
-                    </div>
-                `;
-                featureWrapper.appendChild(div);
-            });
-            
-            featureWrapper.addEventListener('click', function(e) {
-                if (e.target.classList.contains('remove-feature')) {
-                    if (featureWrapper.querySelectorAll('.feature-item').length > 1) {
-                        e.target.closest('.feature-item').remove();
-                    }
-                }
-            });
-            
-            // Time slot management
-            const durationInput = document.getElementById('duration');
-            const slotWrapper = document.getElementById('time-slot-wrapper');
-            const addSlotBtn = document.getElementById('add-slot');
-            
-            addSlotBtn.addEventListener('click', function() {
-                const div = document.createElement('div');
-                div.className = 'form-row mb-2 time-slot-item';
-                div.innerHTML = `
-                    <div class="col-md-4">
-                        <input type="time" name="startTimes" class="form-control start-time">
-                    </div>
-                    <div class="col-md-6">
-                        <input type="text" class="form-control end-time time-display" readonly placeholder="End time will be calculated">
-                    </div>
-                    <div class="col-md-2">
-                        <button type="button" class="remove-slot">&times;</button>
-                    </div>
-                `;
-                slotWrapper.appendChild(div);
-            });
-            
-            slotWrapper.addEventListener('click', function(e) {
-                if (e.target.classList.contains('remove-slot')) {
-                    if (slotWrapper.querySelectorAll('.time-slot-item').length > 1) {
-                        e.target.closest('.time-slot-item').remove();
-                    }
-                }
-            });
-            
-            // Calculate end time based on duration
-            slotWrapper.addEventListener('change', function(e) {
-                if (e.target.classList.contains('start-time')) {
-                    calculateEndTime(e.target);
-                }
-            });
-            
-            durationInput.addEventListener('change', function() {
-                document.querySelectorAll('.start-time').forEach(input => {
-                    if (input.value) {
-                        calculateEndTime(input);
-                    }
-                });
-            });
-            
-            function calculateEndTime(startInput) {
-                const duration = parseInt(durationInput.value);
-                const endInput = startInput.closest('.time-slot-item').querySelector('.end-time');
-                
-                if (!duration || !startInput.value) {
-                    endInput.value = '';
-                    return;
-                }
-                
-                const [startHour, startMin] = startInput.value.split(':').map(Number);
-                const totalStartMinutes = startHour * 60 + startMin;
-                const totalEndMinutes = totalStartMinutes + duration * 60;
-                const endHour = Math.floor(totalEndMinutes / 60) % 24;
-                const endMin = totalEndMinutes % 60;
-                
-                const formattedEnd = `${String(endHour).padStart(2, '0')}:${String(endMin).padStart(2, '0')}`;
-                endInput.value = convertTo12Hour(startInput.value) + ' - ' + convertTo12Hour(formattedEnd);
-            }
-            
-            function convertTo12Hour(time) {
-                let [hour, minute] = time.split(':');
-                hour = parseInt(hour);
-                const ampm = hour >= 12 ? 'PM' : 'AM';
-                hour = hour % 12 || 12;
-                return `${hour}:${minute} ${ampm}`;
-            }
-            
-            // Image preview and validation
-            const packageImage = document.getElementById('packageImage');
-            const imagePreview = document.getElementById('imagePreview');
-            const previewImg = imagePreview.querySelector('img');
-            
-            packageImage.addEventListener('change', function() {
-                const file = this.files[0];
-                
-                if (file) {
-                    // Check if file is an image
-                    if (!file.type.match('image/jpeg') && !file.type.match('image/png')) {
-                        alert('Only JPG and PNG images are allowed!');
-                        this.value = '';
-                        previewImg.style.display = 'none';
-                        return;
-                    }
-                    
-                    const reader = new FileReader();
-                    
-                    reader.addEventListener('load', function() {
-                        previewImg.src = reader.result;
-                        previewImg.style.display = 'block';
-                    });
-                    
-                    reader.readAsDataURL(file);
-                } else {
-                    previewImg.style.display = 'none';
-                }
-            });
-            
-            // Form validation
-            document.getElementById('packageForm').addEventListener('submit', function(e) {
-                let valid = true;
-                const inputs = this.querySelectorAll('input[required], textarea[required]');
-                
-                inputs.forEach(input => {
-                    if (!input.value.trim()) {
-                        valid = false;
-                        input.classList.add('is-invalid');
-                    } else {
-                        input.classList.remove('is-invalid');
-                    }
-                });
-                
-                if (!valid) {
-                    e.preventDefault();
-                    alert('Please fill in all required fields.');
-                }
-            });
-        });
-    </script>
-</body>
-</html>
-
-
-
-
-//update slot admin padding-left
-exports.approveSlotChange = async (req, res) => {
+exports.subscribeToPackage = async (req, res) => {
   try {
+    const userId = req.userId;
+    const { carePackageId, selectedTimeSlot, startDate, babyId, isTrial, duration } = req.body;
 
-    const { requestid } = req.params;
-    const { primaryNurse, backupNurse } = req.body;
-    console.log("requestid", requestid)
-    // SlotAssignment
-    const request = await SlotChangeRequest.findById(requestid)
-      .populate('subscriptionId');
-
-    if (!request) {
-      req.flash("error", "Request not found.");
-      return res.redirect("/admin/slotChangeRequests");
+    if (!carePackageId || !selectedTimeSlot || !startDate || (!isTrial && !duration)) {
+      return res.status(400).json({ message: "Missing required fields" });
     }
-    console.log("Approve Slot Change Request:", request);
 
-    const subscription = request.subscriptionId;
-    const today = new Date();
-    const slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId: subscription._id });
+    const user = await UserModel.findById(userId);
+    if (!user) return res.status(404).json({ message: "User not found" });
 
-
-    // res.status(200).json({SlotAssignmentModel:await SlotAssignmentModel.findOne({subscriptionId:subscription._id})})
-    //  Remove future assignments
-    await SlotAssignmentModel.updateOne(
-      { subscriptionId: subscription._id },
-      { $pull: { dates: { date: { $gte: today } } } }
-    );
-   
-
-    //  Assign new nurses for future dates
-    const startDate = today;
-    const endDate = subscription.endDate;
-    const primaryNurseData = await NurseModel.findById(primaryNurse);
-    const backupNurseData = backupNurse ? await NurseModel.findById(backupNurse) : null;
-
-    const dateList = getDateArray(startDate, endDate).map(date => ({
-      date,
-      timeSlot: request.newTimeSlot,
-      primaryNurse,
-      primaryNurseName: primaryNurseData?.profile?.fullName || "N/A",
-      backupNurse: backupNurse || null,
-      backupNurseName: backupNurseData?.profile?.fullName || null,
-      isCheckInCompleted: false,
-      isCheckoutCompleted: false,
-      checkInOtp: generateOtp(),
-      checkOutOtp: null
-    }));
-
-    // await SlotAssignmentModel.updateOne(
-    //   { subscriptionId: subscription._id },
-    //   { $push: { dates: { $each: dateList } } }
-    // );
-    slotAssignment.dates = dateList;
-    await slotAssignment.save()
-
-
-    //  Update subscription slot
-    subscription.selectedTimeSlot = request.newTimeSlot;
-    subscription.updateSlotCount = (subscription.updateSlotCount || 0) + 1;
-    if (subscription.updateSlotCount >= 2) {
-      subscription.canUpdateSlot = false;
+    if (!user.profile.kycStatus || user.profile.kycStatus !== "accepted") {
+      return res.status(403).json({ message: "KYC verification is required before subscribing" });
     }
-    await subscription.save();
-    //  Remove request
-    await SlotChangeRequest.findByIdAndDelete(requestid);
-    const user = await UserModel.findById(subscription.userId);
-    if (user?.fcmToken && user?.fcmTokenType) {
-      await Promise.all(dateList.map(async (dateTime) => {
-        const dateStr = dateTime.date instanceof Date
-          ? dateTime.date.toISOString().split('T')[0]
-          : dateTime.date.split('T')[0];
-        const notifyTime = convertUtc(dateStr, dateTime.timeSlot);
-        await oneHourBeforeNotification(notifyTime, primaryNurseData?._id, subscription._id, user?._id)
-      }))
+    const baby = await BabyModel.findOne({ _id: babyId, userId });
+    if (!baby) return res.status(404).json({ message: "Baby not found or does not belong to user" });
+
+    const carePackage = await CarePackages.findById(carePackageId);
+    if (!carePackage) return res.status(404).json({ message: "Care Package not found" });
+
+    const activeSubscription = await UserSubscription.findOne({
+      babyId,
+      endDate: { $gte: new Date() },
+      paymentStatus: "paid",
+    });
+    let price = 0;
+    let finalDuration = isTrial ? 1 : Number(duration);
+    const parsedStartDate = new Date(startDate);
+    const endDate = new Date(parsedStartDate);
+
+    if (isTrial) {
+      const existingTrial = await UserSubscription.findOne({ userId, isTrial: true });
+      //dont change this message
+      if (existingTrial) return res.status(400).json({ message: "Your free trial has ended. Each user is entitled to only one free trial. Please subscribe to continue enjoying premium features" });
+
+      endDate.setDate(parsedStartDate.getDate());
+      price = 0;
+    } else {
+      if (![15, 30].includes(Number(duration))) return res.status(400).json({ message: "Invalid duration. Must be 15 or 30 days" });
+
+      price = duration === 15 ? Math.floor(carePackage.price / 2) : carePackage.price;
+      endDate.setDate(parsedStartDate.getDate() + Number(duration) - 1);
     }
-   let title;
-let body;
+    if (activeSubscription) {
+      const currentPackage = await CarePackages.findById(activeSubscription.carePackageId);
+      const currentPrice = activeSubscription.duration === 15 ? Math.floor(currentPackage.price / 2) : currentPackage.price;
 
-if (user?.fcmToken && user?.fcmTokenType) {
-  title = "⏰ Slot Change Approved";
-  body = `Your slot has been updated to ⏰ ${request.newTimeSlot} starting from 📅 ${today.toDateString()}`;
+      if (price <= currentPrice) return res.status(400).json({ message: "Upgrade must be higher package or longer duration" });
+      activeSubscription.paymentStatus = "cancelled";
+      await activeSubscription.save();
+      price = price - currentPrice;
+    }
 
-  const response = await sendPushNotification(
-    user._id,
-    user.fcmToken,
-    user.fcmTokenType,
-    title,
-    body,
-    { type: "slotChangeApproved", role: "user", subscriptionId: subscription._id }
-  );
+    const amountInPaise = price * 100;
+    if (amountInPaise > 5000000) return res.status(400).json({ message: "Amount exceeds Razorpay limit of ₹5,00,000" });
 
-  await notificationModel.create({
-    title,
-    body,
-    recipients: [
-      {
+    const newSubscription = new UserSubscription({
+      userId,
+      carePackageId,
+      selectedTimeSlot,
+      packageName: carePackage.name,
+      babyId,
+      isTrial: !!isTrial,
+      startDate: parsedStartDate,
+      endDate,
+      duration: finalDuration,
+      paymentStatus: isTrial ? "paid" : "pending",
+      amountPaid: isTrial ? 0 : amountInPaise,
+    });
+
+    await newSubscription.save();
+
+    if (isTrial) {
+      const user = await UserModel.findById(userId);
+      if (user) {
+        user.subscriptionStatus = "active";
+        await user.save();
+      }
+
+      await adminNotificationModel.create({
         userId: user._id,
-        fcmToken: user.fcmToken,
-        fcmTokenType: user.fcmTokenType,
-        responseId: response.responseId || null,
-        read: false,
-      },
-    ],
-    status: response.success ? "sent" : "failed",
-    type: "slotChangeApproved",
-  });
-}
+        title:"New Trial Activated",
+        description:`${user.profile.fullName} started a trial for ${carePackage.name}. Please assign a nurse as soon as possible.`,
+        type:"trial",
+      })
+      const title = "🎉 Trial Activated";
+      const body = `Your free trial for ${carePackage.name} started on ${parsedStartDate.toDateString()} at ${selectedTimeSlot}.`;
 
-    req.flash("success", "Slot change approved and nurses reassigned!");
-    res.redirect(`/admin/subscription/${subscription._id}`);
+      if (user.fcmToken && user.fcmTokenType) {
+        const response = await sendPushNotification(
+          user._id,
+          user.fcmToken,
+          user.fcmTokenType,
+          title,
+          body,
+          { type: "trialActivated", subscriptionId: newSubscription._id }
+        );
+
+        await notificationModel.create({
+          title,
+          body,
+          recipients: [{ userId: user._id, fcmToken: user.fcmToken, fcmTokenType: user.fcmTokenType, responseId: response.responseId || null, read: false }],
+          status: response.success ? "sent" : "failed",
+          type: "trialActivated",
+        });
+      }
+
+      return res.status(200).json({ message: "Trial Activated", subscription: newSubscription });
+    }
+    const razorpayOrder = await razorpay.orders.create({
+      amount: amountInPaise,
+      currency: "INR",
+      receipt: `subscription_${Date.now()}`,
+    });
+
+    newSubscription.razorpayOrderId = razorpayOrder.id;
+    await newSubscription.save();
+
+    return res.status(200).json({
+      message: "Payment Required",
+      subscriptionId: newSubscription._id,
+      key_id: process.env.RAZORPAY_KEY_ID,
+      orderId: razorpayOrder.id,
+      amount: razorpayOrder.amount,
+      currency: razorpayOrder.currency,
+    });
+
+  } catch (error) {
+    console.error("Subscription Error:", error);
+    return res.status(500).json({ message: "Subscription failed", error: error.message });
   }
-  catch (err) {
-    console.error("Approve error:", err);
-    req.flash("error", "Something went wrong.");
-    res.redirect("/admin/slotChangeRequests");
+};
+
+exports.verifySubscriptionPayment = async (req, res) => {
+  try {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, carePackageId } = req.body;
+    const userId = req.userId;
+
+    const sign = razorpay_order_id + "|" + razorpay_payment_id;
+    const expectedSign = crypto.createHmac("sha256", process.env.RAZORPAY_SECRET).update(sign).digest("hex");
+
+    if (expectedSign !== razorpay_signature) return res.status(400).json({ message: "Invalid signature" });
+
+    const subscription = await UserSubscription.findOne({ userId, carePackageId, razorpayOrderId: razorpay_order_id });
+    if (!subscription) return res.status(404).json({ message: "Subscription not found" });
+
+    subscription.paymentStatus = "paid";
+    subscription.razorpayPaymentId = razorpay_payment_id;
+    subscription.subscribedAt = new Date();
+    subscription.expiresAt = subscription.endDate;
+    await subscription.save();
+
+    const user = await UserModel.findById(userId);
+    if (user) {
+      user.subscriptionStatus = "active";
+      await user.save();
+    }
+    const carePackage = await CarePackages.findById(carePackageId);
+
+    if (user && user.fcmToken && user.fcmTokenType) {
+      const title = "Subscription Activated 🎉";
+      const body = `Your subscription for ${carePackage.name} has been activated successfully.`;
+
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmToken,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "subscription" }
+      );
+
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [{ userId: user._id, fcmToken: user.fcmToken, fcmTokenType: user.fcmTokenType, responseId: response.responseId || null, read: false }],
+        status: response.success ? "sent" : "failed",
+        type: "subscription",
+      });
+    }
+   await adminNotificationModel.create({
+  userId: user._id,
+  title: "New Subscription",
+  description: `${user.profile.fullName} subscribed to ${carePackage.name}. Please assign a nurse as soon as possible.`,
+  type: "subscription",
+});
+
+
+    return res.status(200).json({ message: "Payment verified and subscription activated", subscription });
+  } catch (error) {
+    console.error("Payment Verification Error:", error);
+    return res.status(500).json({ message: "Payment verification failed", error: error.message });
   }
-}
+};
