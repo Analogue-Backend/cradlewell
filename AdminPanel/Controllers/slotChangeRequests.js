@@ -113,18 +113,22 @@ exports.approveSlotChange = async (req, res) => {
       subscription.canUpdateSlot = false;
     }
     await subscription.save();
-    //  Remove request
+   
     await SlotChangeRequest.findByIdAndDelete(requestId);
     const user = await UserModel.findById(subscription.userId);
-    if (user?.fcmToken && user?.fcmTokenType) {
-      await Promise.all(dateList.map(async (dateTime) => {
-        const dateStr = dateTime.date instanceof Date
-          ? dateTime.date.toISOString().split('T')[0]
-          : dateTime.date.split('T')[0];
-        const notifyTime = convertUtc(dateStr, dateTime.timeSlot);
-        await oneHourBeforeNotification(notifyTime, primaryNurseData?._id, subscription._id, user?._id)
-      }))
-    }
+
+
+    // if (user?.fcmToken && user?.fcmTokenType) {
+    //   await Promise.all(dateList.map(async (dateTime) => {
+    //     const dateStr = dateTime.date instanceof Date
+    //       ? dateTime.date.toISOString().split('T')[0]
+    //       : dateTime.date.split('T')[0];
+    //     const notifyTime = convertUtc(dateStr, dateTime.timeSlot);
+    //     await oneHourBeforeNotification(notifyTime, primaryNurseData?._id, subscription._id, user?._id)
+    //   }))
+    // }
+
+
     let title;
     let body;
 
