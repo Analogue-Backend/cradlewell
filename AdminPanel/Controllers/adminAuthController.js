@@ -11,7 +11,7 @@ const { generatePassword } = require("../../middlewares/handlers");
 
 // let otpStore = {}
 const isValidEmail = async (email) => {
-    const allowedDomains = ['gmail.com', 'yahoo.com', 'domain.com', 'domain.org', 'domain.ac.in', 'edu.in', 'gov.in', 'nic.in', 'institute.com', 'admin.com']; // Add institute.com here
+    const allowedDomains = ['gmail.com', 'yahoo.com', 'domain.com', 'domain.org', 'domain.ac.in', 'edu.in', 'gov.in', 'nic.in', 'institute.com', 'admin.com','analogueitsolutions.com']; // Add institute.com here
     // Updated regex to ensure only valid characters are allowed in the email local part
     const emailRegex = /^[a-z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     // Updated regex to detect if email starts with any special characters, including a dot (.)
