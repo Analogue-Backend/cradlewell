@@ -17,7 +17,7 @@ function parseDuration(durationStr) {
   return hours * 60 + minutes;
 }
 
-// ✅ Helper: 150 -> "2h 30m"
+
 function formatDuration(totalMinutes) {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
@@ -83,7 +83,7 @@ exports.getTodaysSlots = async (req, res) => {
     const todayStart = moment().startOf("day").toDate();
     const todayEnd = moment().endOf("day").toDate();
 
-    // Get slots for today where the nurse is the primary nurse
+
     const nurseSlots = await SlotAssignment.find({
       dates: {
         $elemMatch: {
@@ -323,7 +323,7 @@ exports.getUpcomingSlots = async (req, res) => {
           status: leaveMap[dateObj._id.toString()] || "null"
         }));
     });
-    console.log("upcomingSlots",upcomingSlots)
+
 
     return res.status(200).json({
       success: true,
@@ -408,8 +408,6 @@ exports.validateCheckInOtp = async (req, res) => {
         }
       }
     });
-
-
     if (!slot) {
       return res.status(404).json({ message: "No matching slot found for this nurse." });
     }

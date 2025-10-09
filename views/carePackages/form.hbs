@@ -100,7 +100,7 @@
 
                         <!-- Name -->
                         <div class="form-group">
-                            <label for="name">Package Name</label>
+                            <label for="name">Package Name<span class="text-danger">*</span></label>
                             <input type="text" id="name" name="name" class="form-control" value="{{pkg.name}}"
                                 maxlength="100" pattern="^(?!\s*$)(?!\d+$)(?![^\w\s]+$).+"
                                 title="Name should not be empty, only spaces, only numbers, or only special characters"
@@ -190,9 +190,7 @@
                         <button type="button" class="btn btn-success mt-2" id="add-feature">+ Add Point</button>
                     </div>
 
-
-
-                    <div class="row">
+                     <div class="row">
                         <div class="form-group col-md-12">
                             <label>Description<span class="text-danger">*</span></label>
                             <textarea name="description" id="description" class="form-control" rows="3" required
@@ -236,7 +234,7 @@
                     text: "Please upload only JPG or PNG images.",
                     confirmButtonColor: "#3085d6"
                 });
-                this.value = ""; // reset input
+                this.value = "";
             }
         }
     });
@@ -251,8 +249,6 @@
         if (!regex.test(value)) {
             e.preventDefault();
             Swal.fire({
-                // icon: "error",
-                // title: "Invalid Description",
                 text: "Description must contain alphabets. It cannot be only numbers, only spaces, or only special characters.",
                 confirmButtonColor: "#007bff"
             });
@@ -262,7 +258,6 @@
 </script>
 
 <script>
-    // prevent duplicate time slots
     document.addEventListener("input", function (e) {
         if (e.target.classList.contains("start-time")) {
             const allTimes = Array.from(document.querySelectorAll(".start-time"))
@@ -285,7 +280,6 @@
         }
     });
 
-    // handle slot removal
     document.addEventListener("click", function (e) {
         if (e.target.classList.contains("remove-slot")) {
             e.target.closest(".time-slot-item").remove();
@@ -297,7 +291,7 @@
 <script>
     function enforceMaxLength(input) {
         if (input.value.length > 6) {
-            input.value = input.value.slice(0, 6); // trim to 6 digits
+            input.value = input.value.slice(0, 6); 
         }
     }
 
@@ -317,7 +311,6 @@
     const slotWrapper = document.getElementById('time-slot-wrapper');
     const addSlotBtn = document.getElementById('add-slot');
 
-    // Add new slot input
     addSlotBtn.addEventListener('click', () => {
         const div = document.createElement('div');
         div.className = 'form-row align-items-center mb-2 time-slot-item';
@@ -335,14 +328,12 @@
         slotWrapper.appendChild(div);
     });
 
-    // Remove slot
     slotWrapper.addEventListener('click', (e) => {
         if (e.target.classList.contains('remove-slot')) {
             e.target.closest('.time-slot-item').remove();
         }
     });
 
-    // Calculate end time
     slotWrapper.addEventListener('change', (e) => {
         if (e.target.classList.contains('start-time')) {
             const startInput = e.target;
@@ -375,7 +366,6 @@
 </script>
 
 <script>
-    // On edit load, auto-fill end times for existing slots
     document.addEventListener("DOMContentLoaded", () => {
         const duration = parseInt(document.getElementById("duration").value);
         document.querySelectorAll(".time-slot-item").forEach(item => {
@@ -452,7 +442,6 @@
 </script>
 
 <script>
-    // Generic counter function
     function updateCounter(input, counter, limit) {
         function refreshCounter() {
             let length = input.value.length;
@@ -467,22 +456,20 @@
             refreshCounter();
         });
 
-        refreshCounter(); // init
+        refreshCounter(); 
     }
 
-    // Attach counters to all feature inputs (only once)
     function attachCounters() {
         document.querySelectorAll(".feature-item").forEach(item => {
             const input = item.querySelector(".feature-input");
             const counter = item.querySelector(".feature-counter");
             if (input && counter && !input.dataset.counterAttached) {
                 updateCounter(input, counter, 500);
-                input.dataset.counterAttached = "true"; // prevent duplicate binding
+                input.dataset.counterAttached = "true"; 
             }
         });
     }
 
-    // Add new feature
     document.getElementById("add-feature").addEventListener("click", function () {
         const wrapper = document.getElementById("feature-wrapper");
 
@@ -505,21 +492,18 @@
 
         wrapper.appendChild(newItem);
 
-        // Attach counter only for this new input
         const input = newItem.querySelector(".feature-input");
         const counter = newItem.querySelector(".feature-counter");
         updateCounter(input, counter, 500);
         input.dataset.counterAttached = "true";
     });
 
-    // Remove feature (event delegation)
     document.getElementById("feature-wrapper").addEventListener("click", function (e) {
         if (e.target.classList.contains("remove-feature")) {
             e.target.closest(".feature-item").remove();
         }
     });
 
-    // Initialize on page load
     document.addEventListener("DOMContentLoaded", attachCounters);
 </script>
 
@@ -534,7 +518,6 @@
             return false;
         }
 
-        // Optionally, also check that each slot has a valid start time
         let valid = true;
         slots.forEach(slot => {
             const startTime = slot.querySelector(".start-time").value;

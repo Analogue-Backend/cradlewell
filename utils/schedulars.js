@@ -6,11 +6,9 @@ const UserModel = require("../Models/UserModel");
 const NotificationModel = require("../Models/notificationModel");
 const { sendPushNotification } = require("../middlewares/notification");
 
-// ----------------------- Slot Reminder Scheduler -----------------------
 async function scheduleSlotNotifications() {
   console.log("✅ Slot notification scheduler initialized...");
 
-  // Runs every minute to check for upcoming slots
   cron.schedule(
     "*/5 * * * *",
     async () => {
@@ -19,7 +17,6 @@ async function scheduleSlotNotifications() {
       const oneHourLater = moment().tz(TIMEZONE).add(1, "hour");
 
       try {
-        // Fetch all slot assignments for today
         const slots = await SlotAssignment.find({
           "dates.date": {
             $gte: now.startOf("day").toDate(),
@@ -48,7 +45,6 @@ async function scheduleSlotNotifications() {
               const title = "Upcoming Slot Reminder";
               const body = `Reminder: Your slot at ${dateEntry.timeSlot} starts soon.`;
 
-              // Notify User
               if (user?.fcmToken && user?.fcmTokenType) {
                 const response = await sendPushNotification(
                   user._id,
@@ -70,7 +66,6 @@ async function scheduleSlotNotifications() {
                 });
               }
 
-              // Notify Nurse
               if (nurse?.fcmToken && nurse?.fcmTokenType) {
                 const nurseBody = `Reminder: You have a slot with ${slotAssignment.userName} at ${dateEntry.timeSlot} soon.`;
                 const response = await sendPushNotification(
@@ -102,12 +97,10 @@ async function scheduleSlotNotifications() {
     { timezone: "Asia/Kolkata" }
   );
 }
-
-// ----------------------- Subscription End Scheduler -----------------------
 function scheduleSubscriptionEndNotifications() {
   console.log("✅ Subscription end scheduler initialized...");
 
-  // Runs every day at 9:00 AM IST
+
   cron.schedule(
     "0 9 * * *",
     async () => {
@@ -118,7 +111,7 @@ function scheduleSubscriptionEndNotifications() {
 
         const subscriptionsEndingToday = await Subscription.find({
           endDate: { $gte: todayStart, $lte: todayEnd },
-          notified: { $ne: true }, // prevent duplicate notifications
+          notified: { $ne: true }, 
         });
 
         for (const sub of subscriptionsEndingToday) {
@@ -148,7 +141,7 @@ function scheduleSubscriptionEndNotifications() {
             subscriptionId: sub._id,
           });
 
-          // Mark as notified
+       
           sub.notified = true;
           await sub.save();
         }
@@ -160,7 +153,6 @@ function scheduleSubscriptionEndNotifications() {
   );
 }
 
-// ----------------------- Export Both Schedulers -----------------------
 module.exports = {
   scheduleSlotNotifications,
   scheduleSubscriptionEndNotifications,
