@@ -267,6 +267,7 @@ exports.getSubscriptionStatus = async (req, res) => {
           canUpdateNurseVisit: subscription.canUpdateNurseVisit,
           canUpdateNurseVisitCount: subscription.canUpdateNurseVisitCount,
           daysPaused,
+          pauseCount:subscription.carePackageId?.pauseCount,
           daysLeft,
           status: "active", 
         };

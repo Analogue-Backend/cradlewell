@@ -7,6 +7,7 @@ const adminNotificationModel = require("../../Models/adminNotificationModel");
 const notificationModel = require("../../Models/notificationModel");
 const User = require("../../Models/UserModel")
 const { sendPushNotification } = require("../../middlewares/notification");
+const CarePackageModel = require("../../Models/CarePackageModel");
 
 const getDateArray = (start, end) => {
   const dateArray = [];
@@ -39,12 +40,20 @@ exports.pauseSubscription = async (req, res) => {
     if (!subscription) {
       return res.status(404).json({ message: "Subscription not found" });
     }
+    const carePackage = await CarePackageModel.findById(subscription.carePackageId);
+    if (!carePackage) {
+      return res.status(404).json({ message: "Care package not found" });
+    }
+    const maxPauseCount = parseInt(carePackage.pauseCount) || 3;
+
     const startDate = new Date(subscription.startDate);
     const currentEndDate = new Date(subscription.endDate);
     const alreadyPausedCount = subscription.pauseDates.length;
-    if (alreadyPausedCount >= 3) {
+
+    if (alreadyPausedCount >= maxPauseCount) {
       return res.status(400).json({ message: "Pause limit reached (3 days max)" });
     }
+
     let parsedPauseDates = pauseDates.map(d => ({
       date: new Date(d),
       reason
@@ -70,8 +79,8 @@ exports.pauseSubscription = async (req, res) => {
     }
 
     const totalAfterThisPause = alreadyPausedCount + parsedPauseDates.length;
-    if (totalAfterThisPause > 3) {
-      const allowed = 3 - alreadyPausedCount;
+    if (totalAfterThisPause > maxPauseCount) {
+      const allowed = maxPauseCount - alreadyPausedCount;
       parsedPauseDates = parsedPauseDates.slice(0, allowed);
     }
     subscription.pauseDates.push(...parsedPauseDates);
@@ -171,14 +180,14 @@ exports.pauseSubscription = async (req, res) => {
 
     await adminNotificationModel.create({
       userId,
-      title: "Subscription Paused",
-      description: `User has requested to pause the subscription for the following date(s): ${pauseDatesStr}. Please review.`,
+      title: "Service Paused",
+      description: `User has requested to pause the service for the following date(s): ${pauseDatesStr}. Please review.`,
       type: "pause"
     });
 
     if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType) {
       const title = "Subscription Paused";
-      const body = `User (${user?.profile?.fullName || "N/A"}) has paused the subscription for: ${pauseDatesStr}. Please take note.`;
+      const body = `User (${user?.profile?.fullName || "N/A"}) has paused the service for: ${pauseDatesStr}. Please take note.`;
 
       const response = await sendPushNotification(
         primaryNurseData._id,
@@ -208,7 +217,7 @@ exports.pauseSubscription = async (req, res) => {
 
 
     return res.status(200).json({
-      message: "Subscription paused successfully",
+      message: "Service paused successfully",
       pauseDates: subscription.pauseDates,
       newEndDate: subscription.endDate,
       pauseButton: subscription.pauseButton
@@ -216,7 +225,7 @@ exports.pauseSubscription = async (req, res) => {
 
 
   } catch (error) {
-    console.error("Pause Subscription Error:", error);
+    console.error("Pause Service Error:", error);
     return res.status(500).json({ message: "Server error", error: error.message });
   }
 };

@@ -207,13 +207,20 @@
                         </div>
                     </div>
 
+                       <div class="form-group col-md-4">
+                        <label>PauseCount<span class="text-danger">*</span></label>
+                        <input type="number" name="pauseCount" id="pauseCount"
+                            class="form-control" min="1" max="99" value="{{pkg.pauseCount}}"
+                            title="Enter up to 2 digits only" required>
+                    </div>
+
                     <div class="form-group col-md-4">
                         <label>videoConsultationCount<span class="text-danger">*</span></label>
                         <input type="number" name="videoConsultationCount" id="videoConsultationCount"
                             class="form-control" min="1" max="99" value="{{pkg.videoConsultationCount}}"
                             title="Enter up to 2 digits only" required>
                     </div>
-                    <div class="form-group col-md-6">
+                    {{!-- <div class="form-group col-md-6">
                         <label>Specializations <span class="text-danger">*</span></label>
                         <select name="specializations" class="form-control" multiple required>
                             <select name="specializations" class="form-control" multiple required>
@@ -230,7 +237,7 @@
                         </select>
 
                         <small class="form-text text-muted">Hold CTRL (Windows) or CMD (Mac) to select multiple</small>
-                    </div>
+                    </div> --}}
 
 
 
