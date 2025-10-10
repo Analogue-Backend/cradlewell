@@ -197,47 +197,28 @@
                         <button type="button" class="btn btn-success mt-2" id="add-feature">+ Add Point</button>
                     </div>
 
-                    <div class="row">
-                        <div class="form-group col-md-12">
-                            <label>Description<span class="text-danger">*</span></label>
-                            <textarea name="description" id="description" class="form-control" rows="3" required
-                                maxlength="1000"
-                                title="Description cannot be empty, only spaces, only numbers, or only special characters">{{pkg.description}}</textarea>
-                            <small id="descriptionCounter" class="form-text text-muted">0 / 1000 characters</small>
-                        </div>
-                    </div>
+                   <div class="row">
+    <div class="form-group col-md-6">
+        <label>Video Consultation Count<span class="text-danger">*</span></label>
+        <input type="number" name="videoConsultationCount" id="videoConsultationCount"
+               class="form-control" min="1" max="99"
+               value="{{pkg.videoConsultationCount}}"
+               title="Enter up to 2 digits only" required>
+    </div>
 
-                       <div class="form-group col-md-4">
-                        <label>PauseCount<span class="text-danger">*</span></label>
-                        <input type="number" name="pauseCount" id="pauseCount"
-                            class="form-control" min="1" max="99" value="{{pkg.pauseCount}}"
-                            title="Enter up to 2 digits only" required>
-                    </div>
+    <div class="form-group col-md-6">
+        <label>Specializations <span class="text-danger">*</span></label>
+        <select name="specializations" class="form-control" multiple required>
+            {{#each specializations}}
+                <option value="{{this._id}}" {{isSelected this._id ../pkg.specializations}}>
+                    {{this.specializationName}}
+                </option>
+            {{/each}}
+        </select>
+        <small class="form-text text-muted">Hold CTRL (Windows) or CMD (Mac) to select multiple</small>
+    </div>
+</div>
 
-                    <div class="form-group col-md-4">
-                        <label>videoConsultationCount<span class="text-danger">*</span></label>
-                        <input type="number" name="videoConsultationCount" id="videoConsultationCount"
-                            class="form-control" min="1" max="99" value="{{pkg.videoConsultationCount}}"
-                            title="Enter up to 2 digits only" required>
-                    </div>
-                    {{!-- <div class="form-group col-md-6">
-                        <label>Specializations <span class="text-danger">*</span></label>
-                        <select name="specializations" class="form-control" multiple required>
-                            <select name="specializations" class="form-control" multiple required>
-                                {{#each specializations}}
-                                <option value="{{this._id}}" {{#if ( this._id
-                                    ../pkg.specializations)}}selected{{/if}}>
-                                    {{this.specializationName}}
-                                </option>
-                                {{/each}}
-                            </select>
-
-
-
-                        </select>
-
-                        <small class="form-text text-muted">Hold CTRL (Windows) or CMD (Mac) to select multiple</small>
-                    </div> --}}
 
 
 

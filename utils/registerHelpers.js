@@ -154,6 +154,11 @@ hbs.registerHelper('contains', function(item, list, options) {
         let formattedDateTime = `${day}-${month}-${year}`;
         return formattedDateTime;
     });
+    hbs.registerHelper('isSelected', function(optionId, selectedArray) {
+    if (!selectedArray) return '';
+    return selectedArray.includes(optionId.toString()) ? 'selected' : '';
+});
+
 
 hbs.registerHelper('formatDateForInput', function(date) {
   if (!date) return '';
