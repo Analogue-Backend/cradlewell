@@ -149,18 +149,27 @@ hbs.registerHelper('contains', function(item, list, options) {
         return `${day.toString().padStart(2, '0')}-${month.toString().padStart(2, '0')}-${year}`;
     });
 
-    hbs.registerHelper("DateTime7", function (value) {
-        if (!value) return "";
-        let date = new Date(value);
-        if (isNaN(date.getTime())) {
-            return "Invalid Date";
-        }
-        let year = date.getFullYear().toString();
-        let month = (date.getMonth() + 1).toString().padStart(2, "0");
-        let day = date.getDate().toString().padStart(2, "0");
-        let formattedDateTime = `${day}-${month}-${year}`;
-        return formattedDateTime;
-    });
+  hbs.registerHelper("DateTime7", function (value) {
+  if (!value) return "";
+
+  // Handle Mongoose date objects or plain JS dates
+  let dateValue = value;
+  if (typeof value === "object" && value.toISOString) {
+    dateValue = value.toISOString();
+  }
+
+  let date = new Date(dateValue);
+  if (isNaN(date.getTime())) {
+    return "Invalid Date";
+  }
+
+  let year = date.getFullYear().toString();
+  let month = (date.getMonth() + 1).toString().padStart(2, "0");
+  let day = date.getDate().toString().padStart(2, "0");
+
+  return `${day}-${month}-${year}`;
+});
+
     hbs.registerHelper('isSelected', function(optionId, selectedArray) {
     if (!selectedArray) return '';
     return selectedArray.includes(optionId.toString()) ? 'selected' : '';
@@ -169,11 +178,17 @@ hbs.registerHelper('contains', function(item, list, options) {
 
 hbs.registerHelper('formatDateForInput', function(date) {
   if (!date) return '';
+  
   const d = new Date(date);
+  
+  // Check if the date is valid
+  if (isNaN(d.getTime())) return '';
+
   const month = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   const year = d.getFullYear();
-  return `${year}-${month}-${day}`; // YYYY-MM-DD
+
+  return `${year}-${month}-${day}`; // YYYY-MM-DD for <input type="date">
 });
 
 

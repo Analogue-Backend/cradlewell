@@ -81,7 +81,16 @@ exports.saveCarePackage = async (req, res) => {
                 picPath = await updateFileUpload(req.files.pic, "carePackages");
             }
         }
+        let parsedSpecializations = [];
 
+if (specializations) {
+    try {
+        parsedSpecializations = JSON.parse(specializations); // Convert JSON string -> array
+    } catch (err) {
+        console.error('Invalid specializations data', err);
+        parsedSpecializations = [];
+    }
+}
         const carePackageData = {
             name,
             price,
@@ -94,11 +103,7 @@ exports.saveCarePackage = async (req, res) => {
             videoConsultationCount,
             perDayPrice,
             pauseCount,
-             specializations: Array.isArray(specializations)
-        ? specializations
-        : specializations
-        ? [specializations]
-        : [], 
+             specializations:parsedSpecializations
         };
 
         if (picPath) carePackageData.pic = picPath;
