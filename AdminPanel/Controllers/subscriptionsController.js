@@ -165,9 +165,7 @@ exports.assignNurseToSlot = async (req, res) => {
       req.flash("error", "Primary nurse is already assigned to another user in this time slot.");
       return res.redirect("/admin/allSubscriptions");
     }
-    // ------------------------------------------------------------------------
-
-    // Slot assignment creation or update
+  
     let slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId, babyId });
     if (!slotAssignment) {
       slotAssignment = new SlotAssignmentModel({
@@ -359,65 +357,106 @@ exports.assignNurseToSlot = async (req, res) => {
 //   }
 // };
 
-
-
-
 exports.getAvailableNurses = async (req, res) => {
   try {
-    const { startDate, endDate } = req.query;
+    const { startDate, endDate, timeSlot } = req.query;
+    if (!startDate || !endDate || !timeSlot) {
+      req.flash("error", "Start date, end date, and time slot are required.");
+      return res.redirect("/admin/allSubscriptions");
+    }
     const start = new Date(startDate);
     const end = new Date(endDate);
-
-    if (!startDate || !endDate) {
-      return res.status(400).json({ flashMessage: "Start date and end date are required" });
-    }
-
     const allNurses = await Nurse.find({ isApproved: true });
-    // console.log("All nurses:", allNurses);
-
     const bookings = await Booking.find({
       bookings: {
         $elemMatch: {
-          date: { $gte: start, $lte: end }
+          date: { $gte: start, $lte: end },
+          timeSlot: timeSlot,
+          status: "booked"
         }
       }
     });
-
-    // Map nurse bookings
-    const nurseBookingMap = {};
-    bookings.forEach(b => {
-      nurseBookingMap[b.nurseId.toString()] = b.bookings.filter(slot =>
-        slot.date >= start && slot.date <= end
-      );
-    });
-
-    const nurses = allNurses.map(n => ({
-      _id: n._id,
-      profile: n.profile,
-      availableTimes: Array.isArray(n.profile.time) ? n.profile.time : (n.profile.time ? [n.profile.time] : []),
-      bookedSlots: nurseBookingMap[n._id.toString()] || []
-    }));
-
-    // console.log("Nurses with bookings:", nurses);
-
-    if (nurses.length === 0) {
-      return res.status(200).json({
-        flashMessage: "No available nurses found for the selected date range",
-        nurses: []
-      });
+    const bookedNurseIds = new Set(bookings.map(b => b.nurseId.toString()));
+    const availableNurses = allNurses.filter(
+      n => !bookedNurseIds.has(n._id.toString())
+    );
+    if (availableNurses.length === 0) {
+      req.flash("error", "No available nurses found for the selected date range and slot.");
+      return res.redirect("/admin/allSubscriptions");
     }
-
-    return res.status(200).json({
-      flashMessage: "Available nurses fetched successfully",
-      nurses
+    req.flash("success", "Available nurses fetched successfully!");
+    return res.render("assignNurse", {
+      nurses: availableNurses,
+      startDate,
+      endDate,
+      timeSlot,
+      success_msg: req.flash("success")
     });
-
-
   } catch (err) {
     console.error("Available nurse error:", err);
-    return res.status(500).json({ flashMessage: "Something went wrong, please try again later" });
+    req.flash("error", "Something went wrong while fetching available nurses.");
+    return res.redirect("/admin/allSubscriptions");
   }
 };
+
+
+
+// exports.getAvailableNurses = async (req, res) => {
+//   try {
+//     const { startDate, endDate } = req.query;
+//     const start = new Date(startDate);
+//     const end = new Date(endDate);
+
+//     if (!startDate || !endDate) {
+//       return res.status(400).json({ flashMessage: "Start date and end date are required" });
+//     }
+
+//     const allNurses = await Nurse.find({ isApproved: true });
+//     // console.log("All nurses:", allNurses);
+
+//     const bookings = await Booking.find({
+//       bookings: {
+//         $elemMatch: {
+//           date: { $gte: start, $lte: end }
+//         }
+//       }
+//     });
+
+//     // Map nurse bookings
+//     const nurseBookingMap = {};
+//     bookings.forEach(b => {
+//       nurseBookingMap[b.nurseId.toString()] = b.bookings.filter(slot =>
+//         slot.date >= start && slot.date <= end
+//       );
+//     });
+
+//     const nurses = allNurses.map(n => ({
+//       _id: n._id,
+//       profile: n.profile,
+//       availableTimes: Array.isArray(n.profile.time) ? n.profile.time : (n.profile.time ? [n.profile.time] : []),
+//       bookedSlots: nurseBookingMap[n._id.toString()] || []
+//     }));
+
+//     // console.log("Nurses with bookings:", nurses);
+
+//     if (nurses.length === 0) {
+//       return res.status(200).json({
+//         flashMessage: "No available nurses found for the selected date range",
+//         nurses: []
+//       });
+//     }
+
+//     return res.status(200).json({
+//       flashMessage: "Available nurses fetched successfully",
+//       nurses
+//     });
+
+
+//   } catch (err) {
+//     console.error("Available nurse error:", err);
+//     return res.status(500).json({ flashMessage: "Something went wrong, please try again later" });
+//   }
+// };
 
 
 
