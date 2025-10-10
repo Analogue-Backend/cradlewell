@@ -12,6 +12,8 @@ const slotChangeRequestSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
   approvedAt: { type: Date },
   requestId:{type:String,required:true},
+  reasonForRejection:{type:String,required:false}
+
   
 
 });

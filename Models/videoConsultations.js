@@ -10,6 +10,7 @@ const videoConsultationSchema = new mongoose.Schema({
   zoomLink: { type: String },
   doctorName: { type: String},
   doctorImage:{ type: String },
+  reasonForRejection:{type:String,required:false},
 }, { timestamps: true });
 
 module.exports = mongoose.model("VideoConsultation", videoConsultationSchema);

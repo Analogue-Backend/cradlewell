@@ -7,11 +7,9 @@ const SlotAssignment = require("../../Models/SlotAssignmentModel");
 exports.getSettings =  async (req, res) => {
   try {
     const settings = await Settings.findOne(); 
-
     if (!settings) {
       return res.status(404).json({ success: false, message: "Settings not found" });
     }
-
     res.status(200).json({
       aboutUs: settings.aboutUs,
       termsAndConditions: settings.termsAndConditions,
@@ -19,7 +17,6 @@ exports.getSettings =  async (req, res) => {
       cancellationPolicy: settings.cancellationPolicy,
 
     });
-
   } catch (error) {
     console.error("Error fetching settings:", error);
     res.status(500).json({ success: false, message: "Server error" });
@@ -43,9 +40,6 @@ exports.getNeedHelp = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
-
-
-
 exports.getYogaAccess = async (req, res) => {
   try {
     const userId = req.userId;
@@ -80,8 +74,6 @@ exports.getYogaAccess = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
-
-
 
 exports.getCurrentPlans = async (req, res) => {
   try {

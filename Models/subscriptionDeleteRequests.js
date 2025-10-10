@@ -7,7 +7,8 @@ const subscriptionDeleteRequestSchema = new mongoose.Schema({
   status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
   requestedAt: { type: Date, default: Date.now },
   approvedAt: { type: Date },
-  rejectedAt: { type: Date }
+  rejectedAt: { type: Date },
+  reasonForRejection:{type:String,required:false}
 } ,{ timestamps: true });
 
 

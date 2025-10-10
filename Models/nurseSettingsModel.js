@@ -1,0 +1,20 @@
+const mongoose = require("mongoose");
+
+const nurseSettingsSchema = new mongoose.Schema({
+    generalInfo: { type: String, required: false, default: "General Information" },
+    aboutUs: { type: String, required: false, default: "About Us" },
+    exchangePolicy: { type: String, required: false, default: "Exchange Policy" },
+    termsAndConditions: { type: String, required: false, default: "Terms and Conditions" },
+    refundPolicy: { type: String, required: false, default: "Refund Policies" },
+    cancellationPolicy: { type: String, required: false, default: "Cancellation policies" },
+    emailSupport: {type: String, required: false, default: "contact@admin.com"},
+    whatsAppNumber: {type: String, required: false, default: "9988774455"},
+    contactSupport: {type: String, required: false, default: "9988774455"},
+    emergencyHotline: {type: String, required: false, default: "9988774455"},
+    
+}, { timestamps: true }
+);
+
+const settings = mongoose.model("nurseSettings", nurseSettingsSchema);
+
+module.exports = settings;
