@@ -14,8 +14,15 @@ const carePackageSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  perDayPrice:{type:String},
   isEnabled:{ type: Boolean, default: true },
-  videoConsultationCount:{type: String }
+  videoConsultationCount:{type: String },
+    specializations: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Specialization",
+    },
+  ],
 });
 
 module.exports = mongoose.model('CarePackage', carePackageSchema);

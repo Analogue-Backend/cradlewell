@@ -16,11 +16,8 @@ exports.addBaby = async (req, res) => {
       aadharNumber,
       gender,
       birthWeight,
-      birthWeightUnit,
       height,
-      heightUnit,
       headCircumference,
-      headCircumferenceUnit,
       feeding,
       vaccine,
       healthStatus,
@@ -33,29 +30,12 @@ exports.addBaby = async (req, res) => {
     if (!user) return res.status(404).json({ message: "User not found" });
 
     const validations = [
-      validation.requiredFeilds({ name, dob, age, gender, birthWeight, birthWeightUnit, height, heightUnit, headCircumference, headCircumferenceUnit, feeding, vaccine, healthStatus, hasMedicalHistory }),
+      validation.requiredFeilds({ name, dob, age, gender, feeding, healthStatus, hasMedicalHistory }),
       validation.validateName(name, 2, 50),
       validation.validateDOB(dob),
-      validation.validateVaccine(vaccine),
       validation.isNumber(age, 0, 20, "Age"),
-      // aadharNumber ? validation.isValidAadhaar(aadharNumber) : null,
       validation.isIn(gender, ["Male", "Female", "Other"]),
-      validation.isIn(birthWeightUnit, ["kg", "lb"]),
-      validation.isIn(heightUnit, ["cm", "ft"]),
-      validation.isIn(headCircumferenceUnit, ["cm"]),
-      birthWeightUnit === "kg"
-        ? validation.isNumber(birthWeight, 0.1, 10, "Birth Weight (kg)")
-        : birthWeightUnit === "lb"
-          ? validation.isNumber(birthWeight, 0.2, 22, "Birth Weight (lb)")
-          : "Invalid birth weight unit",
-      heightUnit === "cm"
-        ? validation.isNumber(height, 20, 100, "Height (cm)")
-        : heightUnit === "ft"
-          ? validation.isNumber(height, 0.7, 3.3, "Height (ft)")
-          : "Invalid height unit",
-      validation.isNumber(headCircumference, 10, 60, "Head Circumference (cm)"),
       validation.isIn(feeding, ["Breastfeeding", "Formula", "Mixed"]),
-      validation.validateString(vaccine, 1, 50),
       validation.isBoolean(hasMedicalHistory),
       note ? validation.validateString(note, 0, 500) : null,
     ];
@@ -93,11 +73,8 @@ exports.addBaby = async (req, res) => {
       aadharNumber,
       gender,
       birthWeight,
-      birthWeightUnit,
       height,
-      heightUnit,
       headCircumference,
-      headCircumferenceUnit,
       feeding,
       vaccine,
       healthStatus,
@@ -191,11 +168,8 @@ exports.editBaby = async (req, res) => {
       age: req.body.age,
       gender: req.body.gender,
       birthWeight: req.body.birthWeight,
-      birthWeightUnit: req.body.birthWeightUnit,
       height: req.body.height,
-      heightUnit: req.body.heightUnit,
       headCircumference: req.body.headCircumference,
-      headCircumferenceUnit: req.body.headCircumferenceUnit,
       feeding: req.body.feeding,
       vaccine: req.body.vaccine,
       healthStatus: req.body.healthStatus,

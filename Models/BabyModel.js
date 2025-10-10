@@ -5,31 +5,16 @@ const babySchema = new mongoose.Schema({
   name: { type: String, required: true },
   dob: { type: Date, required: true },
   age: { type: Number, required: true },
-
   aadharNumber: { type: String },
-
   gender: { type: String, enum: ["Male", "Female", "Other"], required: true },
-
-  birthWeight: { type: Number, required: true },
-  birthWeightUnit: { type: String, enum: ["kg", "lb"], required: true },
-
-  height: { type: Number, required: true },
-  heightUnit: { type: String, enum: ["cm", "ft"], required: true },
-
-  headCircumference: { type: Number, required: true },
-  headCircumferenceUnit: { type: String, enum: ["cm"], default: "cm" },
-
+  birthWeight: { type: Number},
+  height: { type: Number},
+  headCircumference: { type: String },
   feeding: { type: String },
   vaccine: { type: String },
-  healthStatus: [{
-    type: String
-  }],
-
+  healthStatus: [{type: String }],
   hasMedicalHistory: { type: Boolean, default: false },
-  medicalHistoryFiles: {
-    type: [String], // ✅ Array of file paths
-    default: []
-  },
+  medicalHistoryFiles: {type: [String],default: []},
   note: { type: String, maxlength: 500 }
 }, { timestamps: true });
 

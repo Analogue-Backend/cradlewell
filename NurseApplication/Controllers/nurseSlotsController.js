@@ -27,10 +27,8 @@ function formatDuration(totalMinutes) {
 exports.getSummaryCard = async (req, res) => {
   const nurseId = req.nurseId;
   const today = moment().startOf("day");
-  const tomorrow = moment(today).add(1, "day");
 
   try {
-    // Fetch all slots for this nurse
     const slots = await SlotAssignment.find({
       "dates.primaryNurse": nurseId
     });
@@ -50,8 +48,6 @@ exports.getSummaryCard = async (req, res) => {
 
         const isCompleted =
           dateEntry.isCheckInCompleted && dateEntry.isCheckoutCompleted;
-
-        //  Use timeServed instead of parsing timeSlot
         const duration = parseDuration(dateEntry.timeServed);
 
         if (date.isSame(today, "day")) {
@@ -96,8 +92,6 @@ exports.getTodaysSlots = async (req, res) => {
       .lean();
 
     const userIds = nurseSlots.map((slot) => slot.userId?._id).filter(Boolean);
-
-    // Fetch subscriptions for these users
     const subscriptions = await UserSubscription.find({
       userId: { $in: userIds },
       paymentStatus: "paid",
@@ -110,7 +104,6 @@ exports.getTodaysSlots = async (req, res) => {
       subscriptionMap[sub.userId.toString()] = sub._id;
     });
 
-    //  Fetch leave requests for today's nurse slots
     const dateIds = nurseSlots.flatMap((slot) =>
       slot.dates
         .filter(
@@ -136,7 +129,6 @@ exports.getTodaysSlots = async (req, res) => {
 
     console.log(leaveRequests)
 
-    // Prepare response
     const todaySlots = nurseSlots.flatMap((slot) => {
       const todayDateEntry = slot.dates.find(
         (dateObj) =>
@@ -222,7 +214,6 @@ exports.getTomorrowSlots = async (req, res) => {
 
       if (!match) return [];
 
-      const userIdStr = slot.userId?._id?.toString();
       return {
         userName: slot.userId?.profile?.fullName || "N/A",
         packageName: slot.packageName || "N/A",
@@ -231,7 +222,6 @@ exports.getTomorrowSlots = async (req, res) => {
         dateId: match._id || null,
         address: slot.userId?.profile?.address || "Address not available",
         phoneNumber: slot.userId?.phoneNumber || null,
-        // subscriptionId: subscriptionMap[userIdStr] || null,
         subscriptionId: slot.subscriptionId || null,
       };
     });

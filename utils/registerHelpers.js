@@ -27,6 +27,18 @@ exports.initHelper = () => {
         return new Date(date).toISOString().split('T')[0]; // '2025-04-28'
     });
 
+hbs.registerHelper('contains', function(item, list, options) {
+    if (!list) return options.inverse(this);
+
+    const arr = Array.isArray(list) ? list : [list];
+    const strItem = item != null ? item.toString() : '';
+
+    const found = arr.some(i => i != null && i.toString() === strItem);
+
+    return found ? options.fn(this) : options.inverse(this);
+});
+
+
     hbs.registerHelper('formatDateForInput', function (date) {
         if (!date) return '';
         const d = new Date(date);

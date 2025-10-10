@@ -18,18 +18,15 @@ const razorpay = new Razorpay({
 exports.subscribeToPackage = async (req, res) => {
   try {
     const userId = req.userId;
-    const { carePackageId, selectedTimeSlot, startDate, babyId, isTrial, duration } = req.body;
+    const { carePackageId, selectedTimeSlot, startDate,endDate, babyId, duration } = req.body;
 
-    if (!carePackageId || !selectedTimeSlot || !startDate || (!isTrial && !duration)) {
+    if (!carePackageId || !selectedTimeSlot || !startDate || !duration) {
       return res.status(400).json({ message: "Missing required fields" });
     }
 
     const user = await UserModel.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
 
-    if (!user.profile.kycStatus || user.profile.kycStatus !== "accepted") {
-      return res.status(403).json({ message: "KYC verification is required before subscribing" });
-    }
 
     const baby = await BabyModel.findOne({ _id: babyId, userId });
     if (!baby) return res.status(404).json({ message: "Baby not found or does not belong to user" });
@@ -43,35 +40,16 @@ exports.subscribeToPackage = async (req, res) => {
       paymentStatus: "paid",
     });
 
-    let price = 0;
-    let finalDuration = isTrial ? 1 : Number(duration);
+    const finalDuration = Number(duration);
+    if (finalDuration <= 7) return res.status(400).json({ message: "Duration must be Greater than 7 days" });
+
     const parsedStartDate = new Date(startDate);
-    const endDate = new Date(parsedStartDate);
+    const parsedEndDate = new Date(endDate);
 
-    if (isTrial) {
-      const existingTrial = await UserSubscription.findOne({ userId, isTrial: true });
-      if (existingTrial) {
-        return res.status(400).json({
-          message:
-            "Your free trial has ended. Each user is entitled to only one free trial. Please subscribe to continue enjoying premium features",
-        });
-      }
-
-      endDate.setDate(parsedStartDate.getDate());
-      price = 0;
-    } else {
-      if (![15, 30].includes(Number(duration)))
-        return res.status(400).json({ message: "Invalid duration. Must be 15 or 30 days" });
-
-      price = duration === 15 ? Math.floor(carePackage.price / 2) : carePackage.price;
-      endDate.setDate(parsedStartDate.getDate() + Number(duration) - 1);
-    }
-
-    
+    let price = finalDuration * carePackage.perDayPrice;
     if (activeSubscription) {
       const currentPackage = await CarePackages.findById(activeSubscription.carePackageId);
-      const currentPrice =
-        activeSubscription.duration === 15 ? Math.floor(currentPackage.price / 2) : currentPackage.price;
+      const currentPrice = activeSubscription.duration * currentPackage.perDayPrice;
 
       if (price <= currentPrice) {
         return res.status(400).json({ message: "Upgrade must be higher package or longer duration" });
@@ -90,61 +68,17 @@ exports.subscribeToPackage = async (req, res) => {
       selectedTimeSlot,
       packageName: carePackage.name,
       babyId,
-      isTrial: !!isTrial,
+      isTrial: false,
       startDate: parsedStartDate,
-      endDate,
+      endDate:parsedEndDate,
       duration: finalDuration,
-      paymentStatus: isTrial ? "paid" : "pending",
-      amountPaid: isTrial ? 0 : amountInPaise,
+      paymentStatus: "pending",
+      amountPaid: amountInPaise,
     });
 
     await newSubscription.save();
 
-
-    if (isTrial) {
-      user.subscriptionStatus = "active";
-      await user.save();
-
-      await adminNotificationModel.create({
-        userId: user._id,
-        title: "New Trial Activated",
-        description: `${user.profile.fullName} started a trial for ${carePackage.name}. Please assign a nurse as soon as possible.`,
-        type: "trial",
-      });
-
-      const title = "🎉 Trial Activated";
-      const body = `Your free trial for ${carePackage.name} started on ${parsedStartDate.toDateString()} at ${selectedTimeSlot}.`;
-
-      if (user.fcmToken && user.fcmTokenType) {
-        const response = await sendPushNotification(
-          user._id,
-          user.fcmToken,
-          user.fcmTokenType,
-          title,
-          body,
-          { type: "trialActivated", subscriptionId: newSubscription._id }
-        );
-
-        await notificationModel.create({
-          title,
-          body,
-          recipients: [
-            {
-              userId: user._id,
-              fcmToken: user.fcmToken,
-              fcmTokenType: user.fcmTokenType,
-              responseId: response.responseId || null,
-              read: false,
-            },
-          ],
-          status: response.success ? "sent" : "failed",
-          type: "trialActivated",
-        });
-      }
-
-      return res.status(200).json({ message: "Trial Activated", subscription: newSubscription });
-    }
-
+    // Create Razorpay order
     const razorpayOrder = await razorpay.orders.create({
       amount: amountInPaise,
       currency: "INR",
@@ -167,6 +101,7 @@ exports.subscribeToPackage = async (req, res) => {
     return res.status(500).json({ message: "Subscription failed", error: error.message });
   }
 };
+
 
 
 exports.verifySubscriptionPayment = async (req, res) => {
@@ -220,8 +155,8 @@ exports.verifySubscriptionPayment = async (req, res) => {
     const carePackage = await CarePackages.findById(carePackageId);
 
     if (user && user.fcmToken && user.fcmTokenType) {
-      const title = "Subscription Activated 🎉";
-      const body = `Your subscription for ${carePackage.name} has been activated successfully.`;
+      const title = "Service Activated 🎉";
+      const body = `Your service for ${carePackage.name} has been activated successfully.`;
 
       const response = await sendPushNotification(
         user._id,
@@ -251,13 +186,13 @@ exports.verifySubscriptionPayment = async (req, res) => {
 
     await adminNotificationModel.create({
       userId: user._id,
-      title: "New Subscription",
-      description: `${user.profile.fullName} subscribed to ${carePackage.name}. Please assign a nurse as soon as possible.`,
+      title: "New Service",
+      description: `${user.profile.fullName} paid to ${carePackage.name}. Please assign a nurse as soon as possible.`,
       type: "subscription",
     });
 
     return res.status(200).json({
-      message: "Payment verified and subscription activated",
+      message: "Payment verified and service activated",
       subscription,
     });
   } catch (error) {
