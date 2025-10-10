@@ -19,7 +19,7 @@ const deleteAccount = require("../../AdminPanel/Controllers/deleteAccountRequest
 const reportController = require("../../AdminPanel/Controllers/reportController");
 const reviewController = require("../../AdminPanel/Controllers/reviewController");
 const adminNotificationController = require("../Controllers/adminNotificationController");
-const { nurseAllSettings } = require("../Controllers/nurseSettingsController");
+// const { nurseAllSettings } = require("../Controllers/nurseSettingsController");
 // --- Auth --
 
 
