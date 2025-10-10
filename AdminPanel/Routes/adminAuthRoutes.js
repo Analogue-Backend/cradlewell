@@ -80,13 +80,10 @@ router.get('/yoga-sessions', isAdmin, yogaController.getAllSessions)
 
 
 router.get('/allNurse', isAdmin, nurseController.getNurse)
-
+router.post('/toggle-nurse-status/:id',isAdmin,nurseController.toggleNurseStatus)
 router.get('/allSubscriptions', isAdmin, subscriptionsController.getAllSubscriptions)
-
 router.get("/subscription/:id", isAdmin, subscriptionsController.viewSubscriptionAndAssignNurse);
 router.post("/subscription/assign-nurse/:id", isAdmin, subscriptionsController.assignNurseToSlot);
-
-
 router.get("/available-nurses", isAdmin, subscriptionsController.getAvailableNurses);
 router.get("/Nurse/:id", isAdmin, nurseController.viewNurseDetails)
 

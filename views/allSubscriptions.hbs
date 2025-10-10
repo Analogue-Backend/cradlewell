@@ -163,7 +163,13 @@
                                         </td>
                                         <td>{{DateTime7 this.startDate}}</td>
                                         <td>{{DateTime7 this.endDate}}</td>
-                                     <td>{{this.pauseDates}}</td>
+                                    <td>
+  {{#if this.pauseDates}}
+    {{DateTime7 this.pauseDates}}
+  {{else}}
+    null
+  {{/if}}
+</td>
                                         <td>
                                             <span class="status-badge 
   {{#if (eq (lowercase this.paymentStatus) " paid")}}status-paid {{else if (eq (lowercase this.paymentStatus) "pending"

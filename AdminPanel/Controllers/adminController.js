@@ -66,17 +66,38 @@ exports.dashboard = async function (req, res) {
     ]);
 
     // Convert into simple object
-    let trialCount = 0;
-    let regularCount = 0;
-    subscriptionTypeCounts.forEach(item => {
-      if (item._id === true) {
-        trialCount = item.count;
-      } else {
-        regularCount = item.count;
-      }
-    });
-
-
+    // let trialCount = 0;
+    // let regularCount = 0;
+    // subscriptionTypeCounts.forEach(item => {
+    //   if (item._id === true) {
+    //     trialCount = item.count;
+    //   } else {
+    //     regularCount = item.count;
+    //   }
+    // });
+    const carePackageCounts = await userSubscription.aggregate([
+  {
+    $group: {
+      _id: "$carePackageId",
+      count: { $sum: 1 }
+    }
+  },
+  {
+    $lookup: {
+      from: "carepackages",
+      localField: "_id",
+      foreignField: "_id",
+      as: "package"
+    }
+  },
+  { $unwind: "$package" },
+  {
+    $project: {
+      carePackageName: "$package.name",
+      count: 1
+    }
+  }
+]);
     // Get nurse calendars with bookings
     const nurseCalendars = await Booking.aggregate([
       {
@@ -238,8 +259,9 @@ exports.dashboard = async function (req, res) {
       nurseCalendars: JSON.parse(JSON.stringify(nurseCalendars)), // Ensure it's a plain object
       totalBookings,
       onLeave,
-      regularCount,
-      trialCount,
+      // regularCount,
+      // trialCount,
+      carePackageCounts,
       activeBookings,
       success: req.flash('success'),
       error: req.flash('error'),
