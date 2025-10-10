@@ -31,7 +31,8 @@ router
   .post("/set-kyc-slot",authenticated,userController.setKycSlot)
   .get("/get-home-banners", authenticated, userController.getHomeBanners)
   .get("/all-packages", authenticated, userController.getAllCarePackages)
-  .get("/care-packages/:id/slots", authenticated,userController.getCarePackageSlots);
+  .get("/care-packages/:id/slots", authenticated,userController.getCarePackageSlots)
+  .get("/care-package/:id",authenticated,cancelSubscription.getSpecilization);
 
 
 // --- Baby ---

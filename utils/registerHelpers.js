@@ -20,6 +20,13 @@ exports.initHelper = () => {
         const d = new Date(date);
         return d.toISOString().split('T')[0]; // formats as yyyy-mm-dd
     });
+    hbs.registerHelper("range", function (from, to, block) {
+  let result = "";
+  for (let i = from; i <= to; i++) {
+    result += block.fn(i);
+  }
+  return result;
+});
 
 
     hbs.registerHelper('formatDate11', function (date) {

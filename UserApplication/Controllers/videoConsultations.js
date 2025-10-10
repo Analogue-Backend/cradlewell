@@ -1,18 +1,19 @@
 const CarePackageModel = require("../../Models/CarePackageModel");
+const SpecilizationModel = require("../../Models/SpecilizationModel");
 const UserSubscriptionModel = require("../../Models/UserSubscriptionModel");
 const videoConsultations = require("../../Models/videoConsultations");
 
 
 exports.makeVideoConsultation = async (req, res) => {
   try {
-    const { subscriptionId, babyId, date, time } = req.body;
+    const { subscriptionId, babyId, date, time,specializationId  } = req.body;
     const userId = req.userId;
 
     console.log("Received Date:", date);
     console.log("Received Time:", time);
 
     // ✅ Check mandatory fields
-    if (!subscriptionId || !babyId || !date || !time) {
+    if (!subscriptionId || !babyId || !date || !time ||!specializationId ) {
       return res
         .status(400)
         .json({ success: false, message: "All fields are required" });
@@ -27,6 +28,14 @@ exports.makeVideoConsultation = async (req, res) => {
     const carePackage = subscription.carePackageId;
     if (!carePackage) {
       return res.status(404).json({ success: false, message: "Care package not found" });
+    }
+
+
+
+    // ✅ Fetch specialization name
+    const specialization = await SpecilizationModel.findById(specializationId);
+    if (!specialization) {
+      return res.status(400).json({ success: false, message: "Specialization not found" });
     }
 
     const existingConsultations = await videoConsultations.countDocuments({
@@ -113,6 +122,8 @@ exports.makeVideoConsultation = async (req, res) => {
     const newConsultation = new videoConsultations({
       userId,
       subscriptionId,
+      specializationId,
+      specializationName: specialization.specializationName, 
       babyId,
       scheduledAt: selectedDateTime, 
       date, 

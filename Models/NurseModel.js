@@ -5,7 +5,7 @@ const nurseSchema = new mongoose.Schema({
   otp: { type: String },
   isVerified: { type: Boolean, default: false },
   isApproved: { type: Boolean, default: false },
-  formattedNurseId: { type: String, unique: true },
+  formattedNurseId: { type: String },
   profile: {
     image: { type: String },
     fullName: { type: String },
@@ -17,6 +17,7 @@ const nurseSchema = new mongoose.Schema({
     specialization: { type: String },
     experience: { type: String },
     preferredWorkingHours: { type: String },
+    shift:{type:String},
     time:{ type: String},
     address: { type: String },
     document: [{ type: String }],

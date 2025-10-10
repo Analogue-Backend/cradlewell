@@ -18,6 +18,7 @@ exports.createNurseProfile = async (req, res) => {
       preferredWorkingHours,
       address,
       time,
+      shift,
     } = req.body;
     console.log("Request Body:", req.body);
 
@@ -83,6 +84,7 @@ exports.createNurseProfile = async (req, res) => {
       preferredWorkingHours,
       address,
       time,
+      shift,
       document: documentPaths,
       isProfileSubmitted: true,
     };
@@ -144,6 +146,7 @@ exports.editNurseProfile = async (req, res) => {
       preferredWorkingHours,
       address,
       time,
+      shift,
     } = req.body;
 
     // ✅ Find nurse
@@ -189,6 +192,7 @@ exports.editNurseProfile = async (req, res) => {
     if (preferredWorkingHours) nurse.profile.preferredWorkingHours = preferredWorkingHours;
     if (address) nurse.profile.address = address;
     if (time) nurse.profile.time = time;
+    if(shift) nurse.profile.shift = shift;
 
     nurse.profile.isProfileSubmitted = true;
 

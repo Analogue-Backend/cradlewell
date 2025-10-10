@@ -160,6 +160,7 @@ exports.getCurrentPlans = async (req, res) => {
         startDate: subscription.startDate,
         endDate: subscription.endDate,
         daysPaused,
+        pauseCount: subscription.carePackageId?.pauseCount,
         pauseDates: validPauseDates,     
         pauseRanges: pauseDaysFormatted, 
         daysLeft,

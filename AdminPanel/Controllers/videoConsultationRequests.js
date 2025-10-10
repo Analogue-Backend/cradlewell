@@ -22,12 +22,12 @@ exports.getAllVideoConsultationRequests = async (req, res) => {
 
 exports.approveVideoConsultation = async (req, res) => {
   try {
-    const { zoomLink, doctorName } = req.body;
+    const { zoomLink } = req.body;
     const { id } = req.params;
-    const doctorImage = req.files ? req.files.doctorImage : null;
+   
 
-    if (!zoomLink || !doctorName) {
-      req.flash("error", "Zoom link and doctor name are required");
+    if (!zoomLink ) {
+      req.flash("error", "Zoom link is are required");
       return res.redirect("/admin/videoConsultationRequests");
     }
 
@@ -37,12 +37,7 @@ exports.approveVideoConsultation = async (req, res) => {
       return res.redirect("/admin/videoConsultationRequests");
     }
 
-    if (!doctorImage) {
-      req.flash("error", "Doctor Image is required");
-      return res.redirect("/admin/videoConsultationRequests");
-    }
 
-    // Fetch the consultation
     const consultation = await videoConsultations.findById(id);
     if (!consultation) {
       req.flash("error", "Consultation not found");
@@ -114,12 +109,10 @@ const parseDateTime = (dateStr, timeStr) => {
       return res.redirect("/admin/videoConsultationRequests");
     }
 
-    const doctorImagePath = await handleFileUpload(doctorImage, "DoctorImages");
 
     consultation.status = "approved";
     consultation.zoomLink = zoomLink;
-    consultation.doctorName = doctorName;
-    consultation.doctorImage = doctorImagePath;
+    
 
     await consultation.save();
 

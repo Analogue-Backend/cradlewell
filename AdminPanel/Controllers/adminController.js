@@ -338,7 +338,7 @@ exports.updateProfile = async (req, res) => {
 exports.getUser = async (req, res) => {
   try {
 
-    const users = await User.find({ "profile.kycStatus": "accepted" })
+    const users = await User.find()
       .sort({ createdAt: -1 })
       .lean();
 
@@ -434,7 +434,11 @@ exports.viewUserBabies = async (req, res) => {
 
     const babies = await Baby.find({ userId });
 
-    const subscriptions = await UserSubscriptionModel.find({ userId })
+    // ✅ Get only PAID subscriptions
+    const subscriptions = await UserSubscriptionModel.find({
+      userId,
+      paymentStatus: "paid" // or isPaid: true based on your schema
+    })
       .populate("babyId")
       .populate("carePackageId");
 
@@ -462,27 +466,6 @@ exports.viewUserBabies = async (req, res) => {
 
 
 
-exports.getKycRequests = async (req, res) => {
-  try {
-    const users = await User.find({
-      "profile.kycStatus": { $in: ["notRequested", "requested", "pending"] }
-    }).sort({ createdAt: -1 });
-    res.render("kycRequests", {
-      allUsers: users,
-      pendingUsers: users.filter(u => u.profile.kycStatus === "pending"),
-      requestedUsers: users.filter(u => u.profile.kycStatus === "requested"),
-      notRequestedUsers: users.filter(u => u.profile.kycStatus === "notRequested"),
-
-      success: req.flash("success"),
-      error: req.flash("error"),
-    });
-  } catch (err) {
-    res.render("admin/kycRequests", {
-      users: [],
-      error: "Failed to fetch KYC requests",
-    });
-  }
-};
 
 exports.updateKycStatus = async (req, res) => {
   try {
@@ -558,22 +541,6 @@ exports.updateKycStatus = async (req, res) => {
 
 
 
-exports.getRejectedKycUsers = async (req, res) => {
-  try {
-    const rejectedUsers = await User.find({ "profile.kycStatus": "rejected" }).sort({ createdAt: -1 });
-    res.render("rejectedKycUsers", {
-      users: rejectedUsers,
-      success: req.flash("success"),
-      error: req.flash("error"),
-    });
-  } catch (err) {
-    req.flash("error", "Server error while fetching rejected KYC users");
-    res.render("admin/rejectedKycUsers", {
-      users: [],
-      error: " Failed to fetch rejected KYC users",
-    });
-  }
-};
 
 
 exports.getNurse = async (req, res) => {

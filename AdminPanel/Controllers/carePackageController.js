@@ -4,8 +4,8 @@ const { updateFileUpload } = require('../../middlewares/auth')
 
 exports.getAllCarePackages = async (req, res) => {
     try {
-        const packages = await CarePackage.find();
         const specilizations = await SpecilizationModel.find();
+          const packages = await CarePackage.find().populate("specializations", "specializationName");
         console.log(specilizations)
         res.render('carePackages/list', {
              packages, 

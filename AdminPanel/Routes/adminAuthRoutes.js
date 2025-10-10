@@ -41,7 +41,7 @@ router
   .get("/dashboard", isAdmin, adminController.dashboard)
   .get("/adminprofile", isAdmin, adminController.adminProfile)
   .post("/updateProfile/:id", isAdmin, adminController.updateProfile)
-  .get("/kycRequests", isAdmin, adminController.getKycRequests)
+
   .get("/allUsers", isAdmin, adminController.getUser)
   .get("/allUnapprovedNurses", isAdmin, adminController.getNurse)
   .post("/nurse/:nurseId/approve", isAdmin, adminController.approveNurse)
@@ -51,7 +51,6 @@ router
 
 
 router.post("/verify-kyc", isAdmin, adminController.updateKycStatus);
-router.get("/rejectedKycUsers", isAdmin, adminController.getRejectedKycUsers);
 router.patch("/care-packages/:packageId/toggle", isAdmin, carePackageController.toggleCarePackage);
 
 // --- Care Packages ---

@@ -1,4 +1,5 @@
 const adminNotificationController = require("../../AdminPanel/Controllers/adminNotificationController");
+const CarePackageModel = require("../../Models/CarePackageModel");
 const UserModel = require("../../Models/UserModel");
 const UserSubscription = require("../../Models/UserSubscriptionModel");
 const adminNotificationModel = require("../../Models/adminNotificationModel");
@@ -84,3 +85,22 @@ exports.getSubscriptionStatus = async (req, res) => {
   }
 };
 
+
+exports.getSpecilization = async(req,res)=>{
+    try {
+    const { id } = req.params;
+
+    const carePackage = await CarePackageModel.findById(id)
+      .populate("specializations", "specializationName") 
+
+    if (!carePackage) {
+      return res.status(404).json({ message: "Care package not found" });
+    }
+
+
+    return res.status(200).json(carePackage);
+  } catch (error) {
+    console.error("Get CarePackage Error:", error);
+    return res.status(500).json({ message: "Server error", error: error.message });
+  }
+}
