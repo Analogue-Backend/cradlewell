@@ -23,6 +23,7 @@ const carePackageSchema = new mongoose.Schema({
       ref: "Specialization",
     },
   ],
+  pauseCount:{type:String},
 });
 
 module.exports = mongoose.model('CarePackage', carePackageSchema);
