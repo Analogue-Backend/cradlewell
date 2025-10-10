@@ -133,13 +133,12 @@
                                         <th>phone Number</th>
                                         <th>Baby Name</th>
                                         <th>Package Name</th>
-                                        <th>Trial</th>
                                         <th>Slot Timing</th>
                                         <th>Duration</th>
                                         <th>Amount Paid (₹)</th>
                                         <th>Start Date</th>
                                         <th>End Date</th>
-                                        <th>Days Left</th>
+                                        <th>Paused Dates</th>
                                         <th>Status</th>
                                         <th>Is Nurse Assigned</th>
                                         <th class="no-export">Allocate Nurse</th>
@@ -153,16 +152,9 @@
                                         <td>{{this.userId.phoneNumber}}</td>
                                         <td>{{this.babyId.name}}</td>
                                         <td>{{this.carePackageId.name}}</td>
-                                        <td>
-                                            <span
-                                                class="status-badge {{#if this.isTrial}}status-trial{{else}}status-no-trial{{/if}}">
-                                                {{#if this.isTrial}}Yes{{else}}No{{/if}}
-                                            </span>
-                                        </td>
                                         <td>{{this.selectedTimeSlot}}</td>
                                         <td>{{this.duration}} Days</td>
-
-                                        <td>
+                                         <td>
                                             {{#if this.amountInRupees}}
                                             ₹{{this.amountInRupees}}
                                             {{else}}
@@ -171,7 +163,7 @@
                                         </td>
                                         <td>{{DateTime7 this.startDate}}</td>
                                         <td>{{DateTime7 this.endDate}}</td>
-                                        <td>{{this.daysLeft}}</td>
+                                     <td>{{this.pauseDates}}</td>
                                         <td>
                                             <span class="status-badge 
   {{#if (eq (lowercase this.paymentStatus) " paid")}}status-paid {{else if (eq (lowercase this.paymentStatus) "pending"

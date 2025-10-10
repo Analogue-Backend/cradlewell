@@ -1,12 +1,15 @@
 const CarePackage = require('../../Models/CarePackageModel');
+const SpecilizationModel = require('../../Models/SpecilizationModel');
 const { updateFileUpload } = require('../../middlewares/auth')
 
 exports.getAllCarePackages = async (req, res) => {
     try {
         const packages = await CarePackage.find();
+        const specilizations = await SpecilizationModel.find();
+        console.log(specilizations)
         res.render('carePackages/list', {
              packages, 
-            
+            specilizations,
             success: req.flash('success'),
             error: req.flash('error')
             });
@@ -15,19 +18,23 @@ exports.getAllCarePackages = async (req, res) => {
         res.redirect('/admin/dashboard');
     }
 };
-
-// GET: Show add package form
-exports.getAddCarePackage = (req, res) => {
-    res.render('carePackages/form', {
-         pkg: null ,
-         
+exports.getAddCarePackage = async (req, res) => {
+    try {
+        const specializations = await SpecilizationModel.find(); // fetch all
+        res.render('carePackages/form', {
+            pkg: null,
+            specializations, // pass to template
             success: req.flash('success'),
             error: req.flash('error')
         });
+    } catch (err) {
+        console.error(err);
+        res.redirect('/admin/care-packages');
+    }
 };
 
 exports.saveCarePackage = async (req, res) => {
-    const { id, name, price, originalPrice, duration,days, description,videoConsultationCount } = req.body;
+    const { id, name, price, originalPrice, duration,days, description,videoConsultationCount ,perDayPrice,specializations} = req.body;
 
     const features = Array.isArray(req.body.features)
         ? req.body.features
@@ -85,6 +92,12 @@ exports.saveCarePackage = async (req, res) => {
             days,
             features,
             videoConsultationCount,
+            perDayPrice,
+             specializations: Array.isArray(specializations)
+        ? specializations
+        : specializations
+        ? [specializations]
+        : [], 
         };
 
         if (picPath) carePackageData.pic = picPath;
@@ -109,11 +122,13 @@ exports.saveCarePackage = async (req, res) => {
 exports.getEditCarePackage = async (req, res) => {
     try {
         const pkg = await CarePackage.findById(req.params.id);
-         if (!pkg) return res.redirect('/admin/care-packages');
+        if (!pkg) return res.redirect('/admin/care-packages');
 
-    // Convert "10:00AM - 2:00PM"  →  "10:00"
-      const parseTo24HrTime = (str) => {
-            const [time, period] = str.match(/(\d{1,2}:\d{2})(AM|PM)/i).slice(1);
+        // Ensure timeSlots -> startTimes conversion
+        const parseTo24HrTime = (str) => {
+            const match = str.match(/(\d{1,2}:\d{2})(AM|PM)/i);
+            if (!match) return "00:00";
+            const [_, time, period] = match;
             let [hh, mm] = time.split(':').map(Number);
             if (period.toUpperCase() === 'PM' && hh !== 12) hh += 12;
             if (period.toUpperCase() === 'AM' && hh === 12) hh = 0;
@@ -123,17 +138,30 @@ exports.getEditCarePackage = async (req, res) => {
         pkg.startTimes = pkg.timeSlots.map(slot => {
             const [start, _] = slot.split(' - ');
             return parseTo24HrTime(start);
-        }); res.render('carePackages/form', {
-             pkg ,
-             
+        });
+
+        // <-- Critical: Convert ObjectIds to strings
+        pkg.specializations = Array.isArray(pkg.specializations)
+            ? pkg.specializations.map(String)
+            : pkg.specializations
+            ? [pkg.specializations.toString()]
+            : [];
+
+        const specializations = await SpecilizationModel.find(); // all specs
+
+        res.render('carePackages/form', {
+            pkg,
+            specializations,
             success: req.flash('success'),
             error: req.flash('error')
-            });
+        });
+
     } catch (err) {
         console.error(err);
         res.redirect('/admin/care-packages');
     }
 };
+
 
 // GET: Delete package
 exports.deleteCarePackage = async (req, res) => {

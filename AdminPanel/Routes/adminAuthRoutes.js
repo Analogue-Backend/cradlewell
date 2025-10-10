@@ -18,6 +18,7 @@ const deleteAccount = require("../../AdminPanel/Controllers/deleteAccountRequest
 const reportController = require("../../AdminPanel/Controllers/reportController");
 const reviewController = require("../../AdminPanel/Controllers/reviewController");
 const adminNotificationController = require("../Controllers/adminNotificationController");
+const doctorsController = require("../../AdminPanel/Controllers/doctorsController")
 // --- Auth --
 
 
@@ -155,5 +156,14 @@ router.get('/allnotifications',isAdmin, adminNotificationController.renderAllNot
 router.get('/allnotifications/:id',isAdmin, adminNotificationController.markNotificationAsRead)  //mark notification as read
 router.get('/deletenotification/:id', isAdmin,adminNotificationController.deleteNotification)
 
+router.get("/doctors", doctorsController.getAllDoctors);
+router.post("/doctors/add", doctorsController.addDoctor);
+router.post("/doctors/update", doctorsController.updateDoctor);
+router.get("/doctors/delete/:id", doctorsController.deleteDoctor);
+
+// specialization routes
+router.post("/specializations/add", doctorsController.addSpecialization);
+router.post("/specializations/update", doctorsController.updateSpecialization);
+router.get("/specializations/delete/:id", doctorsController.deleteSpecialization);
 
 module.exports = router;

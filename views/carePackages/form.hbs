@@ -132,6 +132,13 @@
                             </select>
 
                         </div>
+
+                        <div class="form-group col-md-4">
+                            <label>Per Day Price<span class="text-danger">*</span></label>
+                            <input type="number" name="perDayPrice" id="perDayPrice" class="form-control" min="1"
+                                max="999999" value="{{pkg.perDayPrice}}" title="Enter up to 6 digits only" required>
+                        </div>
+
                     </div>
                     <div class="form-group col-md-8">
                         <label>Time Slots<span class="text-danger">*</span></label>
@@ -190,7 +197,7 @@
                         <button type="button" class="btn btn-success mt-2" id="add-feature">+ Add Point</button>
                     </div>
 
-                     <div class="row">
+                    <div class="row">
                         <div class="form-group col-md-12">
                             <label>Description<span class="text-danger">*</span></label>
                             <textarea name="description" id="description" class="form-control" rows="3" required
@@ -206,6 +213,25 @@
                             class="form-control" min="1" max="99" value="{{pkg.videoConsultationCount}}"
                             title="Enter up to 2 digits only" required>
                     </div>
+                    <div class="form-group col-md-6">
+                        <label>Specializations <span class="text-danger">*</span></label>
+                        <select name="specializations" class="form-control" multiple required>
+                            <select name="specializations" class="form-control" multiple required>
+                                {{#each specializations}}
+                                <option value="{{this._id}}" {{#if ( this._id
+                                    ../pkg.specializations)}}selected{{/if}}>
+                                    {{this.specializationName}}
+                                </option>
+                                {{/each}}
+                            </select>
+
+
+
+                        </select>
+
+                        <small class="form-text text-muted">Hold CTRL (Windows) or CMD (Mac) to select multiple</small>
+                    </div>
+
 
 
 
@@ -291,7 +317,7 @@
 <script>
     function enforceMaxLength(input) {
         if (input.value.length > 6) {
-            input.value = input.value.slice(0, 6); 
+            input.value = input.value.slice(0, 6);
         }
     }
 
@@ -456,7 +482,7 @@
             refreshCounter();
         });
 
-        refreshCounter(); 
+        refreshCounter();
     }
 
     function attachCounters() {
@@ -465,7 +491,7 @@
             const counter = item.querySelector(".feature-counter");
             if (input && counter && !input.dataset.counterAttached) {
                 updateCounter(input, counter, 500);
-                input.dataset.counterAttached = "true"; 
+                input.dataset.counterAttached = "true";
             }
         });
     }
@@ -530,6 +556,14 @@
             e.preventDefault();
             alert("Please fill in all time slots.");
             return false;
+        }
+    });
+</script>
+
+<script>
+    document.getElementById("perDayPrice").addEventListener("input", function () {
+        if (this.value.length > 6) {
+            this.value = this.value.slice(0, 6);
         }
     });
 </script>
