@@ -23,8 +23,10 @@
                     <th>Time</th>
                     <th>Status</th>
                     <th>Zoom Link</th>
-                    <th>Doctor Name</th>
-                    <th>Doctor Image</th>
+                    <th>Type Of Consultation Selected</th>
+
+
+                    <th>Doctor</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
@@ -56,15 +58,8 @@
                       N/A
                       {{/if}}
                     </td>
-                    <td>{{this.doctorName}}</td>
-                    <td>
-                      {{#if this.doctorImage}}
-                      <img src="{{this.doctorImage}}" alt="Doctor Image"
-                        style="width: 60px; height: 60px; border-radius: 50%;">
-                      {{else}}
-                      N/A
-                      {{/if}}
-                    </td>
+                    <td>{{this.specializationName}}</td>
+                    <td>{{#if this.doctorName}}{{this.doctorName}}{{else}}-{{/if}}</td>
                     <td>
                       {{#if (eq this.status "requested")}}
                       <!-- Approve Button -->
@@ -103,6 +98,21 @@
                           <input type="hidden" name="date" value="{{this.date}}">
                           <input type="hidden" name="time" value="{{this.time}}">
                           <div class="modal-body">
+                            <div class="form-group mb-3">
+                              <label><b>Select Doctor</b></label>
+                              <select name="doctorId" class="form-control" required>
+                                <option value="">-- Select Doctor --</option>
+                                {{#each ../doctors}}
+                                  <option value="{{this._id}}"
+                                    {{#ifEquals this._id ../../doctorId}}selected{{/ifEquals}}>
+                                    {{this.doctorName}}
+                                  </option>
+                                {{/each}}
+                              </select>
+                            </div>
+
+
+
                             <div class="form-group">
                               <label>Enter Zoom Meeting Link</label>
                               <input type="text" class="form-control zoomLink" name="zoomLink"
@@ -110,16 +120,8 @@
                               <p class="text-muted mt-2">Please ensure the link is valid and accessible.</p>
                               <small class="text-danger zoomError d-none">Please enter a valid Zoom link.</small>
                             </div>
-                            <div class="form-group">
-                              <label>Doctor's Name</label>
-                              <input type="text" class="form-control" name="doctorName"
-                                placeholder="Enter doctor's name" required />
-                            </div>
-                            <div class="form-group">
-                              <label>Doctor's Image</label>
-                              <input type="file" class="form-control" name="doctorImage" accept="image/*" required />
-                              <small class="text-muted">Please upload a professional photo of the doctor.</small>
-                            </div>
+
+
                           </div>
                           <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -130,7 +132,7 @@
                     </div>
                   </div>
 
-                  
+
                   <!-- Reject Modal -->
                   <div class="modal fade" id="rejectModal-{{this._id}}" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog">
