@@ -118,3 +118,44 @@ exports.viewNurseDetails = async (req, res) => {
 
 
 
+exports.toggleNurseStatus = async (req, res) => {
+  try {
+    const nurseId = req.params.id;
+    if (!nurseId) {
+      req.flash("error", "Nurse ID not found");
+      return res.redirect('/admin/allnurse');
+    }
+
+    const nurse = await NurseModel.findById(nurseId);
+    if (!nurse) {
+      req.flash("error", "Nurse not found");
+      return res.redirect('/admin/allnurse');
+    }
+
+    if (nurse.status === 'Active' || nurse.status === 'Assigned') {
+      req.flash("error", "You cannot freeze a nurse who is Active or Assigned");
+      return res.redirect('/admin/allnurse');
+    }
+
+    let message;
+    if (nurse.status === "Inactive") {
+      nurse.status = "Freeze";
+      message = "Nurse freezed successfully";
+    } else if (nurse.status === "Freeze") {
+      nurse.status = "Inactive";
+      message = "Nurse unfreezed successfully";
+    } else {
+      req.flash("error", "Cannot change status for this nurse");
+      return res.redirect("/admin/allnurse");
+    }
+
+    await nurse.save();
+    req.flash("success", message);
+    return res.redirect("/admin/allnurse");
+
+  } catch (error) {
+    console.error(error);
+    req.flash("error", "Internal server error");
+    return res.redirect("/admin/allnurse");
+  }
+}

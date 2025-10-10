@@ -1068,18 +1068,15 @@
                 </div>
             </div>
 
-            <!-- Trial vs Regular Usage -->
+          
             <div class="col-lg-6">
-                <div class="chart-container">
-                    <h4>Trial vs Regular Usage</h4>
-                    <div class="chart-wrapper">
-                        <canvas id="trailRegular"></canvas>
-                    </div>
-                </div>
-            </div>
+    <div class="chart-container">
+        <h4>Care Package Analytics</h4>
+        <div class="chart-wrapper">
+            <canvas id="carePackageChart"></canvas>
         </div>
-
-
+    </div>
+</div>
         <div class="col-lg-6">
             <div class="recent-activity">
                 <h4>Recent Activity</h4>
@@ -1534,56 +1531,58 @@
             }
         }
 });
+      const carePackageLabels = [
+    {{#each carePackageCounts}}
+      "{{carePackageName}}",
+    {{/each}}
+  ];
 
+  const carePackageData = [
+    {{#each carePackageCounts}}
+      {{count}},
+    {{/each}}
+  ];
 
+  // Generate unique colors dynamically
+  const generateColors = (num) => {
+    const colors = [];
+    for(let i=0; i<num; i++) {
+      const hue = Math.floor((i * 360 / num) % 360); // spread across hue spectrum
+      colors.push(`hsl(${hue}, 40%, 50%)`);
+    }
+    return colors;
+  };
 
-        new Chart(document.getElementById('trailRegular'), {
-            type: 'bar',
-            data: {
-                labels: ['Regular', 'Trial'],
-                datasets: [{
-                    label: 'User Count',
-                    data: [{{ regularCount }}, {{ trialCount }}], // inject your backend values here
-            backgroundColor: [
-                'rgba(54, 162, 235, 0.7)',  // Regular - Blue
-                'rgba(255, 99, 132, 0.7)'   // Trial - Red
-            ],
-            borderColor: [
-                'rgba(54, 162, 235, 1)',
-                'rgba(255, 99, 132, 1)'
-            ],
-            borderWidth: 1
-        }]
+  const backgroundColors = generateColors(carePackageLabels.length);
+
+  new Chart(document.getElementById('carePackageChart'), {
+    type: 'bar',
+    data: {
+      labels: carePackageLabels,
+      datasets: [{
+        label: 'Number of Subscriptions',
+        data: carePackageData,
+        backgroundColor: backgroundColors,
+        borderColor: backgroundColors.map(c => c.replace('70%', '40%')), // darker border
+        borderWidth: 1
+      }]
     },
-            options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        stepSize: 1  // increments of 1
-                    },
-                    title: {
-                        display: true,
-                        text: 'Number of Users'
-                    }
-                },
-                x: {
-                    title: {
-                        display: true,
-                        text: 'User Type'
-                    }
-                }
-            },
-            plugins: {
-                legend: {
-                    display: false // hide legend since we already label bars
-                }
-            }
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { stepSize: 1 },
+          title: { display: true, text: 'Subscriptions' }
+        },
+        x: {
+          title: { display: true, text: 'Care Packages' }
         }
+      },
+      plugins: { legend: { display: false } }
+    }
   });
-
 
 
         // Update date and time in real-time

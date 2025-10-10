@@ -22,7 +22,7 @@ const nurseSchema = new mongoose.Schema({
     document: [{ type: String }],
    isProfileSubmitted: { type: Boolean, default: false },
   },
-  status:{type : String ,enum :["Active","Inactive","Blocked" ,"Assigned"],default:"Inactive"},
+  status:{type : String ,enum :["Active","Inactive","Freeze" ,"Assigned"],default:"Inactive"},
   averageRating:{type : String},
   fcmToken: { type: String },
   fcmTokenType: { type: String },
