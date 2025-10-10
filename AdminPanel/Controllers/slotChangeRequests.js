@@ -8,6 +8,7 @@ const { convertUtc } = require("../../util/changeTime");
 const { oneHourBeforeNotification } = require("../../schedule_notification/scheduleNotification");
 const NurseModel = require("../../Models/NurseModel");
 const { generateOtp } = require("../../middlewares/handlers");
+const UserSubscription = require('../../Models/UserSubscriptionModel')
 
 const getDateArray = (start, end) => {
   const dateArray = [];
@@ -113,7 +114,7 @@ exports.approveSlotChange = async (req, res) => {
       subscription.canUpdateSlot = false;
     }
     await subscription.save();
-   
+
     await SlotChangeRequest.findByIdAndDelete(requestId);
     const user = await UserModel.findById(subscription.userId);
 
@@ -177,22 +178,21 @@ exports.rejectSlotChange = async (req, res) => {
   try {
     const { requestId } = req.params;
     const request = await SlotChangeRequest.findById(requestId);
-
+    const { reasonForRejection } = req.body;
     if (!request || request.status !== "pending") {
       req.flash("error", "Invalid or already processed request");
       return res.redirect("/admin/slotChangeRequests");
     }
-
     request.status = "rejected";
+    request.reasonForRejection = reasonForRejection;
     await request.save();
-
     let title;
     let body;
-
+    const user = await UserModel.findById(request.userId);
+    const subscription = await UserSubscription.findById(request.subscriptionId);
     if (user?.fcmToken && user?.fcmTokenType) {
       title = "⏰ Slot Change Rejected";
-      body = `Your slot has not been changed it is Rejected from admin.Please contact support for more info`;
-
+      body = `Your slot has not been changed. It was rejected by the admin.\nReason: ${reasonForRejection || "No reason provided"}. Please contact support for more info.`;
       const response = await sendPushNotification(
         user._id,
         user.fcmToken,
@@ -201,7 +201,6 @@ exports.rejectSlotChange = async (req, res) => {
         body,
         { type: "slotChangeApproved", role: "user", subscriptionId: subscription._id }
       );
-
       await notificationModel.create({
         title,
         body,
@@ -218,7 +217,6 @@ exports.rejectSlotChange = async (req, res) => {
         type: "slotChangeApproved",
       });
     }
-
     req.flash("success", "Slot change request rejected");
     res.redirect("/admin/slotChangeRequests");
   } catch (err) {

@@ -168,10 +168,15 @@ const parseDateTime = (dateStr, timeStr) => {
 exports.rejectVideoConsultation = async (req, res) => {
   try {
     const { id } = req.params;
+    const { reasonForRejection } = req.body;
 
+    // Update the video consultation status
     const updated = await videoConsultations.findByIdAndUpdate(
       id,
-      { status: "rejected" },
+      {
+        status: "rejected",
+        reasonForRejection: reasonForRejection || "No reason provided"
+      },
       { new: true }
     );
 
@@ -179,8 +184,37 @@ exports.rejectVideoConsultation = async (req, res) => {
       req.flash("error", "Consultation not found");
       return res.redirect("/admin/videoConsultationRequests");
     }
+    const user = await UserModel.findById(updated.userId);
+    if (user?.fcmToken && user?.fcmTokenType) {
+      const title = " Video Consultation Rejected";
+      const body = `Your video consultation scheduled on ${updated.scheduledDate || "Unknown Date"} was rejected.\nReason: ${reasonForRejection || "No reason provided"}`;
 
-    req.flash("success", "Video consultation rejected successfully.");
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "videoConsultationRejected", consultationId: updated._id }
+      );
+
+      await Notification.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "videoConsultationRejected",
+      });
+    }
+
+    req.flash("success", "Video consultation rejected and user notified.");
     return res.redirect("/admin/videoConsultationRequests");
 
   } catch (error) {
