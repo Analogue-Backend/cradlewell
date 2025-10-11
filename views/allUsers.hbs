@@ -388,23 +388,28 @@
                       {{else}}—{{/if}}
                     </td>
 
-                    <td>
-                        <span class="kyc-status     
-                        {{#if this.profile.isKycVerified}}kyc-verified
-                        {{else}}kyc-not-verified{{/if}}">
-                          {{#if this.profile.isKycVerified}}Verified
-                          {{else}}
-                          <button class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal"
-                            style="background-color:#5F74FF; color:white; filter: blur(1px); pointer-events: none;"
-                            data-userid="{{this._id}}">
-                            Verify Now
-                          </button>
-
-
-
-                          {{/if}}
-                        </span>
-                      </td>
+                 <td>
+  <span class="kyc-status">
+    {{#if (eq this.profile.kycStatus "requested")}}
+      <!-- ✅ Active verify button when KYC is requested -->
+      <button 
+        class="verify-btn" 
+        data-bs-toggle="modal" 
+        data-bs-target="#kycModal"
+        style="background-color: #5F74FF; color: white; cursor: pointer;"
+        data-userid="{{this._id}}">
+        Verify Now
+      </button>
+    {{else}}
+      <!-- ❌ Disabled (blurred) button for other statuses -->
+      <button 
+        class="verify-btn" 
+        style="background-color: #5F74FF; color: white; filter: blur(1px); pointer-events: none;">
+        Verify Now
+      </button>
+    {{/if}}
+  </span>
+</td>
 
 
                     <!-- ✅ Subscription Status -->
@@ -605,6 +610,20 @@
     </div>
   </div>
 </div>
+
+
+
+<script>
+  // Populate hidden userId in the KYC modal
+  document.addEventListener("click", function (e) {
+    if (e.target.classList.contains("verify-btn")) {
+      const userId = e.target.dataset.userid;
+      const modalInput = document.getElementById("modalUserId");
+      modalInput.value = userId; // Set userId in hidden input
+    }
+  });
+</script>
+
 
 
 
