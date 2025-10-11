@@ -2,6 +2,7 @@ const { handleFileUpload } = require("../../middlewares/auth");
 const videoConsultations = require("../../Models/videoConsultations");
 const Notification = require("../../Models/notificationModel");
 const { sendPushNotification } = require("../../middlewares/notification"); 
+const UserModel = require('../../Models/UserModel')
 
 exports.getAllVideoConsultationRequests = async (req, res) => {
   try {
@@ -24,33 +25,21 @@ exports.approveVideoConsultation = async (req, res) => {
   try {
     const { zoomLink } = req.body;
     const { id } = req.params;
-   
-
     if (!zoomLink ) {
       req.flash("error", "Zoom link is are required");
       return res.redirect("/admin/videoConsultationRequests");
     }
-
     const zoomRegex = /^https:\/\/(www\.)?zoom\.us\/(j|my)\/[a-zA-Z0-9?=&]+$/;
     if (!zoomRegex.test(zoomLink.trim())) {
       req.flash("error", "Please approve with a valid Zoom Link.");
       return res.redirect("/admin/videoConsultationRequests");
     }
-
-
-    const consultation = await videoConsultations.findById(id);
+    const consultation = await videoConsultations.findById(id).populate('doctorId','profile.fullName').populate('userId','fcmToken fcmTokenType fullName'); ;
     if (!consultation) {
       req.flash("error", "Consultation not found");
       return res.redirect("/admin/videoConsultationRequests");
     }
 
-   /**
- * Parses date and time strings into a JavaScript Date object.
- * Supports:
- * - dateStr in YYYY-MM-DD or DD-MM-YYYY format
- * - timeStr in 24-hour format "HH:mm" or 12-hour format "hh:mmAM/PM"
- * Returns null if parsing fails.
- */
 const parseDateTime = (dateStr, timeStr) => {
   if (!dateStr || !timeStr) return null;
 
@@ -108,17 +97,12 @@ const parseDateTime = (dateStr, timeStr) => {
       req.flash("error", "⚠ Cannot approve a consultation for a past date or time.");
       return res.redirect("/admin/videoConsultationRequests");
     }
-
-
+    const doctorName = consultation.doctorId?.profile?.fullName || "Doctor";
     consultation.status = "approved";
     consultation.zoomLink = zoomLink;
-    
-
     await consultation.save();
-
     const title = "Video Consultation Approved";
     const body = `Your consultation with Dr. ${doctorName} has been approved. Please join using the provided Zoom link.`;
-
     const fcmToken = consultation.userId?.fcmToken;
     const fcmTokenType = consultation.userId?.fcmTokenType;
 
@@ -160,11 +144,9 @@ const parseDateTime = (dateStr, timeStr) => {
 
 exports.rejectVideoConsultation = async (req, res) => {
   try {
-    const { id } = req.params;
+    const  id  = req.params.id;
     const { reasonForRejection } = req.body;
-
-    // Update the video consultation status
-    const updated = await videoConsultations.findByIdAndUpdate(
+    const videoConsultation = await videoConsultations.findByIdAndUpdate(
       id,
       {
         status: "rejected",
@@ -173,23 +155,22 @@ exports.rejectVideoConsultation = async (req, res) => {
       { new: true }
     );
 
-    if (!updated) {
+    if (!videoConsultation ) {
       req.flash("error", "Consultation not found");
       return res.redirect("/admin/videoConsultationRequests");
     }
-    const user = await UserModel.findById(updated.userId);
-    if (user?.fcmToken && user?.fcmTokenType) {
+    const user = await UserModel.findById(videoConsultation.userId);
+   if (user?.fcmToken && user?.fcmTokenType) {
       const title = " Video Consultation Rejected";
-      const body = `Your video consultation scheduled on ${updated.scheduledDate || "Unknown Date"} was rejected.\nReason: ${reasonForRejection || "No reason provided"}`;
-
+      const body = `Your video consultation scheduled on ${videoConsultation.date || "Unknown Date"} was rejected.\nReason: ${reasonForRejection || "No reason provided"}`;
+      
       const response = await sendPushNotification(
         user._id,
         user.fcmTokenType,
         title,
         body,
-        { type: "videoConsultationRejected", consultationId: updated._id }
+        { type: "videoConsultationRejected", consultationId: videoConsultation._id }
       );
-
       await Notification.create({
         title,
         body,
@@ -206,10 +187,9 @@ exports.rejectVideoConsultation = async (req, res) => {
         type: "videoConsultationRejected",
       });
     }
-
+  
     req.flash("success", "Video consultation rejected and user notified.");
     return res.redirect("/admin/videoConsultationRequests");
-
   } catch (error) {
     console.error("Error rejecting consultation:", error);
     req.flash("error", "Failed to reject consultation");
@@ -236,16 +216,7 @@ exports.deleteVideoConsultation = async (req, res) => {
     return res.redirect('/admin/videoConsultationRequests');
   }
 };
-
-
-
-
-
-
 const VideoConsultationSlot = require('../../Models/ConsultationSlot');
-
-
-
 // Get all video consultation slots
 exports.getVideoConsultationSlots = async (req, res) => {
   try {

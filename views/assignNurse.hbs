@@ -1,4 +1,3 @@
-
 {{>header}}
 <title>Assign Nurse</title>
 
@@ -31,15 +30,19 @@
           </div>
         </div>
       </div>
-
-      <!-- Nurse Selection -->
       <form action="/admin/subscription/assign-nurse/{{subscription._id}}" method="POST">
         <div class="row">
           <div class="col-md-6 mb-3">
             <label class="font-weight-bold">Primary Nurse <span class="text-danger">*</span></label>
             <select name="primaryNurse" id="primaryNurse" class="form-control custom-select" required>
               <option value="">Select Primary Nurse</option>
+              {{#each nurses}}
+              <option value="{{this._id}}">
+                {{this.profile.fullName}} ({{this.profile.shift}})
+              </option>
+              {{/each}}
             </select>
+
           </div>
           <div class="col-md-6 mb-3">
             <label class="font-weight-bold">Backup Nurse (Optional)</label>
