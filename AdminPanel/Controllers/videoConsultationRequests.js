@@ -236,9 +236,9 @@ exports.deleteVideoConsultation = async (req, res) => {
     return res.redirect('/admin/videoConsultationRequests');
   }
 };
-const VideoConsultationSlot = require('../../Models/ConsultationSlot');
-const DoctorsModel = require("../../Models/DoctorsModel");
-const UserModel = require("../../Models/UserModel");
+// const VideoConsultationSlot = require('../../Models/ConsultationSlot');
+// const DoctorsModel = require("../../Models/DoctorsModel");
+// const UserModel = require("../../Models/UserModel");
 
 
 
