@@ -1,4 +1,6 @@
 {{>header}}
+<title>Assign Nurse</title>
+
 
 <div class="container py-5">
   <div class="card shadow-sm rounded-3 border-0">
@@ -28,15 +30,19 @@
           </div>
         </div>
       </div>
-
-      <!-- Nurse Selection -->
       <form action="/admin/subscription/assign-nurse/{{subscription._id}}" method="POST">
         <div class="row">
           <div class="col-md-6 mb-3">
             <label class="font-weight-bold">Primary Nurse <span class="text-danger">*</span></label>
             <select name="primaryNurse" id="primaryNurse" class="form-control custom-select" required>
               <option value="">Select Primary Nurse</option>
+              {{#each nurses}}
+              <option value="{{this._id}}">
+                {{this.profile.fullName}} ({{this.profile.shift}})
+              </option>
+              {{/each}}
             </select>
+
           </div>
           <div class="col-md-6 mb-3">
             <label class="font-weight-bold">Backup Nurse (Optional)</label>
@@ -54,7 +60,6 @@
         <input type="hidden" name="selectedSlot" id="selectedSlot">
 
         <!-- Action Buttons -->
-        <!-- Action Buttons -->
         <div class="d-flex justify-content-between mt-4">
           <a href="/admin/allSubscriptions" class="btn btn-outline-secondary">
             <i class="fas fa-arrow-left"></i> Back
@@ -63,7 +68,6 @@
             <i class="fas fa-check-circle"></i> Assign Nurse
           </button>
         </div>
-
       </form>
     </div>
   </div>
@@ -103,6 +107,13 @@
   </div>
 </div>
 
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<!-- jQuery + Select2 JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
 <script>
   const primary = document.getElementById("primaryNurse");
   const backup = document.getElementById("backupNurse");
@@ -133,23 +144,21 @@
         if (nurse && nurse._id && nurse.profile?.fullName) {
           const specialization = nurse.profile.specialization || "No Specialization";
 
-          // Create optgroups for this nurse
           const availableGroup = document.createElement("optgroup");
           availableGroup.label = `${nurse.profile.fullName} (${specialization}) - 🟢 Available Slots`;
 
           const bookedGroup = document.createElement("optgroup");
           bookedGroup.label = `${nurse.profile.fullName} (${specialization}) - 🔴 Booked Slots`;
 
-          // Loop through nurse slots
           (nurse.availableTimes || []).forEach(time => {
             const isBooked = nurse.bookedSlots?.some(slot =>
               slot.timeSlot === time && slot.status === "booked"
             );
 
             const option = document.createElement("option");
-            option.value = nurse._id;   // keep nurse id
-            option.dataset.slot = time; // store slot in dataset
-            option.textContent = `${time} ${isBooked ? "❌ Booked" : "✅ Available"}`;
+            option.value = nurse._id;
+            option.dataset.slot = time;
+            option.textContent = `${nurse.profile.fullName} - ${time} ${isBooked ? "❌ Booked" : "✅ Available"}`;
 
             if (isBooked) {
               option.disabled = true;
@@ -170,7 +179,6 @@
         }
       });
 
-      // 🔑 Update hidden field when option changes
       function attachSlotListener(selectEl) {
         selectEl.addEventListener("change", (e) => {
           const selectedOption = e.target.options[e.target.selectedIndex];
@@ -189,7 +197,19 @@
     }
   };
 
-  window.addEventListener("DOMContentLoaded", fetchNurses);
+  window.addEventListener("DOMContentLoaded", async () => {
+    await fetchNurses();
+
+    // Enable searchable dropdowns
+    $('#primaryNurse').select2({
+      placeholder: "Search Primary Nurse",
+      width: '100%'
+    });
+    $('#backupNurse').select2({
+      placeholder: "Search Backup Nurse",
+      width: '100%'
+    });
+  });
 </script>
 
 {{>footer}}

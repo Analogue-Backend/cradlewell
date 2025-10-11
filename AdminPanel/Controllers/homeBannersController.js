@@ -3,7 +3,7 @@ const HomeBanners = require("../../Models/HomeBanners")
 
 exports.getAllHomeBanners = async (req, res) => {
     try {
-        const banners = await HomeBanners.find();
+        const banners = await HomeBanners.find().sort({ createdAt: -1 });
         res.render('homeBanners', {
             banners: banners,
             success: req.flash('success'),
@@ -40,6 +40,35 @@ exports.addHomeBanner = async (req, res) => {
         req.flash("error", "Error adding category");
         res.redirect('/admin/homeBanners');
     }
+};
+exports.updateHomeBanner = async (req, res) => {
+  try {
+    const { id } = req.params; 
+    const file = req.files ? req.files.bannerImage : null; 
+    const banner = await HomeBanners.findById(id);
+    
+    if (!banner) {
+      req.flash("error", "Banner not found");
+      return res.redirect("/admin/homeBanners");
+    }
+
+    if (file) {
+      const bannerPath = await handleFileUpload(file, "homeBanners");
+      banner.bannerImg = bannerPath;
+    }
+
+    if (req.body.isActive !== undefined) {
+      banner.isActive = req.body.isActive === "true"; 
+    }
+
+    await banner.save();
+    req.flash("success", "Banner updated successfully");
+    res.redirect("/admin/homeBanners");
+  } catch (error) {
+    console.error(error);
+    req.flash("error", "Error updating banner");
+    res.redirect("/admin/homeBanners");
+  }
 };
 
 exports.deleteHomeBanners = async (req, res) => {

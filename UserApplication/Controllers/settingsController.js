@@ -7,17 +7,16 @@ const SlotAssignment = require("../../Models/SlotAssignmentModel");
 exports.getSettings =  async (req, res) => {
   try {
     const settings = await Settings.findOne(); 
-
     if (!settings) {
       return res.status(404).json({ success: false, message: "Settings not found" });
     }
-
     res.status(200).json({
       aboutUs: settings.aboutUs,
       termsAndConditions: settings.termsAndConditions,
       privacyPolicy: settings.exchangePolicy,
-    });
+      cancellationPolicy: settings.cancellationPolicy,
 
+    });
   } catch (error) {
     console.error("Error fetching settings:", error);
     res.status(500).json({ success: false, message: "Server error" });
@@ -41,9 +40,6 @@ exports.getNeedHelp = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
-
-
-
 exports.getYogaAccess = async (req, res) => {
   try {
     const userId = req.userId;
@@ -55,9 +51,9 @@ exports.getYogaAccess = async (req, res) => {
    if (!subscription) {
       return res.status(403).json({ success: false, message: "No active subscription found" });
     }
-    if (!subscription.carePackageId.yogaEnabled) {
-      return res.status(403).json({ success: false, message: "Yoga not available in your package" });
-    }
+    // if (!subscription.carePackageId.yogaEnabled) {
+    //   return res.status(403).json({ success: false, message: "Yoga not available in your package" });
+    // }
     const today = new Date().toISOString().split("T")[0]; 
     const yogaSessions = await YogaSessions.find({ date: { $gte: today } }).sort({ date: 1, startTime: 1 });
    if (yogaSessions.length === 0) {
@@ -78,8 +74,6 @@ exports.getYogaAccess = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
-
-
 
 exports.getCurrentPlans = async (req, res) => {
   try {
@@ -159,6 +153,7 @@ exports.getCurrentPlans = async (req, res) => {
         subscriptionId: subscription._id,
         babyName: subscription.babyId?.name || "Unnamed",
         babyId:subscription.babyId._id,
+        carePackageId:subscription.carePackageId._id,
         carePackage: subscription.carePackageId?.name || subscription.packageName || "N/A",
         hours: subscription.carePackageId?.duration || subscription.duration || 0,
         timeSlot: subscription.selectedTimeSlot,
@@ -166,15 +161,18 @@ exports.getCurrentPlans = async (req, res) => {
         startDate: subscription.startDate,
         endDate: subscription.endDate,
         daysPaused,
+        pauseCount: subscription.carePackageId?.pauseCount,
         pauseDates: validPauseDates,     
         pauseRanges: pauseDaysFormatted, 
         daysLeft,
+        isNurseAssigned: subscription.isNurseAssigned,
         price: subscription.amountInRupees || subscription.amountPaid / 100 || 0,
         paymentStatus: subscription.paymentStatus,
         pauseButton: subscription.pauseButton,
         status,
       };
     });
+   
 
     return res.status(200).json({ subscriptions: result });
   } catch (error) {

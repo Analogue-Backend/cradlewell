@@ -17,14 +17,18 @@ const swaggerRouter = require("./Config/swagger.js");
 const { initHelper } = require("./utils/registerHelpers.js");
 const { isAdmin } = require("./middlewares/auth.js");
 const adminAuthController = require("./AdminPanel/Controllers/adminAuthController.js");
-const scheduleSlotNotifications = require("./utils/schedulars.js");
 const { initAgenda } = require("./agenda/index.js");
+const adminNotificationModel = require("./Models/adminNotificationModel.js");
+const {scheduleSlotNotifications,scheduleSubscriptionEndNotifications} = require("./utils/schedulars.js");
 
+// Start scheduler
 
 connectDatabase();
 initHelper();
-initAgenda();//comment
-// scheduleSlotNotifications();
+// initAgenda();//comment
+scheduleSlotNotifications();
+scheduleSubscriptionEndNotifications();
+
 
 const app = express();
 
@@ -55,6 +59,9 @@ app.use(
 
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 app.use(express.json({ limit: "50mb" }));
+// ... later ...
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
 
 const corsOptions = {
   origin: "*",
@@ -78,18 +85,17 @@ app.use(express.urlencoded({ extended: false }));
 hbs.registerPartials(path.join(process.cwd(), "views/partials"));
 hbs.registerPartials(path.join(__dirname, 'views/partials'));
 
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
   const user = req.session.admin;
   res.locals.isAdmin = user ? !user.isSubAdmin : false;
   res.locals.permissions = user?.permissions || [];
+  const allNewNotifications = await adminNotificationModel.find({read:false}).countDocuments();
+  res.locals.notificationCount = allNewNotifications;
   next();
 });
 
 app.get("/", (req, res) => {
-  res.render("login", {
-    title: "Care Cradle - Home",
-    message: "Welcome to Care Cradle"
-  });
+  res.redirect("/admin/login")
 });
 
 

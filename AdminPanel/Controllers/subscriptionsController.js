@@ -49,15 +49,15 @@ const parseTimeRange = (rangeStr) => {
   return [timeToMinutes(start), timeToMinutes(end)];
 };
 
-// ✅ GET all subscriptions
 exports.getAllSubscriptions = async (req, res) => {
   try {
-     const subscriptions = await CarePackageSubscription.find({
-      paymentStatus: { $ne: "cancelled" } 
+    const subscriptions = await CarePackageSubscription.find({
+      paymentStatus: "paid"
     })
+
       .populate("userId", "profile.fullName phoneNumber")
       .populate("babyId", "name")
-      .populate("carePackageId", "name price");
+      .populate("carePackageId", "name price").sort({ createdAt: -1 });
 
     const validSubs = subscriptions.filter(sub => sub.userId); // Remove deleted users
 
@@ -67,7 +67,7 @@ exports.getAllSubscriptions = async (req, res) => {
       const today = new Date();
 
       const timeDiff = endDate - today;
-      const daysLeft = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+      const daysLeft = Math.floor(timeDiff / (1000 * 60 * 60 * 24)) + 1;
       const hoursLeft = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
 
       return {
@@ -89,7 +89,7 @@ exports.getAllSubscriptions = async (req, res) => {
   }
 };
 
-// ✅ View subscription and render nurse assignment page
+
 exports.viewSubscriptionAndAssignNurse = async (req, res) => {
   const subscriptionId = req.params.id;
   const subscription = await CarePackageSubscription.findById(subscriptionId)
@@ -107,19 +107,22 @@ exports.viewSubscriptionAndAssignNurse = async (req, res) => {
   //     { $pull: { bookings: { timeSlot } } }
   //   );
 
-
   res.render("assignNurse", {
     subscription,
     success: req.flash('success'),
     error: req.flash('error')
   });
 };
+
+
+
+
 exports.assignNurseToSlot = async (req, res) => {
   try {
     const { primaryNurse, backupNurse } = req.body;
     const subscriptionId = req.params.id;
 
-    // 1. Find subscription
+    // Fetch subscription
     const subscription = await CarePackageSubscription.findById(subscriptionId);
     if (!subscription) {
       req.flash("error", "Subscription not found!");
@@ -128,14 +131,14 @@ exports.assignNurseToSlot = async (req, res) => {
 
     const { startDate, endDate, userId, babyId, carePackageId, selectedTimeSlot } = subscription;
 
-
+    // Fetch related data
     const user = await User.findById(userId);
     const baby = await Baby.findById(babyId);
     const carePackage = await CarePackage.findById(carePackageId);
     const primaryNurseData = await Nurse.findById(primaryNurse);
     const backupNurseData = backupNurse ? await Nurse.findById(backupNurse) : null;
 
-    // 3. Generate date list
+    // Generate date list for slot assignment
     const dateList = getDateArray(startDate, endDate).map(date => ({
       date,
       timeSlot: selectedTimeSlot,
@@ -149,8 +152,20 @@ exports.assignNurseToSlot = async (req, res) => {
       checkOutOtp: null
     }));
 
-    // 4. Create / Update Slot Assignment
-    let slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId });
+    // --------------- Check if primary nurse is already booked ---------------
+    const existingBooking = await Booking.findOne({ nurseId: primaryNurse });
+    const conflict = existingBooking?.bookings.some(b =>
+      dateList.some(d =>
+        new Date(b.date).toISOString().split('T')[0] === new Date(d.date).toISOString().split('T')[0] &&
+        b.timeSlot === d.timeSlot
+      )
+    );
+
+    if (conflict) {
+      req.flash("error", "Primary nurse is already assigned to another user in this time slot.");
+      return res.redirect("/admin/allSubscriptions");
+    }
+    let slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId, babyId });
     if (!slotAssignment) {
       slotAssignment = new SlotAssignmentModel({
         subscriptionId,
@@ -174,46 +189,34 @@ exports.assignNurseToSlot = async (req, res) => {
 
     await slotAssignment.save();
 
-    // 5. Mark subscription nurse assignment
-    await CarePackageSubscription.findByIdAndUpdate(subscriptionId, {
-      isNurseAssigned: true,
-    });
+    // Update subscription and nurse status
+    await CarePackageSubscription.findByIdAndUpdate(subscriptionId, { isNurseAssigned: true });
     await Nurse.findByIdAndUpdate(primaryNurse, { status: "Assigned" });
 
-    // 6. Store in bookings
+    // Booking handling
     const bookingData = dateList.map(d => ({
       date: d.date,
       timeSlot: d.timeSlot,
       status: "booked"
     }));
 
-    // console.log("Booking data:", bookingData);
-
-    // ✅ Update or create booking for primary nurse
     let nurseBooking = await Booking.findOne({ nurseId: primaryNurse });
-
     if (!nurseBooking) {
       nurseBooking = new Booking({
         nurseId: primaryNurse,
         bookings: bookingData
       });
-      // console.log("Created new booking:", nurseBooking);
     } else {
       nurseBooking.bookings.push(...bookingData);
-
     }
-
     await nurseBooking.save();
-
+    // Update user subscription status
     if (user) {
       user.subscriptionStatus = "assigned";
-
       await user.save();
     }
-
-
+    // Notifications
     const title = "Nurse Assignment Update";
-    // 🔔 Notify User
     if (user?.fcmToken && user?.fcmTokenType) {
       const body = `A nurse (${primaryNurseData?.profile?.fullName || "N/A"}) has been assigned to your care package (${carePackage?.name}).`;
       const response = await sendPushNotification(
@@ -252,13 +255,12 @@ exports.assignNurseToSlot = async (req, res) => {
         body,
         { type: "nurseAssignment", role: "nurse", subscriptionId }
       );
-
       await notificationModel.create({
         title,
         body,
         recipients: [
           {
-            userId: primaryNurseData._id, // for nurses we store nurseId as userId
+            userId: primaryNurseData._id,
             fcmToken: primaryNurseData.fcmToken,
             fcmTokenType: primaryNurseData.fcmTokenType,
             responseId: response.responseId || null,
@@ -270,20 +272,16 @@ exports.assignNurseToSlot = async (req, res) => {
       });
     }
 
-
-
-
-    if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType && user?.fcmToken && user?.fcmTokenType) {
-      if (user?.fcmToken && user?.fcmTokenType) {
-        await Promise.all(dateList.map(async (dateTime) => {
-          const dateStr = dateTime.date instanceof Date
-            ? dateTime.date.toISOString().split('T')[0]
-            : dateTime.date.split('T')[0];
-          const changeDateTime = convertUtc(dateStr, dateTime?.timeSlot.split("-")[0]);
-          await oneHourBeforeNotification(changeDateTime, primaryNurseData._id, subscriptionId, user._id);
-        }))
-      }
-    }
+    // One hour before notification scheduling
+    // if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType && user?.fcmToken && user?.fcmTokenType) {
+    //   await Promise.all(dateList.map(async (dateTime) => {
+    //     const dateStr = dateTime.date instanceof Date
+    //       ? dateTime.date.toISOString().split('T')[0]
+    //       : dateTime.date.split('T')[0];
+    //     const changeDateTime = convertUtc(dateStr, dateTime?.timeSlot.split("-")[0]);
+    //     await oneHourBeforeNotification(changeDateTime, primaryNurseData._id, subscriptionId, user._id);
+    //   }));
+    // }
 
     req.flash("success", "Nurse assigned successfully!");
     res.redirect("/admin/allSubscriptions");
@@ -294,86 +292,23 @@ exports.assignNurseToSlot = async (req, res) => {
     res.redirect("/admin/allSubscriptions");
   }
 };
-
-
-
-// exports.getAvailableNurses = async (req, res) => {
-//   try {
-//     const { timeSlot, startDate, endDate } = req.query;
-
-//     if (!timeSlot || !startDate || !endDate) {
-//       return res.status(400).json({ error: "Missing required fields" });
-//     }
-
-//     const [requestedStartMin, requestedEndMin] = parseTimeRange(timeSlot);
-//     const dateList = getDateArray(startDate, endDate);
-
-//     const overlappingAssignments = await SlotAssignment.find({
-//       dates: {
-//         $elemMatch: {
-//           date: { $in: dateList },
-//           timeSlot: timeSlot
-//         }
-//       }
-//     });
-
-//     const busyNurseIds = overlappingAssignments.flatMap(assign => [
-//       assign.primaryNurse?.toString(),
-//       assign.backupNurse?.toString()
-//     ]).filter(Boolean);
-
-//     const nurses = await Nurse.find({ _id: { $nin: busyNurseIds } })
-//       .populate('profile')
-//       .lean();
-
-//     const availableNurses = nurses.filter(nurse => {
-//       const timeRange = nurse?.profile?.time;
-//       if (!timeRange) return false;
-
-//       const [fromTime, toTime] = timeRange.split(" - ");
-//       if (!fromTime || !toTime) return false;
-
-//       const nurseStartMin = timeToMinutes(fromTime.trim());
-//       const nurseEndMin = timeToMinutes(toTime.trim());
-
-//       return nurseStartMin <= requestedStartMin && nurseEndMin >= requestedEndMin;
-//     });
-//     // console.log("Available Nurses:", availableNurses);
-
-//     return res.status(200).json({
-//       success: true,
-//       nurses: availableNurses
-//     });
-//   } catch (err) {
-//     console.error("Error in getAvailableNurses:", err);
-//     return res.status(500).json({
-//       success: false,
-//       error: "Internal Server Error"
-//     });
-//   }
-// };
-
-
-
-
 exports.getAvailableNurses = async (req, res) => {
   try {
     const { startDate, endDate } = req.query;
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-
     if (!startDate || !endDate) {
       return res.status(400).json({ flashMessage: "Start date and end date are required" });
     }
 
-    const allNurses = await Nurse.find({ isApproved: true });
-    console.log("All nurses:", allNurses);
+    const start = new Date(startDate);
+    const end = new Date(endDate);
 
+    // Fetch only approved nurses who are NOT assigned
+    const allNurses = await Nurse.find({ isApproved: true, status: { $ne: "Assigned" } });
+
+    // Fetch bookings within the selected date range
     const bookings = await Booking.find({
       bookings: {
-        $elemMatch: {
-          date: { $gte: start, $lte: end }
-        }
+        $elemMatch: { date: { $gte: start, $lte: end } }
       }
     });
 
@@ -387,13 +322,15 @@ exports.getAvailableNurses = async (req, res) => {
 
     const nurses = allNurses.map(n => ({
       _id: n._id,
-      profile: n.profile,
+      profile: {
+        fullName: n.profile.fullName,
+        shift: n.profile.shift || 'N/A'
+      },
       availableTimes: Array.isArray(n.profile.time) ? n.profile.time : (n.profile.time ? [n.profile.time] : []),
-      bookedSlots: nurseBookingMap[n._id.toString()] || []
+      bookedSlots: nurseBookingMap[n._id.toString()] || [],
+      shift: n.profile.shift || 'N/A'
     }));
-
-    console.log("Nurses with bookings:", nurses);
-
+    console.log(nurses)
     if (nurses.length === 0) {
       return res.status(200).json({
         flashMessage: "No available nurses found for the selected date range",
@@ -406,12 +343,60 @@ exports.getAvailableNurses = async (req, res) => {
       nurses
     });
 
-
   } catch (err) {
     console.error("Available nurse error:", err);
     return res.status(500).json({ flashMessage: "Something went wrong, please try again later" });
   }
 };
+
+
+
+// exports.getAvailableNurses = async (req, res) => {
+//   try {
+//     const { startDate, endDate } = req.query;
+//     const start = new Date(startDate);
+//     const end = new Date(endDate);
+//     if (!startDate || !endDate) {
+//       return res.status(400).json({ flashMessage: "Start date and end date are required" });
+//     }
+//     const allNurses = await Nurse.find({ isApproved: true });
+//     // console.log("All nurses:", allNurses);
+//     const bookings = await Booking.find({
+//       bookings: {
+//         $elemMatch: {
+//           date: { $gte: start, $lte: end }
+//         }
+//       }
+//     });
+//     // Map nurse bookings
+//     const nurseBookingMap = {};
+//     bookings.forEach(b => {
+//       nurseBookingMap[b.nurseId.toString()] = b.bookings.filter(slot =>
+//         slot.date >= start && slot.date <= end
+//       );
+//     });
+//     const nurses = allNurses.map(n => ({
+//       _id: n._id,
+//       profile: n.profile,
+//       availableTimes: Array.isArray(n.profile.time) ? n.profile.time : (n.profile.time ? [n.profile.time] : []),
+//       bookedSlots: nurseBookingMap[n._id.toString()] || []
+//     }));
+//     console.log("Nurses with bookings:", nurses);
+//     if (nurses.length === 0) {
+//       return res.status(200).json({
+//         flashMessage: "No available nurses found for the selected date range",
+//         nurses: []
+//       });
+//     }
+//     return res.status(200).json({
+//       flashMessage: "Available nurses fetched successfully",
+//       nurses
+//     });
+//   } catch (err) {
+//     console.error("Available nurse error:", err);
+//     return res.status(500).json({ flashMessage: "Something went wrong, please try again later" });
+//   }
+// };
 
 
 

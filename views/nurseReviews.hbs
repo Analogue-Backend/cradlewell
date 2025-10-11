@@ -28,11 +28,15 @@
                                 <tbody>
                                     {{#each reviews}}
                                     <tr>
-                                        <td>{{this.user.name}}</td>
-                                        <td>{{this.nurse.name}}</td>
-                                        <td>{{this.rating}}</td>
-                                        <td>{{this.review}}</td>
-                                        <td>{{this.date}}</td>
+                                        <td>{{this.userName}}</td>
+                                        <td>{{this.nurseName}}</td>
+                                        <td>
+                                            {{{stars this.rating}}}
+                                            <span class="ms-1">({{this.rating}})</span> 
+                                        </td>
+
+                                        <td>{{this.reviewText}}</td>
+                                        <td>{{DateTime7 this.date}}</td>
                                     </tr>
                                     {{/each}}
                                 </tbody>

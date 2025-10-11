@@ -19,7 +19,7 @@
               <table id="example2" class="datatable table table-bordered" style="width: 100%;">
                 <thead>
                   <tr>
-                    <th>#</th>
+                    <th>S.No</th>
                     <th>Original Nurse</th>
                     <th>Email</th>
                     <th>Phone</th>
@@ -49,7 +49,7 @@
                       {{/if}}
                     </td>
 
-                    <td>{{formatDate11 this.date}}</td>
+                    <td>{{DateTime7 this.date}}</td>
                     <td><span class="badge bg-light text-dark">{{this.timeSlot}}</span></td>
                     <td>
                       {{#if (eq this.status "pending")}}
@@ -78,8 +78,7 @@
                             data-slot="{{this.slotAssignmentId._id}}" data-date="{{this.dateId}}" required>
                             <option value="">Loading nurses...</option>
                           </select>
-                          <button type="submit" class="btn btn-success btn-sm">
-                            <i class="fas fa-user-plus"></i>
+                          <button type="submit" class="btn btn-success btn-sm">Assign
                           </button>
                         </div>
                       </form>
@@ -179,6 +178,38 @@
     });
   });
 </script>
+
+{{!-- <script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.replacement-nurse-dropdown').forEach(async function (dropdown) {
+    const slotId = dropdown.getAttribute('data-slot');
+    const dateId = dropdown.getAttribute('data-date');
+    const originalNurseId = dropdown.closest('form').querySelector('input[name="originalNurseId"]').value;
+
+    try {
+      const res = await fetch(`/admin/sick-leave-requests/available-nurses/${slotId}/${dateId}`);
+      let nurses = await res.json();
+      nurses = nurses.filter(n => n._id !== originalNurseId);
+
+      dropdown.innerHTML = '<option value="">Select Nurse</option>';
+      nurses.forEach(n => {
+        dropdown.innerHTML += `<option value="${n._id}" data-name="${n.profile.fullName}">${n.profile.fullName}</option>`;
+      });
+
+      dropdown.addEventListener('change', function () {
+        const selectedOption = dropdown.options[dropdown.selectedIndex];
+        const nurseName = selectedOption.getAttribute('data-name') || '';
+        dropdown.closest('form').querySelector('.new-nurse-name').value = nurseName;
+      });
+
+    } catch (err) {
+      console.error('Error fetching nurses:', err);
+      dropdown.innerHTML = '<option value="">Error loading</option>';
+    }
+  });
+});
+</script> --}}
+
 
 
 {{>footer}}

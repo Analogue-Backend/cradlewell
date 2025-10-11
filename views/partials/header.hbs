@@ -75,13 +75,13 @@
     }
 
     .btn-primary {
-      background-color: whitesmoke;
+      background-color: #5F47FF;
     }
 
-    .btn-primary:hover {
+    /* .btn-primary:hover {
       background-color: whitesmoke;
       color: whitesmoke;
-    }
+    }*/
 
     .page-item.active .page-link {
       z-index: 3;
@@ -158,6 +158,7 @@
     }
 
     #adminManagement .nav-treeview .nav-item>.nav-link {
+      padding-left: 2rem;
       color: #fff !important;
     }
 
@@ -173,6 +174,7 @@
     }
 
     #userManagement .nav-treeview .nav-item>.nav-link {
+      padding-left: 2rem;
       color: #fff !important;
       background: none;
     }
@@ -189,6 +191,8 @@
     }
 
     #settings .nav-treeview .nav-item>.nav-link {
+      padding-left: 2rem;
+      /* font-size: 15px; */
       color: #fff !important;
       background: none;
     }
@@ -200,6 +204,7 @@
 
     /* Default link style (inactive) */
     #nurseManagement .nav-treeview .nav-item>.nav-link {
+      padding-left: 2rem;
       color: white !important;
       background: none;
     }
@@ -486,10 +491,16 @@
       <!-- Left navbar links -->
       <ul class="navbar-nav w-100 d-flex justify-content-between align-items-center px-3">
         <li class="nav-item">
-          <a class="nav-link humburger-menu" style="color: rgb(242, 235, 235) !important;" data-widget="pushmenu"
-            href="#" role="button"><i class="fas fa-bars"></i></a>
+          <a class="nav-link" style="color: rgb(242, 235, 235) !important; " data-widget="pushmenu" href="#"
+            role="button"><i class="fas fa-bars" style="font-size: 1.2rem;"></i></a>
         </li>
-
+        <a href="/admin/allnotifications">
+          <i class="fa-solid fa-bell"
+            style="color: white; font-size: 1.2rem !important; margin-right: 2rem;position: relative;">
+            <sup
+              style="background-color: red; color:white;font-size: 9px; padding:6px;border-radius: 100%; position: absolute; top:-25%; left:50%; ">{{notificationCount}}</sup>
+          </i>
+        </a>
       </ul>
 
     </nav>
@@ -539,38 +550,16 @@
               </a>
             </li>
 
-             <li class="nav-item has-treeview" id="userManagement">
-              <a href="#" class="nav-link">
-                <i class="nav-icon fas fa-user-gear"></i>
-                <p>
-                  User Management
-                  <i class="right fas fa-angle-left"></i>
-                </p>
-              </a>
-              <ul class="nav nav-treeview">
-                <li class="nav-item">
-                  <a href="/admin/kycRequests" class="nav-link">
-                    <i class="nav-icon fa-solid fa-user-clock"></i>
-                    <p>Kyc-Requests</p>
-                  </a>
-                </li>
                 <li class="nav-item">
                   <a href="/admin/allUsers" class="nav-link">
                     <i class="nav-icon fa-solid fa-users"></i>
-                    <p>Kyc-Verified-Users</p>
+                    <p>Users</p>
                   </a>
                 </li>
-                <li class="nav-item">
-                  <a href="/admin/rejectedKycUsers" class="nav-link">
-                    <i class="nav-icon fa-solid fa-user-xmark"></i>
-                    <p>Kyc-Rejected-Users</p>
-                  </a>
+               
 
-              </ul>
-            </li>
-
-            <li class="nav-item has-treeview" id="nurseManagement">
-              <a href="#" class="nav-link">
+            <li class="nav-item has-treeview {{#if isNurseManagementActive}}menu-open{{/if}}" id="nurseManagement">
+              <a href="#" class="nav-link {{#if isNurseManagementActive}}active{{/if}}">
                 <i class="nav-icon fas fa-user-nurse"></i>
                 <p>
                   Nurse Management
@@ -579,34 +568,35 @@
               </a>
               <ul class="nav nav-treeview">
                 <li class="nav-item">
-                  <a href="/admin/allNurse" class="nav-link">
+                  <a href="/admin/allNurse" class="nav-link {{#if isNurseViewActive}}active{{/if}}">
                     <i class="nav-icon fa-solid fa-user-nurse"></i>
                     <p>Nurse</p>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a href="/admin/allUnapprovedNurses" class="nav-link">
-                   <i class="nav-icon fa-solid fa-user-clock"></i>
+                  <a href="/admin/allUnapprovedNurses" class="nav-link {{#if isUnapprovedNursesActive}}active{{/if}}">
+                    <i class="nav-icon fa-solid fa-user-clock"></i>
                     <p>Unapproved Nurses</p>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a href="/admin/leaveRequests" class="nav-link">
+                  <a href="/admin/leaveRequests" class="nav-link {{#if isCasualLeaveActive}}active{{/if}}">
                     <i class="fa-solid fa-umbrella-beach"></i>
                     <p>Casual Leave Requests</p>
                   </a>
                 </li>
                 <li class="nav-item">
-                  <a href="/admin/sick-leave" class="nav-link">
+                  <a href="/admin/sick-leave" class="nav-link {{#if isSickLeaveActive}}active{{/if}}">
                     <i class="nav-icon fa-solid fa-notes-medical"></i>
                     <p>Sick Leave Requests</p>
                   </a>
                 </li>
-                 <li class="nav-item">
-                  <a href="/admin/nurseReviews" class="nav-link">
-                    <i class="nav-icon fa-solid fa-notes-medical"></i>
+                <li class="nav-item">
+                  <a href="/admin/nurseReviews" class="nav-link {{#if isNurseReviewsActive}}active{{/if}}">
+                    <i class="nav-icon fa-solid fa-star-half-stroke"></i>
                     <p>Nurse Reviews</p>
                   </a>
+
                 </li>
               </ul>
             </li>
@@ -622,7 +612,7 @@
                 <li class="nav-item">
                   <a class="nav-link" href="/admin/allSubscriptions">
                     <i class="nav-icon fa-solid fa-clipboard-list"></i>
-                    <p>Subscription Requests</p>
+                    <p>Assign Nurse</p>
                   </a>
                 </li>
                 <li class="nav-item">
@@ -671,9 +661,16 @@
                 <p>Notifications</p>
               </a>
             </li>
+
+              <li class="nav-item">
+              <a href="/admin/doctors" class="nav-link">
+               <i class=" nav-icon fa-solid fa-stethoscope"></i>
+                <p>Doctors</p>
+              </a>
+            </li>
             <li class="nav-item">
               <a href="/admin/deleteAccounts" class="nav-link">
-                <i class="nav-icon fa-solid fa-stethoscope"></i>
+                <i class="nav-icon fas fa-trash"></i>
                 <p>Delete Accounts</p>
               </a>
             </li>
@@ -681,21 +678,45 @@
               <a href="#" class="nav-link">
                 <i class="nav-icon fa-solid fa-cog"></i>
                 <p>
-                  Settings
+                  User Settings
                   <i class="right fas fa-angle-left"></i>
                 </p>
               </a>
               <ul class="nav nav-treeview">
                 <li class="nav-item">
                   <a href="/admin/settings" class="nav-link">
-                    <i class="nav-icon fas fa-file-contract"></i>
-                    <p>Policies</p>
+                            <i class="nav-icon fas fa-file-alt"></i>
+
+                    <p>User Policies</p>
                   </a>
                 </li>
                 <li class="nav-item">
                   <a href="/admin/support" class="nav-link">
                     <i class="nav-icon fa-solid fa-headset"></i>
-                    <p>Support</p>
+                    <p>User Support</p>
+
+                  </a>
+                </li>
+              </ul>
+            </li>
+             <li class="nav-item has-treeview" id="settings">
+              <a href="#" class="nav-link">
+ <i class="nav-icon fas fa-user-nurse"></i>                <p>
+                  Nurse Settings
+                  <i class="right fas fa-angle-left"></i>
+                </p>
+              </a>
+              <ul class="nav nav-treeview">
+                <li class="nav-item">
+                  <a href="/admin/nursesettings" class="nav-link">
+                     <i class="nav-icon fas fa-file-medical-alt"></i>
+                    <p>Nurse Policies</p>
+                  </a>
+                </li>
+                <li class="nav-item">
+                  <a href="/admin/nursesupport" class="nav-link">
+                    <i class="nav-icon fa-solid fa-headset"></i>
+                    <p>Nurse Support</p>
 
                   </a>
                 </li>
@@ -714,6 +735,9 @@
       </div>
       <!-- /.sidebar -->
     </aside>
+
+
+    
 
     <!-- Content Wrapper. Contains page content -->
     <div class="content-wrapper">

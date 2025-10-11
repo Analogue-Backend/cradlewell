@@ -1,19 +1,22 @@
-const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteRequests"); 
+const { sendPushNotification } = require("../../middlewares/notification");
+const notificationModel = require("../../Models/notificationModel");
+const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteRequests");
+const UserModel = require("../../Models/UserModel");
 const UserSubscription = require("../../Models/UserSubscriptionModel")
+
+
 exports.getCancelSubscriptionRequests = async (req, res) => {
   try {
     const requests = await subscriptionDeleteRequests.find({})
-    .populate({
-      path: 'subscriptionId',
-      select:'packageName selectedTimeSlot startDate endDate'
-    })
-    .populate({
-      path: 'userId',
-      select: 'profile.fullName phoneNumber email' 
-    });
-    
-
-  res.render('cancelSubscriptionRequests', {
+      .populate({
+        path: 'subscriptionId',
+        select: 'packageName selectedTimeSlot startDate endDate'
+      })
+      .populate({
+        path: 'userId',
+        select: 'profile.fullName phoneNumber email'
+      }).sort({ _id: -1 });
+    res.render('cancelSubscriptionRequests', {
       requests,
       success: req.flash('success'),
       error: req.flash('error')
@@ -25,42 +28,107 @@ exports.getCancelSubscriptionRequests = async (req, res) => {
   }
 };
 
-
 exports.approveRequest = async (req, res) => {
   try {
     const request = await subscriptionDeleteRequests.findById(req.params.id);
     if (!request) {
-      return res.status(404).json({ message: "Request not found" });
+      req.flash("error", "Request not found");
+      return res.redirect("/admin/cancelSubscriptionRequests");
     }
-     await UserSubscription.findByIdAndDelete(request.subscriptionId);
-     await subscriptionDeleteRequests.findByIdAndDelete(request._id);
- // Update request status
+    const subscription = await UserSubscription.findByIdAndDelete(request.subscriptionId);
     request.status = "approved";
     request.approvedAt = new Date();
     await request.save();
+    const user = await UserModel.findById(request.userId);
+    if (user?.fcmToken && user?.fcmTokenType) {
+      const title = "Subscription Cancelled";
+      const body = `Your subscription ${subscription?.packageName || "Unknown Package"} has been cancelled successfully.`;
 
-    res.json({ success: true, message: "Request approved" });
+      try {
+        const response = await sendPushNotification(
+          user._id,
+          user.fcmToken,      // FCM token here
+          user.fcmTokenType,  // token type
+          title,
+          body,
+          { type: "subscriptionCancelled", subscriptionId: subscription?._id }
+        );
+
+        await notificationModel.create({
+          title,
+          body,
+          recipients: [
+            {
+              userId: user._id,
+              fcmToken: user.fcmToken,
+              fcmTokenType: user.fcmTokenType,
+              responseId: response.responseId || null,
+              read: false,
+            },
+          ],
+          status: response.success ? "sent" : "failed",
+          type: "subscriptionCancelled",
+        });
+      } catch (err) {
+        console.error("Notification sending failed:", err);
+      }
+    }
+    await subscriptionDeleteRequests.findByIdAndDelete(req.params.id);
+    req.flash("success", "Cancellation request approved and user notified!");
+    res.redirect("/admin/cancelSubscriptionRequests");
+
   } catch (err) {
     console.error("Error approving request:", err);
-    res.status(500).json({ message: "Server error" });
+    req.flash("error", "Server error while approving request");
+    res.redirect("/admin/cancelSubscriptionRequests");
   }
 };
 
 exports.rejectRequest = async (req, res) => {
   try {
     const request = await subscriptionDeleteRequests.findById(req.params.id);
+    const { reasonForRejection } = req.body;
     if (!request) {
-      return res.status(404).json({ message: "Request not found" });
+      req.flash("error", "Request not found");
+      return res.redirect("/admin/cancelSubscriptionRequests");
     }
-    console.log("Rejecting request:", request);
-
     request.status = "rejected";
+    request.reasonForRejection = reasonForRejection;
     request.rejectedAt = new Date();
     await request.save();
-
-    res.json({ success: true, message: "Request rejected" });
+    const subscription = await UserSubscription.findById(request.subscriptionId);
+    const user = await UserModel.findById(request.userId);
+    if (user?.fcmToken && user?.fcmTokenType) {
+      const title = " Cancellation Request Rejected";
+      const body = `Your cancellation request for subscription ${subscription?.packageName || "Unknown Package"} was rejected.\nReason: ${reasonForRejection || "No reason provided"}`;
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "subscriptionCancelledRejected", subscriptionId: subscription?._id }
+      );
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "subscriptionCancelledRejected",
+      });
+    }
+    req.flash("success", "Cancellation request rejected and user notified!");
+    res.redirect("/admin/cancelSubscriptionRequests");
   } catch (err) {
     console.error("Error rejecting request:", err);
-    res.status(500).json({ message: "Server error" });
+    req.flash("error", "Server error while rejecting request");
+    res.redirect("/admin/cancelSubscriptionRequests");
   }
 };

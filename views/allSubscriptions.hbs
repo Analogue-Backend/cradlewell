@@ -108,6 +108,10 @@
         display: block;
         /* show ban icon on hover */
     }
+    .bg-info:hover{
+        background-color:#5F47FF !important;
+
+    }
 </style>
 
 <title>Subscriptions</title>
@@ -115,7 +119,7 @@
     <div class="col-md-12">
         <div class="card mt-2" style="border-left: 2px solid black;">
             <div class="card-header" style="background-color:#5F47FF; color:white;">
-                <h4 >Subscription Requests</h4>
+                <h4 >Assign Nurse</h4>
             </div>
 
             <div class="card-body p-2">
@@ -130,18 +134,17 @@
                                     <tr>
                                         <th>S.No</th>
                                         <th>User Name</th>
-                                        <th>phoneNumber</th>
+                                        <th>phone Number</th>
                                         <th>Baby Name</th>
                                         <th>Package Name</th>
-                                        <th>Trial</th>
                                         <th>Slot Timing</th>
                                         <th>Duration</th>
                                         <th>Amount Paid (₹)</th>
                                         <th>Start Date</th>
                                         <th>End Date</th>
-                                        <th>Days Left</th>
+                                        <th>Paused Dates</th>
                                         <th>Status</th>
-                                        <th>isNurseAssigned</th>
+                                        <th>Is Nurse Assigned</th>
                                         <th class="no-export">Allocate Nurse</th>
                                     </tr>
                                 </thead>
@@ -153,25 +156,29 @@
                                         <td>{{this.userId.phoneNumber}}</td>
                                         <td>{{this.babyId.name}}</td>
                                         <td>{{this.carePackageId.name}}</td>
-                                        <td>
-                                            <span
-                                                class="status-badge {{#if this.isTrial}}status-trial{{else}}status-no-trial{{/if}}">
-                                                {{#if this.isTrial}}Yes{{else}}No{{/if}}
-                                            </span>
-                                        </td>
                                         <td>{{this.selectedTimeSlot}}</td>
                                         <td>{{this.duration}} Days</td>
-
-                                        <td>
+                                         <td>
                                             {{#if this.amountInRupees}}
                                             ₹{{this.amountInRupees}}
                                             {{else}}
                                             N/A
                                             {{/if}}
                                         </td>
-                                        <td>{{formatDate11 this.startDate}}</td>
-                                        <td>{{formatDate11 this.endDate}}</td>
-                                        <td>{{this.daysLeft}}</td>
+                                        <td>{{DateTime7 this.startDate}}</td>
+                                        <td>{{DateTime7 this.endDate}}</td>
+                       <td>
+  {{#if this.pauseDates.length}}
+    {{#each this.pauseDates}}
+      <span class="badge bg-info text-dark m-1 p-2">
+        {{DateTime7 this.date}}
+      </span>
+    {{/each}}
+  {{else}}
+    <span class="text-muted">null</span>
+  {{/if}}
+</td>
+
                                         <td>
                                             <span class="status-badge 
   {{#if (eq (lowercase this.paymentStatus) " paid")}}status-paid {{else if (eq (lowercase this.paymentStatus) "pending"
@@ -186,22 +193,24 @@
                                             No
                                             {{/if}}
                                         </td>
-                                        <td>
-                                            <div class="eye d-flex justify-content-center position-relative">
-                                                {{#if this.isNurseAssigned}}
-                                                <a class="btn btn-md btn-info m-1 eye-btn disabled position-relative">
-                                                    <i class="fa-solid fa-eye normal-eye"></i>
-                                                    <i class="fa-solid fa-ban ban-icon"></i>
-                                                </a>
-                                                {{else}}
-                                                <a href="/admin/subscription/{{this._id}}"
-                                                    class="btn btn-md btn-info m-1">
-                                                    <i class="fa-solid fa-eye"></i>
-                                                </a>
-                                                {{/if}}
-                                            </div>
+<td>
+  <div class="eye d-flex justify-content-center position-relative">
+    {{#if (or this.isNurseAssigned (isPastDate this.endDate))}}
+      <!-- Disabled if nurse assigned OR end date passed -->
+      <a class="btn btn-md btn-info m-1 eye-btn disabled position-relative">
+        <i class="fa-solid fa-eye normal-eye"></i>
+        <i class="fa-solid fa-ban ban-icon"></i>
+      </a>
+    {{else}}
+      <!-- Enabled if nurse not assigned AND end date not passed -->
+      <a href="/admin/subscription/{{this._id}}" class="btn btn-md btn-info m-1">
+        <i class="fa-solid fa-eye"></i>
+      </a>
+    {{/if}}
+  </div>
+</td>
 
-                                        </td>
+
 
                                     </tr>
                                     {{/each}}
@@ -226,80 +235,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
 
-<script>
-    $(document).ready(function () {
-        // Initialize DataTable with Buttons
-        if (!$.fn.DataTable.isDataTable('#subscriptionsTable')) {
-            $('#subscriptionsTable').DataTable({
-                scrollX: true,
-                responsive: false,
-                paging: true,
-                searching: true,
-                ordering: true,
-                lengthChange: true,
-                autoWidth: false,
-                pageLength: 10,
-                buttons: [
-                    {
-                        extend: 'pdfHtml5',
-                        text: '<i class="fas fa-file-pdf"></i> PDF',
-                        orientation: 'landscape',
-                        pageSize: 'A3',
-                        exportOptions: {
-                            columns: ':not(.no-export)',
-                            modifier: {
-                                page: 'all'
-                            }
-                        },
-                        className: 'btn btn-danger'
-                    },
-                    {
-                        extend: 'excelHtml5',
-                        text: '<i class="fas fa-file-excel"></i> Excel',
-                        exportOptions: {
-                            columns: ':not(.no-export)',
-                            modifier: {
-                                page: 'all'
-                            }
-                        },
-                        className: 'btn btn-success'
-                    },
-                    {
-                        extend: 'print',
-                        text: '<i class="fas fa-print"></i> Print',
-                        exportOptions: {
-                            columns: ':not(.no-export)',
-                            modifier: {
-                                page: 'all'
-                            }
-                        },
-                        className: 'btn btn-info'
-                    }
-                ],
-                dom: "<'row'<'col-sm-12 col-md-6'B><'col-sm-12 col-md-6'f>>" +
-                    "<'row'<'col-sm-12'tr>>" +
-                    "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-                language: {
-                    search: "_INPUT_",
-                    searchPlaceholder: "Search...",
-                    lengthMenu: "Show _MENU_ entries",
-                    info: "Showing _START_ to _END_ of _TOTAL_ entries",
-                    infoEmpty: "Showing 0 to 0 of 0 entries",
-                    infoFiltered: "(filtered from _MAX_ total entries)",
-                    paginate: {
-                        first: "First",
-                        last: "Last",
-                        next: "Next",
-                        previous: "Previous"
-                    }
-                },
-                initComplete: function () {
-                    // Apply Bootstrap styling to buttons
-                    $('.dt-buttons button').removeClass('dt-button');
-                }
-            });
-        }
-    });
-</script>
+
 
 {{>footer}}

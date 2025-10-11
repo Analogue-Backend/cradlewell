@@ -47,7 +47,7 @@
     label {
         font-weight: 600;
         font-size: 1rem;
-        color: #ffffff;
+        color: black
     }
 
     input[type="text"],
@@ -187,14 +187,12 @@
             <div class="form-group">
                 <label for="title">Title</label>
                 <input type="text" id="title" name="title" minlength="1" maxlength="20" required
-                    class="form-control" oninput="validateField('title')" placeholder="Enter notification title">
-                <small id="titleError" class="text-danger d-none">Title must contain at least one letter</small>
+                    class="form-control" oninput="validateName('title')" placeholder="Enter notification title (1-20 characters)">
             </div>
             <div class="form-group">
                 <label for="message">Message</label>
                 <textarea id="message" name="message" minlength="10" maxlength="500" required
-                    class="form-control" oninput="validateField('message')" placeholder="Enter notification message (10-500 characters)"></textarea>
-                <small id="messageError" class="text-danger d-none">Message must contain at least one letter</small>
+                    class="form-control" oninput="validateName('message')" placeholder="Enter notification message (10-500 characters)"></textarea>
             </div>
 
             <div class="button-group">
@@ -212,33 +210,17 @@
 </div>
 
 <script>
-    // Validation function
-    function validateField(id) {
-        const value = document.getElementById(id).value.trim();
-        const errorElement = document.getElementById(id + "Error");
-
-        // Regex: must contain at least one letter
-        const regex = /[a-zA-Z]/;
-
-        if (!regex.test(value)) {
-            errorElement.classList.remove("d-none");
-            return false;
-        } else {
-            errorElement.classList.add("d-none");
-            return true;
-        }
+    function validateName(id)
+    {
+        const title=document.getElementById(id).value.trim();
+        console.log(title.length)
+        if(title.length===0)
+        {
+            document.getElementById(id).value="";
+        } 
     }
 
-    // Form submit validation
-    document.getElementById('notificationForm').addEventListener('submit', function (e) {
-        const isTitleValid = validateField('title');
-        const isMessageValid = validateField('message');
-
-        if (!isTitleValid || !isMessageValid) {
-            e.preventDefault(); // stop submission
-            return;
-        }
-
+    document.getElementById('notificationForm').addEventListener('submit', function () {
         var sendButton = document.getElementById('sendButton');
         var sendText = document.getElementById('sendText');
 
@@ -247,7 +229,6 @@
         sendButton.disabled = true;
     });
 </script>
-
 
 </div>
 

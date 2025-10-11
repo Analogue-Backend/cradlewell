@@ -2,13 +2,16 @@ const { handleFileUpload } = require("../../middlewares/auth");
 const videoConsultations = require("../../Models/videoConsultations");
 const Notification = require("../../Models/notificationModel");
 const { sendPushNotification } = require("../../middlewares/notification"); 
+const UserModel = require('../../Models/UserModel')
 
 exports.getAllVideoConsultationRequests = async (req, res) => {
   try {
-    const consultations = await videoConsultations.find().populate('userId', 'profile.fullName email').populate('babyId', 'name');
-   
+    const consultations = await videoConsultations.find().populate('userId', 'profile.fullName email').populate('babyId', 'name').sort({ createdAt: -1 });
+   const doctors = await DoctorsModel.find();
+   console.log("doctors",doctors)
     res.render('videoConsultationRequests', {
       consultations,
+      doctors,
       success: req.flash('success'),
       error: req.flash('error')
     });
@@ -22,38 +25,102 @@ exports.getAllVideoConsultationRequests = async (req, res) => {
 
 exports.approveVideoConsultation = async (req, res) => {
   try {
-    const { zoomLink, doctorName } = req.body;
+    const { zoomLink,doctorId  } = req.body;
     const { id } = req.params;
-    const doctorImage = req.files ? req.files.doctorImage : null;
-
-    if (!zoomLink || !doctorName) {
-      req.flash("error", "Zoom link and doctor name are required");
+    if (!zoomLink ) {
+      req.flash("error", "Zoom link is are required");
       return res.redirect("/admin/videoConsultationRequests");
     }
-
-    if (!doctorImage) {
-      req.flash("error", "Doctor Image is required");
+    const zoomRegex = /^https:\/\/(www\.)?zoom\.us\/(j|my)\/[a-zA-Z0-9?=&]+$/;
+    if (!zoomRegex.test(zoomLink.trim())) {
+      req.flash("error", "Please approve with a valid Zoom Link.");
       return res.redirect("/admin/videoConsultationRequests");
     }
-
-    const doctorImagePath = await handleFileUpload(doctorImage, "DoctorImages");
-
-    const consultation = await videoConsultations
-      .findByIdAndUpdate(
-        id,
-        { status: "approved", zoomLink, doctorName, doctorImage: doctorImagePath },
-        { new: true }
-      )
-      .populate("userId", "profile.fullName email fcmToken fcmTokenType");
-
+    const consultation = await videoConsultations.findById(id).populate('doctorId','profile.fullName').populate('userId','fcmToken fcmTokenType fullName'); ;
     if (!consultation) {
       req.flash("error", "Consultation not found");
       return res.redirect("/admin/videoConsultationRequests");
     }
+      // Validate doctor
+    const doctor = await DoctorsModel.findById(doctorId);
+    if (!doctor) {
+      req.flash("error", "Selected doctor not found");
+      return res.redirect("/admin/videoConsultationRequests");
+    }
 
+
+
+
+const parseDateTime = (dateStr, timeStr) => {
+  if (!dateStr || !timeStr) return null;
+
+  dateStr = dateStr.trim();
+  timeStr = timeStr.trim().toUpperCase();
+
+  let year, month, day;
+
+  // Detect format: YYYY-MM-DD
+  const isoDateMatch = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoDateMatch) {
+    [, year, month, day] = isoDateMatch.map(Number);
+    month -= 1; // JS months are 0-indexed
+  } else {
+    // Try DD-MM-YYYY
+    const dmyMatch = dateStr.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    if (!dmyMatch) return null;
+    [, day, month, year] = dmyMatch.map(Number);
+    month -= 1;
+  }
+
+  let hours, minutes;
+
+  // Check if 24-hour format HH:mm
+  const time24Match = timeStr.match(/^(\d{1,2}):(\d{2})$/);
+  if (time24Match) {
+    [, hours, minutes] = time24Match.map(Number);
+  } else {
+    // Check 12-hour format hh:mmAM/PM
+    const time12Match = timeStr.match(/^(\d{1,2}):(\d{2})(AM|PM)$/);
+    if (!time12Match) return null;
+    let [_, hh, min, period] = time12Match;
+    hh = parseInt(hh, 10);
+    min = parseInt(min, 10);
+    if (period === 'PM' && hh !== 12) hh += 12;
+    if (period === 'AM' && hh === 12) hh = 0;
+    hours = hh;
+    minutes = min;
+  }
+
+  const dateObj = new Date(year, month, day, hours, minutes, 0);
+
+  if (isNaN(dateObj.getTime())) return null;
+
+  return dateObj;
+};
+
+    const selectedDateTime = parseDateTime(consultation.date, consultation.time);
+    if (!selectedDateTime) {
+      req.flash("error", "Invalid consultation date/time");
+      return res.redirect("/admin/videoConsultationRequests");
+    }
+
+    if (selectedDateTime < new Date()) {
+      req.flash("error", "⚠ Cannot approve a consultation for a past date or time.");
+      return res.redirect("/admin/videoConsultationRequests");
+    }
+    
+
+
+    const doctorName = consultation.doctorId?.profile?.fullName || "Doctor";
+    consultation.status = "approved";
+    consultation.zoomLink = zoomLink;
+     consultation.doctorId = doctor._id; // store reference
+    consultation.doctorName = doctor.doctorName;
+    
+
+    await consultation.save();
     const title = "Video Consultation Approved";
-    const body = `Your consultation with Dr. ${doctorName} has been approved. Please join using the provided Zoom link.`;
-
+    const body = `Your consultation with Dr. ${consultation.doctorName} has been approved. Please join using the provided Zoom link.`;
     const fcmToken = consultation.userId?.fcmToken;
     const fcmTokenType = consultation.userId?.fcmTokenType;
 
@@ -85,6 +152,7 @@ exports.approveVideoConsultation = async (req, res) => {
 
     req.flash("success", "Video consultation approved successfully.");
     return res.redirect("/admin/videoConsultationRequests");
+
   } catch (error) {
     console.error("Error approving consultation:", error);
     req.flash("error", "Internal Server Error");
@@ -92,25 +160,56 @@ exports.approveVideoConsultation = async (req, res) => {
   }
 };
 
-
 exports.rejectVideoConsultation = async (req, res) => {
   try {
-    const { id } = req.params;
+    const  id  = req.params.id;
+    const { reasonForRejection } = req.body;
 
-    const updated = await videoConsultations.findByIdAndUpdate(
+    
+    const videoConsultation = await videoConsultations.findByIdAndUpdate(
       id,
-      { status: "rejected" },
+      {
+        status: "rejected",
+        reasonForRejection: reasonForRejection || "No reason provided"
+      },
       { new: true }
     );
-1
-    if (!updated) {
+
+    if (!videoConsultation ) {
       req.flash("error", "Consultation not found");
       return res.redirect("/admin/videoConsultationRequests");
     }
-
-    req.flash("success", "Video consultation rejected successfully.");
+    const user = await UserModel.findById(videoConsultation.userId);
+   if (user?.fcmToken && user?.fcmTokenType) {
+      const title = " Video Consultation Rejected";
+      const body = `Your video consultation scheduled on ${videoConsultation.date || "Unknown Date"} was rejected.\nReason: ${reasonForRejection || "No reason provided"}`;
+      
+      const response = await sendPushNotification(
+        user._id,
+        user.fcmTokenType,
+        title,
+        body,
+        { type: "videoConsultationRejected", consultationId: videoConsultation._id }
+      );
+      await Notification.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: user._id,
+            fcmToken: user.fcmToken,
+            fcmTokenType: user.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "videoConsultationRejected",
+      });
+    }
+  
+    req.flash("success", "Video consultation rejected and user notified.");
     return res.redirect("/admin/videoConsultationRequests");
-
   } catch (error) {
     console.error("Error rejecting consultation:", error);
     req.flash("error", "Failed to reject consultation");
@@ -118,9 +217,28 @@ exports.rejectVideoConsultation = async (req, res) => {
   }
 };
 
+exports.deleteVideoConsultation = async (req, res) => {
+  try {
+    const { id } = req.params;
 
+    const deleted = await videoConsultations.findByIdAndDelete(id);
 
-const VideoConsultationSlot = require('../../Models/ConsultationSlot');
+    if (!deleted) {
+      req.flash('error', 'Video consultation not found');
+      return res.redirect('/admin/videoConsultationRequests');
+    }
+
+    req.flash('success', 'Video consultation deleted successfully');
+    return res.redirect('/admin/videoConsultationRequests');
+  } catch (error) {
+    console.error('Error deleting consultation:', error);
+    req.flash('error', 'Failed to delete video consultation');
+    return res.redirect('/admin/videoConsultationRequests');
+  }
+};
+// const VideoConsultationSlot = require('../../Models/ConsultationSlot');
+// const DoctorsModel = require("../../Models/DoctorsModel");
+// const UserModel = require("../../Models/UserModel");
 
 
 

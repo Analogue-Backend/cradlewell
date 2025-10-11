@@ -45,12 +45,12 @@ exports.getTodaysUserNurseBooking = async (req, res) => {
       const todaySlot = slot.dates.find(d =>
         moment(d.date).isSame(moment(), 'day')
       );
-    //  If today's slot exists but isPaused = true, skip it
       if (!todaySlot || todaySlot.isPaused) {
         return null;
       }
       return {
         subscriptionId: slot.subscriptionId || null,
+        babyName:slot.babyId.name,
         dateId: todaySlot?._id || null,
         nurseName: todaySlot?.primaryNurse?.profile?.fullName || "N/A",
         nurseImage: todaySlot?.primaryNurse?.profile?.image || "N/A",
@@ -151,13 +151,9 @@ exports.giveReview = async (req, res) => {
     if (!dateItem) {
       return res.status(404).json({ message: "Date not found." });
     }
-
-    // ✅ Save rating and review
     dateItem.rating = rating;
     dateItem.reviewText = reviewText;
     await slotAssignment.save();
-
-    // ✅ Update nurse's average rating
     if (dateItem.primaryNurse) {
       const nurseId = dateItem.primaryNurse;
 
@@ -200,8 +196,6 @@ exports.giveReview = async (req, res) => {
         body,
         { type: "review", dateId }
       );
-
-      // ✅ Save notification in DB
       await notificationModel.create({
         title,
         body,

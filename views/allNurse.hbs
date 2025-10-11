@@ -99,7 +99,7 @@
                     <th>S.No</th>
                     <th>Formatted NurseID</th>
                     <th>Name</th>
-                    <th>Active/InActive</th>
+                    <th>Status</th>
                     <th>Profile Pic</th>
                     <th>Phone Number</th>
                     <th>Email</th>
@@ -107,12 +107,13 @@
                     <th>Gender</th>
                     <th>Qualification</th>
                     <th>Experience</th>
-                    <th>Specilization</th>
+                    <th>Specialization</th>
                     <th>WorkingHours</th>
                     <th>Timing</th>
                     <th style="width: 80px;">Address</th>
                     <th>Documents</th>
                     <th class="no-export">Action</th>
+                    <th>Freeze/Unfreeze</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -185,6 +186,15 @@
                         </a>
                       </div>
                     </td>
+                    <td>
+  <form action="/admin/toggle-nurse-status/{{this._id}}" method="POST" style="display:inline;">
+    <button type="submit"
+      class="toggle-button {{#if (eq this.status 'Freeze')}}unfreeze{{else}}freeze{{/if}}">
+      {{#if (eq this.status 'Freeze')}}Unfreeze{{else}}Freeze{{/if}}
+    </button>
+  </form>
+</td>
+
                   </tr>
                   {{/each}}
                 </tbody>

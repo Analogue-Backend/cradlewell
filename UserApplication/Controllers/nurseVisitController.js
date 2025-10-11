@@ -13,7 +13,7 @@ exports.updateNurseVisit = async (req, res) => {
         if (!subscription) {
             return res.status(404).json({ message: "Subscription not found" });
         }
-        if (!subscription.isNurseAssigned) {
+        if (subscription.isNurseAssigned) {
             return res.status(404).json({ message: "Your nurse already assigned" })
         }
 

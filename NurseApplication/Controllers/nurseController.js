@@ -18,17 +18,19 @@ exports.createNurseProfile = async (req, res) => {
       preferredWorkingHours,
       address,
       time,
+      shift,
     } = req.body;
     console.log("Request Body:", req.body);
 
-
-    // ✅ Check nurse exists
     const nurse = await NurseModel.findById(nurseId);
     if (!nurse) {
       return res.status(404).json({ message: "Nurse not found" });
     }
 
-    // ✅ Upload profile image
+    const existingEmail = await NurseModel.findOne({ "profile.email":email });
+      if( existingEmail ){
+       return res.status(404).json({ message: "Email already exists" });
+      }
     let imagePath;
     const image = req?.files?.image;
     if (!image) {
@@ -82,6 +84,7 @@ exports.createNurseProfile = async (req, res) => {
       preferredWorkingHours,
       address,
       time,
+      shift,
       document: documentPaths,
       isProfileSubmitted: true,
     };
@@ -143,6 +146,7 @@ exports.editNurseProfile = async (req, res) => {
       preferredWorkingHours,
       address,
       time,
+      shift,
     } = req.body;
 
     // ✅ Find nurse
@@ -167,7 +171,7 @@ exports.editNurseProfile = async (req, res) => {
         : [req.files.document];
 
       const uploadedDocs = await Promise.all(
-        documents.map(async (doc) => await updateFileUpload(doc, "nurseDocuments"))
+        documents.map(async (doc) => await handleFileUpload(doc, "nurseDocuments"))
       );
       console.log("Uploaded Docs:", uploadedDocs);
 
@@ -188,6 +192,7 @@ exports.editNurseProfile = async (req, res) => {
     if (preferredWorkingHours) nurse.profile.preferredWorkingHours = preferredWorkingHours;
     if (address) nurse.profile.address = address;
     if (time) nurse.profile.time = time;
+    if(shift) nurse.profile.shift = shift;
 
     nurse.profile.isProfileSubmitted = true;
 

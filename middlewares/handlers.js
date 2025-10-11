@@ -6,6 +6,17 @@ const moment = require('moment')
 const generateOtp = () => {
     return Math.floor(1000 + Math.random() * 9000);
 }
+
+const generatePassword =(length = 12) => {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+";
+    let password = "";
+    for (let i = 0; i < length; i++) {
+        const randomIndex = Math.floor(Math.random() * chars.length);
+        password += chars[randomIndex];
+    }
+
+    return password;
+}
 const sendOtp = async(otp, phone) => {
   try {
     const otpExpiry = new Date();
@@ -13,15 +24,17 @@ const sendOtp = async(otp, phone) => {
     const params = {
         authkey: process.env.MSG91_AUTH_KEY,
         mobiles: `${phone}`,
-        message: `Please enter the OTP ${otp}. Thank you for choosing CINEPASS.\n-Cinema Chronicle`,
+       message: `Your one time passcode ${otp}.Thank you for choosing Care Cradle
+-TENDERKIN WELLNESS PRIVATE LIMITED`,
         sender: process.env.SENDER_ID,
         route: '4',
         country: '91',
         DLT_TE_ID: process.env.DLT_TEMPLATE_ID,
     };
     const response = await axios.post('https://api.msg91.com/api/sendhttp.php', null, { params });
-    // console.log(response);
+  
     if (response.status === 200) {
+      console.log("otpsent")
         return {
             message: "Otp sent successfully",
             otp: otp,
@@ -222,5 +235,6 @@ module.exports = {
     sendOtp,
     sendEmails,
     dateFormater,
+    generatePassword 
     
 }

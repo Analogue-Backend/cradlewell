@@ -38,6 +38,12 @@ exports.addSession = async (req, res) => {
       req.flash('error', 'All fields are required');
       return res.redirect('/admin/yoga-sessions');
     }
+
+    const existingSession = await YogaSessions.findOne({ date, startTime });
+    if (existingSession) {
+      req.flash('error', 'A session already exists for this date and time slot');
+      return res.redirect('/admin/yoga-sessions');
+    }
     const instructorImagePath = await handleFileUpload(instructorImage, "Yogainstructors");
 
 
@@ -55,47 +61,45 @@ exports.updateSession = async (req, res) => {
   try {
     const { id, instructorName, date, startTime, zoomLink } = req.body;
     const instructorImage = req.files ? req.files.instructorImage : null;
-    console.log(instructorImage)
 
     if (!id) {
       req.flash('error', 'Session ID missing');
       return res.redirect('/admin/yoga-sessions');
     }
-    console.log(id)
 
-    // Find the existing session to get the current image path
+    // Find existing session
     const existingSession = await YogaSessions.findById(id);
-    console.log(existingSession)
     if (!existingSession) {
       req.flash('error', 'Session not found');
       return res.redirect('/admin/yoga-sessions');
     }
 
-    let updateData = { instructorName, date, startTime, zoomLink ,instructorImage };
-     console.log(updateData)
-    
-    // If a new image is uploaded, handle it and delete the old one
+    let updateData = { instructorName, date, startTime, zoomLink };
+
+    // If new image uploaded
     if (instructorImage) {
-      console.log(instructorImage)
-      // Upload new image
       const instructorImagePath = await handleFileUpload(instructorImage, "Yogainstructors");
       updateData.instructorImage = instructorImagePath;
-      
-      // Delete the old image file
+
+      // Delete old image if exists
       if (existingSession.instructorImage) {
         await deleteFile(existingSession.instructorImage);
       }
+    } else {
+      // Keep old image
+      updateData.instructorImage = existingSession.instructorImage;
     }
 
     await YogaSessions.findByIdAndUpdate(id, updateData);
     req.flash('success', 'Yoga session updated Successfully');
     res.redirect('/admin/yoga-sessions');
   } catch (err) {
-    console.log(err);
+    console.error(err);
     req.flash('error', 'Failed to update session');
     res.redirect('/admin/yoga-sessions');
   }
 };
+
 
 // Delete a session
 exports.deleteSession = async (req, res) => {

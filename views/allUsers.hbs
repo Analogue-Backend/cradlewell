@@ -12,7 +12,7 @@
   }
 
   .card-header h4::before {
-    content: '👥';
+    /* content: '👥';*/
     font-size: 1.2em;
   }
 
@@ -94,13 +94,13 @@
     box-shadow: 0 8px 25px rgba(23, 162, 184, 0.5);
   }
 
-  .btn-success {
+  /* .btn-success {
     background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
     border: none;
     font-size: 0.8rem;
     padding: 6px 12px;
     box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
-  }
+  }*/
 
   .btn-success:hover {
     background: linear-gradient(135deg, #20c997 0%, #1abc9c 100%);
@@ -127,12 +127,7 @@
     box-shadow: 0 4px 15px rgba(40, 167, 69, 0.2);
   }
 
-  .kyc-not-verified {
-    color: #721c24;
-    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
-    border: 2px solid #dc3545;
-    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.2);
-  }
+
 
   .kyc-pending {
     color: #856404;
@@ -210,31 +205,6 @@
     font-weight: 500;
   }
 
-  /* DataTables Controls */
-  .dt-buttons {
-    margin-bottom: 20px;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .dt-button {
-    background: linear-gradient(135deg, #6c757d 0%, #495057 100%) !important;
-    color: white !important;
-    border: none !important;
-    border-radius: 8px !important;
-    padding: 8px 16px !important;
-    font-weight: 600 !important;
-    transition: all 0.3s ease !important;
-    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4) !important;
-  }
-
-  .dt-button:hover {
-    background: linear-gradient(135deg, #495057 0%, #343a40 100%) !important;
-    transform: translateY(-2px) !important;
-    box-shadow: 0 8px 25px rgba(108, 117, 125, 0.5) !important;
-  }
-
   /* DataTables Search */
   .dataTables_filter input {
     border: 2px solid #e9ecef;
@@ -265,7 +235,7 @@
     border-color: #5F47FF !important;
   }
 
- 
+
 
 
   /* Responsive Design */
@@ -349,12 +319,14 @@
   }
 </style>
 
-<title>Users</title>
+<title> Users</title>
+
+
 <div class="row p-2" style="margin: 0px !important;">
   <div class="col-md-12">
     <div class="card mt-2" style="border-left: 2px solid black;">
       <div class="card-header" style="background-color:#5F47FF; color:white;">
-        <h4><b>Users</b></h4>
+        <h4><b>KYC Verified Users</b></h4>
       </div>
 
       <div class="card-body p-2">
@@ -368,14 +340,15 @@
                 <thead>
                   <tr>
                     <th>S.No</th>
-                    
                     <th>Name</th>
-                   
                     <th>Phone Number</th>
                     <th>Emergency Phone Number</th>
                     <th>Email</th>
                     <th>Aadhar Card/PAN Card</th>
                     <th>KYC Verification Status</th>
+                    <th>Verification Date</th>
+                    <th>Time Slot</th>
+                    <th>Verify Kyc</th>
                     <th>Subscription Status</th>
                     <th style="width: 80px;">Address</th>
                     <th class="no-export">Action</th>
@@ -385,44 +358,73 @@
                   {{#each users}}
                   <tr class="odd">
                     <td>{{inc @index}}</td>
-                   
                     <td>{{this.profile.fullName}}</td>
-                 
                     <td>{{this.phoneNumber}}</td>
                     <td>{{this.profile.emergencyContactNumber}}</td>
                     <td>{{#if this.profile.email}}{{this.profile.email}}{{else}}N/A{{/if}}</td>
                     <td>{{this.profile.aadharCardPanCard}}</td>
 
-                    <!-- ✅ KYC Status with colors -->
                     <td style="font-weight: bold; color:
-        {{#if (eq this.profile.kycStatus 'accepted')}}green
-        {{else if (eq this.profile.kycStatus 'rejected')}}red
-        {{else if (eq this.profile.kycStatus 'pending')}}orange
-        {{else}}black{{/if}}">
-                      {{this.profile.kycStatus}}
+          {{#if (eq this.profile.kycStatus 'accepted')}}green
+          {{else if (eq this.profile.kycStatus 'rejected')}}red
+          {{else if (eq this.profile.kycStatus 'requested')}}blue
+          {{else if (eq this.profile.kycStatus 'pending')}}orange
+          {{else}}black{{/if}}">
+                      {{#if (eq this.profile.kycStatus 'accepted')}}Verified
+                      {{else if (eq this.profile.kycStatus 'rejected')}}Rejected
+                      {{else if (eq this.profile.kycStatus 'requested')}}Requested
+                      {{else if (eq this.profile.kycStatus 'pending')}}Pending
+                      {{else}}Not Requested{{/if}}
+                    </td>
+                    <td>
+                      {{#if this.profile.kycVerificationDate}}
+                      {{formatDate this.profile.kycVerificationDate}}
+                      {{else}}—{{/if}}
                     </td>
 
-                    <!--Subscription Status with colors -->
-                    
-                    <td style="font-weight: bold; color: 
-        {{#if (eq this.subscriptionStatus 'active')}}green
-        {{else if (eq this.subscriptionStatus 'inactive')}}gray
-        {{else if (eq this.subscriptionStatus 'assigned')}}blue
-        {{else if (eq this.subscriptionStatus 'expired')}}red
-        {{else}}black{{/if}}">
+                    <td>
+                      {{#if this.profile.kycTimeSlot}}
+                      {{this.profile.kycTimeSlot}}
+                      {{else}}—{{/if}}
+                    </td>
 
+                    <td>
+                        <span class="kyc-status     
+                        {{#if this.profile.isKycVerified}}kyc-verified
+                        {{else}}kyc-not-verified{{/if}}">
+                          {{#if this.profile.isKycVerified}}Verified
+                          {{else}}
+                          <button class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal"
+                            style="background-color:#5F74FF; color:white; filter: blur(1px); pointer-events: none;"
+                            data-userid="{{this._id}}">
+                            Verify Now
+                          </button>
+
+
+
+                          {{/if}}
+                        </span>
+                      </td>
+
+
+                    <!-- ✅ Subscription Status -->
+                    <td style="font-weight: bold; color: 
+                      {{#if (eq this.subscriptionStatus 'active')}}green
+                      {{else if (eq this.subscriptionStatus 'inactive')}}gray
+                      {{else if (eq this.subscriptionStatus 'assigned')}}blue
+                      {{else if (eq this.subscriptionStatus 'expired')}}red
+                      {{else}}black{{/if}}">
                       {{this.subscriptionStatus}}
 
-                      {{#if (or (eq this.subscriptionStatus "active") (eq this.subscriptionStatus "assigned") (eq
-                      this.subscriptionStatus "expired"))}}
-                      <!-- Show button to open modal -->
-                       <div class="eye d-flex ">
-                      <button class="btn btn-sm btn-success mt-1 view-subscription" data-user="{{this._id}}">
-                        View
-                      </button></div>
+                      {{#if this.subscriptions.length}}
+                      <div class="eye d-flex">
+                        <button class="btn btn-sm btn-success mt-1 view-subscription"
+                          data-subs='{{json this.subscriptions}}'>
+                          View
+                        </button>
+                      </div>
                       {{/if}}
                     </td>
-                   
 
                     <td>{{this.profile.address}}</td>
                     <td>
@@ -441,6 +443,85 @@
           </div>
         </div>
       </div>
+
+
+      <!-- ✅ Subscription Details Modal -->
+      <div class="modal fade" id="subscriptionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Subscription Details</h5>
+              <button type="button" class="btn btn-light" data-bs-dismiss="modal" aria-label="Close">
+                <i class="fas fa-times"></i>
+              </button>
+
+            </div>
+            <div class="modal-body">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Package Name</th>
+                    {{!-- <th>NurseName</th> --}}
+                    <th>babyName</th>
+                    <th>Trial/Regular</th>
+                    <th>Duration</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Amount Paid</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="subscriptionTableBody">
+                  <!-- Filled dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        // Handle "View" button click
+        document.addEventListener("click", function (e) {
+          if (e.target.classList.contains("view-subscription")) {
+            const subs = JSON.parse(e.target.dataset.subs);
+            const tbody = document.getElementById("subscriptionTableBody");
+            tbody.innerHTML = "";
+
+            subs.forEach((sub, idx) => {
+              tbody.insertAdjacentHTML("beforeend", `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${sub.carePackageId?.name || '-'}</td>
+
+            <td>${sub.babyId?.name || '-'}</td>
+            <td>${sub.isTrial ? 'Trial' : 'Regular'}</td>
+            <td>${sub.carePackageId?.duration || '-'}</td>
+            <td>${sub.startDate ? formatDate(sub.startDate) : '-'}</td>
+            <td>${sub.endDate ? formatDate(sub.endDate) : '-'}</td>
+            <td>₹${sub.amountPaid ? (sub.amountPaid / 100).toFixed(2) : '-'}</td>
+
+            <td>${sub.subscriptionStatus}</td>
+          </tr>
+        `);
+            });
+
+            $("#subscriptionModal").modal("show");
+          }
+        });
+      </script>
+
+      <script>
+        function formatDate(dateStr) {
+          const date = new Date(dateStr);
+          const day = String(date.getDate()).padStart(2, '0');    // dd
+          const month = String(date.getMonth() + 1).padStart(2, '0'); // mm (0-based)
+          const year = date.getFullYear();                        // yyyy
+          return `${day}-${month}-${year}`;
+        }
+      </script>
+
     </div>
   </div>
 </div>
@@ -450,12 +531,12 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">Subscription Details</h5>
-    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"> <i
-                            class="fas fa-times"></i></button>
+        <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"> <i
+            class="fas fa-times"></i></button>
 
       </div>
       <div class="modal-body">
-        <table class="table table-bordered">
+        <table id="example2" class="table table-bordered">
           <tbody>
             <tr>
               <th>Package Name</th>
@@ -484,7 +565,43 @@
           </tbody>
         </table>
       </div>
-      
+
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="kycModal" tabindex="-1" aria-labelledby="kycModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header text-white" style="background-color: #5F47FF;">
+        <h5 class="modal-title" id="kycModalLabel">KYC Verification</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"> <i
+            class="fas fa-times"></i></button>
+      </div>
+      <form id="kycForm" action="/admin/verify-kyc" method="POST">
+        <input type="hidden" name="userId" id="modalUserId" value="">
+        <div class="modal-body">
+          <p>Please review the user's KYC documents and choose an action:</p>
+          <div class="form-group">
+            <label>Verification Status:</label>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="action" id="acceptKyc" value="accept" checked>
+              <label class="form-check-label" for="acceptKyc">
+                Accept KYC
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="action" id="rejectKyc" value="reject">
+              <label class="form-check-label" for="rejectKyc">
+                Reject KYC
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success">Submit</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
@@ -504,42 +621,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const modal = new bootstrap.Modal(document.getElementById("subscriptionModal"));
 
-    document.querySelectorAll(".view-subscription").forEach(btn => {
-      btn.addEventListener("click", async function () {
-        const userId = this.dataset.user;
 
-        try {
-          // Fetch subscription details from backend
-          const res = await fetch(`/admin/user/${userId}/subscription`);
-          const data = await res.json();
-
-          if (data.success) {
-            const sub = data.subscription;
-
-            document.getElementById("packageName").textContent = sub.packageName || "N/A";
-            document.getElementById("trailRegular").textContent = sub.isTrial ? "Trial" : "Regular";
-            document.getElementById("duration").textContent = sub.duration + " days";
-            document.getElementById("startDate").textContent = new Date(sub.startDate).toLocaleDateString();
-            document.getElementById("endDate").textContent = sub.endDate ? new Date(sub.endDate).toLocaleDateString() : "N/A";
-            document.getElementById("amountPaid").textContent = sub.amountPaid / 100 || 0;
-
-            modal.show();
-          } else {
-            alert("No active subscription found.");
-          }
-        } catch (err) {
-          console.error("Error fetching subscription:", err);
-          alert("Error fetching subscription details.");
-        }
-      });
-    });
-  });
-</script>
 
 
 {{>footer}}

@@ -2,14 +2,14 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="/admin/images/logo.png" type="image/x-icon">
     <title>CradleWell | Dashboard Login</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 
     <style>
-       body {
+        body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-image: url('/admin/images/Desktop - 1.png');
 
@@ -144,7 +144,8 @@
 
         /* Toast Notification */
         .toast {
-            visibility: hidden;
+            display: none;
+            visibility: visible;
             min-width: 300px;
             margin: 0 auto;
             background-color: #5F47FF;
@@ -253,8 +254,30 @@
 </head>
 
 <body>
+    <div class="toast-container" id="toast-container">
+        <div class="toast success">
+            <div class="toast-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="toast-message"></div> <!-- Message will be set dynamically -->
+            <div class="close-btn" onclick="closeToast(this)">&times;</div>
+        </div>
+        <div class="toast error">
+            <div class="toast-icon"><i class="fas fa-exclamation-circle"></i></div>
+            <div class="toast-message"></div>
+            <div class="close-btn" onclick="closeToast(this)">&times;</div>
+        </div>
+        <div class="toast warning">
+            <div class="toast-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="toast-message"></div>
+            <div class="close-btn" onclick="closeToast(this)">&times;</div>
+        </div>
+        <div class="toast info">
+            <div class="toast-icon"><i class="fas fa-info-circle"></i></div>
+            <div class="toast-message"></div>
+            <div class="close-btn" onclick="closeToast(this)">&times;</div>
+        </div>
+    </div>
     <div class="login-container">
-         <div class="logo-container">
+        <div class="logo-container">
             <img src="/admin/images/logo.png" alt="Company Logo">
             <h1>Admin Login</h1>
         </div>
@@ -264,14 +287,13 @@
                 <label for="email"> Email</label>
                 <input type="email" id="email" name="email" required placeholder="Enter your email">
                 <div class="error-message" id="email-error"></div>
-             
+
             </div>
             <div class="form-group">
                 <label for="password">Password</label>
                 <input type="password" id="password" name="password" required placeholder="Enter your password">
-                <i class="fa-solid fa-eye eye-icon" id="togglePassword"></i>
+                <i class="fa-solid fa-eye eye-icon" onclick="togglePassword()" id="togglePassword"></i>
                 <div class="error-message" id="password-error"></div>
-                
             </div>
             <button type="submit" class="login-button">LOGIN</button>
         </form>
@@ -279,98 +301,75 @@
             <a href="/admin/forgot-password">Forgot Password?</a>
         </div>
     </div>
-
-    <!-- Toast Container -->
-    <div id="toast" class="toast"></div>
-
     <script>
-        // DOM elements
-        const emailInput = document.getElementById('email');
-        const passwordInput = document.getElementById('password');
-        const togglePassword = document.getElementById('togglePassword');
-        const loginForm = document.getElementById('loginForm');
-        
-        // Function to remove spaces and convert to lowercase
-        function removeSpacesAndLowercase(input) {
-            input.value = input.value.replace(/\s/g, '').toLowerCase();
+        const successMsg = "{{success}}";
+        const errorMsg = "{{error}}";
+
+        if (successMsg && successMsg.trim() !== "") {
+            showToast("success", successMsg);
         }
-        
-        // Function to remove spaces only
-        function removeSpaces(input) {
-            input.value = input.value.replace(/\s/g, '');
+        if (errorMsg && errorMsg.trim() !== "") {
+            showToast("error", errorMsg);
         }
-        
-        // Toggle password visibility
-        togglePassword.addEventListener('click', function() {
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                togglePassword.classList.replace('fa-eye', 'fa-eye-slash');
-            } else {
-                passwordInput.type = 'password';
-                togglePassword.classList.replace('fa-eye-slash', 'fa-eye');
+
+
+        function showToast(type, message) {
+            const toast = document.querySelector(`.toast.${type}`);
+            const toastMessage = toast.querySelector('.toast-message');
+            toastMessage.textContent = message;
+
+            let bgColor;
+            switch (type) {
+                case 'success':
+                    bgColor = '#4CAF50';
+                    break;
+                case 'error':
+                    bgColor = '#f44336';
+                    break;
+                case 'warning':
+                    bgColor = '#ff9800';
+                    break;
+                case 'info':
+                    bgColor = '#2196F3';
+                    break;
+                default:
+                    bgColor = '#323232';
             }
-        });
-        
-        // Convert email to lowercase and remove spaces while typing
-        emailInput.addEventListener('input', function() {
-            removeSpacesAndLowercase(emailInput);
-        });
-        
-        // Remove spaces from password while typing
-        passwordInput.addEventListener('input', function() {
-            removeSpaces(passwordInput);
-        });
-        
-        // Show Toast Messages
-        function showToast(message, type) {
-            const toast = document.getElementById('toast');
-            toast.className = 'toast show ' + (type === 'success' ? 'toast-success' : 'toast-error');
-            toast.textContent = message;
-            
+            toast.style.backgroundColor = bgColor;
+
+            toast.style.display = 'flex';
+            toast.style.opacity = '1';
+
             setTimeout(() => {
-                toast.classList.remove('show');
+                toast.style.opacity = '0';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 300);
             }, 3000);
         }
-        
-        // Form validation
-        loginForm.addEventListener('submit', function(event) {
-            let isValid = true;
-            
-            // Remove any remaining spaces and convert to lowercase
-            removeSpacesAndLowercase(emailInput);
-            removeSpaces(passwordInput);
-            
-            // Email validation
-            if (!emailInput.value.trim()) {
-                showToast("Email is required", "error");
-                isValid = false;
-            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value)) {
-                showToast("Please enter a valid email address", "error");
-                isValid = false;
+
+        function closeToast(element) {
+            const toast = element.closest('.toast');
+            toast.style.opacity = "0";
+            setTimeout(() => {
+                toast.style.display = "none";
+            }, 300);
+        }
+
+    </script>
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('togglePassword');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.replace('fa-eye-slash', 'fa-eye');
             }
-            
-            // Password validation
-            if (!passwordInput.value.trim()) {
-                showToast("Password is required", "error");
-                isValid = false;
-            } else if (passwordInput.value.trim().length < 6) {
-                showToast("Password must be at least 6 characters", "error");
-                isValid = false;
-            }
-            
-            if (!isValid) {
-                event.preventDefault();
-            }
-        });
-        
-        // Simulate backend messages for demonstration
-        window.onload = function() {
-            // Uncomment to test error message
-            // showToast("Invalid email or password", "error");
-            
-            // Uncomment to test success message
-            // showToast("Login successful!", "success");
-        };
+        }
     </script>
 </body>
 

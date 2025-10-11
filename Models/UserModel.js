@@ -14,8 +14,8 @@ const userSchema = new mongoose.Schema({
     email: String,
     kycStatus: {
       type: String,
-      enum: ["Not Requested","requested","pending", "accepted", "rejected"],
-      default: "Not Requested",
+      enum: ["notRequested","requested","pending", "accepted", "rejected"],
+      default: "notRequested",
     }
 ,
     isProfileSubmitted: { type: Boolean, default: false },
@@ -37,7 +37,7 @@ const userSchema = new mongoose.Schema({
   subscriptionStatus: {
     type: String,
     enum: ["inactive", "active", "assigned", "expired"],
-    default: "inactive", // Initially inactive
+    default: "inactive",
   },
 
   createdAt: { type: Date, default: Date.now },

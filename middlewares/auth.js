@@ -150,7 +150,11 @@ exports.handleFileUpload = async (file, destination) => {
   if (!file) return null;
 
   const extension = path.extname(file.name);
-  const filename = `${Date.now()}${extension}`;
+    // Add random number to make filename unique
+  const uniqueSuffix = Math.round(Math.random() * 1e9);
+  const filename = `${Date.now()}-${uniqueSuffix}${extension}`;
+  // const filename = `${Date.now()}${extension}`;
+
   const uploadPath = path.join(
     __dirname,
     "..",

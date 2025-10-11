@@ -15,6 +15,7 @@ const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require("../../Models/notificationModel");
 const UserSubscriptionModel = require("../../Models/UserSubscriptionModel");
 const NurseModel = require("../../Models/NurseModel");
+const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
 
 exports.dashboard = async function (req, res) {
   try {
@@ -22,8 +23,9 @@ exports.dashboard = async function (req, res) {
     const userCount = await User.countDocuments();
     const nurseCount = await Nurse.countDocuments();
     const babyCount = await BabyModel.countDocuments();
-    const userSubscriptionsCount = await userSubscription.countDocuments();
-    const kycRequests = await User.countDocuments({ "profile.kycStatus": "notRequested" });   // Users who have submitted but not yet approved/rejected
+    const paidUserSubscriptionsCount = await userSubscription.countDocuments({ paymentStatus: "paid" });
+    const pendingUserSubscriptionsCount = await userSubscription.countDocuments({ paymentStatus: "pending" });
+    const kycRequests = await User.countDocuments({ "profile.kycStatus": "requested" });
     const kycVerifiedUsers = await User.countDocuments({ "profile.kycStatus": "accepted" }); // Accepted users
     const kycRejectedUsers = await User.countDocuments({ "profile.kycStatus": "rejected" }); // Rejected users
     const allUnapprovedNurse = await NurseModel.countDocuments({ isApproved: false });
@@ -64,17 +66,38 @@ exports.dashboard = async function (req, res) {
     ]);
 
     // Convert into simple object
-    let trialCount = 0;
-    let regularCount = 0;
-    subscriptionTypeCounts.forEach(item => {
-      if (item._id === true) {
-        trialCount = item.count;
-      } else {
-        regularCount = item.count;
-      }
-    });
-
-
+    // let trialCount = 0;
+    // let regularCount = 0;
+    // subscriptionTypeCounts.forEach(item => {
+    //   if (item._id === true) {
+    //     trialCount = item.count;
+    //   } else {
+    //     regularCount = item.count;
+    //   }
+    // });
+    const carePackageCounts = await userSubscription.aggregate([
+  {
+    $group: {
+      _id: "$carePackageId",
+      count: { $sum: 1 }
+    }
+  },
+  {
+    $lookup: {
+      from: "carepackages",
+      localField: "_id",
+      foreignField: "_id",
+      as: "package"
+    }
+  },
+  { $unwind: "$package" },
+  {
+    $project: {
+      carePackageName: "$package.name",
+      count: 1
+    }
+  }
+]);
     // Get nurse calendars with bookings
     const nurseCalendars = await Booking.aggregate([
       {
@@ -220,7 +243,8 @@ exports.dashboard = async function (req, res) {
       userCount,
       nurseCount,
       babyCount,
-      userSubscriptionsCount,
+      paidUserSubscriptionsCount,
+      pendingUserSubscriptionsCount,
       kycRequests,
       kycVerifiedUsers,
       kycRejectedUsers,
@@ -235,8 +259,9 @@ exports.dashboard = async function (req, res) {
       nurseCalendars: JSON.parse(JSON.stringify(nurseCalendars)), // Ensure it's a plain object
       totalBookings,
       onLeave,
-      regularCount,
-      trialCount,
+      // regularCount,
+      // trialCount,
+      carePackageCounts,
       activeBookings,
       success: req.flash('success'),
       error: req.flash('error'),
@@ -272,52 +297,59 @@ exports.adminProfile = async (req, res) => {
 };
 
 exports.updateProfile = async (req, res) => {
-
   try {
     const adminId = req.params.id;
-
     const { name, email, password, mobile } = req.body;
     console.log("Updating admin profile with data:", { name, email, password, mobile });
     const adminExists = await Admin.findById(adminId);
     if (!adminExists) {
       req.flash("error", "Admin not found");
-      return res.redirect("/admin/dashboard")
+      return res.redirect("/admin/dashboard");
     }
+
     if (adminExists.email !== email) {
       const existingByEmail = await Admin.findOne({ email });
       if (existingByEmail) {
         req.flash("error", "Email already exists");
-        return res.redirect("/admin/adminProfile")
+        return res.redirect("/admin/adminProfile");
       }
       adminExists.email = email || adminExists.email;
     }
-    // if (password && password.trim().length > 0) {
-    //   const hashedPassword = await bcrypt.hash(password.trim(), 10);
-    //   adminExists.password = hashedPassword;
-    // }
-
     adminExists.name = name || adminExists.name;
     adminExists.mobile = mobile || adminExists.mobile;
-    console.log(adminExists.name)
+
+    if (password && password.trim().length > 0) {
+      adminExists.password = password;
+    }
+    //hello
     await adminExists.save();
     req.flash("success", "Profile updated successfully");
     return res.redirect("/admin/adminProfile");
 
   } catch (error) {
-    console.log(error);
+    console.error("Update profile error:", error);
     req.flash("error", "Internal server error");
     return res.redirect("/admin/dashboard");
   }
-}
+};
+
+
 
 exports.getUser = async (req, res) => {
   try {
 
-    const users = await User.find({ "profile.kycStatus": "accepted" }).lean();
+    const users = await User.find()
+      .sort({ createdAt: -1 })
+      .lean();
+
+
     const userIds = users.map(u => u._id);
     const subscriptions = await UserSubscriptionModel.find({ userId: { $in: userIds } })
       .populate("carePackageId", "name duration")
+      .populate("babyId", "name")
+      .sort({ createdAt: -1 })
       .lean();
+
 
     const subscriptionsMap = {};
     subscriptions.forEach(sub => {
@@ -329,14 +361,17 @@ exports.getUser = async (req, res) => {
 
       subscriptionsMap[sub.userId].push({
         ...sub,
-        ...(isExpired && { subscriptionStatus: "expired" }) // ✅ only add when expired
+        subscriptionStatus: isExpired ? "expired" : (sub.subscriptionStatus || "active")
       });
     });
+
 
     const usersWithSubscriptions = users.map(user => {
       return {
         ...user,
         subscriptions: subscriptionsMap[user._id] || [],
+
+        subscriptionStatus: subscriptionsMap[user._id]?.[0]?.subscriptionStatus || "inactive"
       };
     });
 
@@ -354,6 +389,7 @@ exports.getUser = async (req, res) => {
 
 
 
+
 exports.getUserSubscription = async (req, res) => {
   try {
     const { userId } = req.params;
@@ -363,7 +399,8 @@ exports.getUserSubscription = async (req, res) => {
       paymentStatus: "paid"
     })
       .populate("carePackageId", "name duration")
-      .lean();
+      .lean()
+      .sort({ createdAt: -1 });
 
     if (!subscription) {
       return res.json({ success: false, message: "No active subscription" });
@@ -386,42 +423,49 @@ exports.getUserSubscription = async (req, res) => {
 };
 
 
-
-
 exports.viewUserBabies = async (req, res) => {
   try {
     const userId = req.params.userId;
 
     const user = await User.findById(userId);
-    // if (!user) return res.status(404).render("404", { message: "User not found" });
+    if (!user) {
+      return res.status(404).render("404", { message: "User not found" });
+    }
 
     const babies = await Baby.find({ userId });
 
-    res.render("userBabies", { user, babies });
+    // ✅ Get only PAID subscriptions
+    const subscriptions = await UserSubscriptionModel.find({
+      userId,
+      paymentStatus: "paid" // or isPaid: true based on your schema
+    })
+      .populate("babyId")
+      .populate("carePackageId");
+
+    const subscriptionIds = subscriptions.map((sub) => sub._id);
+
+    const slotAssignments = await SlotAssignmentModel.find({
+      subscriptionId: { $in: subscriptionIds }
+    }).populate("dates.primaryNurse");
+
+    res.render("userBabies", {
+      user,
+      babies,
+      subscriptions,
+      slotAssignments
+    });
+
   } catch (error) {
-    res.status(500).render("500", { message: "Server error", error: error.message });
-  }
-};
-
-
-exports.getKycRequests = async (req, res) => {
-  try {
-    const users = await User.find({
-      "profile.kycStatus": { $in: ["notRequested", "requested", "pending"] }
-});
-
-    res.render("kycRequests", {
-      users,
-      success: req.flash("success"),
-      error: req.flash("error"),
-    });
-  } catch (err) {
-    res.render("admin/kycRequests", {
-      users: [],
-      error: "Failed to fetch KYC requests",
+    console.error("viewUserBabies error:", error);
+    res.status(500).render("500", {
+      message: "Server error",
+      error: error.message
     });
   }
 };
+
+
+
 
 exports.updateKycStatus = async (req, res) => {
   try {
@@ -437,14 +481,14 @@ exports.updateKycStatus = async (req, res) => {
     let body = "";
 
     if (action === "accept") {
-      user.profile.kycStatus = "accepted"; 
-      body = "Your KYC has been verified successfully ✅";
+      user.profile.kycStatus = "accepted";
+      body = "Your KYC has been verified successfully ";
     } else if (action === "reject") {
-      user.profile.kycStatus = "rejected"; 
-      body = "Your KYC verification has been rejected ❌. Please update your details.";
+      user.profile.kycStatus = "rejected";
+      body = "Your KYC verification has been rejected . Please update your details.";
     } else {
       user.profile.kycStatus = "pending";
-      body = "Your KYC is still pending ⏳.";
+      body = "Your KYC is still pending .";
     }
 
     await user.save();
@@ -484,7 +528,7 @@ exports.updateKycStatus = async (req, res) => {
       req.flash("success", `KYC rejected successfully for ${user.profile.fullName}`);
       return res.redirect("/admin/rejectedKycUsers");
     } else {
-      req.flash("info", `KYC status set to pending for ${user.profile.fullName}`);
+      req.flash("success", `KYC status set to pending for ${user.profile.fullName}`);
       return res.redirect("/admin/kyc-verification");
     }
   } catch (err) {
@@ -497,27 +541,11 @@ exports.updateKycStatus = async (req, res) => {
 
 
 
-exports.getRejectedKycUsers = async (req, res) => {
-  try {
-    const rejectedUsers = await User.find({ "profile.kycStatus": "rejected" });
-    res.render("rejectedKycUsers", {
-      users: rejectedUsers,
-      messages: req.flash("success"),
-      error: req.flash("error"),
-    });
-  } catch (err) {
-    req.flash("error", "Server error while fetching rejected KYC users");
-    res.render("admin/rejectedKycUsers", {
-      users: [],
-      error: " Failed to fetch rejected KYC users",
-    });
-  }
-};
 
 
 exports.getNurse = async (req, res) => {
   try {
-    const nurse = await NurseModel.find({ isApproved: false }).lean();
+    const nurse = await NurseModel.find({ isApproved: false }).lean().sort({ createdAt: -1 });
     return res.render("allUnapprovedNurse", {
       nurse,
       success: req.flash("success"),
@@ -532,11 +560,12 @@ exports.getNurse = async (req, res) => {
 exports.approveNurse = async (req, res) => {
   try {
     const nurseId = req.params.nurseId;
-      const formattedNurseId = await exports.generateFormattedNurseId();
+    const formattedNurseId = await exports.generateFormattedNurseId();
 
     const nurse = await NurseModel.findByIdAndUpdate(
       nurseId,
-      { isApproved: true,
+      {
+        isApproved: true,
         formattedNurseId: formattedNurseId,
         status: "Active"
       },
@@ -545,11 +574,11 @@ exports.approveNurse = async (req, res) => {
 
     if (!nurse) {
       req.flash("error", "Nurse not found");
-      return res.redirect("/admin/allUnapprovedNurse");
+      return res.redirect("/admin/allUnapprovedNurses");
     }
 
     req.flash("success", "Nurse approved successfully");
-    return res.redirect("/admin/allNurse");
+    return res.redirect("/admin/allUnapprovedNurses");
   } catch (error) {
     console.error(error);
     req.flash("error", "Failed to approve nurse");
@@ -558,21 +587,21 @@ exports.approveNurse = async (req, res) => {
 };
 
 
-
 exports.generateFormattedNurseId = async () => {
-  const lastNurse = await NurseModel.findOne({ nurseId: { $exists: true } })
-    .sort({ createdAt: -1 })
+  const lastNurse = await NurseModel.findOne({ formattedNurseId: { $exists: true } })
+    .sort({ formattedNurseId: -1 })
     .lean();
 
   let newIdNumber = 1;
 
-  if (lastNurse && lastNurse.nurseId) {
-    const match = lastNurse.nurseId.match(/CW-NUR-(\d+)/);
+  if (lastNurse && lastNurse.formattedNurseId) {
+    const match = lastNurse.formattedNurseId.match(/CW-NUR-(\d+)/);
     if (match) {
       newIdNumber = parseInt(match[1]) + 1;
     }
   }
 
-  // Format: CW-NUR-001, CW-NUR-002 ...
   return `CW-NUR-${String(newIdNumber).padStart(3, "0")}`;
 };
+
+

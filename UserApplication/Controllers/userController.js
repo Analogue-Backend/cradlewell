@@ -6,7 +6,7 @@ const validation = require("../../middlewares/validation")
 
 
 exports.upsertProfile = async (req, res) => {
-    console.log("Request Body:", req.body); // Debugging line
+
     try {
         const userId = req.userId;
         const {
@@ -23,18 +23,24 @@ exports.upsertProfile = async (req, res) => {
         if (!user) {
             return res.status(404).json({ message: "User not found" });
         }
-        
-         if (user.phoneNumber === emergencyContactNumber) {
+
+        const existingEmail = await User.findOne({
+            "profile.email": email,
+            _id: { $ne: userId }
+        });
+        if (existingEmail) {
+            return res.status(400).json({ message: "Email already exists" });
+        }
+        if (user.phoneNumber === emergencyContactNumber) {
             return res.status(400).json({
                 message: "Emergency contact number cannot be the same as your registered phone number",
             });
         }
 
-        //  Validations
         const validations = [
             validation.requiredFeilds({ fullName, emergencyContactNumber, aadharCardPanCard, address, email }),
             validation.isValidPhoneNumber(emergencyContactNumber),
-            validation.isValidAadhaarOrPanCard(aadharCardPanCard),
+            // validation.isValidAadhaarOrPanCard(aadharCardPanCard),
             validation.validEmail(email),
             validation.validateName(fullName),
             validation.validateAddress(address),
@@ -42,10 +48,8 @@ exports.upsertProfile = async (req, res) => {
         for (const error of validations) {
             if (error) return res.status(400).json({ message: error });
         }
-
-        // ✅ If profile exists → update, else → create new
         user.profile = {
-            ...user.profile, // keep existing fields if not overwritten
+            ...user.profile,
             fullName,
             emergencyContactNumber,
             aadharCardPanCard,
@@ -73,45 +77,45 @@ exports.upsertProfile = async (req, res) => {
 
 
 exports.getUserProfile = async (req, res) => {
-  try {
-    const userId = req.userId;
-    const user = await User.findById(userId);
+    try {
+        const userId = req.userId;
+        const user = await User.findById(userId);
 
-    if (!user)
-      return res.status(404).json({ message: "User not found" });
+        if (!user)
+            return res.status(404).json({ message: "User not found" });
 
-    const babiesCount = await BabyModel.countDocuments({ userId });
+        const babiesCount = await BabyModel.countDocuments({ userId });
 
-    return res.status(200).json({
-      profile: user.profile,
-      phoneNumber: user.phoneNumber,
-      babiesCount, 
-    });
-  } catch (error) {
-    console.error("Error in getUserProfile:", error);
-    res.status(500).json({ message: "Error fetching profile" });
-  }
+        return res.status(200).json({
+            profile: user.profile,
+            phoneNumber: user.phoneNumber,
+            babiesCount,
+        });
+    } catch (error) {
+        console.error("Error in getUserProfile:", error);
+        res.status(500).json({ message: "Error fetching profile" });
+    }
 };
 
 
 exports.checkKycVerificationStatus = async (req, res) => {
-  try {
-    const userId = req.userId;
-    const user = await User.findById(userId);
+    try {
+        const userId = req.userId;
+        const user = await User.findById(userId);
 
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        if (user.profile.kycStatus === "accepted") {
+            return res.status(200).json({ message: "Your KYC is Verified" });
+        } else
+            return res.status(200).json({ message: `Your KYC is ${user.profile.kycStatus}` });
+
+    } catch (error) {
+        console.error("checkKycVerificationStatus Error:", error);
+        res.status(500).json({ message: "Error fetching profile" });
     }
-
-    if(user.profile.kycStatus === "accepted"){
-        return res.status(200).json({ message: "Your KYC is Verified" });
-    }else
-        return res.status(200).json({ message: `Your KYC is ${user.profile.kycStatus}` });
-
-  } catch (error) {
-    console.error("checkKycVerificationStatus Error:", error);
-    res.status(500).json({ message: "Error fetching profile" });
-  }
 };
 
 
@@ -121,7 +125,7 @@ exports.getAllCarePackages = async (req, res) => {
         const user = await User.findById(userId);
         if (!user)
             return res.status(404).json({ message: "User not found" });
-        const packages = await CarePackages.find();
+        const packages = await CarePackages.find({ isEnabled: true });
         res.status(200).json(packages);
 
     } catch (error) {
@@ -130,11 +134,11 @@ exports.getAllCarePackages = async (req, res) => {
     }
 };
 
-// Get slots of a specific CarePackage by ID
+
 exports.getCarePackageSlots = async (req, res) => {
     try {
-        const packageId = req.params.id; 
-        const carePackage = await CarePackages.findById(packageId, 'name timeSlots'); 
+        const packageId = req.params.id;
+        const carePackage = await CarePackages.findById(packageId, 'name timeSlots');
 
         if (!carePackage) {
             return res.status(404).json({ message: "Care Package not found" });
@@ -151,8 +155,6 @@ exports.getCarePackageSlots = async (req, res) => {
         res.status(500).json({ message: "Server error", error: error.message });
     }
 };
-
-
 
 
 exports.setKycSlot = async (req, res) => {
@@ -186,7 +188,12 @@ exports.getHomeBanners = async (req, res) => {
         const user = await User.findById(userId);
         if (!user)
             return res.status(404).json({ message: "User not found" });
-    const banners = await HomeBanners.find().sort({ createdAt: -1 });
+        const banners = await HomeBanners.find({ isActive: true }).sort({ createdAt: -1 });
+           // Explicitly handle no banners
+        if (!banners || banners.length === 0) {
+            return res.status(200).json([]);
+        }
+
         res.status(200).json(banners);
     } catch (error) {
         console.error("Error fetching home banners:", error);

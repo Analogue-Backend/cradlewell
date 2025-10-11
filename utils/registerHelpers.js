@@ -20,6 +20,17 @@ exports.initHelper = () => {
         const d = new Date(date);
         return d.toISOString().split('T')[0]; // formats as yyyy-mm-dd
     });
+    hbs.registerHelper("range", function (from, to, block) {
+  let result = "";
+  for (let i = from; i <= to; i++) {
+    result += block.fn(i);
+  }
+  return result;
+});
+hbs.registerHelper('ifEquals', function (a, b, options) {
+  return (a.toString() === b?.toString()) ? options.fn(this) : options.inverse(this);
+});
+
 
 
     hbs.registerHelper('formatDate11', function (date) {
@@ -27,13 +38,39 @@ exports.initHelper = () => {
         return new Date(date).toISOString().split('T')[0]; // '2025-04-28'
     });
 
+hbs.registerHelper('contains', function(item, list, options) {
+    if (!list) return options.inverse(this);
+
+    const arr = Array.isArray(list) ? list : [list];
+    const strItem = item != null ? item.toString() : '';
+
+    const found = arr.some(i => i != null && i.toString() === strItem);
+
+    return found ? options.fn(this) : options.inverse(this);
+});
+
+
     hbs.registerHelper('formatDateForInput', function (date) {
         if (!date) return '';
         const d = new Date(date);
         const year = d.getFullYear();
         const month = String(d.getMonth() + 1).padStart(2, '0');
         const day = String(d.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`; // This is required for input[type=date]
+        return `${day}-${month}-${year}`; // This is required for input[type=date]
+    });
+
+
+    const moment = require('moment'); // for date comparison
+
+    // Helper to check if a date is past today
+    hbs.registerHelper('isPastDate', function (date) {
+        if (!date) return false;
+        return moment(date).isBefore(moment(), 'day'); // true if date < today
+    });
+
+    // Helper to do logical OR
+    hbs.registerHelper('or', function (a, b) {
+        return a || b;
     });
 
 
@@ -42,6 +79,20 @@ exports.initHelper = () => {
     });
     hbs.registerHelper("and", function (a, b) {
         return a && b;
+    });
+
+    // In your Handlebars helpers file
+    hbs.registerHelper('contains', function (str, substring) {
+        return str && str.toLowerCase().includes(substring.toLowerCase());
+    });
+
+    // Example helpers (you'll need to implement these)
+    hbs.registerHelper('countUnread', function (notifications) {
+        return notifications.filter(n => !n.read).length;
+    });
+
+    hbs.registerHelper('countRead', function (notifications) {
+        return notifications.filter(n => n.read).length;
     });
 
     hbs.registerHelper("or", function (a, b) {
@@ -53,8 +104,8 @@ exports.initHelper = () => {
     });
 
     hbs.registerHelper('eq', function (a, b) {
-  return String(a) === String(b);
-});
+        return String(a) === String(b);
+    });
     hbs.registerHelper("parseStartTime", function (timeSlot) {
         if (!timeSlot) return "08:00:00";
         const start = timeSlot.split("-")[0].trim(); // "7:00 AM"
@@ -102,17 +153,56 @@ exports.initHelper = () => {
         return `${day.toString().padStart(2, '0')}-${month.toString().padStart(2, '0')}-${year}`;
     });
 
-    hbs.registerHelper("DateTime7", function (value) {
-        if (!value) return "";
-        let date = new Date(value);
-        if (isNaN(date.getTime())) {
-            return "Invalid Date";
+  hbs.registerHelper("DateTime7", function (value) {
+  if (!value) return "";
+
+  // Handle Mongoose date objects or plain JS dates
+  let dateValue = value;
+  if (typeof value === "object" && value.toISOString) {
+    dateValue = value.toISOString();
+  }
+
+  let date = new Date(dateValue);
+  if (isNaN(date.getTime())) {
+    return "Invalid Date";
+  }
+
+  let year = date.getFullYear().toString();
+  let month = (date.getMonth() + 1).toString().padStart(2, "0");
+  let day = date.getDate().toString().padStart(2, "0");
+
+  return `${day}-${month}-${year}`;
+});
+
+    hbs.registerHelper('isSelected', function(optionId, selectedArray) {
+    if (!selectedArray) return '';
+    return selectedArray.includes(optionId.toString()) ? 'selected' : '';
+});
+
+
+hbs.registerHelper('formatDateForInput', function(date) {
+  if (!date) return '';
+  
+  const d = new Date(date);
+  
+  // Check if the date is valid
+  if (isNaN(d.getTime())) return '';
+
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  const year = d.getFullYear();
+
+  return `${year}-${month}-${day}`; // YYYY-MM-DD for <input type="date">
+});
+
+
+
+    hbs.registerHelper("stars", function (rating) {
+        let stars = "";
+        for (let i = 0; i < rating; i++) {
+            stars += '<i class="fa fa-star" style="color: gold;"></i>';
         }
-        let year = date.getFullYear().toString();
-        let month = (date.getMonth() + 1).toString().padStart(2, "0");
-        let day = date.getDate().toString().padStart(2, "0");
-        let formattedDateTime = `${year}-${month}-${day}`;
-        return formattedDateTime;
+        return new hbs.handlebars.SafeString(stars);
     });
 
 

@@ -41,11 +41,14 @@ router
  .get("/attendance", nurseAuthenticated, nurseAttendanceController.getAttendance)
  .get("/get-nurse-tomorrow-reminders", nurseAuthenticated, nurseAttendanceController.getNurseTomorrowReminders)
  .get("/get-settings", SettingsController.getNeedHelp)
- .get("/get-sos-number",nurseAuthenticated,SettingsController.getSosNumber)
+ .get("/get-sos-number",SettingsController.getSosNumber)
  .get("/get-policies",SettingsController.getSettings)
  .get("/get-nurse-leaves",nurseAuthenticated,nurseAttendanceController.getNurseLeavesHistory)
  .get("/nurse-notifications",nurseAuthenticated,notificationController.getNotificationsByUser)
+ .put("/notifications/:notificationId",nurseAuthenticated,notificationController.markNotificationAsRead)
+
  .post("/resend-checkout",nurseAuthenticated,nurseSlotsController.resendCheckoutOtp);
 
  
 module.exports = router;
+

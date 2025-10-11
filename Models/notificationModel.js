@@ -10,6 +10,7 @@ const notificationSchema = new mongoose.Schema({
   status: { type: String, enum: ["sent", "failed"], default: "sent" },
   read: { type: Boolean, default: false },
   type: { type: String, default: "general" },
+  notified:{type:Boolean,default:false},
   subscriptionId: { type: mongoose.Schema.Types.ObjectId, ref: "UserSubscription", default: null },
   dateId: { type: mongoose.Schema.Types.ObjectId, default: null },
 }, { timestamps: true });

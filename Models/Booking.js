@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 
 const bookingSchema = new mongoose.Schema({
   nurseId: { type: mongoose.Schema.Types.ObjectId, ref: "Nurse", required: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   bookings: [
     {
       date: { type: Date, required: true },
