@@ -7,9 +7,11 @@ const UserModel = require('../../Models/UserModel')
 exports.getAllVideoConsultationRequests = async (req, res) => {
   try {
     const consultations = await videoConsultations.find().populate('userId', 'profile.fullName email').populate('babyId', 'name').sort({ createdAt: -1 });
-   
+   const doctors = await DoctorsModel.find();
+   console.log("doctors",doctors)
     res.render('videoConsultationRequests', {
       consultations,
+      doctors,
       success: req.flash('success'),
       error: req.flash('error')
     });
@@ -23,7 +25,7 @@ exports.getAllVideoConsultationRequests = async (req, res) => {
 
 exports.approveVideoConsultation = async (req, res) => {
   try {
-    const { zoomLink } = req.body;
+    const { zoomLink,doctorId  } = req.body;
     const { id } = req.params;
     if (!zoomLink ) {
       req.flash("error", "Zoom link is are required");
@@ -39,6 +41,15 @@ exports.approveVideoConsultation = async (req, res) => {
       req.flash("error", "Consultation not found");
       return res.redirect("/admin/videoConsultationRequests");
     }
+      // Validate doctor
+    const doctor = await DoctorsModel.findById(doctorId);
+    if (!doctor) {
+      req.flash("error", "Selected doctor not found");
+      return res.redirect("/admin/videoConsultationRequests");
+    }
+
+
+
 
 const parseDateTime = (dateStr, timeStr) => {
   if (!dateStr || !timeStr) return null;
@@ -97,12 +108,19 @@ const parseDateTime = (dateStr, timeStr) => {
       req.flash("error", "⚠ Cannot approve a consultation for a past date or time.");
       return res.redirect("/admin/videoConsultationRequests");
     }
+    
+
+
     const doctorName = consultation.doctorId?.profile?.fullName || "Doctor";
     consultation.status = "approved";
     consultation.zoomLink = zoomLink;
+     consultation.doctorId = doctor._id; // store reference
+    consultation.doctorName = doctor.doctorName;
+    
+
     await consultation.save();
     const title = "Video Consultation Approved";
-    const body = `Your consultation with Dr. ${doctorName} has been approved. Please join using the provided Zoom link.`;
+    const body = `Your consultation with Dr. ${consultation.doctorName} has been approved. Please join using the provided Zoom link.`;
     const fcmToken = consultation.userId?.fcmToken;
     const fcmTokenType = consultation.userId?.fcmTokenType;
 
@@ -146,6 +164,8 @@ exports.rejectVideoConsultation = async (req, res) => {
   try {
     const  id  = req.params.id;
     const { reasonForRejection } = req.body;
+
+    
     const videoConsultation = await videoConsultations.findByIdAndUpdate(
       id,
       {
@@ -217,6 +237,11 @@ exports.deleteVideoConsultation = async (req, res) => {
   }
 };
 const VideoConsultationSlot = require('../../Models/ConsultationSlot');
+const DoctorsModel = require("../../Models/DoctorsModel");
+const UserModel = require("../../Models/UserModel");
+
+
+
 // Get all video consultation slots
 exports.getVideoConsultationSlots = async (req, res) => {
   try {

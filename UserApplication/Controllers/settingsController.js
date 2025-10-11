@@ -153,6 +153,7 @@ exports.getCurrentPlans = async (req, res) => {
         subscriptionId: subscription._id,
         babyName: subscription.babyId?.name || "Unnamed",
         babyId:subscription.babyId._id,
+        carePackageId:subscription.carePackageId._id,
         carePackage: subscription.carePackageId?.name || subscription.packageName || "N/A",
         hours: subscription.carePackageId?.duration || subscription.duration || 0,
         timeSlot: subscription.selectedTimeSlot,

@@ -27,6 +27,10 @@ exports.initHelper = () => {
   }
   return result;
 });
+hbs.registerHelper('ifEquals', function (a, b, options) {
+  return (a.toString() === b?.toString()) ? options.fn(this) : options.inverse(this);
+});
+
 
 
     hbs.registerHelper('formatDate11', function (date) {

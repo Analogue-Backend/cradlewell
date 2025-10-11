@@ -9,6 +9,9 @@ const videoConsultationSchema = new mongoose.Schema({
   time: { type: String, required: true },
    specializationId: { type: mongoose.Schema.Types.ObjectId, ref: "Specialization" },
   specializationName: { type: String },
+  doctorId: { type: mongoose.Schema.Types.ObjectId, ref: "Doctors" },
+doctorName: { type: String },
+
   status: { type: String, enum: ["requested", "approved", "completed", "cancelled"], default: "requested" },
   zoomLink: { type: String },
   reasonForRejection:{type:String,required:false},
