@@ -32,7 +32,7 @@
                                     <tr>
                                         <th>S.No</th>
                                         <th>Picture</th>
-                                        <th>Status</th>
+                                        <th>Active/Inactive</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>
@@ -45,13 +45,12 @@
 
                                         <td>
                                             {{#if this.isActive}}
-                                            <a href="/admin/homeBanners/toggle/{{this._id}}"
-                                                class="btn btn-success btn-sm">Active</a>
+                                            <span class="text-success fw-bold">Active</span>
                                             {{else}}
-                                            <a href="/admin/homeBanners/toggle/{{this._id}}"
-                                                class="btn btn-warning btn-sm">Inactive</a>
+                                            <span class="text-danger fw-bold">Inactive</span>
                                             {{/if}}
                                         </td>
+
                                         <td>
                                             <a href="javascript:void(0);" class="btn btn-warning btn-md editBtn"
                                                 data-bs-toggle="modal" data-bs-target="#editModal"
@@ -122,7 +121,7 @@
                     </div> --}}
 
                     <div class="mb-3">
-                        <label for="bannerImage"  class="form-label">Upload New Banner</label>
+                        <label for="bannerImage" class="form-label">Upload New Banner</label>
                         <input type="file" name="bannerImage" id="bannerImage" class="form-control"
                             accept="image/png, image/jpeg, image/jpg, image/webp">
                     </div>
@@ -171,7 +170,7 @@
     document.getElementById("bannerImage").addEventListener("change", function () {
         const file = this.files[0];
         if (file) {
-           const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/svg+xml"];
+            const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/svg+xml"];
             if (!validTypes.includes(file.type)) {
                 Swal.fire({
                     //icon: "error",

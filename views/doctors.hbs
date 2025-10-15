@@ -5,13 +5,16 @@
 <div class="row p-2" style="margin: 0px !important;">
   <div class="col-md-12">
     <div class="card mt-2" style="border-left: 2px solid #5F47FF;">
-      <div class="card-header d-flex justify-content-between align-items-center" style="background-color:#5F47FF; color:white;">
+      <div class="card-header d-flex justify-content-between align-items-center"
+        style="background-color:#5F47FF; color:white;">
         <div>
           <h4 class="mb-0"><b>Doctors</b></h4>
           <small>Total Specializations: <strong>{{specializationCount}}</strong></small>
         </div>
-        <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#specializationModal">
-          <i class="fa-solid fa-gear"></i> Manage Specializations
+        <button class="btn btn-light btn-m" data-bs-toggle="modal" data-bs-target="#specializationModal">
+          <i class="fa-solid fa-plus"></i>
+
+          Create Specializations
         </button>
       </div>
 
@@ -19,12 +22,12 @@
         <div id="example1_wrapper">
           <div class="row">
             <div class="col-sm-12">
-                            <ol class="float-sm-right">
-              <button data-bs-toggle="modal" data-bs-target="#addModal"
-                style="background-color: #5F47FF; color:white; border:none; border-radius:5px; width: 180px; height: 40px;">
-                <i class="fa-solid fa-plus"></i> Add Doctor
-              </button>
-                            </ol>
+              <ol class="float-sm-right">
+                <button data-bs-toggle="modal" data-bs-target="#addModal"
+                  style="background-color: #5F47FF; color:white; border:none; border-radius:5px; width: 180px; height: 40px;">
+                  <i class="fa-solid fa-plus"></i> Add Doctor
+                </button>
+              </ol>
             </div>
 
             <div class="col-sm-12 table-responsive">
@@ -53,11 +56,8 @@
 
                     <td>
                       <a href="javascript:void(0);" class="btn btn-warning btn-md" data-bs-toggle="modal"
-                        data-bs-target="#editModal" 
-                        data-id="{{this._id}}" 
-                        data-name="{{this.doctorName}}"
-                        data-specialization="{{this.specialization._id}}" 
-                        data-experience="{{this.experience}}"
+                        data-bs-target="#editModal" data-id="{{this._id}}" data-name="{{this.doctorName}}"
+                        data-specialization="{{this.specialization._id}}" data-experience="{{this.experience}}"
                         data-image="{{this.doctorImage}}">
                         <i class="fa-solid fa-pen"></i>
                       </a>
@@ -105,7 +105,7 @@
             <select class="form-select" name="specialization" required>
               <option value="">Select specialization</option>
               {{#each specializations}}
-                <option value="{{this._id}}">{{this.specializationName}}</option>
+              <option value="{{this._id}}">{{this.specializationName}}</option>
               {{/each}}
             </select>
           </div>
@@ -147,7 +147,7 @@
             <label class="form-label">Specialization</label>
             <select class="form-select" name="specialization" id="edit-specialization" required>
               {{#each specializations}}
-                <option value="{{this._id}}">{{this.specializationName}}</option>
+              <option value="{{this._id}}">{{this.specializationName}}</option>
               {{/each}}
             </select>
           </div>
@@ -195,7 +195,8 @@
 </div>
 
 <!-- ✅ Manage Specializations Modal -->
-<div class="modal fade" id="specializationModal" tabindex="-1" aria-labelledby="specializationModalLabel" aria-hidden="true">
+<div class="modal fade" id="specializationModal" tabindex="-1" aria-labelledby="specializationModalLabel"
+  aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header text-white" style="background-color:#5F47FF;">
@@ -207,25 +208,26 @@
         <!-- Add Specialization -->
         <form action="/admin/specializations/add" method="POST" class="mb-3">
           <div class="input-group">
-            <input type="text" name="specializationName" class="form-control" placeholder="Add specialization..." required>
+            <input type="text" name="specializationName" class="form-control" placeholder="Add specialization..."
+              required>
             <button class="btn btn-success" type="submit">Add</button>
           </div>
         </form>
 
         <!-- List Existing Specializations -->
         {{#if specializations.length}}
-          <ul class="list-group">
-            {{#each specializations}}
-              <li class="list-group-item d-flex justify-content-between align-items-center">
-                <span><i class="fa fa-stethoscope me-2 text-primary"></i>{{this.specializationName}}</span>
-                <form action="/admin/specializations/delete/{{this._id}}" method="GET" style="display:inline;">
-                  <button class="btn btn-danger btn-sm"><i class="fa fa-trash"></i></button>
-                </form>
-              </li>
-            {{/each}}
-          </ul>
+        <ul class="list-group">
+          {{#each specializations}}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{this.specializationName}}</span>
+            <form action="/admin/specializations/delete/{{this._id}}" method="GET" style="display:inline;">
+              <button class="btn btn-danger btn-sm"><i class="fa fa-trash"></i></button>
+            </form>
+          </li>
+          {{/each}}
+        </ul>
         {{else}}
-          <p class="text-center text-muted mt-3">No specializations found.</p>
+        <p class="text-center text-muted mt-3">No specializations found.</p>
         {{/if}}
       </div>
     </div>

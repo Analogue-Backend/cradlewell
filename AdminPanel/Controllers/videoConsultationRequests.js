@@ -3,6 +3,9 @@ const videoConsultations = require("../../Models/videoConsultations");
 const Notification = require("../../Models/notificationModel");
 const { sendPushNotification } = require("../../middlewares/notification"); 
 const UserModel = require('../../Models/UserModel')
+const VideoConsultationSlot = require('../../Models/ConsultationSlot');
+const DoctorsModel = require("../../Models/DoctorsModel");
+
 
 exports.getAllVideoConsultationRequests = async (req, res) => {
   try {
@@ -164,8 +167,6 @@ exports.rejectVideoConsultation = async (req, res) => {
   try {
     const  id  = req.params.id;
     const { reasonForRejection } = req.body;
-
-    
     const videoConsultation = await videoConsultations.findByIdAndUpdate(
       id,
       {
@@ -207,7 +208,6 @@ exports.rejectVideoConsultation = async (req, res) => {
         type: "videoConsultationRejected",
       });
     }
-  
     req.flash("success", "Video consultation rejected and user notified.");
     return res.redirect("/admin/videoConsultationRequests");
   } catch (error) {
@@ -236,9 +236,6 @@ exports.deleteVideoConsultation = async (req, res) => {
     return res.redirect('/admin/videoConsultationRequests');
   }
 };
-// const VideoConsultationSlot = require('../../Models/ConsultationSlot');
-// const DoctorsModel = require("../../Models/DoctorsModel");
-// const UserModel = require("../../Models/UserModel");
 
 
 
