@@ -9,7 +9,7 @@ const nurseSchema = new mongoose.Schema({
   profile: {
     image: { type: String },
     fullName: { type: String },
-    email: { type: String,unique:true },
+    email: { type: String,unique:true ,sparse:true},
     aadhaarNumber: { type: String },
     gender: { type: String, enum: ['Male', 'Female', 'Other'] },
     dob: { type: String },

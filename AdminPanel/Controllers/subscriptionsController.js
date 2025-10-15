@@ -292,6 +292,8 @@ exports.assignNurseToSlot = async (req, res) => {
     res.redirect("/admin/allSubscriptions");
   }
 };
+
+
 exports.getAvailableNurses = async (req, res) => {
   try {
     const { startDate, endDate } = req.query;
