@@ -98,7 +98,7 @@
   </div>
 </div>
 
-<!-- ✅ Add Doctor Modal -->
+<!--  Add Doctor Modal -->
 <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <form action="/admin/doctors/add" method="POST" enctype="multipart/form-data">
@@ -144,7 +144,7 @@
   </div>
 </div>
 
-<!-- ✅ Edit Doctor Modal -->
+<!-- Edit Doctor Modal -->
 <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <form action="/admin/doctors/update" method="POST" enctype="multipart/form-data">
@@ -194,7 +194,7 @@
   </div>
 </div>
 
-<!-- ✅ Delete Doctor Modal -->
+<!-- Delete Doctor Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -213,7 +213,7 @@
   </div>
 </div>
 
-<!-- ✅ Manage Specializations Modal -->
+<!--  Manage Specializations Modal -->
 <div class="modal fade" id="specializationModal" tabindex="-1" aria-labelledby="specializationModalLabel"
   aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
@@ -253,13 +253,12 @@
   </div>
 </div>
 
-<!-- ✅ Scripts -->
+
 <script>
-  // Reset Add form when modal closes
+
   const addModal = document.getElementById('addModal');
   addModal.addEventListener('hidden.bs.modal', () => addModal.querySelector('form').reset());
 
-  // Handle Delete
   document.getElementById('deleteModal').addEventListener('show.bs.modal', function (event) {
     const button = event.relatedTarget;
     const doctorId = button.getAttribute('data-id');
@@ -267,7 +266,6 @@
     deleteBtn.href = `/admin/doctors/delete/${doctorId}`;
   });
 
-  // Handle Edit
   document.getElementById('editModal').addEventListener('show.bs.modal', function (event) {
     const button = event.relatedTarget;
     document.getElementById('edit-id').value = button.getAttribute('data-id');
