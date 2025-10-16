@@ -4,6 +4,7 @@ const SlotAssignment = require("../Models/SlotAssignmentModel");
 const Subscription = require("../Models/UserSubscriptionModel");
 const UserModel = require("../Models/UserModel");
 const NotificationModel = require("../Models/notificationModel");
+const videoConsultations = require("../Models/videoConsultations");
 const { sendPushNotification } = require("../middlewares/notification");
 
 async function scheduleSlotNotifications() {
@@ -97,9 +98,9 @@ async function scheduleSlotNotifications() {
     { timezone: "Asia/Kolkata" }
   );
 }
+
 function scheduleSubscriptionEndNotifications() {
   console.log("✅ Subscription end scheduler initialized...");
-
 
   cron.schedule(
     "0 9 * * *",
@@ -111,7 +112,7 @@ function scheduleSubscriptionEndNotifications() {
 
         const subscriptionsEndingToday = await Subscription.find({
           endDate: { $gte: todayStart, $lte: todayEnd },
-          notified: { $ne: true }, 
+          notified: { $ne: true },
         });
 
         for (const sub of subscriptionsEndingToday) {
@@ -141,7 +142,6 @@ function scheduleSubscriptionEndNotifications() {
             subscriptionId: sub._id,
           });
 
-       
           sub.notified = true;
           await sub.save();
         }
@@ -153,7 +153,78 @@ function scheduleSubscriptionEndNotifications() {
   );
 }
 
+// 🆕 Video Consultation Reminder Scheduler (6 AM)
+function scheduleVideoConsultationReminders() {
+  console.log("✅ Video consultation reminder scheduler initialized...");
+
+  cron.schedule(
+    "0 6 * * *",
+    async () => {
+      try {
+        const TIMEZONE = "Asia/Kolkata";
+        const todayStart = moment().tz(TIMEZONE).startOf("day").toDate();
+        const todayEnd = moment().tz(TIMEZONE).endOf("day").toDate();
+
+        const consultations = await videoConsultations
+          .find({
+            date: { $gte: todayStart, $lte: todayEnd },
+            status: "approved",
+          })
+          .populate("userId", "fcmToken fcmTokenType userName email")
+          .populate({
+            path: "doctorId",
+            select: "doctorName specialization",
+            populate: {
+              path: "specialization",
+              model: "Specialization",
+              select: "specializationName",
+            },
+          });
+
+        for (const consult of consultations) {
+          const user = consult.userId;
+          const doctor = consult.doctorId;
+
+          if (!user?.fcmToken || !user?.fcmTokenType) continue;
+
+          const title = "Today's Video Consultation Reminder";
+          const body = `You have a video consultation with Dr. ${doctor?.doctorName} today at ${consult.time}.`;
+
+          const response = await sendPushNotification(
+            user._id,
+            user.fcmToken,
+            user.fcmTokenType,
+            title,
+            body,
+            { type: "videoConsultationReminder", consultationId: consult._id, role: "user" }
+          );
+
+          await NotificationModel.create({
+            title,
+            body,
+            recipients: [
+              {
+                userId: user._id,
+                fcmToken: user.fcmToken,
+                fcmTokenType: user.fcmTokenType,
+              },
+            ],
+            status: response.success ? "sent" : "failed",
+            type: "videoConsultationReminder",
+          });
+        }
+
+        console.log(`📅 Sent ${consultations.length} video consultation reminders`);
+      } catch (err) {
+        console.error("❌ Error in video consultation reminder scheduler:", err);
+      }
+    },
+    { timezone: "Asia/Kolkata" }
+  );
+}
+
 module.exports = {
   scheduleSlotNotifications,
   scheduleSubscriptionEndNotifications,
+  scheduleVideoConsultationReminders,
 };

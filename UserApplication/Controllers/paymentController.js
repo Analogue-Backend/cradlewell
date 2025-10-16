@@ -41,7 +41,7 @@ exports.subscribeToPackage = async (req, res) => {
     });
 
     const finalDuration = Number(duration);
-    if (finalDuration <= 7) return res.status(400).json({ message: "Duration must be Greater than 7 days" });
+    if (finalDuration < 7) return res.status(400).json({ message: "Duration must be Greater than 7 days" });
 
     const parsedStartDate = new Date(startDate);
     const parsedEndDate = new Date(endDate);
