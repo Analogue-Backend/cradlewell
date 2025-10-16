@@ -15,6 +15,10 @@ exports.requestCancelSubscription = async (req, res) => {
     if (!subscription) {
       return res.status(404).json({ success: false, message: "Subscription not found" });
     }
+       if (subscription.isNurseAssigned) {
+            return res.status(404).json({ message: "Your nurse already assigned" })
+        }
+
     const existingRequest = await SubscriptionDeleteRequest.findOne({
       subscriptionId,
       status: "pending"
