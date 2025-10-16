@@ -304,17 +304,14 @@ exports.getAvailableNurses = async (req, res) => {
     const start = new Date(startDate);
     const end = new Date(endDate);
 
-    // Fetch only approved nurses who are NOT assigned
     const allNurses = await Nurse.find({ isApproved: true, status: { $ne: "Assigned" } });
 
-    // Fetch bookings within the selected date range
     const bookings = await Booking.find({
       bookings: {
         $elemMatch: { date: { $gte: start, $lte: end } }
       }
     });
 
-    // Map nurse bookings
     const nurseBookingMap = {};
     bookings.forEach(b => {
       nurseBookingMap[b.nurseId.toString()] = b.bookings.filter(slot =>
@@ -325,6 +322,7 @@ exports.getAvailableNurses = async (req, res) => {
     const nurses = allNurses.map(n => ({
       _id: n._id,
       profile: {
+        specialization:n.profile.specialization,
         fullName: n.profile.fullName,
         shift: n.profile.shift || 'N/A'
       },
@@ -332,7 +330,6 @@ exports.getAvailableNurses = async (req, res) => {
       bookedSlots: nurseBookingMap[n._id.toString()] || [],
       shift: n.profile.shift || 'N/A'
     }));
-    console.log(nurses)
     if (nurses.length === 0) {
       return res.status(200).json({
         flashMessage: "No available nurses found for the selected date range",
