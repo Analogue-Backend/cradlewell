@@ -10,7 +10,7 @@ const DoctorsModel = require("../../Models/DoctorsModel");
 exports.getAllVideoConsultationRequests = async (req, res) => {
   try {
     const consultations = await videoConsultations.find().populate('userId', 'profile.fullName email').populate('babyId', 'name').sort({ createdAt: -1 });
-   const doctors = await DoctorsModel.find();
+  const doctors = await DoctorsModel.find({ isActive: true });
    console.log("doctors",doctors)
     res.render('videoConsultationRequests', {
       consultations,
