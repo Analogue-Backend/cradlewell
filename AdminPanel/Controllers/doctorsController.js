@@ -120,6 +120,9 @@ exports.deleteDoctor = async (req, res) => {
 
 
 
+// 🧠 SPECIALIZATION CRUD
+
+// ➕ Add Specialization
 exports.addSpecialization = async (req, res) => {
   try {
     const { specializationName } = req.body;
@@ -167,6 +170,7 @@ exports.deleteSpecialization = async (req, res) => {
     res.redirect("/admin/doctors");
   }
 };
+
 
 
 exports.toggleDoctorStatus = async (req, res) => {
