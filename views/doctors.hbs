@@ -53,20 +53,39 @@
                     </td>
                     <td>{{this.specialization.specializationName}}</td>
                     <td>{{this.experience}}</td>
+                    <td class="text-center">
 
-                    <td>
-                      <a href="javascript:void(0);" class="btn btn-warning btn-md" data-bs-toggle="modal"
+                      <!-- ✅ Active/Inactive Toggle as a form -->
+                      <form action="/admin/doctors/toggle-status/{{this._id}}" method="POST" style="display:inline;">
+                        <input type="hidden" name="isActive" value="{{#if this.isActive}}false{{else}}true{{/if}}">
+                        {{#if this.isActive}}
+                        <button class="btn btn-success btn-sm">
+                          <i class="fa-solid fa-toggle-on"></i> Active
+                        </button>
+                        {{else}}
+                        <button class="btn btn-secondary btn-sm">
+                          <i class="fa-solid fa-toggle-off"></i> Inactive
+                        </button>
+                        {{/if}}
+                      </form>
+
+                      <!-- Edit -->
+                      <a href="javascript:void(0);" class="btn btn-warning btn-sm" data-bs-toggle="modal"
                         data-bs-target="#editModal" data-id="{{this._id}}" data-name="{{this.doctorName}}"
                         data-specialization="{{this.specialization._id}}" data-experience="{{this.experience}}"
                         data-image="{{this.doctorImage}}">
                         <i class="fa-solid fa-pen"></i>
                       </a>
 
-                      <a href="javascript:void(0);" class="btn btn-danger btn-md" data-bs-toggle="modal"
+                      <!-- Delete -->
+                      <a href="javascript:void(0);" class="btn btn-danger btn-sm" data-bs-toggle="modal"
                         data-bs-target="#deleteModal" data-id="{{this._id}}">
                         <i class="fa-solid fa-trash"></i>
                       </a>
+
                     </td>
+
+
                   </tr>
                   {{/each}}
                 </tbody>

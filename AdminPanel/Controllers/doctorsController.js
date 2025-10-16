@@ -120,9 +120,6 @@ exports.deleteDoctor = async (req, res) => {
 
 
 
-// 🧠 SPECIALIZATION CRUD
-
-// ➕ Add Specialization
 exports.addSpecialization = async (req, res) => {
   try {
     const { specializationName } = req.body;
@@ -170,3 +167,29 @@ exports.deleteSpecialization = async (req, res) => {
     res.redirect("/admin/doctors");
   }
 };
+
+
+exports.toggleDoctorStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { isActive } = req.body;
+
+    const doctor = await DoctorsModel.findById(id);
+    if (!doctor) {
+      req.flash("error", "Doctor not found");
+      return res.redirect("/admin/doctors");
+    }
+
+    doctor.isActive = isActive === "true" ? true : false;
+    await doctor.save();
+
+    const statusText = doctor.isActive ? "activated" : "deactivated";
+    req.flash("success", `Doctor ${statusText} successfully`);
+    res.redirect("/admin/doctors");
+  } catch (err) {
+    console.error("Error toggling doctor status:", err);
+    req.flash("error", "Something went wrong while updating status");
+    res.redirect("/admin/doctors");
+  }
+};
+
