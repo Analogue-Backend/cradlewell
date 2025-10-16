@@ -143,22 +143,41 @@ exports.makeVideoConsultation = async (req, res) => {
 
 
 
-
 exports.getUserVideoConsultations = async (req, res) => {
   try {
     const userId = req.userId;
+
     const consultations = await videoConsultations
       .find({ userId, status: "approved" })
-      .select('doctorName zoomLink date time doctorImage')
-      .populate("babyId", "name")
+      .select("doctorName zoomLink date time doctorImage doctorId")
+      .populate({
+        path: "babyId",
+        select: "name"
+      })
+      .populate({
+        path: "doctorId",
+        select: "doctorName doctorImage experience specialization",
+        populate: {
+          path: "specialization",
+          model: "Specialization",
+          select: "specializationName" // assuming your specialization schema has 'name'
+        }
+      })
       .sort({ date: -1, time: -1 });
 
-    res.status(200).json({ success: true, consultations });
+    res.status(200).json({
+      success: true,
+      consultations
+    });
   } catch (error) {
     console.error("Error fetching user video consultations:", error);
-    res.status(500).json({ success: false, message: "Server error" });
+    res.status(500).json({
+      success: false,
+      message: "Server error"
+    });
   }
 };
+
 
 
 
