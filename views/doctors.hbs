@@ -296,6 +296,21 @@
   </div>
 </div>
 
+<script>
+  // Fix for stuck modal blur/backdrop
+  document.addEventListener('hidden.bs.modal', function () {
+    // Remove leftover backdrop if exists
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops.forEach(el => el.remove());
+
+    // Remove body modal-open class if still present
+    document.body.classList.remove('modal-open');
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+  });
+</script>
+
+
 
 
 
