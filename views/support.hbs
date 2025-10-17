@@ -72,8 +72,8 @@
                                             <input type="text" class="form-control" name="gstAmount" id="gstAmount"
                                                 placeholder="Enter GST %" maxlength="5"
                                                 value="{{allSettings.gstAmount}}" required oninput="this.value = this.value
-         .replace(/[^0-9.]/g, '')     // remove invalid chars
-         .replace(/(\..*)\./g, '$1'); // allow only one decimal">
+                                                .replace(/[^0-9.]/g, '')     // remove invalid chars
+                                              []  .replace(/(\..*)\./g, '$1'); // allow only one decimal">
                                             <small id="gstError" style="color: red; display: none;">
                                                 Please enter a valid GST percentage (0–100).
                                             </small>
