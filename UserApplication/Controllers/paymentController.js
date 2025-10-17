@@ -38,8 +38,10 @@ exports.subscribeToPackage = async (req, res) => {
 
     const parsedStartDate = new Date(startDate);
     const parsedEndDate = new Date(endDate);
-
+console.log(finalDuration)
+console.log(carePackage.perDayPrice)
     let basePrice = finalDuration * parseFloat(carePackage.perDayPrice);
+    console.log(basePrice)
 
     const activeSubscription = await UserSubscription.findOne({
       babyId,
