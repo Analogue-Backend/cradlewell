@@ -39,7 +39,10 @@ exports.approveRequest = async (req, res) => {
     request.status = "approved";
     request.approvedAt = new Date();
     await request.save();
+
+
     const user = await UserModel.findById(request.userId);
+
     if (user?.fcmToken && user?.fcmTokenType) {
       const title = "Subscription Cancelled";
       const body = `Your subscription ${subscription?.packageName || "Unknown Package"} has been cancelled successfully.`;
@@ -47,8 +50,8 @@ exports.approveRequest = async (req, res) => {
       try {
         const response = await sendPushNotification(
           user._id,
-          user.fcmToken,      // FCM token here
-          user.fcmTokenType,  // token type
+          user.fcmToken,     
+          user.fcmTokenType,  
           title,
           body,
           { type: "subscriptionCancelled", subscriptionId: subscription?._id }
@@ -97,10 +100,12 @@ exports.rejectRequest = async (req, res) => {
     request.rejectedAt = new Date();
     await request.save();
     const subscription = await UserSubscription.findById(request.subscriptionId);
+
     const user = await UserModel.findById(request.userId);
     if (user?.fcmToken && user?.fcmTokenType) {
       const title = " Cancellation Request Rejected";
       const body = `Your cancellation request for subscription ${subscription?.packageName || "Unknown Package"} was rejected.\nReason: ${reasonForRejection || "No reason provided"}`;
+    try{
       const response = await sendPushNotification(
         user._id,
         user.fcmTokenType,
@@ -123,6 +128,9 @@ exports.rejectRequest = async (req, res) => {
         status: response.success ? "sent" : "failed",
         type: "subscriptionCancelledRejected",
       });
+    } catch (err) {
+        console.error("Notification sending failed:", err);
+      }
     }
     req.flash("success", "Cancellation request rejected and user notified!");
     res.redirect("/admin/cancelSubscriptionRequests");
