@@ -22,7 +22,9 @@ exports.dashboard = async function (req, res) {
   try {
     // Get all the counts
     const userCount = await User.countDocuments();
-    const nurseCount = await Nurse.countDocuments({"status":"Active"});
+    const nurseCount = await Nurse.countDocuments({
+      status: { $in: ["Active", "Assigned"] }
+    });
     const babyCount = await BabyModel.countDocuments();
     const paidUserSubscriptionsCount = await userSubscription.countDocuments({ paymentStatus: "paid" });
     const pendingUserSubscriptionsCount = await userSubscription.countDocuments({ paymentStatus: "pending" });
@@ -57,31 +59,31 @@ exports.dashboard = async function (req, res) {
     const subscriptionTypeCounts = await userSubscription.aggregate([
       {
         $group: {
-          _id: "$isTrial", 
+          _id: "$isTrial",
           count: { $sum: 1 }
         }
       }
     ]);
 
-  const carePackageCounts = await CarePackageModel.aggregate([
-  {
-    $lookup: {
-      from: "usersubscriptions", 
-      localField: "_id",
-      foreignField: "carePackageId",
-      as: "subscriptions"
-    }
-  },
-  {
-    $project: {
-      carePackageName: "$name",
-      count: { $size: "$subscriptions" }
-    }
-  },
-  {
-  $sort: { count: -1 }
-}
-]);
+    const carePackageCounts = await CarePackageModel.aggregate([
+      {
+        $lookup: {
+          from: "usersubscriptions",
+          localField: "_id",
+          foreignField: "carePackageId",
+          as: "subscriptions"
+        }
+      },
+      {
+        $project: {
+          carePackageName: "$name",
+          count: { $size: "$subscriptions" }
+        }
+      },
+      {
+        $sort: { count: -1 }
+      }
+    ]);
     const nurseCalendars = await Booking.aggregate([
       {
         $unwind: "$bookings"
