@@ -16,12 +16,13 @@ const notificationModel = require("../../Models/notificationModel");
 const UserSubscriptionModel = require("../../Models/UserSubscriptionModel");
 const NurseModel = require("../../Models/NurseModel");
 const SlotAssignmentModel = require("../../Models/SlotAssignmentModel");
+const CarePackageModel = require("../../Models/CarePackageModel");
 
 exports.dashboard = async function (req, res) {
   try {
     // Get all the counts
     const userCount = await User.countDocuments();
-    const nurseCount = await Nurse.countDocuments();
+    const nurseCount = await Nurse.countDocuments({"status":"Active"});
     const babyCount = await BabyModel.countDocuments();
     const paidUserSubscriptionsCount = await userSubscription.countDocuments({ paymentStatus: "paid" });
     const pendingUserSubscriptionsCount = await userSubscription.countDocuments({ paymentStatus: "pending" });
@@ -29,7 +30,6 @@ exports.dashboard = async function (req, res) {
     const kycVerifiedUsers = await User.countDocuments({ "profile.kycStatus": "accepted" }); // Accepted users
     const kycRejectedUsers = await User.countDocuments({ "profile.kycStatus": "rejected" }); // Rejected users
     const allUnapprovedNurse = await NurseModel.countDocuments({ isApproved: false });
-
     const casualLeaveRequestsCount = await LeaveRequests.countDocuments();
     const videoConsultationRequestsCount = await videoConsultationRequests.countDocuments();
     const subscriptionDeleteRequestsCount = await subscriptionDeleteRequests.countDocuments();
@@ -37,7 +37,6 @@ exports.dashboard = async function (req, res) {
 
     const { name } = req.session.admin;
 
-    // Get daily visits data
     const today = new Date();
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(today.getDate() - 29);
@@ -55,40 +54,34 @@ exports.dashboard = async function (req, res) {
       { $sort: { "_id": 1 } }
     ]);
 
-    // ✅ Regular vs Trial usage counts
     const subscriptionTypeCounts = await userSubscription.aggregate([
       {
         $group: {
-          _id: "$isTrial", // true = trial, false = regular
+          _id: "$isTrial", 
           count: { $sum: 1 }
         }
       }
     ]);
 
-    const carePackageCounts = await userSubscription.aggregate([
-  {
-    $group: {
-      _id: "$carePackageId",
-      count: { $sum: 1 }
-    }
-  },
+  const carePackageCounts = await CarePackageModel.aggregate([
   {
     $lookup: {
-      from: "carepackages",
+      from: "usersubscriptions", 
       localField: "_id",
-      foreignField: "_id",
-      as: "package"
+      foreignField: "carePackageId",
+      as: "subscriptions"
     }
   },
-  { $unwind: "$package" },
   {
     $project: {
-      carePackageName: "$package.name",
-      count: 1
+      carePackageName: "$name",
+      count: { $size: "$subscriptions" }
     }
-  }
+  },
+  {
+  $sort: { count: -1 }
+}
 ]);
-    // Get nurse calendars with bookings
     const nurseCalendars = await Booking.aggregate([
       {
         $unwind: "$bookings"
