@@ -52,8 +52,6 @@ exports.approveVideoConsultation = async (req, res) => {
     }
 
 
-
-
 const parseDateTime = (dateStr, timeStr) => {
   if (!dateStr || !timeStr) return null;
 
@@ -111,8 +109,6 @@ const parseDateTime = (dateStr, timeStr) => {
       req.flash("error", "⚠ Cannot approve a consultation for a past date or time.");
       return res.redirect("/admin/videoConsultationRequests");
     }
-    
-
 
     const doctorName = consultation.doctorId?.profile?.fullName || "Doctor";
     consultation.status = "approved";
@@ -188,7 +184,7 @@ exports.rejectVideoConsultation = async (req, res) => {
       
       console.log(title);
       console.log(body);
-      const response = await sendPxushNotification(
+      const response = await sendPushNotification(
         user._id,
         user.fcmTokenType,
         title,
@@ -241,8 +237,6 @@ exports.deleteVideoConsultation = async (req, res) => {
 };
 
 
-
-// Get all video consultation slots
 exports.getVideoConsultationSlots = async (req, res) => {
   try {
     const allSlots = await VideoConsultationSlot.find({}).sort({ date: -1 });
@@ -279,12 +273,12 @@ exports.getVideoConsultationSlots = async (req, res) => {
   }
 };
 
-// Create new video consultation slots
+
 exports.createVideoConsultationSlots = async (req, res) => {
   try {
     const { date, startTime } = req.body;
     
-    // Check if slots already exist for this date
+
     const existingSlot = await VideoConsultationSlot.findOne({ date: new Date(date) });
     
     if (existingSlot) {

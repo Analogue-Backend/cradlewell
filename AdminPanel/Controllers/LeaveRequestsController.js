@@ -713,8 +713,8 @@ exports.rejectCasualLeaveRequest = async (req, res) => {
     await leaveRequestData.save();
     const nurse = leaveRequestData.nurseId;
     if (nurse?.fcmToken && nurse?.fcmTokenType) {
-      const title = "Leave Request Rejected";
-      const body = `Hello ${nurse.profile?.fullName || "Nurse"}, your leave request has been rejected. Reason: "${reasonForRejection}"`;
+      const title = "Casual Leave Request Rejected";
+      const body = `Hello ${nurse.profile?.fullName || "Nurse"}, your Casual Leave request has been rejected. Reason: "${reasonForRejection}"`;
 
       const response = await sendPushNotification(
         nurse._id,

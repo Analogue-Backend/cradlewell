@@ -23,7 +23,6 @@ exports.subscribeToPackage = async (req, res) => {
     if (!carePackageId || !selectedTimeSlot || !startDate || !duration) {
       return res.status(400).json({ message: "Missing required fields" });
     }
-
     const user = await UserModel.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
 
@@ -40,16 +39,21 @@ exports.subscribeToPackage = async (req, res) => {
     const parsedEndDate = new Date(endDate);
 
     let basePrice = finalDuration * parseFloat(carePackage.perDayPrice);
-
     const activeSubscription = await UserSubscription.findOne({
       babyId,
       endDate: { $gte: new Date() },
       paymentStatus: "paid",
     });
 
+     let previousStartDate = null;
+    let previousEndDate = null;
+
     if (activeSubscription) {
       const currentPackage = await CarePackages.findById(activeSubscription.carePackageId);
       const currentPrice = activeSubscription.duration * parseFloat(currentPackage.perDayPrice);
+
+      previousStartDate = activeSubscription.startDate;
+      previousEndDate = activeSubscription.endDate;
 
       if (basePrice <= currentPrice) {
         return res.status(400).json({ message: "Upgrade must be higher package or longer duration" });
@@ -64,12 +68,10 @@ exports.subscribeToPackage = async (req, res) => {
     const totalPrice = basePrice + gstAmount;
     const gstPercent = gstFraction * 100;
 
-    // Razorpay amount in paise
     const amountInPaise = Math.round(totalPrice * 100);
     if (amountInPaise > 5000000)
       return res.status(400).json({ message: "Amount exceeds Razorpay limit of ₹5,00,000" });
 
-    // Create subscription in DB
     const newSubscription = new UserSubscription({
       userId,
       carePackageId,
@@ -91,7 +93,6 @@ exports.subscribeToPackage = async (req, res) => {
 
     await newSubscription.save();
 
-    // Create Razorpay order
     const razorpayOrder = await razorpay.orders.create({
       amount: amountInPaise,
       currency: "INR",
@@ -115,6 +116,8 @@ exports.subscribeToPackage = async (req, res) => {
         gstAmount,
         baseAmount: basePrice,
         totalAmount: totalPrice,
+        previousStartDate,
+        previousEndDate,
       },
     });
   } catch (error) {

@@ -70,12 +70,14 @@
                                         <div class="form-group">
                                             <label for="gstAmount" class="col-form-label">GST Amount (%)</label>
                                             <input type="text" class="form-control" name="gstAmount" id="gstAmount"
-                                                placeholder="Enter GST %"
-                                                oninput="this.value=this.value.replace(/[^0-9.]/g, '')" maxlength="5"
-                                                value="{{allSettings.gstAmount}}" required>
+                                                placeholder="Enter GST %" maxlength="5"
+                                                value="{{allSettings.gstAmount}}" required oninput="this.value = this.value
+                                                .replace(/[^0-9.]/g, '')     // remove invalid chars
+                                              []  .replace(/(\..*)\./g, '$1'); // allow only one decimal">
                                             <small id="gstError" style="color: red; display: none;">
                                                 Please enter a valid GST percentage (0–100).
                                             </small>
+
                                         </div>
                                     </div>
 
@@ -126,35 +128,35 @@
 
 
 <script>
-  const gstInput = document.getElementById('gstAmount');
-  const gstError = document.getElementById('gstError');
+    const gstInput = document.getElementById('gstAmount');
+    const gstError = document.getElementById('gstError');
 
-  function validateGstField() {
-    const gstValue = parseFloat(gstInput.value.trim());
-    
-    if (isNaN(gstValue) || gstValue < 0 || gstValue > 100) {
-      gstError.style.display = 'block';
-      gstInput.classList.add('is-invalid');
-      gstInput.setCustomValidity('Invalid GST percentage');
-    } else {
-      gstError.style.display = 'none';
-      gstInput.classList.remove('is-invalid');
-      gstInput.setCustomValidity('');
+    function validateGstField() {
+        const gstValue = parseFloat(gstInput.value.trim());
+
+        if (isNaN(gstValue) || gstValue < 0 || gstValue > 100) {
+            gstError.style.display = 'block';
+            gstInput.classList.add('is-invalid');
+            gstInput.setCustomValidity('Invalid GST percentage');
+        } else {
+            gstError.style.display = 'none';
+            gstInput.classList.remove('is-invalid');
+            gstInput.setCustomValidity('');
+        }
     }
-  }
 
-  gstInput.addEventListener('input', validateGstField);
-  gstInput.addEventListener('blur', validateGstField);
+    gstInput.addEventListener('input', validateGstField);
+    gstInput.addEventListener('blur', validateGstField);
 
-  // Prevent form submission if invalid
-  document.querySelector('form').addEventListener('submit', function (e) {
-    validateEmailField();
-    validateGstField();
+    // Prevent form submission if invalid
+    document.querySelector('form').addEventListener('submit', function (e) {
+        validateEmailField();
+        validateGstField();
 
-    if (!emailInput.checkValidity() || !gstInput.checkValidity()) {
-      e.preventDefault();
-    }
-  });
+        if (!emailInput.checkValidity() || !gstInput.checkValidity()) {
+            e.preventDefault();
+        }
+    });
 </script>
 
 
