@@ -173,8 +173,6 @@ exports.approveSlotChange = async (req, res) => {
   }
 };
 
-
-
 exports.rejectSlotChange = async (req, res) => {
   try {
     const { requestId } = req.params;

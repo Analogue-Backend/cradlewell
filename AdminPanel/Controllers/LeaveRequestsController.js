@@ -10,7 +10,7 @@ const { sendPushNotification } = require("../../middlewares/notification");
 
 exports.getSickLeaveRequests = async (req, res) => {
   try {
-    const leaveRequests = await leaveRequest.find({ type: "sick" }) 
+    const leaveRequests = await leaveRequest.find({ type: "sick" })
       .populate("nurseId", "profile phoneNumber")
       .populate("userId", "profile fullName")
       .populate({
@@ -154,7 +154,7 @@ exports.approveSickLeaveRequest = async (req, res) => {
     }
 
     await newNurseBookingDoc.save();
-   // 1. Notify USER
+    // 1. Notify USER
     if (leaveRequests.userId?.fcmToken && leaveRequests.userId?.fcmTokenType) {
       const title = "👩‍⚕️ Nurse Replacement Assigned";
       const body = `Your original nurse is on sick leave. ${newNurseName} will attend your slot on 📅 ${dateEntry.date.toDateString()} at ⏰ ${dateEntry.timeSlot}.`;
@@ -286,7 +286,7 @@ exports.deleteSickLeaveRequest = async (req, res) => {
 
 exports.getCasualLeaveRequests = async (req, res) => {
   try {
-     const leaveRequests = await leaveRequest.find({ type: "casual" }) 
+    const leaveRequests = await leaveRequest.find({ type: "casual" })
       .populate("nurseId", "profile phoneNumber")
       .populate("userId", "profile fullName")
       .populate({
@@ -337,7 +337,7 @@ exports.getAvailableNursesForCasualLeave = async (req, res) => {
 
     // Step 2: Fetch only nurses not in bookedNurses
     const availableNurses = await NurseModel.find(
-      { 
+      {
         "profile.fullName": { $exists: true, $ne: "" },
         _id: { $nin: bookedNurses } // exclude already booked nurses
       },
@@ -677,12 +677,12 @@ exports.approveLeaveRequest = async (req, res) => {
     await Promise.all(notifications);
 
     req.flash("success", "Leave approved, replacement nurse booked and notifications sent");
-    
-// res.status(200).json({ 
-//   success: true, 
-//   message: "Nurse assigned successfully", // flash message text
-//   newNurseName: newNurseName 
-// });
+
+    // res.status(200).json({ 
+    //   success: true, 
+    //   message: "Nurse assigned successfully", // flash message text
+    //   newNurseName: newNurseName 
+    // });
     res.redirect("/admin/leaveRequests");
 
   } catch (error) {
@@ -690,31 +690,69 @@ exports.approveLeaveRequest = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
-
-
-exports.deleteCasualLeaveRequests = async (req, res) => {
+exports.rejectCasualLeaveRequest = async (req, res) => {
   try {
     const { casualLeaveRequestId } = req.params;
+    const { reasonForRejection } = req.body;
     if (!casualLeaveRequestId || !mongoose.Types.ObjectId.isValid(casualLeaveRequestId)) {
       req.flash("error", "Invalid leave request ID.");
       return res.redirect("/admin/leaveRequests");
     }
-    const deletedLeaveRequest = await leaveRequest.findByIdAndDelete(casualLeaveRequestId);
-
-    if (!deletedLeaveRequest) {
+    if (!reasonForRejection || reasonForRejection.trim() === "") {
+      req.flash("error", "Please provide a reason for rejection.");
+      return res.redirect("/admin/leaveRequests");
+    }
+    const leaveRequestData = await leaveRequest.findById(casualLeaveRequestId).populate("nurseId");
+    if (!leaveRequestData) {
       req.flash("error", "Leave request not found.");
       return res.redirect("/admin/leaveRequests");
     }
+    leaveRequestData.status = "rejected";
+    leaveRequestData.rejectionReason = reasonForRejection;
+    leaveRequestData.rejectedAt = new Date();
+    await leaveRequestData.save();
+    const nurse = leaveRequestData.nurseId;
+    if (nurse?.fcmToken && nurse?.fcmTokenType) {
+      const title = "Leave Request Rejected";
+      const body = `Hello ${nurse.profile?.fullName || "Nurse"}, your leave request has been rejected. Reason: "${reasonForRejection}"`;
 
-    req.flash("success", "Casual leave request deleted successfully.");
+      const response = await sendPushNotification(
+        nurse._id,
+        nurse.fcmToken,
+        nurse.fcmTokenType,
+        title,
+        body,
+        { type: "leaveRequestRejected", role: "nurse" }
+      );
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: nurse._id,
+            fcmToken: nurse.fcmToken,
+            fcmTokenType: nurse.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "leaveRequestRejected",
+        notified: response.success,
+      });
+    }
+    req.flash("success", "Leave request rejected successfully and nurse notified.");
     return res.redirect("/admin/leaveRequests");
-
   } catch (error) {
-    console.error("Error deleting leave request:", error);
-    req.flash("error", "Failed to delete leave request.");
+    console.error("Error rejecting leave request:", error);
+    req.flash("error", "Failed to reject leave request.");
     return res.redirect("/admin/leaveRequests");
   }
 };
+
+
+
+
 
 
 
