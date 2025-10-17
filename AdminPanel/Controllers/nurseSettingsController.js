@@ -47,7 +47,7 @@
         try {
             const settingsId = req.params.id;
             console.log(settingsId)
-            const { redirection, generalInfo, aboutUs, exchangePolicy, termsAndConditions, refundPolicy, cancellationPolicy, emailSupport, contactSupport,whatsAppNumber, emergencyHotline} = req.body;
+            const { redirection, generalInfo, aboutUs, exchangePolicy, termsAndConditions, refundPolicy, cancellationPolicy, emailSupport, contactSupport,whatsAppNumber, emergencyHotline,gstAmount} = req.body;
             if (!settingsId) {
                 req.flash("error", "Invalid settings ID");
                 return res.redirect("/admin/dashboard")
@@ -67,6 +67,8 @@
             allNurseSettings.contactSupport = contactSupport || allNurseSettings.contactSupport;
             allNurseSettings.whatsAppNumber = whatsAppNumber || allNurseSettings.whatsAppNumber;
             allNurseSettings.emergencyHotline = emergencyHotline || allNurseSettings.emergencyHotline;
+            allNurseSettings.gstAmount =  gstAmount || allNurseSettings.gstAmount;
+
             await allNurseSettings.save();
             if (redirection === "policies") {
                 req.flash("success", "Nurse Policies updated successfully");

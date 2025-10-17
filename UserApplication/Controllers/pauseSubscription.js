@@ -260,10 +260,17 @@ exports.pauseSubscription = async (req, res) => {
       .map(d => ({ date: new Date(d), reason }))
       .filter(p => p.date >= startDate && p.date <= currentEndDate);
 
+
     const existingPauseTimestamps = new Set(subscription.pauseDates.map(d => new Date(d.date).getTime()));
     parsedPauseDates = parsedPauseDates.filter(p => !existingPauseTimestamps.has(p.date.getTime()));
 
-    if (!parsedPauseDates.length) return res.status(400).json({ message: "No new valid pause dates to add" });
+ 
+
+   if (!parsedPauseDates.length) {
+  return res.status(400).json({
+    message: "You have already paused the selected date(s). Please choose a new date."
+  });
+}
 
     // Limit pause to max allowed
     const allowed = Math.min(parsedPauseDates.length, maxPauseCount - alreadyPausedCount);

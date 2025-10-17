@@ -288,4 +288,26 @@
   });
 </script>
 
+
+
+<script>
+  // Reset modal inputs on close
+  document.addEventListener('DOMContentLoaded', function () {
+    const modals = document.querySelectorAll('.modal');
+
+    modals.forEach(modal => {
+      modal.addEventListener('hidden.bs.modal', function () {
+        // Reset all forms inside the modal
+        const forms = modal.querySelectorAll('form');
+        forms.forEach(form => form.reset());
+
+        // Hide any validation or custom error messages
+        const zoomErrors = modal.querySelectorAll('.zoomError');
+        zoomErrors.forEach(err => err.classList.add('d-none'));
+      });
+    });
+  });
+</script>
+
+
 {{> footer}}
