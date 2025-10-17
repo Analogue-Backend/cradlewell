@@ -755,7 +755,7 @@
 
         <div class="row">
             <!-- Patients Card -->
-         
+
 
             <!-- Appointments Card -->
             <div class="col-xl-3 col-md-6">
@@ -763,7 +763,7 @@
                     <div class="medical-card appointments">
                         <div class="card-body1">
                             <i class="fas fa-calendar-check card-icon"></i>
-                            <p class="card-value count" data-target="{{userCount}}">0</p>
+                            <p class="card-value count" data-target="{{kycVerifiedUsers}}">0</p>
                             <h5 class="card-title">Kyc-Verified-Users</h5>
                          
                         </div>
@@ -1052,30 +1052,30 @@
                 </div>
             </div>
 
-          
+
             <div class="col-lg-6">
-    <div class="chart-container">
-        <h4>Care Package Analytics</h4>
-        <div class="chart-wrapper">
-            <canvas id="carePackageChart"></canvas>
-        </div>
-    </div>
-</div>
-        <div class="col-lg-6">
-            <div class="recent-activity">
-                <h4>Recent Activity</h4>
-                {{#each recentActivity}}
-                <div class="activity-item">
-                    <div class="d-flex justify-content-between">
-                        <span><i class="{{this.icon}} text-{{this.color}} me-2"></i> {{this.title}}</span>
-                        <span class="activity-time">{{this.createdAt}}</span>
+                <div class="chart-container">
+                    <h4>Care Package Analytics</h4>
+                    <div class="chart-wrapper">
+                        <canvas id="carePackageChart"></canvas>
                     </div>
-                    <p class="mb-0 mt-1">{{this.description}}</p>
                 </div>
-                {{/each}}
+            </div>
+            <div class="col-lg-6">
+                <div class="recent-activity">
+                    <h4>Recent Activity</h4>
+                    {{#each recentActivity}}
+                    <div class="activity-item">
+                        <div class="d-flex justify-content-between">
+                            <span><i class="{{this.icon}} text-{{this.color}} me-2"></i> {{this.title}}</span>
+                            <span class="activity-time">{{this.createdAt}}</span>
+                        </div>
+                        <p class="mb-0 mt-1">{{this.description}}</p>
+                    </div>
+                    {{/each}}
+                </div>
             </div>
         </div>
-    </div>
     </div>
 
     {{!-- <!-- Calendar Modal -->
@@ -1445,9 +1445,9 @@
         new Chart(document.getElementById('doughnutChart'), {
             type: 'doughnut',
             data: {
-                labels: [ 'KYC-VERIFIED-USERS', 'NURSES', 'USER SUBSCRIPTIONS'],
+                labels: ['KYC-VERIFIED-USERS', 'NURSES', 'USER SUBSCRIPTIONS'],
                 datasets: [{
-                    data: [{{  kycVerifiedUsers }}, {{ userCount }},{{ nurseCount }}, {{ userSubscriptionsCount }}],
+                    data: [{{{ kycVerifiedUsers }}}, {{{ nurseCount }}}, {{{ paidUserSubscriptionsCount }}}],
             backgroundColor: [
             '#28a745',
             '#e63946',
@@ -1514,58 +1514,58 @@
             }
         }
 });
-    const carePackageLabels = [
-  {{#each carePackageCounts}}
-    "{{carePackageName}}",
-  {{/each}}
+        const carePackageLabels = [
+            {{#each carePackageCounts}}
+        "{{carePackageName}}",
+            {{/each }}
 ];
 
-const carePackageData = [
-  {{#each carePackageCounts}}
-    {{count}},
-  {{/each}}
+        const carePackageData = [
+            {{#each carePackageCounts}}
+        {{ count }},
+        {{/each}}
 ];
 
-// Generate colors dynamically
-const generateColors = (num) => {
-  const colors = [];
-  for(let i=0; i<num; i++) {
-    const hue = Math.floor((i * 360 / num) % 360);
-    colors.push(`hsl(${hue}, 40%, 50%)`);
-  }
-  return colors;
-};
+        // Generate colors dynamically
+        const generateColors = (num) => {
+            const colors = [];
+            for (let i = 0; i < num; i++) {
+                const hue = Math.floor((i * 360 / num) % 360);
+                colors.push(`hsl(${hue}, 40%, 50%)`);
+            }
+            return colors;
+        };
 
-const backgroundColors = generateColors(carePackageLabels.length);
+        const backgroundColors = generateColors(carePackageLabels.length);
 
-new Chart(document.getElementById('carePackageChart'), {
-  type: 'bar',
-  data: {
-    labels: carePackageLabels,
-    datasets: [{
-      label: 'Number of Subscriptions',
-      data: carePackageData,
-      backgroundColor: backgroundColors,
-      borderColor: backgroundColors.map(c => c.replace('50%', '40%')),
-      borderWidth: 1
-    }]
-  },
-  options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    scales: {
-      y: {
-        beginAtZero: true,
-        ticks: { stepSize: 1 },
-        title: { display: true, text: 'Subscriptions' }
-      },
-      x: {
-        title: { display: true, text: 'Care Packages' }
-      }
-    },
-    plugins: { legend: { display: false } }
-  }
-});
+        new Chart(document.getElementById('carePackageChart'), {
+            type: 'bar',
+            data: {
+                labels: carePackageLabels,
+                datasets: [{
+                    label: 'Number of Subscriptions',
+                    data: carePackageData,
+                    backgroundColor: backgroundColors,
+                    borderColor: backgroundColors.map(c => c.replace('50%', '40%')),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 },
+                        title: { display: true, text: 'Subscriptions' }
+                    },
+                    x: {
+                        title: { display: true, text: 'Care Packages' }
+                    }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
 
 
         // Update date and time in real-time
