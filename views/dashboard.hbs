@@ -937,7 +937,7 @@
         </div>
 
         <!-- Nurse Schedules Section -->
-        <div class="row mt-4">
+        {{!-- <div class="row mt-4">
             <div class="col-12">
                 <div class="card shadow-sm">
                     <div class="card-header d-flex justify-content-between align-items-center"
@@ -1012,7 +1012,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> --}}
 
         <div class="row mt-3">
             <div class="col-lg-7">
@@ -1079,7 +1079,7 @@
     </div>
     </div>
 
-    <!-- Calendar Modal -->
+    {{!-- <!-- Calendar Modal -->
     <div class="modal fade" id="calendarModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -1128,7 +1128,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> --}}
 
     {{> footer}}
 
@@ -1446,11 +1446,10 @@
         new Chart(document.getElementById('doughnutChart'), {
             type: 'doughnut',
             data: {
-                labels: ['KYC REQUESTS', 'KYC-VERIFIED-USERS', 'NURSES', 'USER SUBSCRIPTIONS'],
+                labels: [ 'KYC-VERIFIED-USERS', 'NURSES', 'USER SUBSCRIPTIONS'],
                 datasets: [{
                     data: [{{ kycRequests }}, {{ userCount }},{{ nurseCount }}, {{ userSubscriptionsCount }}],
             backgroundColor: [
-            '#5F47FF',
             '#28a745',
             '#e63946',
             '#6f42c1'
