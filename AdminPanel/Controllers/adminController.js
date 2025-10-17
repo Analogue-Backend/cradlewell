@@ -65,16 +65,6 @@ exports.dashboard = async function (req, res) {
       }
     ]);
 
-    // Convert into simple object
-    // let trialCount = 0;
-    // let regularCount = 0;
-    // subscriptionTypeCounts.forEach(item => {
-    //   if (item._id === true) {
-    //     trialCount = item.count;
-    //   } else {
-    //     regularCount = item.count;
-    //   }
-    // });
     const carePackageCounts = await userSubscription.aggregate([
   {
     $group: {

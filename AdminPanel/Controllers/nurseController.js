@@ -4,8 +4,25 @@ const SlotAssignment = require("../../Models/SlotAssignmentModel");
 exports.getNurse = async (req, res) => {
   try {
     const nurse = await NurseModel.find({ isApproved: true }).sort({ createdAt: -1 });
+
+    const statusCounts = await NurseModel.aggregate([
+      { $match: { isApproved: true } },
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+    ]);
+
+    const counts = {
+      Active: 0,
+      Inactive: 0,
+      Freeze: 0,
+      Assigned: 0,
+    };
+
+    statusCounts.forEach(item => {
+      counts[item._id] = item.count;
+    });
     return res.render("allNurse", {
       nurse,
+      counts,
       success: req.flash("success"),
       error: req.flash("error"),
     });

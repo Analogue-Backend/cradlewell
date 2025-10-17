@@ -776,7 +776,7 @@
             </div>
 
             <div class="col-xl-3 col-md-6">
-                <a href="/admin/rejectedKycUsers" style="text-decoration: none; color: inherit;">
+                <a href="/admin/allUsers" style="text-decoration: none; color: inherit;">
                     <div class="medical-card rejected-kyc">
                         <div class="card-body1">
                             <i class="fas fa-calendar-check card-icon"></i>
@@ -1448,7 +1448,7 @@
             data: {
                 labels: [ 'KYC-VERIFIED-USERS', 'NURSES', 'USER SUBSCRIPTIONS'],
                 datasets: [{
-                    data: [{{ kycRequests }}, {{ userCount }},{{ nurseCount }}, {{ userSubscriptionsCount }}],
+                    data: [{{  kycVerifiedUsers }}, {{ userCount }},{{ nurseCount }}, {{ userSubscriptionsCount }}],
             backgroundColor: [
             '#28a745',
             '#e63946',
