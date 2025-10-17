@@ -9,6 +9,7 @@ exports.getAllDoctors = async (req, res) => {
     const doctors = await DoctorsModel.find().populate("specialization");
     const specializations = await SpecializationModel.find();
     const specializationCount = await SpecializationModel.countDocuments();
+    
     res.render("doctors", {
       doctors,
       specializations,
