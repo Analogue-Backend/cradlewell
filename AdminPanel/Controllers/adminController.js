@@ -21,7 +21,7 @@ exports.dashboard = async function (req, res) {
   try {
     // Get all the counts
     const userCount = await User.countDocuments();
-    const nurseCount = await Nurse.countDocuments();
+    const nurseCount = await Nurse.countDocuments({"status":"Active"});
     const babyCount = await BabyModel.countDocuments();
     const paidUserSubscriptionsCount = await userSubscription.countDocuments({ paymentStatus: "paid" });
     const pendingUserSubscriptionsCount = await userSubscription.countDocuments({ paymentStatus: "pending" });

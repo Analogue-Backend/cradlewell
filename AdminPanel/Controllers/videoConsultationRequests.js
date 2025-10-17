@@ -181,11 +181,14 @@ exports.rejectVideoConsultation = async (req, res) => {
       return res.redirect("/admin/videoConsultationRequests");
     }
     const user = await UserModel.findById(videoConsultation.userId);
+    console.log(user)
    if (user?.fcmToken && user?.fcmTokenType) {
       const title = " Video Consultation Rejected";
       const body = `Your video consultation scheduled on ${videoConsultation.date || "Unknown Date"} was rejected.\nReason: ${reasonForRejection || "No reason provided"}`;
       
-      const response = await sendPushNotification(
+      console.log(title);
+      console.log(body);
+      const response = await sendPxushNotification(
         user._id,
         user.fcmTokenType,
         title,
