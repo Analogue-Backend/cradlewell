@@ -50,8 +50,8 @@ exports.approveRequest = async (req, res) => {
       try {
         const response = await sendPushNotification(
           user._id,
-          user.fcmToken,     
-          user.fcmTokenType,  
+          user.fcmToken,
+          user.fcmTokenType,
           title,
           body,
           { type: "subscriptionCancelled", subscriptionId: subscription?._id }
@@ -105,30 +105,31 @@ exports.rejectRequest = async (req, res) => {
     if (user?.fcmToken && user?.fcmTokenType) {
       const title = " Cancellation Request Rejected";
       const body = `Your cancellation request for subscription ${subscription?.packageName || "Unknown Package"} was rejected.\nReason: ${reasonForRejection || "No reason provided"}`;
-    try{
-      const response = await sendPushNotification(
-        user._id,
-        user.fcmTokenType,
-        title,
-        body,
-        { type: "subscriptionCancelledRejected", subscriptionId: subscription?._id }
-      );
-      await notificationModel.create({
-        title,
-        body,
-        recipients: [
-          {
-            userId: user._id,
-            fcmToken: user.fcmToken,
-            fcmTokenType: user.fcmTokenType,
-            responseId: response.responseId || null,
-            read: false,
-          },
-        ],
-        status: response.success ? "sent" : "failed",
-        type: "subscriptionCancelledRejected",
-      });
-    } catch (err) {
+      try {
+        const response = await sendPushNotification(
+          user._id,
+          user.fcmToken,
+          user.fcmTokenType,
+          title,
+          body,
+          { type: "subscriptionCancelledRejected", subscriptionId: subscription?._id }
+        );
+        await notificationModel.create({
+          title,
+          body,
+          recipients: [
+            {
+              userId: user._id,
+              fcmToken: user.fcmToken,
+              fcmTokenType: user.fcmTokenType,
+              responseId: response.responseId || null,
+              read: false,
+            },
+          ],
+          status: response.success ? "sent" : "failed",
+          type: "subscriptionCancelledRejected",
+        });
+      } catch (err) {
         console.error("Notification sending failed:", err);
       }
     }

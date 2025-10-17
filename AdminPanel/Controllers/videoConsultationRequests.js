@@ -182,11 +182,11 @@ exports.rejectVideoConsultation = async (req, res) => {
       const title = " Video Consultation Rejected";
       const body = `Your video consultation scheduled on ${videoConsultation.date || "Unknown Date"} was rejected.\nReason: ${reasonForRejection || "No reason provided"}`;
       
-      console.log(title);
-      console.log(body);
+    
       const response = await sendPushNotification(
         user._id,
-        user.fcmTokenType,
+         user.fcmToken,
+          user.fcmTokenType,
         title,
         body,
         { type: "videoConsultationRejected", consultationId: videoConsultation._id }

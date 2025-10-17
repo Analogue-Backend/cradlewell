@@ -162,6 +162,7 @@ router.post("/doctors/add", doctorsController.addDoctor);
 router.post("/doctors/update", doctorsController.updateDoctor);
 router.get("/doctors/delete/:id", doctorsController.deleteDoctor);
 router.post("/doctors/toggle-status/:id", doctorsController.toggleDoctorStatus);
+router.get("/specializations", doctorsController.allSpecializations);
 
 // specialization routes
 router.post("/specializations/add", doctorsController.addSpecialization);

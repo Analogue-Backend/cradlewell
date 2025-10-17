@@ -8,7 +8,7 @@ exports.getAllDoctors = async (req, res) => {
   try {
     const doctors = await DoctorsModel.find().populate("specialization");
     const specializations = await SpecializationModel.find();
- const specializationCount = await SpecializationModel.countDocuments();
+    const specializationCount = await SpecializationModel.countDocuments();
     res.render("doctors", {
       doctors,
       specializations,
@@ -22,6 +22,21 @@ exports.getAllDoctors = async (req, res) => {
     res.redirect("/admin/doctors");
   }
 };
+
+exports.allSpecializations = async (req, res) => {
+  try {
+    const specializations = await SpecializationModel.find();
+    return res.render("specializations", {
+      specializations,
+      success: req.flash("success"),
+      error: req.flash("error"),
+    })
+  } catch (err) {
+    console.log(err);
+    req.flash("error", "Failed to fetch doctors");
+    res.redirect("/admin/specializations");
+  }
+}
 
 
 // ➕ Add Doctor
@@ -133,22 +148,22 @@ exports.addSpecialization = async (req, res) => {
 
     await SpecializationModel.create({ specializationName });
     req.flash("success", "Specialization added successfully");
-    res.redirect("/admin/doctors");
+    res.redirect("/admin/specializations");
   } catch (err) {
     console.log(err);
     req.flash("error", "Failed to add specialization");
-    res.redirect("/admin/doctors");
+    res.redirect("/admin/specializations");
   }
 };
 
 
 // ✏️ Edit Specialization
-exports.updateSpecialization = async (req, res) => {
+exports.updateSpecialization = async (req, res) => {``
   try {
     const { id, specializationName } = req.body;
     await SpecializationModel.findByIdAndUpdate(id, { specializationName });
     req.flash("success", "Specialization updated successfully");
-    res.redirect("/admin/doctors");
+    res.redirect("/admin/specializations");
   } catch (err) {
     console.log(err);
     req.flash("error", "Failed to update specialization");
@@ -163,11 +178,11 @@ exports.deleteSpecialization = async (req, res) => {
     const { id } = req.params;
     await SpecializationModel.findByIdAndDelete(id);
     req.flash("success", "Specialization deleted successfully");
-    res.redirect("/admin/doctors");
+    res.redirect("/admin/specializations");
   } catch (err) {
     console.log(err);
     req.flash("error", "Failed to delete specialization");
-    res.redirect("/admin/doctors");
+    res.redirect("/admin/specializations");
   }
 };
 

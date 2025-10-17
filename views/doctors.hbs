@@ -9,9 +9,9 @@
         style="background-color:#5F47FF; color:white;">
         <div>
           <h4 class="mb-0"><b>Doctors</b></h4>
-         
+
         </div>
-       
+
       </div>
 
       <div class="card-body p-2">
@@ -24,13 +24,9 @@
                   <i class="fa-solid fa-plus"></i> Add Doctor
                 </button>
 
-                 <button class="btn btn-light btn-m" data-bs-toggle="modal"   data-bs-target="#specializationModal">
-          <i class="fa-solid fa-plus"></i>
+                <a href="/admin/specializations" class="btn btn-light btn-m">Create Specializations</a>
 
-          Create Specializations
-        </button>
 
-                
               </ol>
             </div>
 
@@ -226,18 +222,17 @@
         <h6 class="modal-title mb-0">Manage Specializations ({{specializationCount}} total)</h6>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-
       <div class="modal-body p-3">
         <!-- Add Specialization -->
         <form action="/admin/specializations/add" method="POST" class="mb-3">
           <div class="input-group input-group-sm">
-            <input type="text" name="specializationName" class="form-control" placeholder="Add specialization..." required>
+            <input type="text" name="specializationName" class="form-control" placeholder="Add specialization..."
+              required>
             <button class="btn btn-success btn-sm" type="submit">
               <i class="fa fa-plus"></i> Add
             </button>
           </div>
         </form>
-
         <!-- List Existing Specializations -->
         {{#if specializations.length}}
         <div class="table-responsive">
@@ -255,10 +250,8 @@
                 <td class="text-center">{{inc @index}}</td>
                 <td>{{this.specializationName}}</td>
                 <td class="text-center">
-                  <button class="btn btn-danger btn-sm delete-specialization-btn"
-                    data-id="{{this._id}}"
-                    data-name="{{this.specializationName}}"
-                    data-bs-toggle="modal"
+                  <button class="btn btn-danger btn-sm delete-specialization-btn" data-id="{{this._id}}"
+                    data-name="{{this.specializationName}}" data-bs-toggle="modal"
                     data-bs-target="#deleteSpecializationModal">
                     <i class="fa fa-trash"></i>
                   </button>
@@ -277,8 +270,8 @@
 </div>
 
 <!-- Delete Specialization Confirmation Modal -->
-<div class="modal fade" id="deleteSpecializationModal" tabindex="-1"
-  aria-labelledby="deleteSpecializationModalLabel" aria-hidden="true">
+<div class="modal fade" id="deleteSpecializationModal" tabindex="-1" aria-labelledby="deleteSpecializationModalLabel"
+  aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;"><!-- smaller confirm modal -->
     <div class="modal-content shadow-sm">
       <div class="modal-header text-white py-2" style="background-color:#5F47FF;">
