@@ -1515,58 +1515,58 @@
             }
         }
 });
-      const carePackageLabels = [
-    {{#each carePackageCounts}}
-      "{{carePackageName}}",
-    {{/each}}
-  ];
+    const carePackageLabels = [
+  {{#each carePackageCounts}}
+    "{{carePackageName}}",
+  {{/each}}
+];
 
-  const carePackageData = [
-    {{#each carePackageCounts}}
-      {{count}},
-    {{/each}}
-  ];
+const carePackageData = [
+  {{#each carePackageCounts}}
+    {{count}},
+  {{/each}}
+];
 
-  // Generate unique colors dynamically
-  const generateColors = (num) => {
-    const colors = [];
-    for(let i=0; i<num; i++) {
-      const hue = Math.floor((i * 360 / num) % 360); // spread across hue spectrum
-      colors.push(`hsl(${hue}, 40%, 50%)`);
-    }
-    return colors;
-  };
+// Generate colors dynamically
+const generateColors = (num) => {
+  const colors = [];
+  for(let i=0; i<num; i++) {
+    const hue = Math.floor((i * 360 / num) % 360);
+    colors.push(`hsl(${hue}, 40%, 50%)`);
+  }
+  return colors;
+};
 
-  const backgroundColors = generateColors(carePackageLabels.length);
+const backgroundColors = generateColors(carePackageLabels.length);
 
-  new Chart(document.getElementById('carePackageChart'), {
-    type: 'bar',
-    data: {
-      labels: carePackageLabels,
-      datasets: [{
-        label: 'Number of Subscriptions',
-        data: carePackageData,
-        backgroundColor: backgroundColors,
-        borderColor: backgroundColors.map(c => c.replace('70%', '40%')), // darker border
-        borderWidth: 1
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: {
-        y: {
-          beginAtZero: true,
-          ticks: { stepSize: 1 },
-          title: { display: true, text: 'Subscriptions' }
-        },
-        x: {
-          title: { display: true, text: 'Care Packages' }
-        }
+new Chart(document.getElementById('carePackageChart'), {
+  type: 'bar',
+  data: {
+    labels: carePackageLabels,
+    datasets: [{
+      label: 'Number of Subscriptions',
+      data: carePackageData,
+      backgroundColor: backgroundColors,
+      borderColor: backgroundColors.map(c => c.replace('50%', '40%')),
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        beginAtZero: true,
+        ticks: { stepSize: 1 },
+        title: { display: true, text: 'Subscriptions' }
       },
-      plugins: { legend: { display: false } }
-    }
-  });
+      x: {
+        title: { display: true, text: 'Care Packages' }
+      }
+    },
+    plugins: { legend: { display: false } }
+  }
+});
 
 
         // Update date and time in real-time
