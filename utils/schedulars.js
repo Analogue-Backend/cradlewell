@@ -8,10 +8,8 @@ const videoConsultations = require("../Models/videoConsultations");
 const { sendPushNotification } = require("../middlewares/notification");
 
 async function scheduleSlotNotifications() {
-  console.log("✅ Slot notification scheduler initialized...");
-
-  cron.schedule(
-    "*/5 * * * *",
+  console.log("✅ Slot notification scheduler initialized..."); cron.schedule(
+    "*/5 * * * *", // every 5 mins
     async () => {
       const TIMEZONE = "Asia/Kolkata";
       const now = moment().tz(TIMEZONE);
@@ -31,7 +29,8 @@ async function scheduleSlotNotifications() {
           const user = slotAssignment.userId;
 
           for (const dateEntry of slotAssignment.dates) {
-            if (!dateEntry.date || !dateEntry.timeSlot) continue;
+            // Skip invalid or already notified entries
+            if (!dateEntry.date || !dateEntry.timeSlot || dateEntry.notificationSent) continue;
 
             const [startTime] = dateEntry.timeSlot.split("-");
             const slotDateTime = moment.tz(
@@ -39,6 +38,7 @@ async function scheduleSlotNotifications() {
               "YYYY-MM-DD hh:mmA",
               TIMEZONE
             );
+
             const startsInMinutes = slotDateTime.diff(moment.tz(TIMEZONE), "minutes");
 
             if (startsInMinutes <= 60 && startsInMinutes >= 0) {
@@ -46,6 +46,7 @@ async function scheduleSlotNotifications() {
               const title = "Upcoming Slot Reminder";
               const body = `Reminder: Your slot at ${dateEntry.timeSlot} starts soon.`;
 
+              // ✅ Send push to user
               if (user?.fcmToken && user?.fcmTokenType) {
                 const response = await sendPushNotification(
                   user._id,
@@ -64,9 +65,12 @@ async function scheduleSlotNotifications() {
                   ],
                   status: response.success ? "sent" : "failed",
                   type: "slotReminder",
+                  subscriptionId: slotAssignment.subscriptionId,
+                  notified: true,
                 });
               }
 
+              // ✅ Send push to nurse
               if (nurse?.fcmToken && nurse?.fcmTokenType) {
                 const nurseBody = `Reminder: You have a slot with ${slotAssignment.userName} at ${dateEntry.timeSlot} soon.`;
                 const response = await sendPushNotification(
@@ -86,13 +90,44 @@ async function scheduleSlotNotifications() {
                   ],
                   status: response.success ? "sent" : "failed",
                   type: "slotReminder",
+                  subscriptionId: slotAssignment.subscriptionId,
+                  notified: true,
                 });
               }
+
+              dateEntry.notificationSent = true;
             }
           }
+          
+          await slotAssignment.save();
         }
       } catch (err) {
         console.error("❌ Error in slot notification scheduler:", err);
+      }
+    },
+    { timezone: "Asia/Kolkata" }
+  );
+}
+
+
+function resetDailyNotifications() {
+  cron.schedule(
+    "0 0 * * *", 
+    async () => {
+      const TIMEZONE = "Asia/Kolkata";
+      const today = moment().tz(TIMEZONE).startOf("day").toDate();
+
+      try {
+        console.log("Resetting notificationSent flags for future slots...");
+
+        await SlotAssignment.updateMany(
+          { "dates.date": { $gte: today } },
+          { $set: { "dates.$[].notificationSent": false } }
+        );
+
+        console.log(" notificationSent flags reset successfully!");
+      } catch (err) {
+        console.error(" Error resetting notificationSent flags:", err);
       }
     },
     { timezone: "Asia/Kolkata" }
@@ -153,7 +188,7 @@ function scheduleSubscriptionEndNotifications() {
   );
 }
 
-// 🆕 Video Consultation Reminder Scheduler (6 AM)
+
 function scheduleVideoConsultationReminders() {
   console.log("✅ Video consultation reminder scheduler initialized...");
 
@@ -227,4 +262,5 @@ module.exports = {
   scheduleSlotNotifications,
   scheduleSubscriptionEndNotifications,
   scheduleVideoConsultationReminders,
+  resetDailyNotifications,
 };

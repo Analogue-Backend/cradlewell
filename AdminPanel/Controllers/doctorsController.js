@@ -3,7 +3,7 @@ const DoctorsModel = require("../../Models/DoctorsModel");
 const SpecializationModel = require("../../Models/SpecilizationModel");
 
 
-// 🩺 Get all doctors + specializations
+//  Get all doctors + specializations
 exports.getAllDoctors = async (req, res) => {
   try {
     const doctors = await DoctorsModel.find().populate("specialization");
@@ -40,7 +40,7 @@ exports.allSpecializations = async (req, res) => {
 }
 
 
-// ➕ Add Doctor
+//  Add Doctor
 exports.addDoctor = async (req, res) => {
   try {
     const { doctorName, specialization, experience, isActive } = req.body;
@@ -76,7 +76,7 @@ exports.addDoctor = async (req, res) => {
 };
 
 
-// ✏️ Update Doctor
+//  Update Doctor
 exports.updateDoctor = async (req, res) => {
   try {
     const { id, doctorName, specialization, experience, isActive } = req.body;
@@ -110,7 +110,7 @@ exports.updateDoctor = async (req, res) => {
 };
 
 
-// ❌ Delete Doctor
+//  Delete Doctor
 exports.deleteDoctor = async (req, res) => {
   try {
     const { id } = req.params;
@@ -136,7 +136,7 @@ exports.deleteDoctor = async (req, res) => {
 
 
 
-// 🧠 SPECIALIZATION CRUD
+// SPECIALIZATION CRUD
 
 // ➕ Add Specialization
 exports.addSpecialization = async (req, res) => {
@@ -158,7 +158,7 @@ exports.addSpecialization = async (req, res) => {
 };
 
 
-// ✏️ Edit Specialization
+//  Edit Specialization
 exports.updateSpecialization = async (req, res) => {``
   try {
     const { id, specializationName } = req.body;
@@ -173,7 +173,7 @@ exports.updateSpecialization = async (req, res) => {``
 };
 
 
-// ❌ Delete Specialization
+//  Delete Specialization
 exports.deleteSpecialization = async (req, res) => {
   try {
     const { id } = req.params;
@@ -186,7 +186,6 @@ exports.deleteSpecialization = async (req, res) => {
     res.redirect("/admin/specializations");
   }
 };
-
 
 
 exports.toggleDoctorStatus = async (req, res) => {

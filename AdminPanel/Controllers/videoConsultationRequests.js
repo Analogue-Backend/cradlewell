@@ -9,15 +9,12 @@ const DoctorsModel = require("../../Models/DoctorsModel");
 
 exports.getAllVideoConsultationRequests = async (req, res) => {
   try {
-    // Fetch all consultations
     const consultations = await videoConsultations
       .find()
       .populate('userId', 'profile.fullName email')
       .populate('babyId', 'name')
       .populate('specializationId', 'specializationName')
       .sort({ createdAt: -1 });
-
-    // Fetch all active doctors
     const allDoctors = await DoctorsModel.find({ isActive: true }).populate(
       'specialization',
       'specializationName'
@@ -45,7 +42,6 @@ exports.getAllVideoConsultationRequests = async (req, res) => {
       if (specId && doctorsBySpecialization[specId]) {
         consultation.doctors = doctorsBySpecialization[specId];
       } else {
-        // fallback: match doctors by specialization name (case-insensitive)
         const matchingDoctors = allDoctors.filter(
           (doc) => doc.specialization?.specializationName?.toLowerCase() === specName
         );
