@@ -46,7 +46,7 @@
     exports.updateSettings = async (req, res) => {
         try {
             const settingsId = req.params.id;
-            const { redirection, generalInfo, aboutUs, exchangePolicy, termsAndConditions, refundPolicy, cancellationPolicy, emailSupport, contactSupport,whatsAppNumber, emergencyHotline, cgst, sgst, foodPlatformFee, groceryPlatformFee, ecommercePlatformFee, foodDeliveryCharge, groceryDeliveryCharge, ecommerceDeliveryCharge, rating } = req.body;
+            const { redirection, generalInfo, aboutUs, exchangePolicy, termsAndConditions, refundPolicy, cancellationPolicy, emailSupport, contactSupport,whatsAppNumber, emergencyHotline, gstAmount, rating } = req.body;
             if (!settingsId) {
                 req.flash("error", "Invalid settings ID");
                 return res.redirect("/admin/dashboard")
@@ -66,14 +66,7 @@
             allSettings.contactSupport = contactSupport || allSettings.contactSupport;
             allSettings.whatsAppNumber = whatsAppNumber || allSettings.whatsAppNumber;
             allSettings.emergencyHotline = emergencyHotline || allSettings.emergencyHotline;
-            allSettings.cgst = cgst || allSettings.cgst;
-            allSettings.sgst = sgst || allSettings.sgst;
-            // allSettings.foodPlatformFee = foodPlatformFee || allSettings.foodPlatformFee;
-            // allSettings.groceryPlatformFee = groceryPlatformFee || allSettings.groceryPlatformFee;
-            // allSettings.ecommercePlatformFee = ecommercePlatformFee || allSettings.ecommercePlatformFee;
-            // allSettings.foodDeliveryCharge = foodDeliveryCharge || allSettings.foodDeliveryCharge;
-            // allSettings.groceryDeliveryCharge = groceryDeliveryCharge || allSettings.groceryDeliveryCharge;
-            // allSettings.ecommerceDeliveryCharge = ecommerceDeliveryCharge || allSettings.ecommerceDeliveryCharge;
+            allSettings.gstAmount = gstAmount || allSettings.gstAmount;
             allSettings.rating = rating || allSettings.rating;
 
             await allSettings.save();

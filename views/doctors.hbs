@@ -5,26 +5,29 @@
 <div class="row p-2" style="margin: 0px !important;">
   <div class="col-md-12">
     <div class="card mt-2" style="border-left: 2px solid #5F47FF;">
-      <div class="card-header d-flex justify-content-between align-items-center" style="background-color:#5F47FF; color:white;">
+      <div class="card-header d-flex justify-content-between align-items-center"
+        style="background-color:#5F47FF; color:white;">
         <div>
           <h4 class="mb-0"><b>Doctors</b></h4>
-          <small>Total Specializations: <strong>{{specializationCount}}</strong></small>
+
         </div>
-        <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#specializationModal">
-          <i class="fa-solid fa-gear"></i> Manage Specializations
-        </button>
+
       </div>
 
       <div class="card-body p-2">
         <div id="example1_wrapper">
           <div class="row">
             <div class="col-sm-12">
-                            <ol class="float-sm-right">
-              <button data-bs-toggle="modal" data-bs-target="#addModal"
-                style="background-color: #5F47FF; color:white; border:none; border-radius:5px; width: 180px; height: 40px;">
-                <i class="fa-solid fa-plus"></i> Add Doctor
-              </button>
-                            </ol>
+              <ol class="float-sm-right">
+                <button data-bs-toggle="modal" data-bs-target="#addModal"
+                  style="background-color: #5F47FF; color:white; border:none; border-radius:5px; width: 180px; height: 40px;">
+                  <i class="fa-solid fa-plus"></i> Add Doctor
+                </button>
+
+                <a href="/admin/specializations" class="btn btn-light btn-m">Create Specializations</a>
+
+
+              </ol>
             </div>
 
             <div class="col-sm-12 table-responsive">
@@ -50,23 +53,39 @@
                     </td>
                     <td>{{this.specialization.specializationName}}</td>
                     <td>{{this.experience}}</td>
+                    <td class="text-center">
 
-                    <td>
-                      <a href="javascript:void(0);" class="btn btn-warning btn-md" data-bs-toggle="modal"
-                        data-bs-target="#editModal" 
-                        data-id="{{this._id}}" 
-                        data-name="{{this.doctorName}}"
-                        data-specialization="{{this.specialization._id}}" 
-                        data-experience="{{this.experience}}"
+                      <!-- ✅ Active/Inactive Toggle as a form -->
+                      <form action="/admin/doctors/toggle-status/{{this._id}}" method="POST" style="display:inline;">
+                        <input type="hidden" name="isActive" value="{{#if this.isActive}}false{{else}}true{{/if}}">
+                        {{#if this.isActive}}
+                        <button class="btn btn-success btn-sm">
+                          <i class="fa-solid fa-toggle-on"></i> Active
+                        </button>
+                        {{else}}
+                        <button class="btn btn-secondary btn-sm">
+                          <i class="fa-solid fa-toggle-off"></i> Inactive
+                        </button>
+                        {{/if}}
+                      </form>
+
+                      <!-- Edit -->
+                      <a href="javascript:void(0);" class="btn btn-warning btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#editModal" data-id="{{this._id}}" data-name="{{this.doctorName}}"
+                        data-specialization="{{this.specialization._id}}" data-experience="{{this.experience}}"
                         data-image="{{this.doctorImage}}">
                         <i class="fa-solid fa-pen"></i>
                       </a>
 
-                      <a href="javascript:void(0);" class="btn btn-danger btn-md" data-bs-toggle="modal"
+                      <!-- Delete -->
+                      <a href="javascript:void(0);" class="btn btn-danger btn-sm" data-bs-toggle="modal"
                         data-bs-target="#deleteModal" data-id="{{this._id}}">
                         <i class="fa-solid fa-trash"></i>
                       </a>
+
                     </td>
+
+
                   </tr>
                   {{/each}}
                 </tbody>
@@ -79,7 +98,7 @@
   </div>
 </div>
 
-<!-- ✅ Add Doctor Modal -->
+<!--  Add Doctor Modal -->
 <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <form action="/admin/doctors/add" method="POST" enctype="multipart/form-data">
@@ -105,7 +124,7 @@
             <select class="form-select" name="specialization" required>
               <option value="">Select specialization</option>
               {{#each specializations}}
-                <option value="{{this._id}}">{{this.specializationName}}</option>
+              <option value="{{this._id}}">{{this.specializationName}}</option>
               {{/each}}
             </select>
           </div>
@@ -125,7 +144,7 @@
   </div>
 </div>
 
-<!-- ✅ Edit Doctor Modal -->
+<!-- Edit Doctor Modal -->
 <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <form action="/admin/doctors/update" method="POST" enctype="multipart/form-data">
@@ -147,7 +166,7 @@
             <label class="form-label">Specialization</label>
             <select class="form-select" name="specialization" id="edit-specialization" required>
               {{#each specializations}}
-                <option value="{{this._id}}">{{this.specializationName}}</option>
+              <option value="{{this._id}}">{{this.specializationName}}</option>
               {{/each}}
             </select>
           </div>
@@ -175,7 +194,7 @@
   </div>
 </div>
 
-<!-- ✅ Delete Doctor Modal -->
+<!-- Delete Doctor Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -194,51 +213,107 @@
   </div>
 </div>
 
-<!-- ✅ Manage Specializations Modal -->
-<div class="modal fade" id="specializationModal" tabindex="-1" aria-labelledby="specializationModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header text-white" style="background-color:#5F47FF;">
-        <h5 class="modal-title">Manage Specializations ({{specializationCount}} total)</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<!-- Manage Specializations Modal -->
+<div class="modal fade" id="specializationModal" tabindex="-1" aria-labelledby="specializationModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 600px;">
+    <div class="modal-content shadow-sm">
+      <div class="modal-header text-white py-2" style="background-color:#5F47FF;">
+        <h6 class="modal-title mb-0">Manage Specializations ({{specializationCount}} total)</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-
-      <div class="modal-body">
+      <div class="modal-body p-3">
         <!-- Add Specialization -->
         <form action="/admin/specializations/add" method="POST" class="mb-3">
-          <div class="input-group">
-            <input type="text" name="specializationName" class="form-control" placeholder="Add specialization..." required>
-            <button class="btn btn-success" type="submit">Add</button>
+          <div class="input-group input-group-sm">
+            <input type="text" name="specializationName" class="form-control" placeholder="Add specialization..."
+              required>
+            <button class="btn btn-success btn-sm" type="submit">
+              <i class="fa fa-plus"></i> Add
+            </button>
           </div>
         </form>
-
         <!-- List Existing Specializations -->
         {{#if specializations.length}}
-          <ul class="list-group">
-            {{#each specializations}}
-              <li class="list-group-item d-flex justify-content-between align-items-center">
-                <span><i class="fa fa-stethoscope me-2 text-primary"></i>{{this.specializationName}}</span>
-                <form action="/admin/specializations/delete/{{this._id}}" method="GET" style="display:inline;">
-                  <button class="btn btn-danger btn-sm"><i class="fa fa-trash"></i></button>
-                </form>
-              </li>
-            {{/each}}
-          </ul>
+        <div class="table-responsive">
+          <table id="specializationTable" class="table table-bordered table-sm table-striped align-middle mb-0">
+            <thead class="text-center small">
+              <tr>
+                <th style="width: 10%;">#</th>
+                <th>Specialization</th>
+                <th style="width: 20%;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each specializations}}
+              <tr>
+                <td class="text-center">{{inc @index}}</td>
+                <td>{{this.specializationName}}</td>
+                <td class="text-center">
+                  <button class="btn btn-danger btn-sm delete-specialization-btn" data-id="{{this._id}}"
+                    data-name="{{this.specializationName}}" data-bs-toggle="modal"
+                    data-bs-target="#deleteSpecializationModal">
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
         {{else}}
-          <p class="text-center text-muted mt-3">No specializations found.</p>
+        <p class="text-center text-muted mt-2 small">No specializations found.</p>
         {{/if}}
       </div>
     </div>
   </div>
 </div>
 
-<!-- ✅ Scripts -->
+<!-- Delete Specialization Confirmation Modal -->
+<div class="modal fade" id="deleteSpecializationModal" tabindex="-1" aria-labelledby="deleteSpecializationModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;"><!-- smaller confirm modal -->
+    <div class="modal-content shadow-sm">
+      <div class="modal-header text-white py-2" style="background-color:#5F47FF;">
+        <h6 class="modal-title mb-0">Confirm Delete</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body small">
+        <p>Are you sure you want to delete "<strong id="specializationNameToDelete"></strong>"?</p>
+      </div>
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <a href="#" id="confirmDeleteSpecializationBtn" class="btn btn-danger btn-sm">Delete</a>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
-  // Reset Add form when modal closes
+  // Fix for stuck modal blur/backdrop
+  document.addEventListener('hidden.bs.modal', function () {
+    // Remove leftover backdrop if exists
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops.forEach(el => el.remove());
+
+    // Remove body modal-open class if still present
+    document.body.classList.remove('modal-open');
+    document.body.style.overflow = '';
+    document.body.style.paddingRight = '';
+  });
+</script>
+
+
+
+
+
+
+
+<script>
+
   const addModal = document.getElementById('addModal');
   addModal.addEventListener('hidden.bs.modal', () => addModal.querySelector('form').reset());
 
-  // Handle Delete
   document.getElementById('deleteModal').addEventListener('show.bs.modal', function (event) {
     const button = event.relatedTarget;
     const doctorId = button.getAttribute('data-id');
@@ -246,7 +321,6 @@
     deleteBtn.href = `/admin/doctors/delete/${doctorId}`;
   });
 
-  // Handle Edit
   document.getElementById('editModal').addEventListener('show.bs.modal', function (event) {
     const button = event.relatedTarget;
     document.getElementById('edit-id').value = button.getAttribute('data-id');
@@ -262,5 +336,41 @@
     document.getElementById('preview-image').src = image;
   });
 </script>
+
+<!-- DataTables + jQuery + Bootstrap -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // ✅ Initialize DataTable
+    $('#specializationTable').DataTable({
+      paging: true,
+      searching: true,
+      ordering: true,
+      info: true,
+      lengthMenu: [5, 10, 25, 50],
+      language: {
+        searchPlaceholder: "Search specialization...",
+        search: "",
+      },
+    });
+
+    // ✅ Handle Delete Modal Data
+    document.addEventListener("click", function (e) {
+      if (e.target.closest(".delete-specialization-btn")) {
+        const btn = e.target.closest(".delete-specialization-btn");
+        const name = btn.getAttribute("data-name");
+        const id = btn.getAttribute("data-id");
+        document.getElementById("specializationNameToDelete").textContent = name;
+        document.getElementById("confirmDeleteSpecializationBtn").setAttribute("href", `/admin/specializations/delete/${id}`);
+      }
+    });
+  });
+</script>
+
 
 {{> footer}}

@@ -3,12 +3,13 @@ const DoctorsModel = require("../../Models/DoctorsModel");
 const SpecializationModel = require("../../Models/SpecilizationModel");
 
 
-// 🩺 Get all doctors + specializations
+//  Get all doctors + specializations
 exports.getAllDoctors = async (req, res) => {
   try {
     const doctors = await DoctorsModel.find().populate("specialization");
     const specializations = await SpecializationModel.find();
- const specializationCount = await SpecializationModel.countDocuments();
+    const specializationCount = await SpecializationModel.countDocuments();
+    
     res.render("doctors", {
       doctors,
       specializations,
@@ -23,8 +24,23 @@ exports.getAllDoctors = async (req, res) => {
   }
 };
 
+exports.allSpecializations = async (req, res) => {
+  try {
+    const specializations = await SpecializationModel.find();
+    return res.render("specializations", {
+      specializations,
+      success: req.flash("success"),
+      error: req.flash("error"),
+    })
+  } catch (err) {
+    console.log(err);
+    req.flash("error", "Failed to fetch doctors");
+    res.redirect("/admin/specializations");
+  }
+}
 
-// ➕ Add Doctor
+
+//  Add Doctor
 exports.addDoctor = async (req, res) => {
   try {
     const { doctorName, specialization, experience, isActive } = req.body;
@@ -60,7 +76,7 @@ exports.addDoctor = async (req, res) => {
 };
 
 
-// ✏️ Update Doctor
+//  Update Doctor
 exports.updateDoctor = async (req, res) => {
   try {
     const { id, doctorName, specialization, experience, isActive } = req.body;
@@ -94,7 +110,7 @@ exports.updateDoctor = async (req, res) => {
 };
 
 
-// ❌ Delete Doctor
+//  Delete Doctor
 exports.deleteDoctor = async (req, res) => {
   try {
     const { id } = req.params;
@@ -120,7 +136,7 @@ exports.deleteDoctor = async (req, res) => {
 
 
 
-// 🧠 SPECIALIZATION CRUD
+// SPECIALIZATION CRUD
 
 // ➕ Add Specialization
 exports.addSpecialization = async (req, res) => {
@@ -133,22 +149,22 @@ exports.addSpecialization = async (req, res) => {
 
     await SpecializationModel.create({ specializationName });
     req.flash("success", "Specialization added successfully");
-    res.redirect("/admin/doctors");
+    res.redirect("/admin/specializations");
   } catch (err) {
     console.log(err);
     req.flash("error", "Failed to add specialization");
-    res.redirect("/admin/doctors");
+    res.redirect("/admin/specializations");
   }
 };
 
 
-// ✏️ Edit Specialization
-exports.updateSpecialization = async (req, res) => {
+//  Edit Specialization
+exports.updateSpecialization = async (req, res) => {``
   try {
     const { id, specializationName } = req.body;
     await SpecializationModel.findByIdAndUpdate(id, { specializationName });
     req.flash("success", "Specialization updated successfully");
-    res.redirect("/admin/doctors");
+    res.redirect("/admin/specializations");
   } catch (err) {
     console.log(err);
     req.flash("error", "Failed to update specialization");
@@ -157,16 +173,42 @@ exports.updateSpecialization = async (req, res) => {
 };
 
 
-// ❌ Delete Specialization
+//  Delete Specialization
 exports.deleteSpecialization = async (req, res) => {
   try {
     const { id } = req.params;
     await SpecializationModel.findByIdAndDelete(id);
     req.flash("success", "Specialization deleted successfully");
-    res.redirect("/admin/doctors");
+    res.redirect("/admin/specializations");
   } catch (err) {
     console.log(err);
     req.flash("error", "Failed to delete specialization");
+    res.redirect("/admin/specializations");
+  }
+};
+
+
+exports.toggleDoctorStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { isActive } = req.body;
+
+    const doctor = await DoctorsModel.findById(id);
+    if (!doctor) {
+      req.flash("error", "Doctor not found");
+      return res.redirect("/admin/doctors");
+    }
+
+    doctor.isActive = isActive === "true" ? true : false;
+    await doctor.save();
+
+    const statusText = doctor.isActive ? "activated" : "deactivated";
+    req.flash("success", `Doctor ${statusText} successfully`);
+    res.redirect("/admin/doctors");
+  } catch (err) {
+    console.error("Error toggling doctor status:", err);
+    req.flash("error", "Something went wrong while updating status");
     res.redirect("/admin/doctors");
   }
 };
+

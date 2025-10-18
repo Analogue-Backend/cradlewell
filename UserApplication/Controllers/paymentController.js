@@ -1,14 +1,14 @@
-const dotenv = require("dotenv").config();
-const UserSubscription = require("../../Models/UserSubscriptionModel");
-const Razorpay = require("razorpay");
 const crypto = require("crypto");
+const Razorpay = require("razorpay");
 const UserModel = require("../../Models/UserModel");
-const CarePackages = require("../../Models/CarePackageModel");
 const BabyModel = require("../../Models/BabyModel");
+const CarePackages = require("../../Models/CarePackageModel");
+const UserSubscription = require("../../Models/UserSubscriptionModel");
+const settings = require("../../Models/settingsModel");
 const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require("../../Models/notificationModel");
 const adminNotificationModel = require("../../Models/adminNotificationModel");
-const SubscriptionDeleteRequest = require("../../Models/subscriptionDeleteRequests")
+const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteRequests");
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -18,15 +18,13 @@ const razorpay = new Razorpay({
 exports.subscribeToPackage = async (req, res) => {
   try {
     const userId = req.userId;
-    const { carePackageId, selectedTimeSlot, startDate,endDate, babyId, duration } = req.body;
+    const { carePackageId, selectedTimeSlot, startDate, endDate, babyId, duration } = req.body;
 
     if (!carePackageId || !selectedTimeSlot || !startDate || !duration) {
       return res.status(400).json({ message: "Missing required fields" });
     }
-
     const user = await UserModel.findById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
-
 
     const baby = await BabyModel.findOne({ _id: babyId, userId });
     if (!baby) return res.status(404).json({ message: "Baby not found or does not belong to user" });
@@ -34,31 +32,43 @@ exports.subscribeToPackage = async (req, res) => {
     const carePackage = await CarePackages.findById(carePackageId);
     if (!carePackage) return res.status(404).json({ message: "Care Package not found" });
 
+    const finalDuration = Number(duration);
+    if (finalDuration < 7) return res.status(400).json({ message: "Duration must be at least 7 days" });
+
+    const parsedStartDate = new Date(startDate);
+    const parsedEndDate = new Date(endDate);
+
+    let basePrice = finalDuration * parseFloat(carePackage.perDayPrice);
     const activeSubscription = await UserSubscription.findOne({
       babyId,
       endDate: { $gte: new Date() },
       paymentStatus: "paid",
     });
 
-    const finalDuration = Number(duration);
-    if (finalDuration <= 7) return res.status(400).json({ message: "Duration must be Greater than 7 days" });
+     let previousStartDate = null;
+    let previousEndDate = null;
 
-    const parsedStartDate = new Date(startDate);
-    const parsedEndDate = new Date(endDate);
-
-    let price = finalDuration * carePackage.perDayPrice;
     if (activeSubscription) {
       const currentPackage = await CarePackages.findById(activeSubscription.carePackageId);
-      const currentPrice = activeSubscription.duration * currentPackage.perDayPrice;
+      const currentPrice = activeSubscription.duration * parseFloat(currentPackage.perDayPrice);
 
-      if (price <= currentPrice) {
+      previousStartDate = activeSubscription.startDate;
+      previousEndDate = activeSubscription.endDate;
+
+      if (basePrice <= currentPrice) {
         return res.status(400).json({ message: "Upgrade must be higher package or longer duration" });
       }
 
-      price = price - currentPrice;
+      basePrice = basePrice - currentPrice; 
     }
 
-    const amountInPaise = price * 100;
+    const setting = await settings.findOne();
+    const gstFraction = setting?.gstAmount ? parseFloat(setting.gstAmount) : 0.18; 
+    const gstAmount = basePrice * gstFraction;
+    const totalPrice = basePrice + gstAmount;
+    const gstPercent = gstFraction * 100;
+
+    const amountInPaise = Math.round(totalPrice * 100);
     if (amountInPaise > 5000000)
       return res.status(400).json({ message: "Amount exceeds Razorpay limit of ₹5,00,000" });
 
@@ -70,15 +80,19 @@ exports.subscribeToPackage = async (req, res) => {
       babyId,
       isTrial: false,
       startDate: parsedStartDate,
-      endDate:parsedEndDate,
+      endDate: parsedEndDate,
       duration: finalDuration,
       paymentStatus: "pending",
       amountPaid: amountInPaise,
+      gstAmount,
+      gstPercent,
+      baseAmount: basePrice,
+      totalAmount: totalPrice,
+      perDayPrice: parseFloat(carePackage.perDayPrice),
     });
 
     await newSubscription.save();
 
-    // Create Razorpay order
     const razorpayOrder = await razorpay.orders.create({
       amount: amountInPaise,
       currency: "INR",
@@ -93,16 +107,24 @@ exports.subscribeToPackage = async (req, res) => {
       subscriptionId: newSubscription._id,
       key_id: process.env.RAZORPAY_KEY_ID,
       orderId: razorpayOrder.id,
-      amount: razorpayOrder.amount,
+      amount: razorpayOrder.amount, 
       currency: razorpayOrder.currency,
+      details: {
+        perDayPrice: parseFloat(carePackage.perDayPrice),
+        duration: finalDuration,
+        gstPercent,
+        gstAmount,
+        baseAmount: basePrice,
+        totalAmount: totalPrice,
+        previousStartDate,
+        previousEndDate,
+      },
     });
   } catch (error) {
     console.error("Subscription Error:", error);
     return res.status(500).json({ message: "Subscription failed", error: error.message });
   }
 };
-
-
 
 exports.verifySubscriptionPayment = async (req, res) => {
   try {
@@ -126,8 +148,6 @@ exports.verifySubscriptionPayment = async (req, res) => {
     });
 
     if (!subscription) return res.status(404).json({ message: "Subscription not found" });
-
-   
     subscription.paymentStatus = "paid";
     subscription.razorpayPaymentId = razorpay_payment_id;
     subscription.subscribedAt = new Date();
@@ -145,7 +165,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
       { $set: { paymentStatus: "cancelled" } }
     );
 
-  
+
     const user = await UserModel.findById(userId);
     if (user) {
       user.subscriptionStatus = "active";
@@ -153,6 +173,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
     }
 
     const carePackage = await CarePackages.findById(carePackageId);
+
 
     if (user && user.fcmToken && user.fcmTokenType) {
       const title = "Service Activated 🎉";
@@ -187,7 +208,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
     await adminNotificationModel.create({
       userId: user._id,
       title: "New Service",
-      description: `${user.profile.fullName} paid to ${carePackage.name}. Please assign a nurse as soon as possible.`,
+      description: `${user.profile.fullName} paid for ${carePackage.name}. Please assign a nurse.`,
       type: "subscription",
     });
 
@@ -200,8 +221,6 @@ exports.verifySubscriptionPayment = async (req, res) => {
     return res.status(500).json({ message: "Payment verification failed", error: error.message });
   }
 };
-
-
 
 
 exports.getSubscriptionStatus = async (req, res) => {
@@ -246,7 +265,7 @@ exports.getSubscriptionStatus = async (req, res) => {
             : 0;
         const daysLeft = Math.max(remainingDaysRaw - daysPaused, 0);
 
-        const existingRequest = await SubscriptionDeleteRequest.findOne({
+        const existingRequest = await subscriptionDeleteRequests.findOne({
           subscriptionId: subscription._id,
           status: { $in: ["pending"] },
         });
@@ -267,9 +286,9 @@ exports.getSubscriptionStatus = async (req, res) => {
           canUpdateNurseVisit: subscription.canUpdateNurseVisit,
           canUpdateNurseVisitCount: subscription.canUpdateNurseVisitCount,
           daysPaused,
-          pauseCount:subscription.carePackageId?.pauseCount,
+          pauseCount: subscription.carePackageId?.pauseCount,
           daysLeft,
-          status: "active", 
+          status: "active",
         };
       })
     )

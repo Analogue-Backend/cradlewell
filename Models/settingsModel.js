@@ -11,6 +11,7 @@ const userSettingsSchema = new mongoose.Schema({
     whatsAppNumber: {type: String, required: false, default: "9988774455"},
     contactSupport: {type: String, required: false, default: "9988774455"},
     emergencyHotline: {type: String, required: false, default: "9988774455"},
+    gstAmount:{type:String,require:false}
     
 }, { timestamps: true }
 );

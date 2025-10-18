@@ -90,8 +90,9 @@
                       <div class="modal-content">
                         <div class="modal-header text-white" style="background-color: #5F47FF;">
                           <h5 class="modal-title" id="approveModalLabel-{{this._id}}">Approve Video Consultation</h5>
-                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><i
-                              class="fas fa-times"></i></button>
+                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                            <i class="fas fa-times"></i>
+                          </button>
                         </div>
                         <form class="approveVideoForm" action="/admin/video-consultations/approve/{{this._id}}"
                           method="POST" enctype="multipart/form-data">
@@ -102,16 +103,18 @@
                               <label><b>Select Doctor</b></label>
                               <select name="doctorId" class="form-control" required>
                                 <option value="">-- Select Doctor --</option>
-                                {{#each ../doctors}}
-                                  <option value="{{this._id}}"
-                                    {{#ifEquals this._id ../../doctorId}}selected{{/ifEquals}}>
-                                    {{this.doctorName}}
-                                  </option>
+
+                                {{#if this.doctors.length}}
+                                {{#each this.doctors}}
+                                <option value="{{this._id}}">
+                                  {{this.doctorName}} ({{this.specializationName}})
+                                </option>
                                 {{/each}}
+                                {{else}}
+                                <option disabled>No doctors available for this specialization</option>
+                                {{/if}}
                               </select>
                             </div>
-
-
 
                             <div class="form-group">
                               <label>Enter Zoom Meeting Link</label>
@@ -120,8 +123,6 @@
                               <p class="text-muted mt-2">Please ensure the link is valid and accessible.</p>
                               <small class="text-danger zoomError d-none">Please enter a valid Zoom link.</small>
                             </div>
-
-
                           </div>
                           <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -287,5 +288,27 @@
     });
   });
 </script>
+
+
+
+<script>
+  // Reset modal inputs on close
+  document.addEventListener('DOMContentLoaded', function () {
+    const modals = document.querySelectorAll('.modal');
+
+    modals.forEach(modal => {
+      modal.addEventListener('hidden.bs.modal', function () {
+        // Reset all forms inside the modal
+        const forms = modal.querySelectorAll('form');
+        forms.forEach(form => form.reset());
+
+        // Hide any validation or custom error messages
+        const zoomErrors = modal.querySelectorAll('.zoomError');
+        zoomErrors.forEach(err => err.classList.add('d-none'));
+      });
+    });
+  });
+</script>
+
 
 {{> footer}}

@@ -35,7 +35,7 @@ exports.getNotificationsByUser = async (req, res) => {
     res.status(200).json({
       message: "Notifications fetched successfully",
       totalCount: userNotifications.length,
-      unreadCount,             // only unread notifications count
+      unreadCount,
       notifications: userNotifications
     });
   } catch (err) {
@@ -69,7 +69,6 @@ exports.markNotificationAsRead = async (req, res) => {
       return res.status(404).json({ message: "Notification not found for this user" });
     }
 
-    // Find the specific recipient object for this nurse
     const recipient = updatedNotification.recipients.find(r => 
       r.userId.toString() === nurseId.toString()
     );

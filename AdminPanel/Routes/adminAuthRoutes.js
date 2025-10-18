@@ -121,7 +121,7 @@ router.post('/slotChangeRequests/reject/:requestId', isAdmin, slotChangeRequests
 
 // casual leaves
 router.get('/leaveRequests', isAdmin, SickLeaveRequestsController.getCasualLeaveRequests);
-router.get('/deleteleaveRequests/:casualLeaveRequestId', isAdmin, SickLeaveRequestsController.deleteCasualLeaveRequests);
+router.post('/deleteleaveRequests/:casualLeaveRequestId', isAdmin, SickLeaveRequestsController.rejectCasualLeaveRequest);
 router.post("/casual-leave-requests/approve/:leaveRequestId", isAdmin, SickLeaveRequestsController.approveLeaveRequest)
 router.get("/casual-leave-requests/available-nurses/:slotId/:dateId", isAdmin, SickLeaveRequestsController.getAvailableNursesForCasualLeave
 );
@@ -161,6 +161,8 @@ router.get("/doctors", doctorsController.getAllDoctors);
 router.post("/doctors/add", doctorsController.addDoctor);
 router.post("/doctors/update", doctorsController.updateDoctor);
 router.get("/doctors/delete/:id", doctorsController.deleteDoctor);
+router.post("/doctors/toggle-status/:id", doctorsController.toggleDoctorStatus);
+router.get("/specializations", doctorsController.allSpecializations);
 
 // specialization routes
 router.post("/specializations/add", doctorsController.addSpecialization);

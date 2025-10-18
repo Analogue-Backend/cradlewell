@@ -3,24 +3,64 @@ const videoConsultations = require("../../Models/videoConsultations");
 const Notification = require("../../Models/notificationModel");
 const { sendPushNotification } = require("../../middlewares/notification"); 
 const UserModel = require('../../Models/UserModel')
+const VideoConsultationSlot = require('../../Models/ConsultationSlot');
+const DoctorsModel = require("../../Models/DoctorsModel");
+
 
 exports.getAllVideoConsultationRequests = async (req, res) => {
   try {
-    const consultations = await videoConsultations.find().populate('userId', 'profile.fullName email').populate('babyId', 'name').sort({ createdAt: -1 });
-   const doctors = await DoctorsModel.find();
-   console.log("doctors",doctors)
+    const consultations = await videoConsultations
+      .find()
+      .populate('userId', 'profile.fullName email')
+      .populate('babyId', 'name')
+      .populate('specializationId', 'specializationName')
+      .sort({ createdAt: -1 });
+    const allDoctors = await DoctorsModel.find({ isActive: true }).populate(
+      'specialization',
+      'specializationName'
+    );
+
+    // Group doctors by specialization ID
+    const doctorsBySpecialization = {};
+    allDoctors.forEach((doc) => {
+      const specId = doc.specialization?._id?.toString();
+      if (specId) {
+        if (!doctorsBySpecialization[specId]) doctorsBySpecialization[specId] = [];
+        doctorsBySpecialization[specId].push({
+          _id: doc._id,
+          doctorName: doc.doctorName,
+          specializationName: doc.specialization?.specializationName || '',
+        });
+      }
+    });
+
+    // Attach filtered doctors to each consultation
+    consultations.forEach((consultation) => {
+      const specId = consultation.specializationId?._id?.toString();
+      const specName = consultation.specializationName?.toLowerCase();
+
+      if (specId && doctorsBySpecialization[specId]) {
+        consultation.doctors = doctorsBySpecialization[specId];
+      } else {
+        const matchingDoctors = allDoctors.filter(
+          (doc) => doc.specialization?.specializationName?.toLowerCase() === specName
+        );
+        consultation.doctors = matchingDoctors;
+      }
+    });
+
     res.render('videoConsultationRequests', {
       consultations,
-      doctors,
       success: req.flash('success'),
-      error: req.flash('error')
+      error: req.flash('error'),
     });
   } catch (error) {
-    console.error("Error fetching video consultations:", error);
+    console.error('Error fetching video consultations:', error);
     req.flash('error', 'Failed to fetch video consultations');
     return res.redirect('/admin/dashboard');
   }
 };
+
 
 
 exports.approveVideoConsultation = async (req, res) => {
@@ -47,8 +87,6 @@ exports.approveVideoConsultation = async (req, res) => {
       req.flash("error", "Selected doctor not found");
       return res.redirect("/admin/videoConsultationRequests");
     }
-
-
 
 
 const parseDateTime = (dateStr, timeStr) => {
@@ -108,8 +146,6 @@ const parseDateTime = (dateStr, timeStr) => {
       req.flash("error", "⚠ Cannot approve a consultation for a past date or time.");
       return res.redirect("/admin/videoConsultationRequests");
     }
-    
-
 
     const doctorName = consultation.doctorId?.profile?.fullName || "Doctor";
     consultation.status = "approved";
@@ -164,8 +200,6 @@ exports.rejectVideoConsultation = async (req, res) => {
   try {
     const  id  = req.params.id;
     const { reasonForRejection } = req.body;
-
-    
     const videoConsultation = await videoConsultations.findByIdAndUpdate(
       id,
       {
@@ -180,12 +214,16 @@ exports.rejectVideoConsultation = async (req, res) => {
       return res.redirect("/admin/videoConsultationRequests");
     }
     const user = await UserModel.findById(videoConsultation.userId);
+    console.log(user)
    if (user?.fcmToken && user?.fcmTokenType) {
       const title = " Video Consultation Rejected";
       const body = `Your video consultation scheduled on ${videoConsultation.date || "Unknown Date"} was rejected.\nReason: ${reasonForRejection || "No reason provided"}`;
       
+      console.log(title);
+      console.log(body);
       const response = await sendPushNotification(
         user._id,
+        user.fcmToken,
         user.fcmTokenType,
         title,
         body,
@@ -207,7 +245,6 @@ exports.rejectVideoConsultation = async (req, res) => {
         type: "videoConsultationRejected",
       });
     }
-  
     req.flash("success", "Video consultation rejected and user notified.");
     return res.redirect("/admin/videoConsultationRequests");
   } catch (error) {
@@ -236,13 +273,8 @@ exports.deleteVideoConsultation = async (req, res) => {
     return res.redirect('/admin/videoConsultationRequests');
   }
 };
-// const VideoConsultationSlot = require('../../Models/ConsultationSlot');
-// const DoctorsModel = require("../../Models/DoctorsModel");
-// const UserModel = require("../../Models/UserModel");
 
 
-
-// Get all video consultation slots
 exports.getVideoConsultationSlots = async (req, res) => {
   try {
     const allSlots = await VideoConsultationSlot.find({}).sort({ date: -1 });
@@ -279,12 +311,12 @@ exports.getVideoConsultationSlots = async (req, res) => {
   }
 };
 
-// Create new video consultation slots
+
 exports.createVideoConsultationSlots = async (req, res) => {
   try {
     const { date, startTime } = req.body;
     
-    // Check if slots already exist for this date
+
     const existingSlot = await VideoConsultationSlot.findOne({ date: new Date(date) });
     
     if (existingSlot) {

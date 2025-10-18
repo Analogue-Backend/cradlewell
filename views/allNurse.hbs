@@ -86,6 +86,33 @@
         <h4><b>Nurse</b></h4>
       </div>
 
+<div>
+  <h4><b></b></h4>
+</div>
+      <div class="row mb-3">
+  <div class="col-md-3">
+    <div class="card text-center bg-success text-white p-2">
+      Active Nurses: {{counts.Active}}
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center bg-danger text-white p-2">
+      Inactive Nurses: {{counts.Inactive}}
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center bg-warning text-dark p-2">
+      Freeze Nurses: {{counts.Freeze}}
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center bg-primary text-white p-2">
+      Assigned Nurses: {{counts.Assigned}}
+    </div>
+  </div>
+</div>
+
+
       <div class="card-body p-2">
         <div id="example1_wrapper">
           <div class="row">
@@ -109,7 +136,7 @@
                     <th>Experience</th>
                     <th>Specialization</th>
                     <th>WorkingHours</th>
-                    <th>Timing</th>
+              
                     <th style="width: 80px;">Address</th>
                     <th>Documents</th>
                     <th class="no-export">Action</th>
@@ -164,7 +191,7 @@
                     <td>{{this.profile.experience}}</td>
                     <td>{{this.profile.specialization}}</td>
                     <td>{{this.profile.preferredWorkingHours}} Hrs only</td>
-                    <td>{{this.profile.time}}</td>
+               
                     <td>{{this.profile.address}}</td>
                     <td>
                       {{#if this.profile.document.length}}

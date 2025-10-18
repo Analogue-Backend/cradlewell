@@ -34,7 +34,10 @@ module.exports = {
       nurse.isVerified = false;
       nurse.fcmToken=fcmToken;
       nurse.fcmTokenType=fcmTokenType;
+
       await nurse.save();
+     
+
 
       return res.status(200).json({
         message: `OTP sent successfully ${otp}`,

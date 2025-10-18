@@ -6,7 +6,7 @@ const doctorsSchema = new mongoose.Schema({
   specialization: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Specialization",
-    required: true
+    required: false
   },
   experience: { type: String, required: true },
   isActive: { type: Boolean, default: true }

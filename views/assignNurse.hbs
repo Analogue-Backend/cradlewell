@@ -38,9 +38,12 @@
               <option value="">Select Primary Nurse</option>
               {{#each nurses}}
               <option value="{{this._id}}">
-                {{this.profile.fullName}} ({{this.profile.shift}})
+                {{this.profile.fullName}}
+                ({{#if this.profile.shift}}{{this.profile.shift}}{{else if this.shift}}{{this.shift}}{{else}}No Shift
+                Info{{/if}})
               </option>
               {{/each}}
+
             </select>
 
           </div>
@@ -56,7 +59,7 @@
           </div>
         </div>
 
-        <!-- Hidden field for selected slot -->
+    
         <input type="hidden" name="selectedSlot" id="selectedSlot">
 
         <!-- Action Buttons -->
@@ -73,7 +76,7 @@
   </div>
 </div>
 
-<!-- No Nurse Available Modal -->
+
 <div class="modal fade" id="noNurseModal" tabindex="-1" role="dialog" aria-labelledby="noNurseModalLabel"
   aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered" role="document">
@@ -82,9 +85,8 @@
         <h5 class="modal-title" id="noNurseModalLabel">
           <i class="fas fa-exclamation-triangle"></i> No Nurses Available
         </h5>
-        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-          <span>&times;</span>
-        </button>
+        <button type="button" class="btn-close text-black" data-bs-dismiss="modal" aria-label="Close">X</button>
+
       </div>
       <div class="modal-body">
         <p>No nurses are available for the selected time slot
@@ -100,17 +102,22 @@
         </ul>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-outline-secondary" data-dismiss="modal">Close</button>
-        <a href="/admin/subscriptions" class="btn btn-primary">Back to Subscriptions</a>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+
+        <a href="/admin/allSubscriptions" class="btn btn-primary">Back to Subscriptions</a>
       </div>
     </div>
   </div>
 </div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-<!-- Select2 CSS -->
+
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
-<!-- jQuery + Select2 JS -->
+
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
@@ -137,47 +144,42 @@
         assignButton.disabled = true;
         return;
       }
+      console.log("Nurses data:", data.nurses);
 
       assignButton.disabled = false;
 
       data.nurses.forEach(nurse => {
+
         if (nurse && nurse._id && nurse.profile?.fullName) {
-          const specialization = nurse.profile.specialization || "No Specialization";
+          const specialization = nurse.profile?.specialization || nurse.specialization || "No Specilizatioin Info";
+          const shift = nurse.profile?.shift || nurse.shift || "No Shift Info";
 
           const availableGroup = document.createElement("optgroup");
-          availableGroup.label = `${nurse.profile.fullName} (${specialization}) - 🟢 Available Slots`;
-
-          const bookedGroup = document.createElement("optgroup");
-          bookedGroup.label = `${nurse.profile.fullName} (${specialization}) - 🔴 Booked Slots`;
+          availableGroup.label = `${nurse.profile.fullName} ( ${shift} ) `;
 
           (nurse.availableTimes || []).forEach(time => {
             const isBooked = nurse.bookedSlots?.some(slot =>
               slot.timeSlot === time && slot.status === "booked"
             );
 
-            const option = document.createElement("option");
-            option.value = nurse._id;
-            option.dataset.slot = time;
-            option.textContent = `${nurse.profile.fullName} - ${time} ${isBooked ? "❌ Booked" : "✅ Available"}`;
-
-            if (isBooked) {
-              option.disabled = true;
-              bookedGroup.appendChild(option);
-            } else {
+            // 🟢 Only add nurse if not booked
+            if (!isBooked) {
+              const option = document.createElement("option");
+              option.value = nurse._id;
+              option.dataset.slot = time;
+              option.textContent = `${nurse.profile.fullName} (${shift}) - ${specialization} ✅ Available`;
               availableGroup.appendChild(option);
             }
           });
 
+          // Only append if the nurse has available slots
           if (availableGroup.children.length > 0) {
             primary.appendChild(availableGroup.cloneNode(true));
             backup.appendChild(availableGroup);
           }
-          if (bookedGroup.children.length > 0) {
-            primary.appendChild(bookedGroup.cloneNode(true));
-            backup.appendChild(bookedGroup);
-          }
         }
       });
+
 
       function attachSlotListener(selectEl) {
         selectEl.addEventListener("change", (e) => {
@@ -200,7 +202,6 @@
   window.addEventListener("DOMContentLoaded", async () => {
     await fetchNurses();
 
-    // Enable searchable dropdowns
     $('#primaryNurse').select2({
       placeholder: "Search Primary Nurse",
       width: '100%'

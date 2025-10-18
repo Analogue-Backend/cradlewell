@@ -67,7 +67,7 @@ exports.pauseSubscription = async (req, res) => {
     );
 
     if (parsedPauseDates.length === 0) {
-      return res.status(400).json({ message: "No new valid pause dates to add" });
+      return res.status(400).json({ message: "This days are already paused select another days to pause" });
     }
 
     const duplicateDates = pauseDates.filter(d =>
@@ -229,6 +229,12 @@ exports.pauseSubscription = async (req, res) => {
     return res.status(500).json({ message: "Server error", error: error.message });
   }
 };
+
+
+
+
+
+
 
 
 
