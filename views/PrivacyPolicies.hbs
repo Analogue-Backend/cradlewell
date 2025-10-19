@@ -1,0 +1,74 @@
+{{>header}}
+<link rel="stylesheet" href="/admin/css/summernote-bs4.min.css">
+<title>Policies</title>
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card card-primary card-outline mt-3">
+          <div class="card-header" style="background-color: #5F47FF; color:white;">
+            <h4><b>Policies</b></h4>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-12">
+        <form method="post" id="settingform" action="/admin/updatenursesettings/{{allNurseSettings._id}}">
+          <div class="card">
+            <div class="card-body">
+              <input type="hidden" name="redirection" value="policies">
+
+              <!-- User Privacy Policy -->
+              <div class="form-group">
+                <label>
+                  <h5><b>User Privacy Policy</b></h5>
+                </label>
+                <textarea name="userPrivacyPolicy" id="summernotePrivacy" class="form-control">{{allNurseSettings.userPrivacyPolicy}}</textarea>
+              </div>
+
+              <!-- Delete Account Policy -->
+              <div class="form-group">
+                <label>
+                  <h5><b>Delete Account Policy</b></h5>
+                </label>
+                <textarea name="deleteAccountPolicy" id="summernoteDelete" class="form-control">{{allNurseSettings.deleteAccountPolicy}}</textarea>
+              </div>
+
+              <!-- Support URL -->
+              <div class="form-group">
+                <label>
+                  <h5><b>Support URL</b></h5>
+                </label>
+                <textarea name="supportUrl" id="summernoteSupport" class="form-control">{{allNurseSettings.supportUrl}}</textarea>
+              </div>
+
+              <div class="form-group d-flex justify-content-center mt-3">
+                <button class="btn btn-lg btn-info" type="submit" name="settingBtn">Submit</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+{{>footer}}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="/admin/js/summernote-bs4.min.js"></script>
+<script>
+  $(function () {
+    $('#summernotePrivacy').summernote();
+    $('#summernoteDelete').summernote();
+    $('#summernoteSupport').summernote();
+  });
+
+  const settingform = document.getElementById('settingform');
+  settingform.addEventListener("submit", () => {
+    settingform.querySelector("[name='settingBtn']").disabled = true;
+  });
+</script>
