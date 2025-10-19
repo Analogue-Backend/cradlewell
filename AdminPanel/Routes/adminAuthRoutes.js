@@ -88,15 +88,14 @@ router.get("/available-nurses", isAdmin, subscriptionsController.getAvailableNur
 router.get("/Nurse/:id", isAdmin, nurseController.viewNurseDetails)
 
 
-
-
 //usersettings
 router.get('/settings', settingsController.allSettings)
   .get("/support", settingsController.supportDetails)
   .get("/fee", settingsController.fee)
   .post("/updatesettings/:id", settingsController.updateSettings)
-  .get("/PrivacyPolicies", settings.allSettings)
-  .post("/updatesettings/:id", settings.updateSettings);
+
+  .get("/privacypolicies", settings.allSettings)
+  .post("/updateallsettings/:id", settings.updateSettings);
 
 
   //nursesettings
