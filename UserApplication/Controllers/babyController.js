@@ -33,7 +33,6 @@ exports.addBaby = async (req, res) => {
       validation.requiredFeilds({ name, dob, age, gender, feeding, healthStatus, hasMedicalHistory }),
       validation.validateName(name, 2, 50),
       validation.validateDOB(dob),
-      validation.isNumber(age, 0, 20, "Age"),
       validation.isIn(gender, ["Male", "Female", "Other"]),
       validation.isIn(feeding, ["Breastfeeding", "Formula", "Mixed"]),
       validation.isBoolean(hasMedicalHistory),

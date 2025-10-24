@@ -6,6 +6,8 @@ const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require('../../Models/notificationModel');
 const UserSubscriptionModel = require('../../Models/UserSubscriptionModel');
 const UserModel = require('../../Models/UserModel');
+
+
 // List all sessions
 exports.getAllSessions = async (req, res) => {
   try {
@@ -38,7 +40,6 @@ exports.addSession = async (req, res) => {
       req.flash('error', 'All fields are required');
       return res.redirect('/admin/yoga-sessions');
     }
-
     const existingSession = await YogaSessions.findOne({ date, startTime });
     if (existingSession) {
       req.flash('error', 'A session already exists for this date and time slot');
@@ -127,8 +128,6 @@ exports.deleteSession = async (req, res) => {
   }
 };
 
-
-
 // controller: carePackageController.js
 exports.toggleYogaSession = async (req, res) => {
   try {
@@ -143,7 +142,7 @@ exports.toggleYogaSession = async (req, res) => {
     pkg.yogaEnabled = !pkg.yogaEnabled;
     await pkg.save();
 
-    // ✅ Only send notifications when enabling Yoga
+  
     if (pkg.yogaEnabled) {
       const activeSubscriptions = await UserSubscriptionModel.find({
         carePackageId: packageId,
