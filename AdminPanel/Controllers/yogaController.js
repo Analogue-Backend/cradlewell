@@ -6,6 +6,8 @@ const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require('../../Models/notificationModel');
 const UserSubscriptionModel = require('../../Models/UserSubscriptionModel');
 const UserModel = require('../../Models/UserModel');
+
+
 // List all sessions
 exports.getAllSessions = async (req, res) => {
   try {
@@ -28,7 +30,6 @@ exports.addSession = async (req, res) => {
     const { instructorName, date, startTime, zoomLink } = req.body;
     const instructorImage = req.files ? req.files.instructorImage : null;
   
-
     if (!instructorImage) {
       req.flash('error', 'Instructor image is required');
       return res.redirect('/admin/yoga-sessions');
@@ -38,14 +39,12 @@ exports.addSession = async (req, res) => {
       req.flash('error', 'All fields are required');
       return res.redirect('/admin/yoga-sessions');
     }
-
     const existingSession = await YogaSessions.findOne({ date, startTime });
     if (existingSession) {
       req.flash('error', 'A session already exists for this date and time slot');
       return res.redirect('/admin/yoga-sessions');
     }
     const instructorImagePath = await handleFileUpload(instructorImage, "Yogainstructors");
-
 
     await YogaSessions.create({ instructorName, date, startTime, zoomLink , instructorImage: instructorImagePath });
     req.flash('success', 'Yoga session added');
@@ -127,8 +126,6 @@ exports.deleteSession = async (req, res) => {
   }
 };
 
-
-
 // controller: carePackageController.js
 exports.toggleYogaSession = async (req, res) => {
   try {
@@ -140,7 +137,7 @@ exports.toggleYogaSession = async (req, res) => {
     pkg.yogaEnabled = !pkg.yogaEnabled;
     await pkg.save();
 
-    // ✅ Only send notifications when enabling Yoga
+  
     if (pkg.yogaEnabled) {
       const activeSubscriptions = await UserSubscriptionModel.find({
         carePackageId: packageId,
