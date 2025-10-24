@@ -62,11 +62,9 @@
                       <span class="badge bg-secondary">{{this.status}}</span>
                       {{/if}}
                     </td>
-
                     <td>
                       {{#if this.slotAssignmentId}}
                       <form action="/admin/sick-leave-requests/approve/{{this._id}}" method="POST" class="assign-form">
-
                         <!-- hidden fields -->
                         <input type="hidden" name="slotId" value="{{this.slotAssignmentId._id}}">
                         <input type="hidden" name="dateId" value="{{this.dateId}}">

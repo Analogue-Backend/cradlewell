@@ -12,6 +12,7 @@ const notificationModel = require("../../Models/notificationModel");
 const { oneHourBeforeNotification } = require('../../schedule_notification/scheduleNotification');
 const { convertUtc } = require("../../util/changeTime");
 const UserModel = require("../../Models/UserModel");
+const SlotChangeRequest = require('../../Models/SlotChangeRequest');
 
 const getDateArray = (start, end) => {
 
@@ -151,8 +152,6 @@ exports.assignNurseToSlot = async (req, res) => {
       checkInOtp: generateOtp(),
       checkOutOtp: null
     }));
-
-    // --------------- Check if primary nurse is already booked ---------------
     const existingBooking = await Booking.findOne({ nurseId: primaryNurse });
     const conflict = existingBooking?.bookings.some(b =>
       dateList.some(d =>
@@ -160,7 +159,6 @@ exports.assignNurseToSlot = async (req, res) => {
         b.timeSlot === d.timeSlot
       )
     );
-
     if (conflict) {
       req.flash("error", "Primary nurse is already assigned to another user in this time slot.");
       return res.redirect("/admin/allSubscriptions");
@@ -192,6 +190,12 @@ exports.assignNurseToSlot = async (req, res) => {
     // Update subscription and nurse status
     await CarePackageSubscription.findByIdAndUpdate(subscriptionId, { isNurseAssigned: true });
     await Nurse.findByIdAndUpdate(primaryNurse, { status: "Assigned" });
+    const slotChangeReq = await SlotChangeRequest.findOne({ subscriptionId, status: "NursenotAssigned" });
+    if (slotChangeReq) {
+      slotChangeReq.status = "NurseAssigned";
+      await slotChangeReq.save();
+      await SlotChangeRequest.findByIdAndDelete(slotChangeReq._id);
+    }
 
     // Booking handling
     const bookingData = dateList.map(d => ({
@@ -322,7 +326,7 @@ exports.getAvailableNurses = async (req, res) => {
     const nurses = allNurses.map(n => ({
       _id: n._id,
       profile: {
-        specialization:n.profile.specialization,
+        specialization: n.profile.specialization,
         fullName: n.profile.fullName,
         shift: n.profile.shift || 'N/A'
       },

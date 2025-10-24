@@ -61,8 +61,6 @@ exports.getSlotChangeRequests = async (req, res) => {
     res.status(500).send("Server Error");
   }
 };
-
-
 exports.approveSlotChange = async (req, res) => {
   try {
     const { requestId } = req.params;
@@ -71,19 +69,19 @@ exports.approveSlotChange = async (req, res) => {
     const request = await SlotChangeRequest.findById(requestId)
       .populate({
         path: "subscriptionId",
-        populate: {
-          path: "carePackageId",
-          model: "CarePackage",
-        },
+        populate: { path: "carePackageId", model: "CarePackage" }
       });
-
     if (!request) {
       req.flash("error", "Request not found.");
       return res.redirect("/admin/slotChangeRequests");
     }
-
-    const subscription = request.subscriptionId;
+    const subscription = request?.subscriptionId;
     const carePackage = subscription?.carePackageId;
+    if (!subscription) {
+      req.flash("error", "Subscription not found for this request.");
+      return res.redirect("/admin/slotChangeRequests");
+    }
+
     const today = new Date();
 
     // 🟢 STEP 1: Check available nurses before approval
@@ -98,17 +96,23 @@ exports.approveSlotChange = async (req, res) => {
     }
 
     // 🟢 STEP 2: Continue with normal flow
-    const slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId: subscription._id });
+    const slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId: subscription?._id });
+    if (!slotAssignment) {
+      req.flash("error", "No slot assignment found for this subscription.");
+      return res.redirect("/admin/slotChangeRequests");
+    }
+
+    console.log(slotAssignment)
 
     // Get nurses currently assigned to future dates before deleting
-    const futureDates = slotAssignment.dates.filter(d => new Date(d.date) >= today);
+    const futureDates = slotAssignment?.dates.filter(d => new Date(d.date) >= today);
     const assignedNurseIds = [
-      ...new Set(futureDates.map(d => d.primaryNurse).filter(Boolean)),
+      ...new Set(futureDates?.map(d => d.primaryNurse).filter(Boolean)),
     ];
 
     // Remove future slots
     await SlotAssignmentModel.updateOne(
-      { subscriptionId: subscription._id },
+      { subscriptionId: subscription?._id },
       { $pull: { dates: { date: { $gte: today } } } }
     );
 
@@ -119,13 +123,12 @@ exports.approveSlotChange = async (req, res) => {
         { $set: { status: "Active" } }
       );
     }
-
     // Get nurse details for new assignment
     const primaryNurseData = await NurseModel.findById(primaryNurse);
     const backupNurseData = backupNurse ? await NurseModel.findById(backupNurse) : null;
 
     const startDate = today;
-    const endDate = subscription.endDate;
+    const endDate = subscription?.endDate;
 
     const dateList = getDateArray(startDate, endDate).map(date => ({
       date,
@@ -141,9 +144,10 @@ exports.approveSlotChange = async (req, res) => {
     }));
 
     // Save updated slot list
-    slotAssignment.dates = dateList;
-    await slotAssignment.save();
-
+    if (slotAssignment?.dates) {
+      slotAssignment.dates = dateList;
+      await slotAssignment.save();
+    }
     // Mark newly assigned nurses as "Assigned"
     await NurseModel.updateMany(
       { _id: { $in: [primaryNurse, backupNurse].filter(Boolean) } },
@@ -153,18 +157,19 @@ exports.approveSlotChange = async (req, res) => {
     // Update subscription slot and count based on care package’s pauseCount
     const allowedSlotChanges = parseInt(carePackage?.pauseCount || 2, 10);
 
-    subscription.selectedTimeSlot = request.newTimeSlot;
+    subscription.selectedTimeSlot = request?.newTimeSlot;
     subscription.updateSlotCount = (subscription.updateSlotCount || 0) + 1;
-
     if (subscription.updateSlotCount >= allowedSlotChanges) {
       subscription.canUpdateSlot = false;
     }
+    request.status = "NursenotAssigned";
+    await request.save();
 
+    subscription.isNurseAssigned = false;
     await subscription.save();
 
-    await SlotChangeRequest.findByIdAndDelete(requestId);
-
-    req.flash("success", "Slot change approved and nurses reassigned!");
+    // await SlotChangeRequest.findByIdAndDelete(requestId);
+    req.flash("success", "Slot change approved. Please assign nurse to continue.");
     return res.redirect(`/admin/subscription/${subscription._id}`);
   } catch (err) {
     console.error("Approve error:", err);

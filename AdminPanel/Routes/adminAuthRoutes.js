@@ -20,6 +20,7 @@ const reportController = require("../../AdminPanel/Controllers/reportController"
 const reviewController = require("../../AdminPanel/Controllers/reviewController");
 const adminNotificationController = require("../Controllers/adminNotificationController");
 const doctorsController = require("../../AdminPanel/Controllers/doctorsController")
+const settings = require("../../AdminPanel/Controllers/settings");
 
 
 
@@ -87,13 +88,16 @@ router.get("/available-nurses", isAdmin, subscriptionsController.getAvailableNur
 router.get("/Nurse/:id", isAdmin, nurseController.viewNurseDetails)
 
 
-
-
 //usersettings
 router.get('/settings', settingsController.allSettings)
   .get("/support", settingsController.supportDetails)
   .get("/fee", settingsController.fee)
-  .post("/updatesettings/:id", settingsController.updateSettings);
+  .post("/updatesettings/:id", settingsController.updateSettings)
+
+  .get("/privacypolicies", settings.allSettings)
+  .post("/updateallsettings/:id", settings.updateSettings);
+
+
   //nursesettings
   router.get("/nursesettings",nurseSettingsController.nurseAllSettings);
   router.get('/nursesupport',nurseSettingsController.nurseSupportDetails);
@@ -104,7 +108,7 @@ router.get('/settings', settingsController.allSettings)
 router.get('/videoConsultationRequests', isAdmin, videoConsultations.getAllVideoConsultationRequests)
 router.post(
   "/video-consultations/approve/:id",
-  isAdmin, // if you have authentication
+  isAdmin, // 
   videoConsultations.approveVideoConsultation
 );
 router.post('/video-consultations/reject/:id', isAdmin, videoConsultations.rejectVideoConsultation);

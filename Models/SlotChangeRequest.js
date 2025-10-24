@@ -8,14 +8,11 @@ const slotChangeRequestSchema = new mongoose.Schema({
 
   oldTimeSlot: { type: String, required: true },
   newTimeSlot: { type: String, required: true },
-  status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
+  status: { type: String, enum: ["pending", "approved", "rejected","NursenotAssigned", "NurseAssigned"], default: "pending" },
   createdAt: { type: Date, default: Date.now },
   approvedAt: { type: Date },
   requestId:{type:String,required:true},
   reasonForRejection:{type:String,required:false}
-
-  
-
 });
 
 module.exports = mongoose.model("SlotChangeRequest", slotChangeRequestSchema);
