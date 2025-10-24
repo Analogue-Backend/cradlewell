@@ -75,7 +75,7 @@ router.get('/yoga-sessions', isAdmin, yogaController.getAllSessions)
   .post('/yoga-sessions/add', isAdmin, yogaController.addSession)
   .post('/yoga-sessions/update', isAdmin, yogaController.updateSession)
   .get('/yoga-sessions/delete/:id', isAdmin, yogaController.deleteSession)
-  .patch('/care-packages/:packageId/toggle-yoga', isAdmin, yogaController.toggleYogaSession)
+  .post('/care-packages/:packageId/toggle-yoga', isAdmin, yogaController.toggleYogaSession)
 
 
 
