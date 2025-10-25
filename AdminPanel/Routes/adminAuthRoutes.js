@@ -93,9 +93,8 @@ router.get('/settings', settingsController.allSettings)
   .get("/support", settingsController.supportDetails)
   .get("/fee", settingsController.fee)
   .post("/updatesettings/:id", settingsController.updateSettings)
-
-  .get("/privacypolicies", settings.allSettings)
-  .post("/updateallsettings/:id", settings.updateSettings);
+  .get("/PrivacyPolicies", settings.allSettings)
+  .post("/updatesettings/:id", settings.updateSettings);
 
 
   //nursesettings
