@@ -17,17 +17,16 @@ const swaggerRouter = require("./Config/swagger.js");
 const { initHelper } = require("./utils/registerHelpers.js");
 const { isAdmin } = require("./middlewares/auth.js");
 const adminAuthController = require("./AdminPanel/Controllers/adminAuthController.js");
-const { initAgenda } = require("./agenda/index.js");
 const adminNotificationModel = require("./Models/adminNotificationModel.js");
-const {scheduleSlotNotifications,scheduleSubscriptionEndNotifications} = require("./utils/schedulars.js");
+const {scheduleSlotNotifications,scheduleSubscriptionEndNotifications,scheduleVideoConsultationReminders,resetDailyNotifications} = require("./utils/schedulars.js");
 
-// Start scheduler
 
 connectDatabase();
 initHelper();
-// initAgenda();//comment
 scheduleSlotNotifications();
 scheduleSubscriptionEndNotifications();
+scheduleVideoConsultationReminders();
+resetDailyNotifications();
 
 
 const app = express();

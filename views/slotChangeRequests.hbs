@@ -69,6 +69,13 @@
   .modal-footer {
     border-top: 1px solid #dee2e6;
   }
+ .badge.bg-info.text-dark:hover {
+  color: #0c5460 !important;  
+  background-color: #d1ecf1 !important; 
+  text-decoration: none !important;      
+  cursor: default;                      
+}
+
 </style>
 
 <title>Pending Slot Change Requests</title>
@@ -118,6 +125,9 @@
                       <span class="badge bg-success">Approved</span>
                       {{else if (eq this.status "rejected")}}
                       <span class="badge bg-danger">Rejected</span>
+                      {{else if (eq this.status "NursenotAssigned")}}
+                      <span class="badge bg-info text-dark">Awaiting Nurse Assignment</span>
+
                       {{/if}}
                     </td>
                     <td>
@@ -130,6 +140,12 @@
                         data-id="{{this._id}}">
                         Reject
                       </button>
+                      {{/if}}
+
+                      {{#if (eq this.status "NursenotAssigned")}}
+                      <a href="/admin/subscription/{{this.subscriptionId._id}}" class="btn btn-primary btn-sm">
+                        Assign Nurse
+                      </a>
                       {{/if}}
                     </td>
                   </tr>

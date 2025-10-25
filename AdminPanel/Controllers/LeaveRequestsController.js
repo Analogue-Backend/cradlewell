@@ -43,14 +43,17 @@ exports.getAvailableNursesForSickLeave = async (req, res) => {
       { "profile.fullName": { $exists: true, $ne: "" } },
       "profile.fullName profile.email phoneNumber"
     ).lean();
-
+    const sickLeaveNurses = await leaveRequest.find({
+      type: "sick",
+      status: { $in: ["pending", "approved"] } 
+    }).distinct("nurseId");
+    const sickLeaveNurseIds = sickLeaveNurses.map(id => id.toString());
     const bookings = await Booking.find()
       .populate("nurseId", "profile.fullName")
       .lean();
-
     const bookingMap = {};
     bookings.forEach(b => {
-      if (b.nurseId && b.nurseId._id) {   // ✅ check nurseId is not null
+      if (b.nurseId && b.nurseId._id) {
         if (!bookingMap[b.nurseId._id]) bookingMap[b.nurseId._id] = [];
         if (Array.isArray(b.bookings)) {
           bookingMap[b.nurseId._id].push(...b.bookings);
@@ -58,14 +61,16 @@ exports.getAvailableNursesForSickLeave = async (req, res) => {
       }
     });
 
-    const result = nurses.map(nurse => ({
-      _id: nurse._id,
-      profile: nurse.profile,
-      email: nurse.profile.email,
-      phoneNumber: nurse.phoneNumber,
-      slots: bookingMap[nurse._id] || [],
-      availability: bookingMap[nurse._id] ? "Assigned" : "Available"
-    }));
+    const result = nurses
+      .filter(nurse => !sickLeaveNurseIds.includes(nurse._id.toString()))
+      .map(nurse => ({
+        _id: nurse._id,
+        profile: nurse.profile,
+        email: nurse.profile.email,
+        phoneNumber: nurse.phoneNumber,
+        slots: bookingMap[nurse._id.toString()] || [],
+        availability: bookingMap[nurse._id.toString()] ? "Assigned" : "Available"
+      }));
 
     res.json(result);
   } catch (error) {
@@ -84,12 +89,14 @@ exports.approveSickLeaveRequest = async (req, res) => {
     if (!leaveRequests) {
       return res.status(404).json({ message: "Leave request not found" });
     }
-
+     if (leaveRequests.status === "approved") {
+      req.flash("error", "Replacement already done for this sick leave request");
+      return res.redirect("/admin/sick-leave");
+    }
     const slot = await SlotAssignmentModel.findById(leaveRequests.slotAssignmentId);
     if (!slot) {
       return res.status(404).json({ message: "Slot assignment not found" });
     }
-
     const dateEntry = slot.dates.id(leaveRequests.dateId);
     if (!dateEntry) {
       return res.status(404).json({ message: "Date not found" });
@@ -480,7 +487,10 @@ exports.approveLeaveRequest = async (req, res) => {
     if (!leaveRequests) {
       return res.status(404).json({ message: "Leave request not found" });
     }
-
+      if (leaveRequests.status === "rejected") {
+      req.flash("error", "Cannot assign nurse for rejected leave request");
+      return res.redirect("/admin/leaveRequests");
+    }
     // fetch slot assignment
     const slot = await SlotAssignmentModel.findById(leaveRequests.slotAssignmentId);
     if (!slot) {
@@ -672,19 +682,9 @@ exports.approveLeaveRequest = async (req, res) => {
         })()
       );
     }
-
-    // Run all notifications in parallel
     await Promise.all(notifications);
-
     req.flash("success", "Leave approved, replacement nurse booked and notifications sent");
-
-    // res.status(200).json({ 
-    //   success: true, 
-    //   message: "Nurse assigned successfully", // flash message text
-    //   newNurseName: newNurseName 
-    // });
     res.redirect("/admin/leaveRequests");
-
   } catch (error) {
     console.error("Error approving leave:", error);
     res.status(500).json({ message: "Internal server error" });

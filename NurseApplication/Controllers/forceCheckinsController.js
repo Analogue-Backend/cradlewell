@@ -15,7 +15,10 @@ exports.forceCheckin = async (req, res) => {
     if (!subscriptionId || !dateId || !latitude || !longitude || !selfie) {
       return res.status(400).json({ message: "Missing required fields." });
     }
-    const slot = await SlotAssignment.findOne({ subscriptionId }).populate("nurseId","name");
+     const slot = await SlotAssignment.findOne({ subscriptionId })
+      .populate("dates.primaryNurse", "name")
+      .populate("dates.backupNurse", "name");
+
     if (!slot) {
       return res.status(404).json({ message: "Slot not found." });
     }
@@ -48,7 +51,9 @@ exports.forceCheckin = async (req, res) => {
     dateEntry.checkInAddress = address || "Not Provided";
     await slot.save();
   
-    const nurseName = slot.nurseId?.name || "Unknown Nurse";
+     
+    const nurseName =
+      dateEntry.primaryNurse?.name || dateEntry.backupNurse?.name || "Unknown Nurse";
 
     await adminNotificationModel.create({
       subscriptionId,
@@ -81,8 +86,10 @@ exports.forceCheckOut = async (req, res) => {
       return res.status(400).json({ message: "Missing required fields." });
     }
 
-    const slot = await SlotAssignment.findOne({ subscriptionId })
-    .populate("nurseId","name");
+   const slot = await SlotAssignment.findOne({ subscriptionId })
+      .populate("dates.primaryNurse", "name")
+      .populate("dates.backupNurse", "name");
+
     if (!slot) {
       return res.status(404).json({ message: "Slot not found." });
     }
@@ -188,7 +195,8 @@ exports.forceCheckOut = async (req, res) => {
         dateId,          
       });
     }
-const nurseName = slot.nurseId?.name || "Unknown Nurse";
+ const nurseName =
+      dateEntry.primaryNurse?.name || dateEntry.backupNurse?.name || "Unknown Nurse";
 
        await adminNotificationModel.create({
       subscriptionId,

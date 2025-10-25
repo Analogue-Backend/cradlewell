@@ -204,6 +204,7 @@ function scheduleVideoConsultationReminders() {
           .find({
             date: { $gte: todayStart, $lte: todayEnd },
             status: "approved",
+            notified: { $ne: true }, 
           })
           .populate("userId", "fcmToken fcmTokenType userName email")
           .populate({
@@ -219,7 +220,6 @@ function scheduleVideoConsultationReminders() {
         for (const consult of consultations) {
           const user = consult.userId;
           const doctor = consult.doctorId;
-
           if (!user?.fcmToken || !user?.fcmTokenType) continue;
 
           const title = "Today's Video Consultation Reminder";
@@ -238,18 +238,19 @@ function scheduleVideoConsultationReminders() {
             title,
             body,
             recipients: [
-              {
-                userId: user._id,
-                fcmToken: user.fcmToken,
-                fcmTokenType: user.fcmTokenType,
-              },
+              { userId: user._id, fcmToken: user.fcmToken, fcmTokenType: user.fcmTokenType },
             ],
             status: response.success ? "sent" : "failed",
             type: "videoConsultationReminder",
+            consultationId: consult._id,
           });
+
+          // ✅ Mark consultation as notified
+          consult.notified = true;
+          await consult.save();
         }
 
-        console.log(`📅 Sent ${consultations.length} video consultation reminders`);
+        console.log(`📅 Sent ${consultations.length} new video consultation reminders`);
       } catch (err) {
         console.error("❌ Error in video consultation reminder scheduler:", err);
       }
@@ -257,6 +258,7 @@ function scheduleVideoConsultationReminders() {
     { timezone: "Asia/Kolkata" }
   );
 }
+
 
 module.exports = {
   scheduleSlotNotifications,

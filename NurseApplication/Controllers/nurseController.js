@@ -20,57 +20,39 @@ exports.createNurseProfile = async (req, res) => {
       time,
       shift,
     } = req.body;
+
     console.log("Request Body:", req.body);
 
     const nurse = await NurseModel.findById(nurseId);
-    if (!nurse) {
-      return res.status(404).json({ message: "Nurse not found" });
-    }
+    if (!nurse) return res.status(404).json({ message: "Nurse not found" });
 
-    const existingEmail = await NurseModel.findOne({ "profile.email":email });
-      if( existingEmail ){
-       return res.status(404).json({ message: "Email already exists" });
-      }
+    const existingEmail = await NurseModel.findOne({ "profile.email": email });
+    if (existingEmail)
+      return res.status(404).json({ message: "Email already exists" });
+
     let imagePath;
     const image = req?.files?.image;
-    if (!image) {
-      return res.status(401).json({ message: "Image is required" });
-    }
-    console.log("Uploading image:", image);
+    if (!image) return res.status(401).json({ message: "Image is required" });
 
-    imagePath = await handleFileUpload(image, "nurseProfiles");
-    if (!imagePath) {
-      return res.status(402).json({ message: "Error uploading image" });
-    }
+    // Handle single or multiple images
+    const singleImage = Array.isArray(image) ? image[0] : image;
+    console.log("Uploading image:", singleImage);
+    imagePath = await handleFileUpload(singleImage, "nurseProfiles");
+    if (!imagePath) return res.status(402).json({ message: "Error uploading image" });
+
     console.log("Image uploaded to:", imagePath);
-
-    // ✅ Upload documents
-    let documentPaths = [];
-    const documents = req?.files?.document || [];
-    console.log("Uploading documents:", documents);
-
-    if (!documents) {
-      return res.status(403).json({ message: "Document is required" });
-    }
+    const documents = req?.files?.document;
+    if (!documents) return res.status(403).json({ message: "Document is required" });
 
     const documentArray = Array.isArray(documents) ? documents : [documents];
-    const docs = await Promise.all(
+    const documentPaths = await Promise.all(
       documentArray.map(async (doc) => {
-        return await handleFileUpload(doc, "nurseDocuments");
+        const docPath = await handleFileUpload(doc, "nurseDocuments");
+        if (!docPath) throw new Error(`Error uploading document: ${doc.name}`);
+        return docPath;
       })
     );
-    console.log("Documents uploaded to:", docs);
-
-    if (!docs || docs.length === 0) {
-      return res.status(412).json({ message: "Error uploading documents" });
-    }
-
-    // ✅ Assign uploaded document paths
-    documentPaths = docs;
-
-
-
-    // ✅ Save profile details
+    console.log("Documents uploaded to:", documentPaths);
     nurse.profile = {
       image: imagePath,
       fullName,
@@ -88,10 +70,7 @@ exports.createNurseProfile = async (req, res) => {
       document: documentPaths,
       isProfileSubmitted: true,
     };
-
-
     await nurse.save();
-
     res.status(200).json({ message: "Your Details are Submitted" });
   } catch (error) {
     console.log("Error creating nurseProfile", error);
