@@ -11,7 +11,7 @@ try{
     });
 }catch(err){
     console.log(err);
-    res,redirect('/admin/deleteAccounts')
+    res.redirect('/admin/deleteAccounts')
 }
 };
 

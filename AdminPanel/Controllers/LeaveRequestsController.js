@@ -487,7 +487,10 @@ exports.approveLeaveRequest = async (req, res) => {
     if (!leaveRequests) {
       return res.status(404).json({ message: "Leave request not found" });
     }
-
+      if (leaveRequests.status === "rejected") {
+      req.flash("error", "Cannot assign nurse for rejected leave request");
+      return res.redirect("/admin/leaveRequests");
+    }
     // fetch slot assignment
     const slot = await SlotAssignmentModel.findById(leaveRequests.slotAssignmentId);
     if (!slot) {
@@ -679,19 +682,9 @@ exports.approveLeaveRequest = async (req, res) => {
         })()
       );
     }
-
-    // Run all notifications in parallel
     await Promise.all(notifications);
-
     req.flash("success", "Leave approved, replacement nurse booked and notifications sent");
-
-    // res.status(200).json({ 
-    //   success: true, 
-    //   message: "Nurse assigned successfully", // flash message text
-    //   newNurseName: newNurseName 
-    // });
     res.redirect("/admin/leaveRequests");
-
   } catch (error) {
     console.error("Error approving leave:", error);
     res.status(500).json({ message: "Internal server error" });
