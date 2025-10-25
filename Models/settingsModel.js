@@ -11,13 +11,9 @@ const userSettingsSchema = new mongoose.Schema({
     whatsAppNumber: {type: String, required: false, default: "9988774455"},
     contactSupport: {type: String, required: false, default: "9988774455"},
     emergencyHotline: {type: String, required: false, default: "9988774455"},
-<<<<<<< HEAD
+
     gstAmount:{type:String,required:false},
     supportUrl:{type:String,required:false},
-=======
-    gstAmount:{type:String,require:false},
-    supportUrl:{type:String,require:false},
->>>>>>> 9029772f6a983430ffddaddd290514e7c224277c
     userPrivacyPolicy: { type: String, required: false, default: "User Privacy Policy" },
     deleteAccountPolicy: { type: String, required: false, default: "Delete Account Policy" },
     
