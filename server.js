@@ -21,7 +21,6 @@ const adminNotificationModel = require("./Models/adminNotificationModel.js");
 const {scheduleSlotNotifications,scheduleSubscriptionEndNotifications,scheduleVideoConsultationReminders,resetDailyNotifications} = require("./utils/schedulars.js");
 
 
-
 connectDatabase();
 initHelper();
 scheduleSlotNotifications();
