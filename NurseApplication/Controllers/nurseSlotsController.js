@@ -558,7 +558,7 @@ exports.validateCheckoutOtp = async (req, res) => {
 
     const now = new Date();
     const diffInMinutes = (now - slotEndTime) / 60000; 
-
+  const primaryNurseData = await NurseModel.findById(slot.dates.id(dateId).primaryNurse);
    if (diffInMinutes < -10) {
       if (!earlyReason) {
         return res.status(201).json({
@@ -626,7 +626,7 @@ exports.validateCheckoutOtp = async (req, res) => {
     const title = "✅ Checkout Successful";
     const body = `🎉 Your checkout on 📅 ${dateEntry.date.toDateString()} ⏰ ${dateEntry.timeSlot} was successful!`;
 
-    const primaryNurseData = await NurseModel.findById(slot.dates.id(dateId).primaryNurse);
+
 
     if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType) {
       const response = await sendPushNotification(

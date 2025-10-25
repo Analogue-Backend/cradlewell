@@ -491,7 +491,6 @@ exports.approveLeaveRequest = async (req, res) => {
       req.flash("error", "Cannot assign nurse for rejected leave request");
       return res.redirect("/admin/leaveRequests");
     }
-
     // fetch slot assignment
     const slot = await SlotAssignmentModel.findById(leaveRequests.slotAssignmentId);
     if (!slot) {
