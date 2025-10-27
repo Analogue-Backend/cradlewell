@@ -158,7 +158,7 @@ exports.getTodaysSlots = async (req, res) => {
         latitude: slot.userId?.profile?.latitude || null,
         longitude: slot.userId?.profile?.longitude || null,
       };
-  
+
     });
     return res.status(200).json({
       success: true,
@@ -452,15 +452,15 @@ exports.validateCheckInOtp = async (req, res) => {
 
 
       await adminNotificationModel.create({
-      
-      title: "⚠️ Late Check-In Alert",
-      description: `Nurse ${primaryNurseData.profile.fullName} checked in late on ${dateEntry.date.toDateString()} for slot ${dateEntry.timeSlot}. Reason: ${lateReason || "Not provided"}.`,
-      type: "lateCheckIn",
-    });
-  
+
+        title: "⚠️ Late Check-In Alert",
+        description: `Nurse ${primaryNurseData.profile.fullName} checked in late on ${dateEntry.date.toDateString()} for slot ${dateEntry.timeSlot}. Reason: ${lateReason || "Not provided"}.`,
+        type: "lateCheckIn",
+      });
+
     }
 
-  
+
     const checkInDate = new Date();
     const checkInTimeString = checkInDate.toLocaleTimeString("en-IN", {
       hour: "2-digit",
@@ -494,7 +494,7 @@ exports.validateCheckInOtp = async (req, res) => {
         body,
         recipients: [
           {
-            userId: primaryNurseData._id, 
+            userId: primaryNurseData._id,
             fcmToken: primaryNurseData.fcmToken,
             fcmTokenType: primaryNurseData.fcmTokenType,
             responseId: response.responseId || null,
@@ -522,6 +522,7 @@ exports.validateCheckInOtp = async (req, res) => {
 
 exports.validateCheckoutOtp = async (req, res) => {
   try {
+     const nurseId = req.nurseId;
     const { subscriptionId, dateId, otp, earlyReason, lateReason } = req.body;
     console.log(req.body);
     if (!subscriptionId || !dateId || !otp) {
@@ -532,7 +533,7 @@ exports.validateCheckoutOtp = async (req, res) => {
     if (!slot) {
       return res.status(404).json({ message: "Slot not found." });
     }
-     const dateEntry = slot.dates.id(dateId);
+    const dateEntry = slot.dates.id(dateId);
     if (!dateEntry) {
       return res.status(404).json({ message: "Date entry not found." });
     }
@@ -557,9 +558,9 @@ exports.validateCheckoutOtp = async (req, res) => {
     );
 
     const now = new Date();
-    const diffInMinutes = (now - slotEndTime) / 60000; 
+    const diffInMinutes = (now - slotEndTime) / 60000;
 
-   if (diffInMinutes < -10) {
+    if (diffInMinutes < -10) {
       if (!earlyReason) {
         return res.status(201).json({
           message: "Early checkout detected. Please provide a earlyReason.",
@@ -568,14 +569,15 @@ exports.validateCheckoutOtp = async (req, res) => {
       }
       dateEntry.isEarlyCheckOut = true;
       dateEntry.earlyCheckOutReason = earlyReason;
+      const primaryNurseData = await NurseModel.findById(nurseId);
       await adminNotificationModel.create({
-      
-      title: "⚠️ Early Check-In Alert",
-      description: `Nurse ${primaryNurseData.profile.fullName} checked in early on ${dateEntry.date.toDateString()} for slot ${dateEntry.timeSlot}. Reason: ${lateReason || "Not provided"}.`,
-      type: "lateCheckIn",
-     
-    });
-  
+
+        title: "⚠️ Early Check-In Alert",
+        description: `Nurse ${primaryNurseData.profile.fullName} checked in early on ${dateEntry.date.toDateString()} for slot ${dateEntry.timeSlot}. Reason: ${lateReason || "Not provided"}.`,
+        type: "lateCheckIn",
+
+      });
+
     } else if (diffInMinutes > 10) {
       if (!lateReason) {
         return res.status(202).json({
@@ -600,7 +602,7 @@ exports.validateCheckoutOtp = async (req, res) => {
       const [outHour, outMinute, outMeridian] = checkOutTimeString.match(/(\d+):(\d+)\s*(AM|PM)/i).slice(1);
 
       const checkInDateObj = new Date(dateEntry.date);
-      checkInDateObj.setHours(                         
+      checkInDateObj.setHours(
         inMeridian.toUpperCase() === "PM" && inHour !== "12" ? parseInt(inHour) + 12 : parseInt(inHour),
         parseInt(inMinute),
         0,
@@ -673,7 +675,7 @@ exports.validateCheckoutOtp = async (req, res) => {
 
 exports.generateCheckoutOtp = async (req, res) => {
   try {
-    const { dateId, subscriptionId } = req.body; 
+    const { dateId, subscriptionId } = req.body;
     console.log(req.body);
     if (!dateId || !subscriptionId) {
       return res.status(400).json({ message: "Missing dateId or subscriptionId." });
@@ -798,7 +800,7 @@ exports.resendCheckoutOtp = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Checkout OTP resent to user.",
-      otp, 
+      otp,
     });
 
   } catch (error) {
