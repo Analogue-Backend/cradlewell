@@ -86,7 +86,7 @@ async function scheduleSlotNotifications() {
                   title,
                   body: nurseBody,
                   recipients: [
-                    { userId: nurse._id, fcmToken: nurse.fcmToken, fcmTokenType: nurse.fcmTokenType },
+                    { userId: nurse._id, fcmToken: nurse.fcmToken, fcmTokenType: nurse.fcmTokenType,read:false },
                   ],
                   status: response.success ? "sent" : "failed",
                   type: "slotReminder",
