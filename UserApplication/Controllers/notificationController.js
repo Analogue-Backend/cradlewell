@@ -82,6 +82,41 @@ exports.deleteNotification = async (req, res) => {
 
 
 
+// exports.markAllNotificationsAsRead = async (req, res) => {
+//   try {
+//     const userId = req.userId;
+//     console.log("iuiugiuhiu",userId);
+
+//     if (!mongoose.Types.ObjectId.isValid(userId)) {
+//       return res.status(400).json({ message: "Invalid userId" });
+//     }
+
+//     const result = await Notification.updateMany(
+//       { "recipients.userId": new mongoose.Types.ObjectId(userId), "recipients.read": false },
+//       { $set: { "recipients.$.read": true } }
+//     );
+//     console.log("lkjoijeroitoijrtigjrtjiortjgioyrtjyhoi",result)
+
+//     if (result.modifiedCount === 0) {
+//       return res.status(200).json({
+//         modifiedCount: 0
+//       });
+//     }
+
+//     res.status(200).json({
+//       message: "All unread notifications marked as read for this user",
+//       modifiedCount: result.modifiedCount
+//     });
+//   } catch (err) {
+//     console.error("Error marking notifications as read:", err.message);
+//     res.status(500).json({ message: "Server Error", error: err.message });
+//   }
+// };
+
+
+
+
+
 exports.markAllNotificationsAsRead = async (req, res) => {
   try {
     const userId = req.userId;
@@ -90,25 +125,21 @@ exports.markAllNotificationsAsRead = async (req, res) => {
       return res.status(400).json({ message: "Invalid userId" });
     }
 
+    const objectUserId = new mongoose.Types.ObjectId(userId);
+
     const result = await Notification.updateMany(
-      { "recipients.userId": new mongoose.Types.ObjectId(userId), "recipients.read": false },
-      { $set: { "recipients.$.read": true } }
+      { "recipients.userId": objectUserId },
+      { $set: { "recipients.$[elem].read": true } },
+      { arrayFilters: [{ "elem.userId": objectUserId, "elem.read": { $ne: true } }] }
     );
 
-    if (result.modifiedCount === 0) {
-      return res.status(200).json({
-        modifiedCount: 0
-      });
-    }
-
-    res.status(200).json({
-      message: "All unread notifications marked as read for this user",
-      modifiedCount: result.modifiedCount
+    return res.status(200).json({
+      message: "Marked unread notifications as read for this user",
+      matchedCount: result.matchedCount ?? result.n,   
+      modifiedCount: result.modifiedCount ?? result.nModified
     });
   } catch (err) {
-    console.error("Error marking notifications as read:", err.message);
+    console.error("Error marking notifications as read:", err);
     res.status(500).json({ message: "Server Error", error: err.message });
   }
 };
-
-

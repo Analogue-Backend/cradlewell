@@ -65,7 +65,7 @@ exports.addDoctor = async (req, res) => {
       isActive,
       doctorImage: doctorImagePath,
     });
-
+console.log(doctorImage)
     req.flash("success", "Doctor added successfully");
     res.redirect("/admin/doctors");
   } catch (err) {
