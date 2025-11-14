@@ -24,8 +24,7 @@ const sendOtp = async(otp, phone) => {
     const params = {
         authkey: process.env.MSG91_AUTH_KEY,
         mobiles: `${phone}`,
-       message: `Your one time passcode ${otp}.Thank you for choosing Care Cradle
--TENDERKIN WELLNESS PRIVATE LIMITED`,
+       message: `Cradlewell One Time Password: ${otp}.Thank You for Choosing us. TENDERKIN WELLNESS PRIVATE LIMITED`,
         sender: process.env.SENDER_ID,
         route: '4',
         country: '91',
