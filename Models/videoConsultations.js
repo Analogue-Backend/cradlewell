@@ -15,6 +15,7 @@ const videoConsultationSchema = new mongoose.Schema({
   status: { type: String, enum: ["requested", "approved", "completed", "cancelled"], default: "requested" },
   zoomLink: { type: String },
   reasonForRejection:{type:String,required:false},
+  reasonForCancellation:{type:String,required:false},
 }, { timestamps: true });
 
 module.exports = mongoose.model("VideoConsultation", videoConsultationSchema);

@@ -117,6 +117,7 @@ exports.getUserBabies = async (req, res) => {
           babyData.subscriptionId = subscription._id;
           babyData.packageId = subscription.carePackageId._id;
           babyData.packagePic = subscription.carePackageId.pic;
+          babyData.subscriptionEndDate = subscription.endDate;
         }
         return babyData;
       })

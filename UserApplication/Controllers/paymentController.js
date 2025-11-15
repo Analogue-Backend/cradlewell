@@ -20,6 +20,7 @@ exports.subscribeToPackage = async (req, res) => {
     const userId = req.userId;
     const { carePackageId, selectedTimeSlot, startDate, endDate, babyId, duration } = req.body;
 
+    console.log( req.body)
     if (!carePackageId || !selectedTimeSlot || !startDate || !duration) {
       return res.status(400).json({ message: "Missing required fields" });
     }
@@ -33,7 +34,12 @@ exports.subscribeToPackage = async (req, res) => {
     if (!carePackage) return res.status(404).json({ message: "Care Package not found" });
 
     const finalDuration = Number(duration);
-    if (finalDuration < 7) return res.status(400).json({ message: "Duration must be at least 7 days" });
+    const days = carePackage.minDays || 1;
+    if (finalDuration < days) {
+      return res.status(400).json({
+        message: `Duration must be at least ${minDays} days`,
+      });
+    }
 
     const parsedStartDate = new Date(startDate);
     const parsedEndDate = new Date(endDate);
@@ -45,7 +51,7 @@ exports.subscribeToPackage = async (req, res) => {
       paymentStatus: "paid",
     });
 
-     let previousStartDate = null;
+    let previousStartDate = null;
     let previousEndDate = null;
 
     if (activeSubscription) {
@@ -59,11 +65,11 @@ exports.subscribeToPackage = async (req, res) => {
         return res.status(400).json({ message: "Upgrade must be higher package or longer duration" });
       }
 
-      basePrice = basePrice - currentPrice; 
+      basePrice = basePrice - currentPrice;
     }
 
     const setting = await settings.findOne();
-    const gstFraction = setting?.gstAmount ? parseFloat(setting.gstAmount) : 0.18; 
+    const gstFraction = setting?.gstAmount ? parseFloat(setting.gstAmount) : 0.18;
     const gstAmount = basePrice * gstFraction;
     const totalPrice = basePrice + gstAmount;
     const gstPercent = gstFraction * 100;
@@ -107,7 +113,7 @@ exports.subscribeToPackage = async (req, res) => {
       subscriptionId: newSubscription._id,
       key_id: process.env.RAZORPAY_KEY_ID,
       orderId: razorpayOrder.id,
-      amount: razorpayOrder.amount, 
+      amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
       details: {
         perDayPrice: parseFloat(carePackage.perDayPrice),
@@ -154,7 +160,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
     subscription.expiresAt = subscription.endDate;
     await subscription.save();
 
-  
+
     await UserSubscription.updateMany(
       {
         userId,

@@ -1,5 +1,8 @@
+const { sendPushNotification } = require("../../middlewares/notification");
 const CarePackageModel = require("../../Models/CarePackageModel");
+const notificationModel = require("../../Models/notificationModel");
 const SpecilizationModel = require("../../Models/SpecilizationModel");
+const UserModel = require("../../Models/UserModel");
 const UserSubscriptionModel = require("../../Models/UserSubscriptionModel");
 const videoConsultations = require("../../Models/videoConsultations");
 
@@ -9,17 +12,13 @@ exports.makeVideoConsultation = async (req, res) => {
     const { subscriptionId, babyId, date, time,specializationId  } = req.body;
     const userId = req.userId;
 
-    console.log("Received Date:", date);
-    console.log("Received Time:", time);
 
-    // ✅ Check mandatory fields
     if (!subscriptionId || !babyId || !date || !time ||!specializationId ) {
       return res
         .status(400)
         .json({ success: false, message: "All fields are required" });
     }
 
-    // ✅ Find subscription with carePackage populated
     const subscription = await UserSubscriptionModel.findById(subscriptionId).populate("carePackageId");
     if (!subscription) {
       return res.status(404).json({ success: false, message: "Subscription not found" });
@@ -30,9 +29,6 @@ exports.makeVideoConsultation = async (req, res) => {
       return res.status(404).json({ success: false, message: "Care package not found" });
     }
 
-
-
-    // ✅ Fetch specialization name
     const specialization = await SpecilizationModel.findById(specializationId);
     if (!specialization) {
       return res.status(400).json({ success: false, message: "Specialization not found" });
@@ -140,16 +136,16 @@ exports.makeVideoConsultation = async (req, res) => {
   }
 };
 
-
-
-
 exports.getUserVideoConsultations = async (req, res) => {
   try {
     const userId = req.userId;
 
     let consultations = await videoConsultations
-      .find({ userId, status: "approved" })
-      .select("doctorName zoomLink date time doctorId")
+      .find({
+        userId,
+        status: { $in: ["approved", "requested"] }
+      })
+      .select("doctorName zoomLink date time doctorId status specializationName")
       .populate({
         path: "babyId",
         select: "name"
@@ -160,41 +156,101 @@ exports.getUserVideoConsultations = async (req, res) => {
         populate: {
           path: "specialization",
           model: "Specialization",
-          select: "specializationName" // assuming your specialization schema has 'specializationName'
+          select: "specializationName"
         }
       })
-      .sort({ date: -1, time: -1 });
+      .sort({ createdAt: -1 });
 
-    // Map consultations to move doctorImage outside
     consultations = consultations.map(c => ({
       _id: c._id,
-      doctorName: c.doctorName,
-      zoomLink: c.zoomLink,
       date: c.date,
       time: c.time,
-      baby: c.babyId, // renamed for clarity
-      doctorId: {
+      status: c.status,
+
+      specializationName: c.specializationName || null,
+
+      zoomLink: c.status === "approved" ? c.zoomLink : null,
+      baby: c.babyId,
+
+      doctor: c.status === "approved" && c.doctorId ? {
         _id: c.doctorId._id,
         doctorName: c.doctorId.doctorName,
+        doctorImage: c.doctorId.doctorImage,
         experience: c.doctorId.experience,
         specialization: c.doctorId.specialization
-      },
-      doctorImage: c.doctorId.doctorImage // moved outside
+      } : null
     }));
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       consultations
     });
-    console.log(consultations);
+
   } catch (error) {
     console.error("Error fetching user video consultations:", error);
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: "Server error"
     });
   }
 };
+
+
+
+exports.cancelVideoConsultation = async (req, res) => {
+  try {
+    const { id, reason } = req.body;
+    const userId = req.userId;
+
+    console.log("Incoming cancel request:", { id, userId });
+
+    if (!id) {
+      return res.status(400).json({ message: "Consultation ID is required" });
+    }
+
+    const consultation = await videoConsultations.findOne({
+      _id: id,
+      userId
+    });
+
+    console.log("Consultation found:", consultation);
+
+    if (!consultation) {
+      return res.status(404).json({
+        success: false,
+        message: "Consultation not found for this user"
+      });
+    }
+
+    // --- FIXED STATUS CHECK ---
+    const status = consultation.status?.toLowerCase().trim();
+    console.log("Normalized Status:", status);
+
+    if (!["requested","approved"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot cancel a ${consultation.status} consultation`
+      });
+    }
+
+    consultation.status = "cancelled";
+    consultation.reasonForCancellation = reason || "Cancelled by user";
+    await consultation.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Consultation cancelled successfully"
+    });
+
+  } catch (error) {
+    console.error("Error cancelling consultation:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Server error"
+    });
+  }
+};
+
 
 
 

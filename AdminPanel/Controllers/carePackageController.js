@@ -34,7 +34,7 @@ exports.getAddCarePackage = async (req, res) => {
 };
 
 exports.saveCarePackage = async (req, res) => {
-    const { id, name, duration,days, description,videoConsultationCount ,perDayPrice,specializations,pauseCount} = req.body;
+    const { id, name, duration,days, description,videoConsultationCount ,perDayPrice,specializations,pauseCount,minDays} = req.body;
 
     const features = Array.isArray(req.body.features)
         ? req.body.features
@@ -101,6 +101,7 @@ if (specializations) {
             videoConsultationCount,
             perDayPrice,
             pauseCount,
+            minDays,
              specializations:parsedSpecializations
         };
 

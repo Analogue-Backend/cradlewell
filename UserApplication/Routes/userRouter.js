@@ -70,6 +70,7 @@ router
 
     router
     .post("/enroll-videoconsultation", authenticated, videoConsultation.makeVideoConsultation)
+    .post("/cancel-videoconsultation",authenticated,videoConsultation.cancelVideoConsultation)
     .get("/video-consultation-requests", authenticated, videoConsultation.getUserVideoConsultations)
     .post("/cancel-subscription", authenticated, cancelSubscription.requestCancelSubscription)
     .get("/subscription-status", authenticated, cancelSubscription.getSubscriptionStatus)

@@ -1,210 +1,237 @@
-{{>header}}
-
+{{> header}}
 <title>Video Consultations</title>
 
-<div class="row p-2" style="margin: 0px !important;">
+<div class="row p-2" style="margin:0!important;">
   <div class="col-md-12">
-    <div class="card mt-2" style="border-left: 2px solid black;">
-      <div class="card-header" style="background-color:#5F47FF; color:white;">
+    <div class="card mt-2" style="border-left:2px solid #5F47FF;">
+      <div class="card-header" style="background:#5F47FF;color:white;">
         <h4><b>Video Consultations</b></h4>
       </div>
 
       <div class="card-body p-2">
-        <div id="example1_wrapper">
-          <div class="row">
-            <div class="col-sm-12" style="overflow-x: auto;">
-              <table id="example2" class="datatable table table-bordered" style="width: 100%;">
-                <thead>
-                  <tr>
-                    <th>S.No</th>
-                    <th>User</th>
-                    <th>Baby</th>
-                    <th>Date</th>
-                    <th>Time</th>
-                    <th>Status</th>
-                    <th>Zoom Link</th>
-                    <th>Type Of Consultation Selected</th>
+        <div class="table-responsive">
+          <table id="videoConsultationTable"
+                 class="datatable table table-bordered table-striped"
+                 style="width:100%;">
+            <thead>
+              <tr>
+                <th>S.No</th>
+                <th>User</th>
+                <th>Baby</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Zoom Link</th>
+                <th>Consultation Type</th>
+                <th>Doctor</th>
+                <th>Actions</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
 
+            <tbody>
+              {{#each consultations}}
+              <tr>
+                <td>{{inc @index}}</td>
 
-                    <th>Doctor</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {{#each consultations}}
-                  <tr>
-                    <td>{{inc @index}}</td>
-                    <td>{{this.userId.profile.fullName}}<br><small>{{this.userId.email}}</small></td>
-                    <td>{{this.babyId.name}}</td>
-                    <td>{{DateTime7 this.date}}</td>
-                    <td>{{this.time}}</td>
-                    <td>
-                      {{#if (eq this.status "requested")}}
-                      <span class="badge bg-warning text-dark">Requested</span>
-                      {{else if (eq this.status "approved")}}
-                      <span class="badge bg-success">Approved</span>
-                      {{else if (eq this.status "rejected")}}
-                      <span class="badge bg-danger">Rejected</span>
-                      {{else}}
-                      <span class="badge bg-secondary">{{this.status}}</span>
-                      {{/if}}
-                    </td>
-                    <td>
-                      {{#if this.zoomLink}}
-                      <a href="{{this.zoomLink}}" class="btn btn-outline-dark btn-sm" target="_blank">
-                        <i class="fa-solid fa-video"></i> Join
-                      </a>
-                      {{else}}
-                      N/A
-                      {{/if}}
-                    </td>
-                    <td>{{this.specializationName}}</td>
-                    <td>{{#if this.doctorName}}{{this.doctorName}}{{else}}-{{/if}}</td>
-                    <td>
-                      {{#if (eq this.status "requested")}}
-                      <!-- Approve Button -->
-                      <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal"
-                        data-bs-target="#approveModal-{{this._id}}">
-                        Approve
-                      </button>
+                <td>
+                  {{this.userId.profile.fullName}} <br>
+                  <small>{{this.userId.email}}</small>
+                </td>
 
-                      <!-- Reject Button -->
-                      <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal"
-                        data-bs-target="#rejectModal-{{this._id}}">
-                        Reject
-                      </button>
-                      {{/if}}
+                <td>{{this.babyId.name}}</td>
+                <td>{{DateTime7 this.date}}</td>
+                <td>{{this.time}}</td>
 
-                      <!-- Delete Button (always visible) -->
-                      <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
-                        data-bs-target="#deleteModal-{{this._id}}">
-                        <i class="fas fa-trash"></i>
-                      </button>
-                    </td>
-                  </tr>
+                <td>
+                  {{#if (eq this.status "requested")}}
+                  <span class="badge bg-warning text-dark">Requested</span>
+                  {{else if (eq this.status "approved")}}
+                  <span class="badge bg-success">Approved</span>
+                  {{else if (eq this.status "rejected")}}
+                  <span class="badge bg-danger">Rejected</span>
+                  {{else}}
+                  <span class="badge bg-secondary">{{this.status}}</span>
+                  {{/if}}
+                </td>
 
-                  <!-- Approve Modal -->
-                  <div class="modal fade" id="approveModal-{{this._id}}" tabindex="-1"
-                    aria-labelledby="approveModalLabel-{{this._id}}" aria-hidden="true">
-                    <div class="modal-dialog" role="document">
-                      <div class="modal-content">
-                        <div class="modal-header text-white" style="background-color: #5F47FF;">
-                          <h5 class="modal-title" id="approveModalLabel-{{this._id}}">Approve Video Consultation</h5>
-                          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                            <i class="fas fa-times"></i>
-                          </button>
-                        </div>
-                        <form class="approveVideoForm" action="/admin/video-consultations/approve/{{this._id}}"
-                          method="POST" enctype="multipart/form-data">
-                          <input type="hidden" name="date" value="{{this.date}}">
-                          <input type="hidden" name="time" value="{{this.time}}">
-                          <div class="modal-body">
-                            <div class="form-group mb-3">
-                              <label><b>Select Doctor</b></label>
-                              <select name="doctorId" class="form-control" required>
-                                <option value="">-- Select Doctor --</option>
+                <td>
+                  {{#if this.zoomLink}}
+                  <a href="{{this.zoomLink}}" target="_blank"
+                     class="btn btn-outline-dark btn-sm">
+                    <i class="fa-solid fa-video"></i> Join
+                  </a>
+                  {{else}}
+                  N/A
+                  {{/if}}
+                </td>
 
-                                {{#if this.doctors.length}}
-                                {{#each this.doctors}}
-                                <option value="{{this._id}}">
-                                  {{this.doctorName}} ({{this.specializationName}})
-                                </option>
-                                {{/each}}
-                                {{else}}
-                                <option disabled>No doctors available for this specialization</option>
-                                {{/if}}
-                              </select>
-                            </div>
+                <td>{{this.specializationName}}</td>
 
-                            <div class="form-group">
-                              <label>Enter Zoom Meeting Link</label>
-                              <input type="text" class="form-control zoomLink" name="zoomLink"
-                                placeholder="https://zoom.us/..." required />
-                              <p class="text-muted mt-2">Please ensure the link is valid and accessible.</p>
-                              <small class="text-danger zoomError d-none">Please enter a valid Zoom link.</small>
-                            </div>
-                          </div>
-                          <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-success">Approve</button>
-                          </div>
-                        </form>
-                      </div>
-                    </div>
-                  </div>
+                <td>{{#if this.doctorName}}{{this.doctorName}}{{else}}-{{/if}}</td>
 
+                <td>
+                  {{#if (eq this.status "requested")}}
+                  <button class="btn btn-success btn-sm" data-bs-toggle="modal"
+                          data-bs-target="#approveModal-{{this._id}}">
+                    Approve
+                  </button>
+                  <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
+                          data-bs-target="#rejectModal-{{this._id}}">
+                    Reject
+                  </button>
+                  {{/if}}
 
-                  <!-- Reject Modal -->
-                  <div class="modal fade" id="rejectModal-{{this._id}}" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog">
-                      <form action="/admin/video-consultations/reject/{{this._id}}" method="POST">
-                        <div class="modal-content">
-                          <div class="modal-header text-white" style="background-color: #5F47FF;">
-                            <h5 class="modal-title">Reject Video Consultation</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                              <i class="fas fa-times"></i>
-                            </button>
-                          </div>
+                  {{#if (eq this.status "approved")}}
+                  <button class="btn btn-primary btn-sm" data-bs-toggle="modal"
+                          data-bs-target="#approveModal-{{this._id}}">
+                    Reassign
+                  </button>
+                  {{/if}}
 
-                          <div class="modal-body">
-                            <p>Are you sure you want to reject this video consultation?</p>
+                  <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
+                          data-bs-target="#deleteModal-{{this._id}}">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </td>
 
-                            <div class="form-group mb-3">
-                              <label for="reasonForRejection" class="form-label">Reason for Rejection:</label>
-                              <input type="text" id="reasonForRejection" name="reasonForRejection" class="form-control"
-                                placeholder="Enter reason..." required>
-                            </div>
-                          </div>
+                <td>
+                  {{#if (eq this.status "rejected")}}
+                  {{this.reasonForRejection}}
+                  {{else if (eq this.status "cancelled")}}
+                  {{this.reasonForCancellation}}
+                  {{else}}
+                  -
+                  {{/if}}
+                </td>
+              </tr>
+              {{/each}}
+            </tbody>
 
-                          <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-danger">Yes, Reject</button>
-                          </div>
-                        </div>
-                      </form>
-                    </div>
-                  </div>
-
-
-                  <!-- Delete Modal -->
-                  <div class="modal fade" id="deleteModal-{{this._id}}" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog">
-                      <div class="modal-content">
-                        <div class="modal-header text-white" style="background-color: #5F47FF;">
-                          <h5 class="modal-title">Delete Video Consultation</h5>
-                          <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                          </button>
-                        </div>
-                        <div class="modal-body">
-                          Are you sure you want to delete the video consultation for
-                          <strong>{{this.userId.profile.fullName}}</strong>?
-                        </div>
-
-                        <div class="modal-footer">
-                          <form action="/admin/video-consultations/delete/{{this._id}}" method="POST">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                            <button type="submit" class="btn btn-danger">Yes, Delete</button>
-                          </form>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {{/each}}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          </table>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
+<!-- ============================================================= -->
+<!-- ============ ALL MODALS OUTSIDE THE TABLE ==================== -->
+<!-- ============================================================= -->
+
+{{#each consultations}}
+
+<!-- APPROVE / REASSIGN MODAL -->
+<div class="modal fade" id="approveModal-{{this._id}}" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header text-white" style="background:#5F47FF;">
+        <h5 class="modal-title">
+          {{#if (eq this.status "approved")}}Reassign Doctor{{else}}Approve Consultation{{/if}}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form action="/admin/video-consultations/approve/{{this._id}}" method="POST">
+
+        <div class="modal-body">
+
+          <div class="mb-3">
+            <label><b>Select Doctor</b></label>
+            <select name="doctorId" class="form-select" required>
+              <option value="">-- Select Doctor --</option>
+              {{#each this.doctors}}
+              <option value="{{this._id}}">{{this.doctorName}} ({{this.specializationName}})</option>
+              {{/each}}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label><b>Zoom Link</b></label>
+            <input type="text" name="zoomLink" class="form-control"
+                   placeholder="https://zoom.us/..." required>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success">
+            {{#if (eq this.status "approved")}}Update{{else}}Approve{{/if}}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- REJECT MODAL -->
+<div class="modal fade" id="rejectModal-{{this._id}}" tabindex="-1">
+  <div class="modal-dialog">
+    <form action="/admin/video-consultations/reject/{{this._id}}" method="POST">
+      <div class="modal-content">
+
+        <div class="modal-header text-white" style="background:#5F47FF;">
+          <h5 class="modal-title">Reject Consultation</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <p>Are you sure you want to reject this consultation?</p>
+          <input type="text" name="reasonForRejection" class="form-control"
+                 placeholder="Reason..." required>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Reject</button>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- DELETE MODAL -->
+<div class="modal fade" id="deleteModal-{{this._id}}" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header text-white" style="background:#5F47FF;">
+        <h5 class="modal-title">Delete Consultation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        Are you sure you want to delete consultation for
+        <b>{{this.userId.profile.fullName}}</b>?
+      </div>
+
+      <div class="modal-footer">
+        <form action="/admin/video-consultations/delete/{{this._id}}" method="POST">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-danger">Delete</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{{/each}}
+
+
+<!-- ============================================================= -->
+<!-- DATATABLE SCRIPTS (WORKING) -->
+<!-- ============================================================= -->
+
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
@@ -212,103 +239,15 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const forms = document.querySelectorAll('.approveVideoForm');
-
-    function parseDateTime(dateStr, timeStr) {
-      // Handle time like "10:30AM" or "03:15PM"
-      const match = timeStr.match(/(\d{1,2}):(\d{2})(AM|PM)/i);
-      if (!match) return null;
-
-      let [_, hh, mm, period] = match;
-      hh = parseInt(hh);
-      mm = parseInt(mm);
-
-      if (period.toUpperCase() === 'PM' && hh !== 12) hh += 12;
-      if (period.toUpperCase() === 'AM' && hh === 12) hh = 0;
-
-      const date = new Date(dateStr);
-      date.setHours(hh, mm, 0, 0);
-      return date;
-    }
-
-    forms.forEach(form => {
-      form.addEventListener('submit', function (e) {
-        const dateInput = form.querySelector('input[name="date"]');
-        const timeInput = form.querySelector('input[name="time"]');
-
-        if (dateInput && timeInput) {
-          const selectedDateTime = parseDateTime(dateInput.value, timeInput.value);
-          const now = new Date();
-
-          if (!selectedDateTime || selectedDateTime < now) {
-            e.preventDefault();
-            alert("⚠ Cannot approve a video consultation for a past date or time. Please select a present or future slot.");
-            return;
-          }
-        }
-
-        // Zoom link validation
-        const zoomInput = form.querySelector('.zoomLink');
-        const zoomError = form.querySelector('.zoomError');
-        const zoomRegex = /^https:\/\/(www\.)?zoom\.us\/(j|my)\/[a-zA-Z0-9?=&]+$/;
-
-        if (!zoomRegex.test(zoomInput.value.trim())) {
-          e.preventDefault();
-          zoomError.classList.remove('d-none');
-          zoomInput.focus();
-        } else {
-          zoomError.classList.add('d-none');
-        }
-      });
-    });
-  });
-</script>
-
 
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const forms = document.querySelectorAll('.approveVideoForm');
-
-    forms.forEach(form => {
-      form.addEventListener('submit', function (e) {
-        const zoomInput = form.querySelector('.zoomLink');
-        const zoomError = form.querySelector('.zoomError');
-        const zoomRegex = /^https:\/\/(www\.)?zoom\.us\/(j|my)\/[a-zA-Z0-9?=&]+$/;
-
-        if (!zoomRegex.test(zoomInput.value.trim())) {
-          e.preventDefault();
-          zoomError.classList.remove('d-none');
-          zoomInput.focus();
-        } else {
-          zoomError.classList.add('d-none');
-        }
-      });
-    });
+$(document).ready(function () {
+  $('#videoConsultationTable').DataTable({
+    dom: 'Bfrtip',
+    buttons: ['excel', 'pdf', 'print'],
+    pageLength: 10
   });
+});
 </script>
-
-
-
-<script>
-  // Reset modal inputs on close
-  document.addEventListener('DOMContentLoaded', function () {
-    const modals = document.querySelectorAll('.modal');
-
-    modals.forEach(modal => {
-      modal.addEventListener('hidden.bs.modal', function () {
-        // Reset all forms inside the modal
-        const forms = modal.querySelectorAll('form');
-        forms.forEach(form => form.reset());
-
-        // Hide any validation or custom error messages
-        const zoomErrors = modal.querySelectorAll('.zoomError');
-        zoomErrors.forEach(err => err.classList.add('d-none'));
-      });
-    });
-  });
-</script>
-
 
 {{> footer}}
