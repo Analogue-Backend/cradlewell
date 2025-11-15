@@ -9,6 +9,7 @@ const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require("../../Models/notificationModel");
 const adminNotificationModel = require("../../Models/adminNotificationModel");
 const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteRequests");
+const videoConsultations = require("../../Models/videoConsultations");
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -276,6 +277,18 @@ exports.getSubscriptionStatus = async (req, res) => {
           status: { $in: ["pending"] },
         });
 
+         const allowedVC = Number(subscription.carePackageId?.videoConsultationCount || 0);
+
+        // Already used video consultations
+        const usedVC = await videoConsultations.countDocuments({
+          userId: userId,
+          babyId: subscription.babyId?._id,
+          status: { $in: ["approved", "completed"] },
+          date: { $gte: startDate, $lte: endDate },
+        });
+
+        const remainingVC = Math.max(allowedVC - usedVC, 0);
+
         return {
           subscriptionId: subscription._id,
           carePackageId: subscription.carePackageId._id,
@@ -295,10 +308,13 @@ exports.getSubscriptionStatus = async (req, res) => {
           pauseCount: subscription.carePackageId?.pauseCount,
           daysLeft,
           status: "active",
+           videoConsultationAllowed: allowedVC,
+          videoConsultationsUsed: usedVC,
+          videoConsultationsRemaining: remainingVC,
         };
       })
     )
-    console.log("subscriptions", subscriptions)
+    // console.log("subscriptions", subscriptions)
 
     const filteredResult = result.filter((sub) => sub !== null);
     return res.status(200).json({ subscriptions: filteredResult });

@@ -1,7 +1,5 @@
 const { handleFileUpload, updateFileUpload, deleteFile } = require("../../middlewares/auth");
-const validation = require("../../middlewares/validation");
 const NurseModel = require("../../Models/NurseModel");
-const CarePackage = require("../../Models/CarePackageModel")
 
 exports.createNurseProfile = async (req, res) => {
   try {
@@ -15,10 +13,9 @@ exports.createNurseProfile = async (req, res) => {
       qualification,
       specialization,
       experience,
-      preferredWorkingHours,
       address,
+      alternatePhoneNumber,
       time,
-      shift,
     } = req.body;
 
     console.log("Request Body:", req.body);
@@ -63,10 +60,9 @@ exports.createNurseProfile = async (req, res) => {
       qualification,
       specialization,
       experience,
-      preferredWorkingHours,
       address,
       time,
-      shift,
+      alternatePhoneNumber,
       document: documentPaths,
       isProfileSubmitted: true,
     };
@@ -79,25 +75,25 @@ exports.createNurseProfile = async (req, res) => {
 };
 
 
-exports.getTimeSlotsByDuration = async (req, res) => {
-  try {
-    const preferredWorkingHours = req.params.preferredWorkingHours;
-    const durationValue = preferredWorkingHours;
-    const packages = await CarePackage.find({ duration: durationValue });
-    const timeSlots = packages.flatMap(pkg => pkg.timeSlots || []);
+// exports.getTimeSlotsByDuration = async (req, res) => {
+//   try {
+//     const preferredWorkingHours = req.params.preferredWorkingHours;
+//     const durationValue = preferredWorkingHours;
+//     const packages = await CarePackage.find({ duration: durationValue });
+//     const timeSlots = packages.flatMap(pkg => pkg.timeSlots || []);
 
-    res.status(200).json({
-      success: true,
-      timeSlots: [...new Set(timeSlots)],
-    });
-  } catch (error) {
-    console.error("Error fetching time slots:", error);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
-  }
-};
+//     res.status(200).json({
+//       success: true,
+//       timeSlots: [...new Set(timeSlots)],
+//     });
+//   } catch (error) {
+//     console.error("Error fetching time slots:", error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Internal server error",
+//     });
+//   }
+// };
 
 exports.getNurseProfile = async (req, res) => {
   try {
@@ -113,6 +109,7 @@ exports.getNurseProfile = async (req, res) => {
 exports.editNurseProfile = async (req, res) => {
   try {
     const nurseId = req.nurseId;
+    console.log(nurseId)
     const {
       fullName,
       email,
@@ -122,11 +119,11 @@ exports.editNurseProfile = async (req, res) => {
       qualification,
       specialization,
       experience,
-      preferredWorkingHours,
       address,
-      time,
-      shift,
+      alternatePhoneNumber
     } = req.body;
+
+    console.log(req.body)
 
     // ✅ Find nurse
     const nurse = await NurseModel.findById(nurseId);
@@ -165,13 +162,12 @@ exports.editNurseProfile = async (req, res) => {
     if (aadhaarNumber) nurse.profile.aadhaarNumber = aadhaarNumber;
     if (gender) nurse.profile.gender = gender;
     if (dob) nurse.profile.dob = dob;
+    if(alternatePhoneNumber) nurse.profile.alternatePhoneNumber = alternatePhoneNumber;
     if (qualification) nurse.profile.qualification = qualification;
     if (specialization) nurse.profile.specialization = specialization;
     if (experience) nurse.profile.experience = experience;
-    if (preferredWorkingHours) nurse.profile.preferredWorkingHours = preferredWorkingHours;
     if (address) nurse.profile.address = address;
-    if (time) nurse.profile.time = time;
-    if(shift) nurse.profile.shift = shift;
+
 
     nurse.profile.isProfileSubmitted = true;
 

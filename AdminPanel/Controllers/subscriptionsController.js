@@ -139,31 +139,56 @@ exports.assignNurseToSlot = async (req, res) => {
     const primaryNurseData = await Nurse.findById(primaryNurse);
     const backupNurseData = backupNurse ? await Nurse.findById(backupNurse) : null;
 
-    // Generate date list for slot assignment
-    const dateList = getDateArray(startDate, endDate).map(date => ({
-      date,
-      timeSlot: selectedTimeSlot,
-      primaryNurse,
-      primaryNurseName: primaryNurseData?.profile?.fullName || "N/A",
-      backupNurse: backupNurse || null,
-      backupNurseName: backupNurseData?.profile?.fullName || null,
-      isCheckInCompleted: false,
-      isCheckoutCompleted: false,
-      checkInOtp: generateOtp(),
-      checkOutOtp: null
-    }));
-    const existingBooking = await Booking.findOne({ nurseId: primaryNurse });
-    const conflict = existingBooking?.bookings.some(b =>
-      dateList.some(d =>
-        new Date(b.date).toISOString().split('T')[0] === new Date(d.date).toISOString().split('T')[0] &&
-        b.timeSlot === d.timeSlot
-      )
-    );
-    if (conflict) {
-      req.flash("error", "Primary nurse is already assigned to another user in this time slot.");
-      return res.redirect("/admin/allSubscriptions");
-    }
+    // Generate date list from subscription
+    const allDates = getDateArray(startDate, endDate);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Fetch existing slot assignment
     let slotAssignment = await SlotAssignmentModel.findOne({ subscriptionId, babyId });
+
+    let finalDateList = [];
+
+    if (slotAssignment) {
+      // KEEP COMPLETED DAYS, UPDATE ONLY FUTURE DAYS
+      finalDateList = slotAssignment.dates.map(d => {
+        const dateOnly = new Date(d.date);
+        dateOnly.setHours(0, 0, 0, 0);
+
+        // Keep completed days
+        if (dateOnly < today) {
+          return d;
+        }
+
+        // Update future days
+        return {
+          ...d,
+          primaryNurse,
+          primaryNurseName: primaryNurseData?.profile?.fullName || "N/A",
+          backupNurse: backupNurse || null,
+          backupNurseName: backupNurseData?.profile?.fullName || null,
+          checkInOtp: generateOtp(),
+          checkOutOtp: null
+        };
+      });
+    } else {
+      // FIRST TIME ASSIGNMENT — assign for all days
+      finalDateList = allDates.map(date => ({
+        date,
+        timeSlot: selectedTimeSlot,
+        primaryNurse,
+        primaryNurseName: primaryNurseData?.profile?.fullName || "N/A",
+        backupNurse: backupNurse || null,
+        backupNurseName: backupNurseData?.profile?.fullName || null,
+        isCheckInCompleted: false,
+        isCheckoutCompleted: false,
+        checkInOtp: generateOtp(),
+        checkOutOtp: null
+      }));
+    }
+
+    // Save updated slot assignment
     if (!slotAssignment) {
       slotAssignment = new SlotAssignmentModel({
         subscriptionId,
@@ -173,7 +198,7 @@ exports.assignNurseToSlot = async (req, res) => {
         babyName: baby?.name || "N/A",
         packageName: carePackage?.name || "N/A",
         timeSlot: selectedTimeSlot,
-        dates: dateList,
+        dates: finalDateList,
       });
     } else {
       slotAssignment.userId = userId;
@@ -182,47 +207,65 @@ exports.assignNurseToSlot = async (req, res) => {
       slotAssignment.babyName = baby?.name || "N/A";
       slotAssignment.packageName = carePackage?.name || "N/A";
       slotAssignment.timeSlot = selectedTimeSlot;
-      slotAssignment.dates = dateList;
+      slotAssignment.dates = finalDateList;
     }
 
     await slotAssignment.save();
 
-    // Update subscription and nurse status
-    await CarePackageSubscription.findByIdAndUpdate(subscriptionId, { isNurseAssigned: true });
-    await Nurse.findByIdAndUpdate(primaryNurse, { status: "Assigned" });
-    const slotChangeReq = await SlotChangeRequest.findOne({ subscriptionId, status: "NursenotAssigned" });
-    if (slotChangeReq) {
-      slotChangeReq.status = "NurseAssigned";
-      await slotChangeReq.save();
-      await SlotChangeRequest.findByIdAndDelete(slotChangeReq._id);
+    // Remove OLD FUTURE BOOKINGS for previous nurse
+    if (slotAssignment) {
+      const prevNurseId = slotAssignment.dates[0]?.primaryNurse;
+
+      if (prevNurseId && prevNurseId !== primaryNurse) {
+        await Booking.updateOne(
+          { nurseId: prevNurseId },
+          { $pull: { bookings: { date: { $gte: today } } } }
+        );
+      }
     }
 
-    // Booking handling
-    const bookingData = dateList.map(d => ({
-      date: d.date,
-      timeSlot: d.timeSlot,
-      status: "booked"
-    }));
+    // BOOKING FOR NEW NURSE ONLY FOR FUTURE DATES
+    const futureBookingData = finalDateList
+      .filter(d => new Date(d.date) >= today)
+      .map(d => ({
+        date: d.date,
+        timeSlot: d.timeSlot,
+        status: "booked",
+      }));
 
     let nurseBooking = await Booking.findOne({ nurseId: primaryNurse });
+
     if (!nurseBooking) {
       nurseBooking = new Booking({
         nurseId: primaryNurse,
-        bookings: bookingData
+        bookings: futureBookingData,
       });
     } else {
-      nurseBooking.bookings.push(...bookingData);
+      nurseBooking.bookings.push(...futureBookingData);
     }
+
     await nurseBooking.save();
-    // Update user subscription status
-    if (user) {
-      user.subscriptionStatus = "assigned";
-      await user.save();
+
+    // Update subscription status
+    await CarePackageSubscription.findByIdAndUpdate(subscriptionId, {
+      isNurseAssigned: true,
+    });
+
+    // Update primary nurse status
+    await Nurse.findByIdAndUpdate(primaryNurse, { status: "Assigned" });
+
+    // Remove slot-change request if exists
+    const slotChangeReq = await SlotChangeRequest.findOne({ subscriptionId, status: "NursenotAssigned" });
+    if (slotChangeReq) {
+      await SlotChangeRequest.findByIdAndDelete(slotChangeReq._id);
     }
-    // Notifications
+
+    // Notifications — USER
     const title = "Nurse Assignment Update";
-    if (user?.fcmToken && user?.fcmTokenType) {
+
+    if (user?.fcmToken) {
       const body = `A nurse (${primaryNurseData?.profile?.fullName || "N/A"}) has been assigned to your care package (${carePackage?.name}).`;
+
       const response = await sendPushNotification(
         user._id,
         user.fcmToken,
@@ -245,12 +288,13 @@ exports.assignNurseToSlot = async (req, res) => {
           },
         ],
         status: response.success ? "sent" : "failed",
-        type: "nurseAssignment",
       });
     }
 
-    if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType) {
+    // Notifications — NURSE
+    if (primaryNurseData?.fcmToken) {
       const body = `You have been assigned to a new user (${user?.profile?.fullName || "N/A"}) for package (${carePackage?.name}).`;
+
       const response = await sendPushNotification(
         primaryNurseData._id,
         primaryNurseData.fcmToken,
@@ -259,6 +303,7 @@ exports.assignNurseToSlot = async (req, res) => {
         body,
         { type: "nurseAssignment", role: "nurse", subscriptionId }
       );
+
       await notificationModel.create({
         title,
         body,
@@ -272,20 +317,8 @@ exports.assignNurseToSlot = async (req, res) => {
           },
         ],
         status: response.success ? "sent" : "failed",
-        type: "nurseAssignment",
       });
     }
-
-    // One hour before notification scheduling
-    // if (primaryNurseData?.fcmToken && primaryNurseData?.fcmTokenType && user?.fcmToken && user?.fcmTokenType) {
-    //   await Promise.all(dateList.map(async (dateTime) => {
-    //     const dateStr = dateTime.date instanceof Date
-    //       ? dateTime.date.toISOString().split('T')[0]
-    //       : dateTime.date.split('T')[0];
-    //     const changeDateTime = convertUtc(dateStr, dateTime?.timeSlot.split("-")[0]);
-    //     await oneHourBeforeNotification(changeDateTime, primaryNurseData._id, subscriptionId, user._id);
-    //   }));
-    // }
 
     req.flash("success", "Nurse assigned successfully!");
     res.redirect("/admin/allSubscriptions");
@@ -296,6 +329,7 @@ exports.assignNurseToSlot = async (req, res) => {
     res.redirect("/admin/allSubscriptions");
   }
 };
+
 
 
 exports.getAvailableNurses = async (req, res) => {
@@ -328,11 +362,9 @@ exports.getAvailableNurses = async (req, res) => {
       profile: {
         specialization: n.profile.specialization,
         fullName: n.profile.fullName,
-        shift: n.profile.shift || 'N/A'
       },
       availableTimes: Array.isArray(n.profile.time) ? n.profile.time : (n.profile.time ? [n.profile.time] : []),
       bookedSlots: nurseBookingMap[n._id.toString()] || [],
-      shift: n.profile.shift || 'N/A'
     }));
     if (nurses.length === 0) {
       return res.status(200).json({
