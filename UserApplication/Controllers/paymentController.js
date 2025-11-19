@@ -154,14 +154,17 @@ exports.verifySubscriptionPayment = async (req, res) => {
       razorpayOrderId: razorpay_order_id,
     });
 
-    if (!subscription) return res.status(404).json({ message: "Subscription not found" });
+    if (!subscription)
+      return res.status(404).json({ message: "Subscription not found" });
+
+    // Update payment fields
     subscription.paymentStatus = "paid";
     subscription.razorpayPaymentId = razorpay_payment_id;
     subscription.subscribedAt = new Date();
     subscription.expiresAt = subscription.endDate;
     await subscription.save();
 
-
+    // Cancel other active subscriptions for same baby
     await UserSubscription.updateMany(
       {
         userId,
@@ -172,7 +175,6 @@ exports.verifySubscriptionPayment = async (req, res) => {
       { $set: { paymentStatus: "cancelled" } }
     );
 
-
     const user = await UserModel.findById(userId);
     if (user) {
       user.subscriptionStatus = "active";
@@ -181,7 +183,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
 
     const carePackage = await CarePackages.findById(carePackageId);
 
-
+    // Send push notification to user
     if (user && user.fcmToken && user.fcmTokenType) {
       const title = "Service Activated 🎉";
       const body = `Your service for ${carePackage.name} has been activated successfully.`;
@@ -212,6 +214,9 @@ exports.verifySubscriptionPayment = async (req, res) => {
       });
     }
 
+    // -------------------------------
+    // ADMIN NOTIFICATION #1 (Existing)
+    // -------------------------------
     await adminNotificationModel.create({
       userId: user._id,
       title: "New Service",
@@ -219,15 +224,30 @@ exports.verifySubscriptionPayment = async (req, res) => {
       type: "subscription",
     });
 
+    // ---------------------------------------
+    // ⭐ NEW: ADMIN NOTIFICATION #2 (UPDATED)
+    // ---------------------------------------
+    await adminNotificationModel.create({
+      userId: user._id,
+      title: "Subscription Updated",
+      description: `${user.profile.fullName} updated their subscription by making a new payment for ${carePackage.name}.`,
+      type: "subscription",
+    });
+
     return res.status(200).json({
       message: "Payment verified and service activated",
       subscription,
     });
+
   } catch (error) {
     console.error("Payment Verification Error:", error);
-    return res.status(500).json({ message: "Payment verification failed", error: error.message });
+    return res.status(500).json({
+      message: "Payment verification failed",
+      error: error.message,
+    });
   }
 };
+
 
 
 exports.getSubscriptionStatus = async (req, res) => {
