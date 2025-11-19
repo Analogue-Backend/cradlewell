@@ -3,6 +3,7 @@ const Settings = require("../../Models/settingsModel");
 const UserSubscription = require("../../Models/UserSubscriptionModel");
 const YogaSessions = require("../../Models/YogaSessions");
 const SlotAssignment = require("../../Models/SlotAssignmentModel");
+const videoConsultations = require("../../Models/videoConsultations");
 
 exports.getSettings = async (req, res) => {
   try {
