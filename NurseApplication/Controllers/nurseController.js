@@ -181,8 +181,6 @@ exports.editNurseProfile = async (req, res) => {
 };
 
 
-
-
 exports.getNurseDocuments = async (req, res) => {
   try {
     const nurseId = req.nurseId;
