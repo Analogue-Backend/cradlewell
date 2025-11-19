@@ -81,6 +81,7 @@ exports.addBaby = async (req, res) => {
       medicalHistoryFiles: medicalHistoryFilePaths,
       note,
     });
+    console.log(healthStatus)
     await newBaby.save();
     res.status(200).json({
       message: "Baby added successfully",
