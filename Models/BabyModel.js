@@ -12,7 +12,7 @@ const babySchema = new mongoose.Schema({
   headCircumference: { type: String },
   feeding: { type: String },
   vaccine: { type: String },
-  healthStatus: [{type: String }],
+  healthStatus: {type: String },
   hasMedicalHistory: { type: Boolean, default: false },
   medicalHistoryFiles: {type: [String],default: []},
   note: { type: String, maxlength: 500 }

@@ -260,5 +260,3 @@ exports.cancelVideoConsultation = async (req, res) => {
 
 
 
-
-
