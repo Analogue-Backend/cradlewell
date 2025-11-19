@@ -222,6 +222,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
 
     let adminTitle, adminDescription;
 
+    
     if (hadOldSubscription) {
       adminTitle = "Subscription Updated";
       adminDescription = `${user.profile.fullName} updated their subscription for ${carePackage.name}.`;
