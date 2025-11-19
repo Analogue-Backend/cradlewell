@@ -31,6 +31,35 @@ hbs.registerHelper('ifEquals', function (a, b, options) {
   return (a.toString() === b?.toString()) ? options.fn(this) : options.inverse(this);
 });
 
+hbs.registerHelper("timeAgoWithLimit", function (date, options) {
+    const now = new Date();
+    const past = new Date(date);
+    const diff = (now - past) / 1000; // seconds
+
+    const days = diff / (60 * 60 * 24);
+
+    // If more than 10 days → show formatted date
+    if (days > 10) {
+        // Call your existing helper
+        return options.data.root.formatDateForInput
+            ? options.data.root.formatDateForInput(date)
+            : date;  // fallback
+    }
+
+    // Below 10 days → show "time ago"
+    if (diff < 60) return `${Math.floor(diff)} sec ago`;
+
+    const mins = diff / 60;
+    if (mins < 60) return `${Math.floor(mins)} min ago`;
+
+    const hours = mins / 60;
+    if (hours < 24) return `${Math.floor(hours)} hrs ago`;
+
+    if (days < 7) return `${Math.floor(days)} days ago`;
+
+    const weeks = days / 7;
+    return `${Math.floor(weeks)} weeks ago`;
+});
 
 
     hbs.registerHelper('formatDate11', function (date) {

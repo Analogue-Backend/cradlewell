@@ -214,9 +214,6 @@ exports.verifySubscriptionPayment = async (req, res) => {
       });
     }
 
-    // -------------------------------
-    // ADMIN NOTIFICATION #1 (Existing)
-    // -------------------------------
     await adminNotificationModel.create({
       userId: user._id,
       title: "New Service",
@@ -224,9 +221,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
       type: "subscription",
     });
 
-    // ---------------------------------------
-    // ⭐ NEW: ADMIN NOTIFICATION #2 (UPDATED)
-    // ---------------------------------------
+  
     await adminNotificationModel.create({
       userId: user._id,
       title: "Subscription Updated",
