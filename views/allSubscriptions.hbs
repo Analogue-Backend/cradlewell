@@ -115,25 +115,25 @@
     }
 
     .assign-btn {
-    padding: 4px 12px !important;
-    font-size: 12px !important;
-    font-weight: 600;
-    border-radius: 6px !important;
-    text-align: center;
-    width: 80px;        /* perfect small rectangle */
-    display: inline-block;
-}
+        padding: 4px 12px !important;
+        font-size: 12px !important;
+        font-weight: 600;
+        border-radius: 6px !important;
+        text-align: center;
+        width: 80px;
+        /* perfect small rectangle */
+        display: inline-block;
+    }
 
-.assign-btn.assign {
-    background-color: #28a745;
-    color: white;
-}
+    .assign-btn.assign {
+        background-color: #28a745;
+        color: white;
+    }
 
-.assign-btn.reassign {
-    background-color: #ffc107;
-    color: black;
-}
-
+    .assign-btn.reassign {
+        background-color: #ffc107;
+        color: black;
+    }
 </style>
 
 <title>Subscriptions</title>
@@ -215,38 +215,32 @@
                                             No
                                             {{/if}}
                                         </td>
-                                     
-                                     <td>
-    <div class="d-flex justify-content-center">
 
-        {{!-- Past date = disable button --}}
-        {{#if (isPastDate this.endDate)}}
-            <a class="assign-btn reassign disabled position-relative" style="opacity:0.5;">
-                <i class="fa-solid fa-ban"></i>
-            </a>
-        {{else}}
+                                        <td>
+                                            <div class="d-flex justify-content-center">
 
-            {{#if this.isNurseAssigned}}
-                <a href="/admin/subscription/{{this._id}}"
-                   class="assign-btn reassign">
-                    Re-Assign
-                </a>
-            {{else}}
-                <a href="/admin/subscription/{{this._id}}"
-                   class="assign-btn assign">
-                    Assign
-                </a>
-            {{/if}}
+                                                {{!-- Past date = disable button --}}
+                                                {{#if (isPastDate this.endDate)}}
+                                                <a class="assign-btn reassign disabled position-relative"
+                                                    style="opacity:0.5;">
+                                                    <i class="fa-solid fa-ban"></i>
+                                                </a>
+                                                {{else}}
 
-        {{/if}}
+                                                {{#if this.isNurseAssigned}}
+                                                <a href="/admin/subscription/{{this._id}}" class="assign-btn reassign">
+                                                    Re-Assign
+                                                </a>
+                                                {{else}}
+                                                <a href="/admin/subscription/{{this._id}}" class="assign-btn assign">
+                                                    Assign
+                                                </a>
+                                                {{/if}}
 
-    </div>
-</td>
+                                                {{/if}}
 
-
-
-
-
+                                            </div>
+                                        </td>
 
                                     </tr>
                                     {{/each}}

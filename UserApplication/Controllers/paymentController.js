@@ -214,21 +214,30 @@ exports.verifySubscriptionPayment = async (req, res) => {
       });
     }
 
+     const hadOldSubscription = await UserSubscription.exists({
+      userId,
+      babyId: subscription.babyId,
+      paymentStatus: "cancelled",
+    });
+
+    let adminTitle, adminDescription;
+
+    if (hadOldSubscription) {
+      adminTitle = "Subscription Updated";
+      adminDescription = `${user.profile.fullName} updated their subscription for ${carePackage.name}.`;
+    } else {
+      adminTitle = "New Service";
+      adminDescription = `${user.profile.fullName} paid for ${carePackage.name}. Please assign a nurse.`;
+    }
+
     await adminNotificationModel.create({
       userId: user._id,
-      title: "New Service",
-      description: `${user.profile.fullName} paid for ${carePackage.name}. Please assign a nurse.`,
+      title: adminTitle,
+      description: adminDescription,
       type: "subscription",
     });
 
   
-    await adminNotificationModel.create({
-      userId: user._id,
-      title: "Subscription Updated",
-      description: `${user.profile.fullName} updated their subscription by making a new payment for ${carePackage.name}.`,
-      type: "subscription",
-    });
-
     return res.status(200).json({
       message: "Payment verified and service activated",
       subscription,
