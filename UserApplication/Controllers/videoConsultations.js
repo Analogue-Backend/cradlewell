@@ -1,4 +1,5 @@
 const { sendPushNotification } = require("../../middlewares/notification");
+const adminNotificationModel = require("../../Models/adminNotificationModel");
 const CarePackageModel = require("../../Models/CarePackageModel");
 const notificationModel = require("../../Models/notificationModel");
 const SpecilizationModel = require("../../Models/SpecilizationModel");
@@ -202,18 +203,11 @@ exports.cancelVideoConsultation = async (req, res) => {
     const { id, reason } = req.body;
     const userId = req.userId;
 
-    console.log("Incoming cancel request:", { id, userId });
-
     if (!id) {
       return res.status(400).json({ message: "Consultation ID is required" });
     }
 
-    const consultation = await videoConsultations.findOne({
-      _id: id,
-      userId
-    });
-
-    console.log("Consultation found:", consultation);
+    const consultation = await videoConsultations.findOne({ _id: id, userId });
 
     if (!consultation) {
       return res.status(404).json({
@@ -222,24 +216,35 @@ exports.cancelVideoConsultation = async (req, res) => {
       });
     }
 
-    // --- FIXED STATUS CHECK ---
+    // Normalize status
     const status = consultation.status?.toLowerCase().trim();
-    console.log("Normalized Status:", status);
 
-    if (!["requested","approved"].includes(status)) {
+    // Allow cancellation only for specific states
+    if (!["requested", "approved"].includes(status)) {
       return res.status(400).json({
         success: false,
         message: `Cannot cancel a ${consultation.status} consultation`
       });
     }
 
+    // Update consultation status
     consultation.status = "cancelled";
     consultation.reasonForCancellation = reason || "Cancelled by user";
     await consultation.save();
 
+    // Find user for notification
+    const user = await UserModel.findById(userId);
+
+    await adminNotificationModel.create({
+      userId: user._id,
+      title: "Cancel Video Consultation",
+      description: `${user?.profile?.fullName || "User"} cancelled Video Consultation.`,
+      type: "subscription",
+    });
+
     return res.status(200).json({
       success: true,
-      message: "Consultation cancelled successfully"
+      message: "Consultation cancelled successfully",
     });
 
   } catch (error) {
@@ -250,7 +255,6 @@ exports.cancelVideoConsultation = async (req, res) => {
     });
   }
 };
-
 
 
 
