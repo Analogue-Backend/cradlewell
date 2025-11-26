@@ -19,7 +19,6 @@ router
 
  router
  .post("/create-nurse-profile",nurseAuthenticated,nurseController.createNurseProfile)
- .get("/get-time-slots/:preferredWorkingHours",nurseAuthenticated,nurseController.getTimeSlotsByDuration)
  .put("/edit-nurse-profile",nurseAuthenticated,nurseController.editNurseProfile)
  .get("/get-nurse",nurseAuthenticated,nurseController.getNurseProfile)
  .get("/get-nurse-docs",nurseAuthenticated,nurseController.getNurseDocuments)

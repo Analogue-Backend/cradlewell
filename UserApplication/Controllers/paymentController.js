@@ -9,6 +9,7 @@ const { sendPushNotification } = require("../../middlewares/notification");
 const notificationModel = require("../../Models/notificationModel");
 const adminNotificationModel = require("../../Models/adminNotificationModel");
 const subscriptionDeleteRequests = require("../../Models/subscriptionDeleteRequests");
+const videoConsultations = require("../../Models/videoConsultations");
 
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -20,6 +21,7 @@ exports.subscribeToPackage = async (req, res) => {
     const userId = req.userId;
     const { carePackageId, selectedTimeSlot, startDate, endDate, babyId, duration } = req.body;
 
+    console.log( req.body)
     if (!carePackageId || !selectedTimeSlot || !startDate || !duration) {
       return res.status(400).json({ message: "Missing required fields" });
     }
@@ -33,7 +35,12 @@ exports.subscribeToPackage = async (req, res) => {
     if (!carePackage) return res.status(404).json({ message: "Care Package not found" });
 
     const finalDuration = Number(duration);
-    if (finalDuration < 7) return res.status(400).json({ message: "Duration must be at least 7 days" });
+    const days = carePackage.minDays || 1;
+    if (finalDuration < days) {
+      return res.status(400).json({
+        message: `Duration must be at least ${minDays} days`,
+      });
+    }
 
     const parsedStartDate = new Date(startDate);
     const parsedEndDate = new Date(endDate);
@@ -45,7 +52,7 @@ exports.subscribeToPackage = async (req, res) => {
       paymentStatus: "paid",
     });
 
-     let previousStartDate = null;
+    let previousStartDate = null;
     let previousEndDate = null;
 
     if (activeSubscription) {
@@ -59,11 +66,11 @@ exports.subscribeToPackage = async (req, res) => {
         return res.status(400).json({ message: "Upgrade must be higher package or longer duration" });
       }
 
-      basePrice = basePrice - currentPrice; 
+      basePrice = basePrice - currentPrice;
     }
 
     const setting = await settings.findOne();
-    const gstFraction = setting?.gstAmount ? parseFloat(setting.gstAmount) : 0.18; 
+    const gstFraction = setting?.gstAmount ? parseFloat(setting.gstAmount) : 0.18;
     const gstAmount = basePrice * gstFraction;
     const totalPrice = basePrice + gstAmount;
     const gstPercent = gstFraction * 100;
@@ -107,7 +114,7 @@ exports.subscribeToPackage = async (req, res) => {
       subscriptionId: newSubscription._id,
       key_id: process.env.RAZORPAY_KEY_ID,
       orderId: razorpayOrder.id,
-      amount: razorpayOrder.amount, 
+      amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
       details: {
         perDayPrice: parseFloat(carePackage.perDayPrice),
@@ -147,14 +154,17 @@ exports.verifySubscriptionPayment = async (req, res) => {
       razorpayOrderId: razorpay_order_id,
     });
 
-    if (!subscription) return res.status(404).json({ message: "Subscription not found" });
+    if (!subscription)
+      return res.status(404).json({ message: "Subscription not found" });
+
+    // Update payment fields
     subscription.paymentStatus = "paid";
     subscription.razorpayPaymentId = razorpay_payment_id;
     subscription.subscribedAt = new Date();
     subscription.expiresAt = subscription.endDate;
     await subscription.save();
 
-  
+    // Cancel other active subscriptions for same baby
     await UserSubscription.updateMany(
       {
         userId,
@@ -165,7 +175,6 @@ exports.verifySubscriptionPayment = async (req, res) => {
       { $set: { paymentStatus: "cancelled" } }
     );
 
-
     const user = await UserModel.findById(userId);
     if (user) {
       user.subscriptionStatus = "active";
@@ -174,7 +183,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
 
     const carePackage = await CarePackages.findById(carePackageId);
 
-
+    // Send push notification to user
     if (user && user.fcmToken && user.fcmTokenType) {
       const title = "Service Activated 🎉";
       const body = `Your service for ${carePackage.name} has been activated successfully.`;
@@ -205,22 +214,45 @@ exports.verifySubscriptionPayment = async (req, res) => {
       });
     }
 
+     const hadOldSubscription = await UserSubscription.exists({
+      userId,
+      babyId: subscription.babyId,
+      paymentStatus: "cancelled",
+    });
+
+    let adminTitle, adminDescription;
+
+    
+    if (hadOldSubscription) {
+      adminTitle = "Subscription Updated";
+      adminDescription = `${user.profile.fullName} updated their subscription for ${carePackage.name}.`;
+    } else {
+      adminTitle = "New Service";
+      adminDescription = `${user.profile.fullName} paid for ${carePackage.name}. Please assign a nurse.`;
+    }
+
     await adminNotificationModel.create({
       userId: user._id,
-      title: "New Service",
-      description: `${user.profile.fullName} paid for ${carePackage.name}. Please assign a nurse.`,
+      title: adminTitle,
+      description: adminDescription,
       type: "subscription",
     });
 
+  
     return res.status(200).json({
       message: "Payment verified and service activated",
       subscription,
     });
+
   } catch (error) {
     console.error("Payment Verification Error:", error);
-    return res.status(500).json({ message: "Payment verification failed", error: error.message });
+    return res.status(500).json({
+      message: "Payment verification failed",
+      error: error.message,
+    });
   }
 };
+
 
 
 exports.getSubscriptionStatus = async (req, res) => {
@@ -270,6 +302,18 @@ exports.getSubscriptionStatus = async (req, res) => {
           status: { $in: ["pending"] },
         });
 
+         const allowedVC = Number(subscription.carePackageId?.videoConsultationCount || 0);
+
+        // Already used video consultations
+        const usedVC = await videoConsultations.countDocuments({
+          userId: userId,
+          babyId: subscription.babyId?._id,
+          status: { $in: ["approved", "completed"] },
+          date: { $gte: startDate, $lte: endDate },
+        });
+
+        const remainingVC = Math.max(allowedVC - usedVC, 0);
+
         return {
           subscriptionId: subscription._id,
           carePackageId: subscription.carePackageId._id,
@@ -289,10 +333,13 @@ exports.getSubscriptionStatus = async (req, res) => {
           pauseCount: subscription.carePackageId?.pauseCount,
           daysLeft,
           status: "active",
+           videoConsultationAllowed: allowedVC,
+          videoConsultationsUsed: usedVC,
+          videoConsultationsRemaining: remainingVC,
         };
       })
     )
-    console.log("subscriptions", subscriptions)
+    // console.log("subscriptions", subscriptions)
 
     const filteredResult = result.filter((sub) => sub !== null);
     return res.status(200).json({ subscriptions: filteredResult });

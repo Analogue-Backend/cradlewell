@@ -4,7 +4,7 @@ const babySchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   name: { type: String, required: true },
   dob: { type: Date, required: true },
-  age: { type: Number, required: true },
+  age: { type: String, required: true },
   aadharNumber: { type: String },
   gender: { type: String, enum: ["Male", "Female", "Other"], required: true },
   birthWeight: { type: Number},
@@ -12,7 +12,7 @@ const babySchema = new mongoose.Schema({
   headCircumference: { type: String },
   feeding: { type: String },
   vaccine: { type: String },
-  healthStatus: [{type: String }],
+  healthStatus: {type: String },
   hasMedicalHistory: { type: Boolean, default: false },
   medicalHistoryFiles: {type: [String],default: []},
   note: { type: String, maxlength: 500 }

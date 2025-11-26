@@ -1,8 +1,10 @@
+const adminNotificationModel = require("../../Models/adminNotificationModel");
 const UserSubscription = require("../../Models/UserSubscriptionModel");
 
 exports.updateNurseVisit = async (req, res) => {
     try {
         const { subscriptionId, startDate, selectedTimeSlot } = req.body;
+        const userId = req.userId; 
         console.log(req.body);
 
         if (!startDate || !selectedTimeSlot) {
@@ -37,6 +39,15 @@ exports.updateNurseVisit = async (req, res) => {
         console.log("subscription----->2", subscription)
 
         await subscription.save();
+
+         const user = await UserModel.findById(userId);
+
+        await adminNotificationModel.create({
+            userId: user._id,
+            title: "Nurse Visit Updated",
+            description: `${user?.profile?.fullName || "User"} updated their nurse visit date & time slot.`,
+            type: "subscription",
+        });
 
         return res.status(200).json({
             message: "Nurse visit updated successfully.",

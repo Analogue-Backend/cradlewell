@@ -39,8 +39,6 @@
               {{#each nurses}}
               <option value="{{this._id}}">
                 {{this.profile.fullName}}
-                ({{#if this.profile.shift}}{{this.profile.shift}}{{else if this.shift}}{{this.shift}}{{else}}No Shift
-                Info{{/if}})
               </option>
               {{/each}}
 
@@ -152,10 +150,9 @@
 
         if (nurse && nurse._id && nurse.profile?.fullName) {
           const specialization = nurse.profile?.specialization || nurse.specialization || "No Specilizatioin Info";
-          const shift = nurse.profile?.shift || nurse.shift || "No Shift Info";
 
           const availableGroup = document.createElement("optgroup");
-          availableGroup.label = `${nurse.profile.fullName} ( ${shift} ) `;
+          availableGroup.label = `${nurse.profile.fullName} `;
 
           (nurse.availableTimes || []).forEach(time => {
             const isBooked = nurse.bookedSlots?.some(slot =>
@@ -167,7 +164,7 @@
               const option = document.createElement("option");
               option.value = nurse._id;
               option.dataset.slot = time;
-              option.textContent = `${nurse.profile.fullName} (${shift}) - ${specialization} ✅ Available`;
+              option.textContent = `${nurse.profile.fullName}  - ${specialization} ✅ Available`;
               availableGroup.appendChild(option);
             }
           });

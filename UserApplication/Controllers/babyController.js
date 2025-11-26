@@ -81,6 +81,7 @@ exports.addBaby = async (req, res) => {
       medicalHistoryFiles: medicalHistoryFilePaths,
       note,
     });
+    console.log(healthStatus)
     await newBaby.save();
     res.status(200).json({
       message: "Baby added successfully",
@@ -117,6 +118,7 @@ exports.getUserBabies = async (req, res) => {
           babyData.subscriptionId = subscription._id;
           babyData.packageId = subscription.carePackageId._id;
           babyData.packagePic = subscription.carePackageId.pic;
+          babyData.subscriptionEndDate = subscription.endDate;
         }
         return babyData;
       })

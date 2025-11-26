@@ -224,6 +224,8 @@
                                     style="max-height: 100px; border-radius: 6px;">
                             </div>
                             {{/if}}
+
+
                         </div>
 
                         <!-- Name -->
@@ -236,11 +238,11 @@
                             <small id="nameCounter" class="form-text text-muted">0 / 100 characters</small>
                         </div>
 
-                        {{!-- <div class="form-group col-md-4">
-                            <label>Price<span class="text-danger">*</span></label>
-                            <input type="number" name="price" id="price" class="form-control" min="1" max="999999"
-                                value="{{pkg.price}}" title="Enter up to 6 digits only" required>
-                        </div> --}}
+                        <div class="form-group col-md-4">
+                            <label>Minimum Days to Take Package<span class="text-danger">*</span></label>
+                            <input type="number" name="minDays" id="minDays" class="form-control" min="1" max="999999"
+                                value="{{pkg.minDays}}" title="Enter up to 6 digits only" required>
+                        </div>
                     </div>
 
                     <div class="row mt-2">
@@ -333,7 +335,7 @@
                         <div class="form-group col-md-6">
                             <label>Video Consultation Count<span class="text-danger">*</span></label>
                             <input type="number" name="videoConsultationCount" id="videoConsultationCount"
-                                class="form-control" min="1" max="99" value="{{pkg.videoConsultationCount}}"
+                                class="form-control" min="0" max="99" value="{{pkg.videoConsultationCount}}"
                                 title="Enter up to 2 digits only" required>
                         </div>
 
@@ -357,7 +359,7 @@
                     </div>
                     <div class="form-group col-md-6">
                         <label>Pause Count<span class="text-danger">*</span></label>
-                        <input type="number" name="pauseCount" id="pauseCount" class="form-control" min="1" max="99"
+                        <input type="number" name="pauseCount" id="pauseCount" class="form-control" min="0" max="99"
                             value="{{pkg.pauseCount}}" title="Enter up to 2 digits only" required>
 
                         {{!-- <div class="form-group col-md-6">
