@@ -335,54 +335,66 @@ exports.assignNurseToSlot = async (req, res) => {
 exports.getAvailableNurses = async (req, res) => {
   try {
     const { startDate, endDate } = req.query;
+
     if (!startDate || !endDate) {
-      return res.status(400).json({ flashMessage: "Start date and end date are required" });
+      return res.status(400).json({
+        flashMessage: "Start date and end date are required",
+      });
     }
 
     const start = new Date(startDate);
     const end = new Date(endDate);
 
-    const allNurses = await Nurse.find({ isApproved: true, status: { $ne: "Assigned" } });
+    // 1️⃣ Fetch all approved nurses (Assigned also allowed)
+    const allNurses = await Nurse.find({ isApproved: true });
 
-    const bookings = await Booking.find({
+    // 2️⃣ Fetch bookings that are actually BUSY (ignore PAUSED)
+    const busyBookings = await Booking.find({
       bookings: {
-        $elemMatch: { date: { $gte: start, $lte: end } }
-      }
+        $elemMatch: {
+          date: { $gte: start, $lte: end },
+          status: { $in: ["booked", "sick-leave", "casual-leave"] },
+        },
+      },
     });
 
-    const nurseBookingMap = {};
-    bookings.forEach(b => {
-      nurseBookingMap[b.nurseId.toString()] = b.bookings.filter(slot =>
-        slot.date >= start && slot.date <= end
-      );
-    });
+    // 3️⃣ Identify BUSY nurse IDs
+    const busyNurseIds = new Set(
+      busyBookings.map((b) => b.nurseId.toString())
+    );
 
-    const nurses = allNurses.map(n => ({
+    // 4️⃣ Filter AVAILABLE nurses (not busy)
+    const availableNurses = allNurses.filter(
+      (nurse) => !busyNurseIds.has(nurse._id.toString())
+    );
+
+    // 5️⃣ Format data
+    const nurses = availableNurses.map((n) => ({
       _id: n._id,
       profile: {
         specialization: n.profile.specialization,
         fullName: n.profile.fullName,
       },
-      availableTimes: Array.isArray(n.profile.time) ? n.profile.time : (n.profile.time ? [n.profile.time] : []),
-      bookedSlots: nurseBookingMap[n._id.toString()] || [],
+      availableTimes: Array.isArray(n.profile.time)
+        ? n.profile.time
+        : n.profile.time
+        ? [n.profile.time]
+        : [],
+      bookedSlots: [], // Because these nurses are available
     }));
-    if (nurses.length === 0) {
-      return res.status(200).json({
-        flashMessage: "No available nurses found for the selected date range",
-        nurses: []
-      });
-    }
 
     return res.status(200).json({
       flashMessage: "Available nurses fetched successfully",
-      nurses
+      nurses,
     });
-
   } catch (err) {
     console.error("Available nurse error:", err);
-    return res.status(500).json({ flashMessage: "Something went wrong, please try again later" });
+    return res.status(500).json({
+      flashMessage: "Something went wrong, please try again later",
+    });
   }
 };
+
 
 
 

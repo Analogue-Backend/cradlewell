@@ -1,3 +1,5 @@
+
+
 {{> header}}
 <title>Add Care Packages</title>
 
@@ -14,6 +16,16 @@
         transition: background-color 0.3s ease;
         margin-right: 10px;
     }
+
+
+    .disabled-select {
+        pointer-events: none;
+        opacity: 0.5;
+        background: #e9ecef;
+        cursor: not-allowed;
+    }
+
+
 
     .btn-primary {
         background-color: #5F47FF;
@@ -876,3 +888,53 @@
     renderOptions();
     }) ();
 </script>
+
+
+<script>
+    const countInput = document.getElementById("videoConsultationCount");
+    const selectHeader = document.getElementById("selectHeader");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+    const specializationsInput = document.getElementById("specializationsInput");
+    const placeholder = document.getElementById("placeholder");
+
+    function toggleSpecializationSelect() {
+        const value = Number(countInput.value);
+
+        if (value === 0) {
+            // Disable dropdown
+            selectHeader.classList.add("disabled-select");
+            dropdownMenu.style.display = "none";
+
+            placeholder.textContent = "Not required";
+            specializationsInput.value = "";
+        } else {
+            // Enable dropdown
+            selectHeader.classList.remove("disabled-select");
+            placeholder.textContent = "Select";
+        }
+    }
+
+    // Call on load
+    toggleSpecializationSelect();
+
+    // Call when input changes
+    countInput.addEventListener("input", toggleSpecializationSelect);
+
+    // CLICK HANDLER for opening dropdown
+    selectHeader.addEventListener("click", function () {
+        // If disabled → do nothing
+        if (selectHeader.classList.contains("disabled-select")) return;
+
+        // Toggle dropdown when ENABLED
+        dropdownMenu.style.display =
+            dropdownMenu.style.display === "block" ? "none" : "block";
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener("click", function (e) {
+        if (!selectHeader.contains(e.target) && !dropdownMenu.contains(e.target)) {
+            dropdownMenu.style.display = "none";
+        }
+    });
+</script>
+
