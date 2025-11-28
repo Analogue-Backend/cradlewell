@@ -522,10 +522,6 @@ exports.updateKycStatus = async (req, res) => {
 };
 
 
-
-
-
-
 exports.getNurse = async (req, res) => {
   try {
     const nurse = await NurseModel.find({ isApproved: false }).lean().sort({ createdAt: -1 });
@@ -540,6 +536,7 @@ exports.getNurse = async (req, res) => {
   }
 };
 
+
 exports.approveNurse = async (req, res) => {
   try {
     const nurseId = req.params.nurseId;
@@ -549,8 +546,8 @@ exports.approveNurse = async (req, res) => {
       nurseId,
       {
         isApproved: true,
-        formattedNurseId: formattedNurseId,
-        status: "Active"
+        formattedNurseId,
+        status: "Active",
       },
       { new: true }
     );
@@ -560,14 +557,53 @@ exports.approveNurse = async (req, res) => {
       return res.redirect("/admin/allUnapprovedNurses");
     }
 
+    // =====================================================
+    // 🔔 SEND PUSH NOTIFICATION (Same structure as your code)
+    // =====================================================
+    if (nurse?.fcmToken && nurse?.fcmTokenType) {
+      const title = "🎉 Account Approved";
+      const body = `Hi ${nurse.name || "Nurse"}, your account has been approved. You can now start accepting bookings.`;
+
+      const response = await sendPushNotification(
+        nurse._id,
+        nurse.fcmToken,
+        nurse.fcmTokenType,
+        title,
+        body,
+        {
+          type: "accountApproved",
+          role: "nurse",
+        }
+      );
+
+      await notificationModel.create({
+        title,
+        body,
+        recipients: [
+          {
+            userId: nurse._id,
+            fcmToken: nurse.fcmToken,
+            fcmTokenType: nurse.fcmTokenType,
+            responseId: response.responseId || null,
+            read: false,
+          },
+        ],
+        status: response.success ? "sent" : "failed",
+        type: "accountApproved",
+      });
+    }
+
+    // Flash message + redirect
     req.flash("success", "Nurse approved successfully");
     return res.redirect("/admin/allUnapprovedNurses");
+
   } catch (error) {
     console.error(error);
     req.flash("error", "Failed to approve nurse");
     return res.redirect("/admin/allUnapprovedNurses");
   }
 };
+
 
 
 exports.generateFormattedNurseId = async () => {
