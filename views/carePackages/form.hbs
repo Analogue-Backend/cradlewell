@@ -1,3 +1,5 @@
+
+
 {{> header}}
 <title>Add Care Packages</title>
 
@@ -13,6 +15,14 @@
         cursor: pointer;
         transition: background-color 0.3s ease;
         margin-right: 10px;
+    }
+
+
+    .disabled-select {
+        pointer-events: none;
+        opacity: 0.5;
+        background: #e9ecef;
+        cursor: not-allowed;
     }
 
     .btn-primary {
@@ -340,22 +350,29 @@
                         </div>
 
                         <div class="form-group col-md-6">
-                            <label>Type Of Video Consultations <span class="text-danger"></span></label>
+    <label>Type Of Video Consultations <span class="text-danger"></span></label>
 
-                            <div class="multi-select-container">
-                                <div class="select-header" id="selectHeader">
-                                    <span class="select-placeholder" id="placeholder">Select </span>
-                                </div>
+    <div class="multi-select-container">
+        <div class="select-header" id="selectHeader">
+            <span class="select-placeholder" id="placeholder">Select </span>
+        </div>
 
-                                <div class="dropdown-menu-custom" id="dropdownMenu">
-                                    <input type="text" class="search-input-custom" id="searchInput"
-                                        placeholder="Search here...">
-                                    <div id="optionsList"></div>
-                                </div>
-                            </div>
-                            <input type="hidden" name="specializations" id="specializationsInput" required>
-                            <small class="form-text text-muted">Click to select multiple specializations</small>
-                        </div>
+        <div class="dropdown-menu-custom" id="dropdownMenu">
+            <input type="text" class="search-input-custom" id="searchInput" placeholder="Search here...">
+            <div id="optionsList"></div>
+        </div>
+    </div>
+
+    <input type="hidden" name="specializations" id="specializationsInput">
+
+    <small class="form-text text-muted">Click to select multiple specializations</small>
+
+    <!-- INLINE ERROR -->
+    <small id="specializationError" class="text-danger" style="display:none;">
+        Please select at least one type of video consultation.
+    </small>
+</div>
+
                     </div>
                     <div class="form-group col-md-6">
                         <label>Pause Count<span class="text-danger">*</span></label>
@@ -876,3 +893,85 @@
     renderOptions();
     }) ();
 </script>
+
+
+<script>
+    const countInput = document.getElementById("videoConsultationCount");
+    const selectHeader = document.getElementById("selectHeader");
+    const dropdownMenu = document.getElementById("dropdownMenu");
+    const specializationsInput = document.getElementById("specializationsInput");
+    const placeholder = document.getElementById("placeholder");
+    const specializationError = document.getElementById("specializationError");
+
+    function toggleSpecializationSelect() {
+        const value = Number(countInput.value);
+
+        if (value === 0) {
+            // Disable dropdown
+            selectHeader.classList.add("disabled-select");
+            dropdownMenu.style.display = "none";
+
+            placeholder.textContent = "Not required";
+
+            // Clear selections & error
+            specializationsInput.value = "";
+            specializationError.style.display = "none";
+            selectHeader.style.border = "1px solid #ccc";
+        } else {
+            // Enable dropdown
+            selectHeader.classList.remove("disabled-select");
+            placeholder.textContent = "Select";
+        }
+    }
+
+    // Run on page load
+    toggleSpecializationSelect();
+
+    countInput.addEventListener("input", toggleSpecializationSelect);
+
+    // Toggle dropdown on click (if not disabled)
+    selectHeader.addEventListener("click", function () {
+        if (selectHeader.classList.contains("disabled-select")) return;
+
+        dropdownMenu.style.display =
+            dropdownMenu.style.display === "block" ? "none" : "block";
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener("click", function (e) {
+        if (!selectHeader.contains(e.target) && !dropdownMenu.contains(e.target)) {
+            dropdownMenu.style.display = "none";
+        }
+    });
+
+    // FORM VALIDATION
+    document.querySelector("form").addEventListener("submit", function (e) {
+        const count = Number(countInput.value);
+        const selected = specializationsInput.value.trim();
+
+        if (count > 0 && !selected) {
+            e.preventDefault();
+
+            // Show inline error
+            specializationError.style.display = "block";
+
+            // Highlight box
+            selectHeader.style.border = "1px solid red";
+
+            // Auto-scroll to field
+            selectHeader.scrollIntoView({ behavior: "smooth", block: "center" });
+
+            return;
+        }
+    });
+
+    // Hide error when user selects something
+    document.addEventListener("click", function () {
+        if (specializationsInput.value.trim() !== "") {
+            specializationError.style.display = "none";
+            selectHeader.style.border = "1px solid #ccc";
+        }
+    });
+</script>
+
+
