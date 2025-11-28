@@ -21,7 +21,7 @@ exports.subscribeToPackage = async (req, res) => {
     const userId = req.userId;
     const { carePackageId, selectedTimeSlot, startDate, endDate, babyId, duration } = req.body;
 
-    console.log( req.body)
+    console.log(req.body)
     if (!carePackageId || !selectedTimeSlot || !startDate || !duration) {
       return res.status(400).json({ message: "Missing required fields" });
     }
@@ -59,8 +59,21 @@ exports.subscribeToPackage = async (req, res) => {
       const currentPackage = await CarePackages.findById(activeSubscription.carePackageId);
       const currentPrice = activeSubscription.duration * parseFloat(currentPackage.perDayPrice);
 
+
       previousStartDate = activeSubscription.startDate;
       previousEndDate = activeSubscription.endDate;
+
+      const today = new Date();
+      const previousStart = new Date(previousStartDate);
+      const fortyEightHoursBeforeStart = new Date(previousStart.getTime() - 48 * 60 * 60 * 1000);
+
+      // ❌ If today is within 48 hours before subscription start date → block upgrade
+      if (today > fortyEightHoursBeforeStart) {
+        return res.status(400).json({
+          message: "Upgrade allowed only before 48 hours of subscription start date",
+        });
+      }
+
 
       if (basePrice <= currentPrice) {
         return res.status(400).json({ message: "Upgrade must be higher package or longer duration" });
@@ -215,7 +228,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
       });
     }
 
-     const hadOldSubscription = await UserSubscription.exists({
+    const hadOldSubscription = await UserSubscription.exists({
       userId,
       babyId: subscription.babyId,
       paymentStatus: "cancelled",
@@ -223,7 +236,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
 
     let adminTitle, adminDescription;
 
-    
+
     if (hadOldSubscription) {
       adminTitle = "Subscription Updated";
       adminDescription = `${user.profile.fullName} updated their subscription for ${carePackage.name}.`;
@@ -239,7 +252,7 @@ exports.verifySubscriptionPayment = async (req, res) => {
       type: "subscription",
     });
 
-  
+
     return res.status(200).json({
       message: "Payment verified and service activated",
       subscription,
@@ -303,7 +316,7 @@ exports.getSubscriptionStatus = async (req, res) => {
           status: { $in: ["pending"] },
         });
 
-         const allowedVC = Number(subscription.carePackageId?.videoConsultationCount || 0);
+        const allowedVC = Number(subscription.carePackageId?.videoConsultationCount || 0);
 
         // Already used video consultations
         const usedVC = await videoConsultations.countDocuments({
@@ -334,7 +347,7 @@ exports.getSubscriptionStatus = async (req, res) => {
           pauseCount: subscription.carePackageId?.pauseCount,
           daysLeft,
           status: "active",
-           videoConsultationAllowed: allowedVC,
+          videoConsultationAllowed: allowedVC,
           videoConsultationsUsed: usedVC,
           videoConsultationsRemaining: remainingVC,
         };
