@@ -236,6 +236,21 @@
   }
 
 
+.table-scroll,tbody {
+  max-height: 600px; 
+  overflow-y: auto !important;
+  overflow-x: auto;
+}
+
+
+
+#example2 thead th {
+  position: sticky !important;
+  top: 0;
+  z-index: 999 !important;
+  background: #5F47FF !important;
+  color: white !important;
+}
 
 
   /* Responsive Design */
@@ -335,7 +350,9 @@
             <div class="col-sm-12">
               <ol class="float-sm-right"></ol>
             </div>
-            <div class="col-sm-12" style="overflow-x: auto;">
+            <div class="col-sm-12 table-scroll">
+
+
               <table id="example2" class="datatable table table-bordered" style="width: 100%;">
                 <thead>
                   <tr>
@@ -388,28 +405,23 @@
                       {{else}}—{{/if}}
                     </td>
 
-                 <td>
-  <span class="kyc-status">
-    {{#if (eq this.profile.kycStatus "requested")}}
-      <!-- ✅ Active verify button when KYC is requested -->
-      <button 
-        class="verify-btn" 
-        data-bs-toggle="modal" 
-        data-bs-target="#kycModal"
-        style="background-color: #5F74FF; color: white; cursor: pointer;"
-        data-userid="{{this._id}}">
-        Verify Now
-      </button>
-    {{else}}
-      <!-- ❌ Disabled (blurred) button for other statuses -->
-      <button 
-        class="verify-btn" 
-        style="background-color: #5F74FF; color: white; filter: blur(1px); pointer-events: none;">
-        Verify Now
-      </button>
-    {{/if}}
-  </span>
-</td>
+                    <td>
+                      <span class="kyc-status">
+                        {{#if (eq this.profile.kycStatus "requested")}}
+                        <!-- ✅ Active verify button when KYC is requested -->
+                        <button class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal"
+                          style="background-color: #5F74FF; color: white; cursor: pointer;" data-userid="{{this._id}}">
+                          Verify Now
+                        </button>
+                        {{else}}
+                        <!-- ❌ Disabled (blurred) button for other statuses -->
+                        <button class="verify-btn"
+                          style="background-color: #5F74FF; color: white; filter: blur(1px); pointer-events: none;">
+                          Verify Now
+                        </button>
+                        {{/if}}
+                      </span>
+                    </td>
 
 
                     <!-- ✅ Subscription Status -->

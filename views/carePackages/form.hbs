@@ -1,5 +1,3 @@
-
-
 {{> header}}
 <title>Add Care Packages</title>
 
@@ -350,28 +348,29 @@
                         </div>
 
                         <div class="form-group col-md-6">
-    <label>Type Of Video Consultations <span class="text-danger"></span></label>
+                            <label>Type Of Video Consultations <span class="text-danger"></span></label>
 
-    <div class="multi-select-container">
-        <div class="select-header" id="selectHeader">
-            <span class="select-placeholder" id="placeholder">Select </span>
-        </div>
+                            <div class="multi-select-container">
+                                <div class="select-header" id="selectHeader">
+                                    <span class="select-placeholder" id="placeholder">Select </span>
+                                </div>
 
-        <div class="dropdown-menu-custom" id="dropdownMenu">
-            <input type="text" class="search-input-custom" id="searchInput" placeholder="Search here...">
-            <div id="optionsList"></div>
-        </div>
-    </div>
+                                <div class="dropdown-menu-custom" id="dropdownMenu">
+                                    <input type="text" class="search-input-custom" id="searchInput"
+                                        placeholder="Search here...">
+                                    <div id="optionsList"></div>
+                                </div>
+                            </div>
 
-    <input type="hidden" name="specializations" id="specializationsInput">
+                            <input type="hidden" name="specializations" id="specializationsInput">
 
-    <small class="form-text text-muted">Click to select multiple specializations</small>
+                            <small class="form-text text-muted">Click to select multiple specializations</small>
 
-    <!-- INLINE ERROR -->
-    <small id="specializationError" class="text-danger" style="display:none;">
-        Please select at least one type of video consultation.
-    </small>
-</div>
+                            <!-- INLINE ERROR -->
+                            <small id="specializationError" class="text-danger" style="display:none;">
+                                Please select at least one type of video consultation.
+                            </small>
+                        </div>
 
                     </div>
                     <div class="form-group col-md-6">
@@ -741,18 +740,18 @@
     (function () {
         // Initialize specializations data from Handlebars
         const specializations = [
-            {{#each specializations}}
+            {{ #each specializations }}
             { _id: '{{this._id}}', specializationName: '{{this.specializationName}}' },
-    {{/each}}
+    { {/each } }
         ];
 
     // Pre-selected specializations (for edit mode)
     const preSelectedIds = [
-        {{#if pkg.specializations}}
-    {{#each pkg.specializations}}
+        {{ #if pkg.specializations }}
+    { { #each pkg.specializations } }
     '{{this}}',
-        {{/each}}
-    {{/if }}
+        {{/each }}
+    { {/if } }
         ];
 
     let selectedItems = [];
@@ -965,7 +964,7 @@
         }
     });
 
-    // Hide error when user selects something
+    // Hide error when user selects somethingz
     document.addEventListener("click", function () {
         if (specializationsInput.value.trim() !== "") {
             specializationError.style.display = "none";
@@ -973,5 +972,3 @@
         }
     });
 </script>
-
-
