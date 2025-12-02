@@ -4,7 +4,10 @@ const SpecilizationModel = require("../../Models/SpecilizationModel");
 
 exports.getVideoConsultationSlots = async (req, res) => {
   try {
-    let { date, specializationId } = req.query;
+    const { date, specializationId } = req.body;   // ⬅ POST (body)
+
+    console.log(req.body)
+
     let filter = {};
 
     // If date is passed → get that date only
@@ -17,9 +20,11 @@ exports.getVideoConsultationSlots = async (req, res) => {
       filter.date = { $gte: queryDate, $lt: nextDay };
     }
 
-    let slots = await VideoConsultationSlot.find(filter).sort({ date: 1 }).lean();
+    let slots = await VideoConsultationSlot.find(filter)
+      .sort({ date: 1 })
+      .lean();
 
-    // 🌟 NEW — filter by specialization if provided
+    // Filter by specialization if provided
     if (specializationId) {
       const specialization = await SpecilizationModel.findById(specializationId);
       if (specialization) {
@@ -32,12 +37,12 @@ exports.getVideoConsultationSlots = async (req, res) => {
           return slot;
         });
 
-        // Remove days with no matching time slots
+        // Remove empty days
         slots = slots.filter(slot => slot.timeSlots.length > 0);
       }
     }
 
-    // 🚫 Filter past times for today
+    // Filter past times for today
     const now = new Date();
     slots = slots.map(slot => {
       const slotDate = new Date(slot.date);
@@ -50,7 +55,7 @@ exports.getVideoConsultationSlots = async (req, res) => {
           const [hours, minutes] = ts.startTime.split(":").map(Number);
           const slotTime = new Date(slotDate);
           slotTime.setHours(hours, minutes, 0, 0);
-          return slotTime > now;
+          return slotTime > now; // keep only future times
         });
       }
       return slot;
@@ -68,6 +73,7 @@ exports.getVideoConsultationSlots = async (req, res) => {
     });
   }
 };
+
 
 
 

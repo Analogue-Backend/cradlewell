@@ -604,6 +604,43 @@ exports.approveNurse = async (req, res) => {
   }
 };
 
+exports.updateUserStatus = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { isActive } = req.body; 
+  
+    if (isActive === false) {
+      const activeSub = await UserSubscriptionModel.findOne({
+        userId,
+        paymentStatus: "paid",
+        startDate: { $lte: new Date() },
+        endDate: { $gte: new Date() }
+      });
+
+      if (activeSub) {
+        return res.status(400).json({
+          success: false,
+          message: "❌ Cannot deactivate user — active subscription exists."
+        });
+      }
+    }
+
+    await User.findByIdAndUpdate(userId, { isActive });
+
+    res.json({
+      success: true,
+      message: `User is now ${isActive ? "Active" : "Inactive"}`
+    });
+
+  } catch (error) {
+    console.error("updateUserStatus error:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+
+
+
 
 
 exports.generateFormattedNurseId = async () => {

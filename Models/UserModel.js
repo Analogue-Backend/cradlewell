@@ -40,6 +40,12 @@ const userSchema = new mongoose.Schema({
     default: "inactive",
   },
 
+  isActive: {
+  type: Boolean,
+  default: true
+},
+
+
   createdAt: { type: Date, default: Date.now },
 });
 
