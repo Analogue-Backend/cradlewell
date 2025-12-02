@@ -354,13 +354,11 @@ exports.getUser = async (req, res) => {
     const usersWithSubscriptions = users.map(user => {
       return {
         ...user,
+        _id: user._id.toString(),
         subscriptions: subscriptionsMap[user._id] || [],
-
         subscriptionStatus: subscriptionsMap[user._id]?.[0]?.subscriptionStatus || "inactive"
       };
     });
-    console.log(usersWithSubscriptions)
-
     return res.render("allUsers", {
       users: usersWithSubscriptions,
       success: req.flash("success"),
@@ -604,51 +602,39 @@ exports.approveNurse = async (req, res) => {
     return res.redirect("/admin/allUnapprovedNurses");
   }
 };
-
-
-
 exports.updateUserStatus = async (req, res) => {
   try {
-    const { userId } = req.params;
-    const isActive = req.body.isActive ?? req.query.isActive;
-
-    if (isActive === undefined) {
-      req.flash("error", "Missing status value");
-        res.redirect("/admin/allUsers");
+    const userId = req.params.userId;
+    const userExists = await User.findById(userId);
+    if (!userExists) {
+      req.flash("error", "User not found");
+      return res.redirect("/admin/allUsers");
     }
-
-    const newStatus = isActive === "true" || isActive === true;
-
-    // ❌ Prevent deactivate if active subscription exists
+    const newStatus = !userExists.isActive
     if (newStatus === false) {
-      const activeSub = await UserSubscriptionModel.findOne({
+      const activeSubscription = await UserSubscriptionModel.findOne({
         userId,
         paymentStatus: "paid",
         startDate: { $lte: new Date() },
         endDate: { $gte: new Date() }
       });
-
-      if (activeSub) {
-        req.flash("error", "Cannot deactivate — active subscription found.");
-          res.redirect("/admin/allUsers");
+      if (activeSubscription) {
+        req.flash("error", "Cannot deactivate — active subscription found for this User");
+        return res.redirect("/admin/allUsers");
       }
     }
-
-    await User.findByIdAndUpdate(userId, { isActive: newStatus });
-
-    req.flash(
-      "success",
-      `User is now ${newStatus ? "Active" : "Inactive"}`
-    );
-
-      res.redirect("/admin/allUsers");
-
+    userExists.isActive = newStatus;
+    await userExists.save();
+    req.flash("success", `User is now ${newStatus ? "Active" : "Inactive"}`);
+    return res.redirect("/admin/allUsers");
   } catch (error) {
-    console.error("updateUserStatus error:", error);
-    req.flash("error", "Server error occurred");
-    res.redirect("/admin/allUsers");
+    console.log("updateUserStatus error:", error);
+    req.flash("error", "Internal server error");
+    return res.redirect("/admin/allUsers");
   }
 };
+
+
 
 
 

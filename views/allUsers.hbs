@@ -447,10 +447,15 @@
 
                     <td>{{this.profile.address}}</td>
                     <td>
-                   {{this.isActive}}
+                      <a href="/admin/users/status/{{this._id}}"
+                        class="btn btn-sm {{#if this.isActive}}btn-success{{else}}btn-warning{{/if}}">
+                        {{#if this.isActive}}
+                         <i class="fa-solid fa-user-check"></i> Active
+                        {{else}}
+                        <i class="fa-solid fa-user-slash"></i>InActive
+                        {{/if}}
+                      </a>
                     </td>
-
-
                     <td>
                       <div class="eye d-flex justify-content-center">
                         <a href="/admin/User/{{this._id}}" class="btn btn-md btn-info m-1">
