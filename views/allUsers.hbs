@@ -446,16 +446,10 @@
                     </td>
 
                     <td>{{this.profile.address}}</td>
-                    <td>{{#if this.isActive}}
-                      <button class="btn btn-danger toggle-active-btn" data-id="{{this._id}}" data-status="false">
-                        Inactivate
-                      </button>
-                      {{else}}
-                      <button class="btn btn-success toggle-active-btn" data-id="{{this._id}}" data-status="true">
-                        Activate
-                      </button>
-                      {{/if}}
+                    <td>
+                   {{this.isActive}}
                     </td>
+
 
                     <td>
                       <div class="eye d-flex justify-content-center">
@@ -668,33 +662,31 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 
-
 <script>
-document.addEventListener("click", async (e) => {
-  if (!e.target.classList.contains("toggle-active-btn")) return;
+  $(document).on("click", ".toggle-user-btn", function (e) {
+    e.preventDefault();
 
-  const userId = e.target.dataset.id;
-  const newStatus = e.target.dataset.status === "true";
+    let userId = $(this).data("id");
+    let current = $(this).data("active");
+    let newStatus = !current;
+    let button = $(this);
 
-  if (!confirm(`Are you sure you want to make the user ${newStatus ? "Active" : "Inactive"}?`)) return;
-
-  const res = await fetch(`/admin/user/${userId}/update-status`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ isActive: newStatus })
+    $.ajax({
+      url: `/admin/toggle-user-status/${userId}?isActive=${newStatus}`,
+      method: "POST",
+      success: function (res) {
+        if (res.success) {
+          button.data("active", newStatus);
+          button.text(newStatus ? "Deactivate" : "Activate");
+          button.toggleClass("btn-success btn-danger");
+        } else {
+          alert(res.message);
+        }
+      }
+    });
   });
-
-  const data = await res.json();
-
-  if (!data.success) {
-    alert(data.message);
-    return;
-  }
-
-  alert(data.message);
-  location.reload();
-});
 </script>
+
 
 
 

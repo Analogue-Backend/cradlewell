@@ -47,6 +47,9 @@ router
   .get("/allUnapprovedNurses", isAdmin, adminController.getNurse)
   .post("/nurse/:nurseId/approve", isAdmin, adminController.approveNurse)
   .get("/user/:userId/subscription", isAdmin, adminController.getUserSubscription)
+  .post("/users/status/:userId",adminController.updateUserStatus)
+
+
   .get("/user/:userId", isAdmin, adminController.viewUserBabies);
 
 

@@ -4,12 +4,12 @@ const SpecilizationModel = require("../../Models/SpecilizationModel");
 
 exports.getVideoConsultationSlots = async (req, res) => {
   try {
-    const { date, specializationId } = req.body;   // ⬅ POST (body)
+    const { date, specializationId } = req.body;
 
-    console.log(req.body)
+    console.log(date, specializationId)
 
     let filter = {};
-
+   
     // If date is passed → get that date only
     if (date) {
       const queryDate = new Date(date);

@@ -359,6 +359,7 @@ exports.getUser = async (req, res) => {
         subscriptionStatus: subscriptionsMap[user._id]?.[0]?.subscriptionStatus || "inactive"
       };
     });
+    console.log(usersWithSubscriptions)
 
     return res.render("allUsers", {
       users: usersWithSubscriptions,
@@ -604,12 +605,22 @@ exports.approveNurse = async (req, res) => {
   }
 };
 
+
+
 exports.updateUserStatus = async (req, res) => {
   try {
     const { userId } = req.params;
-    const { isActive } = req.body; 
-  
-    if (isActive === false) {
+    const isActive = req.body.isActive ?? req.query.isActive;
+
+    if (isActive === undefined) {
+      req.flash("error", "Missing status value");
+        res.redirect("/admin/allUsers");
+    }
+
+    const newStatus = isActive === "true" || isActive === true;
+
+    // ❌ Prevent deactivate if active subscription exists
+    if (newStatus === false) {
       const activeSub = await UserSubscriptionModel.findOne({
         userId,
         paymentStatus: "paid",
@@ -618,26 +629,26 @@ exports.updateUserStatus = async (req, res) => {
       });
 
       if (activeSub) {
-        return res.status(400).json({
-          success: false,
-          message: "❌ Cannot deactivate user — active subscription exists."
-        });
+        req.flash("error", "Cannot deactivate — active subscription found.");
+          res.redirect("/admin/allUsers");
       }
     }
 
-    await User.findByIdAndUpdate(userId, { isActive });
+    await User.findByIdAndUpdate(userId, { isActive: newStatus });
 
-    res.json({
-      success: true,
-      message: `User is now ${isActive ? "Active" : "Inactive"}`
-    });
+    req.flash(
+      "success",
+      `User is now ${newStatus ? "Active" : "Inactive"}`
+    );
+
+      res.redirect("/admin/allUsers");
 
   } catch (error) {
     console.error("updateUserStatus error:", error);
-    res.status(500).json({ success: false, message: "Server error" });
+    req.flash("error", "Server error occurred");
+    res.redirect("/admin/allUsers");
   }
 };
-
 
 
 

@@ -14,10 +14,10 @@ const userSchema = new mongoose.Schema({
     email: String,
     kycStatus: {
       type: String,
-      enum: ["notRequested","requested","pending", "accepted", "rejected"],
+      enum: ["notRequested", "requested", "pending", "accepted", "rejected"],
       default: "notRequested",
     }
-,
+    ,
     isProfileSubmitted: { type: Boolean, default: false },
     kycVerificationDate: Date,
     kycTimeSlot: { type: String },
@@ -41,9 +41,9 @@ const userSchema = new mongoose.Schema({
   },
 
   isActive: {
-  type: Boolean,
-  default: true
-},
+    type: Boolean,
+    default: true
+  },
 
 
   createdAt: { type: Date, default: Date.now },
