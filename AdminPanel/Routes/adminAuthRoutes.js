@@ -21,6 +21,7 @@ const reviewController = require("../../AdminPanel/Controllers/reviewController"
 const adminNotificationController = require("../Controllers/adminNotificationController");
 const doctorsController = require("../../AdminPanel/Controllers/doctorsController")
 const settings = require("../../AdminPanel/Controllers/settings");
+const multiAdminController = require("../../AdminPanel/Controllers/adminManagementController")
 
 
 
@@ -47,7 +48,7 @@ router
   .get("/allUnapprovedNurses", isAdmin, adminController.getNurse)
   .post("/nurse/:nurseId/approve", isAdmin, adminController.approveNurse)
   .get("/user/:userId/subscription", isAdmin, adminController.getUserSubscription)
-  .get("/users/status/:userId",adminController.updateUserStatus)
+  .get("/users/status/:userId", adminController.updateUserStatus)
 
 
   .get("/user/:userId", isAdmin, adminController.viewUserBabies);
@@ -83,7 +84,7 @@ router.get('/yoga-sessions', isAdmin, yogaController.getAllSessions)
 
 
 router.get('/allNurse', isAdmin, nurseController.getNurse)
-router.post('/toggle-nurse-status/:id',isAdmin,nurseController.toggleNurseStatus)
+router.post('/toggle-nurse-status/:id', isAdmin, nurseController.toggleNurseStatus)
 router.get('/allSubscriptions', isAdmin, subscriptionsController.getAllSubscriptions)
 router.get("/subscription/:id", isAdmin, subscriptionsController.viewSubscriptionAndAssignNurse);
 router.post("/subscription/assign-nurse/:id", isAdmin, subscriptionsController.assignNurseToSlot);
@@ -101,10 +102,10 @@ router.get('/settings', settingsController.allSettings)
   .post("/updateallsettings/:id", settings.updateSettings);
 
 
-  //nursesettings
-  router.get("/nursesettings",nurseSettingsController.nurseAllSettings);
-  router.get('/nursesupport',nurseSettingsController.nurseSupportDetails);
-  router.post('/updatenursesettings/:id',nurseSettingsController.updateNurseSettings);
+//nursesettings
+router.get("/nursesettings", nurseSettingsController.nurseAllSettings);
+router.get('/nursesupport', nurseSettingsController.nurseSupportDetails);
+router.post('/updatenursesettings/:id', nurseSettingsController.updateNurseSettings);
 
 
 
@@ -175,5 +176,16 @@ router.get("/specializations", doctorsController.allSpecializations);
 router.post("/specializations/add", doctorsController.addSpecialization);
 router.post("/specializations/update", doctorsController.updateSpecialization);
 router.get("/specializations/delete/:id", doctorsController.deleteSpecialization);
+
+
+
+router.get("/admins", multiAdminController.renderAdminsPage);
+router.post("/admins/add", multiAdminController.addAdmin);
+router.post("/admins/edit/:id", multiAdminController.editAdmin);
+router.get("/admins/delete/:id", multiAdminController.deleteAdmin);
+router.post(
+  "/admins/reset-password",
+  multiAdminController.resetAdminPassword);
+
 
 module.exports = router;

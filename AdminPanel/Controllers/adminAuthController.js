@@ -1,11 +1,12 @@
 const Admin = require("../../Models/AdminModel");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 const notifications = require("../../Models/notificationModel");
 const UserModel = require("../../Models/UserModel");
 const { sendPushNotification } = require("../../middlewares/notification");
 const sentPasswordMail = require("../../utils/mail");
 // const { generateOtp }=require("../../middlewares/auth");
 const { generatePassword } = require("../../middlewares/handlers");
+const MultiAdmin = require("../../Models/multiAdminModel")
 // const { isValidPassword } = require("../../middlewares/auth")
 
 
@@ -73,6 +74,8 @@ const registerAdmin = async (req, res) => {
   }
 };
 
+
+
 // Render Login Page
 const index = async (req, res) => {
   res.render('login', {
@@ -85,31 +88,50 @@ const index = async (req, res) => {
 const loginAdmin = async (req, res) => {
   try {
     const { email, password } = req.body;
-    const trimmedPassword = password.trim();
-    const admin = await Admin.findOne({ email });
-    if (!admin) {
-      req.flash("error", "Invalid login credentials. Please try again");
+    const normalizedEmail = email.toLowerCase().trim();
+
+    // 1️⃣ Check Super Admin
+    let user = await Admin.findOne({ email: normalizedEmail });
+    let role = "admin";
+
+    // 2️⃣ Check Sub Admin
+    if (!user) {
+      user = await MultiAdmin.findOne({ email: normalizedEmail });
+      role = "subadmin";
+    }
+
+    if (!user) {
+      req.flash("error", "Invalid login credentials");
       return res.redirect("/admin/login");
     }
-    const isMatch = await bcrypt.compare(trimmedPassword, admin.password);
-    console.log(admin.password);
+
+    // 3️⃣ Compare password
+    const isMatch = await bcrypt.compare(password, user.password);
+    console.log(isMatch)
     if (!isMatch) {
-      req.flash("error", "Invalid login credentials. Please try again");
+      req.flash("error", "Invalid login credentials");
       return res.redirect("/admin/login");
     }
+
+    // 4️⃣ Session
     req.session.admin = {
-      _id: admin._id,
-      name: admin.name,
-      email: admin.email,
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role
     };
-    req.flash("success", `Welcome, ${admin.name}!`);
-    res.redirect("/admin/dashboard");
+
+    req.flash("success", `Welcome, ${user.name}!`);
+    return res.redirect("/admin/dashboard");
+
   } catch (error) {
     console.error("Login error:", error);
-    req.flash("error", "Login failed! Please try again.");
+    req.flash("error", "Login failed");
     return res.redirect("/admin/login");
   }
 };
+
+
 
 const forgotPasswordPage = (req, res) => {
   try {
@@ -156,164 +178,6 @@ const sendGeneratedPassword = async (req, res) => {
   }
 };
 
-// const sendOtp = async (req, res) => {
-//     try {
-//         const { email } = req.body;
-//         const mailDetails = await isValidEmail(email);
-//         if (!mailDetails.isValid) {
-//             req.flash('error', 'Invalid email format');
-//             return res.redirect('/admin/forgot-password');
-//         }
-//         const adminExists = await Admin.findOne({ email: email });
-//         if (!adminExists) {
-//             req.flash("error", "Email does not have admin access");
-//             return res.redirect('/admin/forgot-password');
-//         }
-//         const generatedOtp = generateOtp().toString();
-//         console.log("generateotp:", generatedOtp);
-//         adminExists.otp = generatedOtp;
-//         adminExists.otpExpiresAt = Date.now() + 5 * 60 * 1000;
-//         await adminExists.save();
-//         const mailSuccess = await sentMail(generatedOtp, adminExists.email);
-//         if (mailSuccess) {
-//             req.flash("success", "Otp Sent Successfully");
-//             return res.redirect(`/admin/otp?email=${email}`);
-//         } else {
-//             req.flash("error", "Failed to send Otp");
-//             return res.redirect("/admin/forgot-password");
-//         }
-//     } catch (error) {
-//         console.log(error);
-//         req.flash("error", "Internal server error");
-//         return res.redirect("/admin/login");
-//     }
-// };
-
-//   const otpGet = async (req, res) => {
-//     try {
-//         const email = req.query.email;
-
-//         if (!email) {
-//             return res.redirect('/admin/forgot-password');
-//         }
-//         const admin = await Admin.findOne({ email });
-//         if (!admin || !admin.otp) {
-//             req.flash("error", "No OTP generated for this email");
-//             return res.redirect('/admin/forgot-password');
-//         }
-//         return res.render('otpScreen', {
-//             Email: email,
-//             success: req.flash('success'),
-//             error: req.flash('error')
-//         });
-//     } catch (error) {
-//         console.log(error);
-//         req.flash("error", "Internal server error");
-//         return res.redirect("/admin/forgot-password");
-//     }
-// };
-
-//  const verifyOtp = async (req, res) => {
-//   try {
-//     const { email, otp } = req.body;
-//     console.log(req.body)
-//     const admin = await Admin.findOne({ email });
-//     if (!admin) {
-//       req.flash("error", "Email not found");
-//       return res.redirect("/admin/forgot-password");
-//     }
-//     if (!admin.otp || !admin.otpExpiresAt) {
-//       req.flash("error", "No OTP generated for this email");
-//       return res.redirect(`/admin/otp?email=${email}`);
-//     }
-//     if (Date.now() > admin.otpExpiresAt) {
-//       req.flash("error", "OTP has expired");
-//       return res.redirect(`/admin/otp?email=${email}`);
-//     }
-//     if (otp !== admin.otp) {
-//         console.log("OTP:",otp)
-//       req.flash("error", "Invalid OTP");
-//       return res.redirect(`/admin/otp?email=${email}`);
-//     }
-//     admin.otp = "";
-//     admin.otpExpiresAt = null;
-//     await admin.save();
-//     req.session.email = email;
-//     req.session.otpVerified = true;
-
-//     return res.redirect(`/admin/updatePassword?email=${email}`);
-
-//   } catch (error) {
-//     console.error(error);
-//     req.flash("error", "Internal server error");
-//     return res.redirect("/admin/login");
-//   }
-// };
-
-
-//   const  updatePasswordGet = async (req, res) => {
-//         try {
-//             const referer = req.header('referer');
-//             const adminExists = await Admin.findOne({ email: req.query.email });
-//             if (!adminExists) {
-//                 req.flash('error', 'Internal server error');
-//                 return res.redirect(referer || '/');
-//             } else {
-//                 return res.render('updatePassword', {
-//                     success: req.flash('success'),
-//                     error: req.flash('error'),
-//                     Email: req.query.email
-//                 });
-//             }
-//         } catch (error) {
-//             console.log(error);
-//             req.flash("error", "Internal server error");
-//             return res.redirect("/admin/forgot-password");
-//         }
-//     };
-//   const  updatePasswordPost = async (req, res) => {
-//         try {
-//             const email = req.query.email || req.body.email
-//             const password = req.body.password;
-//             const confirmPassword = req.body.confirm_password;
-//             if (!confirmPassword) {
-//                 req.flash('error', 'Confirm password is a required field.');
-//                 return res.redirect('/admin/forgot-password')
-//             }
-//             if (password !== confirmPassword) {
-//                 req.flash("error", "Passwords do not match");
-//                 return res.redirect(`/admin/updatepassword?email=${email}`);
-//             }
-//             const matchPassword = isValidPassword(password);
-//             if (!matchPassword) {
-//                 req.flash("error", 'The password must be 8-14 characters long and include at least 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character. Please adjust your password accordingly.');
-//                 return res.redirect(`/admin/updatepassword?email=${email}`);
-//             }
-//             const adminExists = await Admin.findOne({ email });
-//             if (!adminExists) {
-//                 req.flash("error", "Admin not found");
-//                 return res.redirect("/admin/forgot-password");
-//             }
-//             const passwordMatch = await bcrypt.compare(password, adminExists.password);
-//             if (passwordMatch) {
-//                 req.flash("error", "This password has already been used. Please choose a different one.");
-//                 return res.redirect(`/admin/updatepassword?email=${email}`);
-//             }
-//             const hashedPassword = await bcrypt.hash(password, 10);
-//             const updatedPassword = await adminExists.updateOne({ $set: { password: hashedPassword } });
-//             if (!updatedPassword) {
-//                 return res.status(400).json({ message: 'Password update failed.' });
-//             }
-//             delete otpStore['email'];
-//             delete otpStore['otp'];
-//             req.flash("success", "Password updated successfully");
-//             return res.redirect("/admin/login");
-//         } catch (error) {
-//             console.log(error);
-//             req.flash("error", "Internal server error");
-//             return res.redirect("/admin/forgot-password");
-//         }
-//     };
 
 const logout = async (req, res) => {
   try {
