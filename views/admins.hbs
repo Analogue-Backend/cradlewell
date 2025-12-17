@@ -1,0 +1,272 @@
+{{> header}}
+<title>Admins</title>
+
+<style>
+  div.dt-buttons {
+    display: none;
+  }
+</style>
+
+<div class="row p-2" style="margin:0;">
+  <div class="col-md-12">
+    <div class="card mt-2" style="border-left:2px solid #5F47FF;">
+      <div class="card-header" style="background-color:#5F47FF;color:white;">
+        <h4 class="mb-0"><b>Admins</b></h4>
+      </div>
+
+      <div class="card-body p-2">
+
+        <!-- ADD ADMIN BUTTON -->
+        <div class="d-flex justify-content-end mb-2">
+          <button data-bs-toggle="modal" data-bs-target="#addAdminModal" class="btn"
+            style="background-color:#5F47FF;color:white;">
+            <i class="fa-solid fa-plus"></i> Add Admin
+          </button>
+        </div>
+
+        <!-- ADMIN TABLE -->
+        <div class="table-responsive">
+          <table class="table table-bordered datatable" style="width:100%;">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Mobile</th>
+                <th width="180">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each admins}}
+              <tr>
+                <td>{{this.name}}</td>
+                <td>{{this.email}}</td>
+                <td>{{this.mobile}}</td>
+                <td class="text-center">
+
+                  <!-- EDIT BUTTON -->
+                  <button class="btn btn-sm btn-warning editAdminBtn" data-id="{{this._id}}" data-name="{{this.name}}"
+                    data-email="{{this.email}}" data-mobile="{{this.mobile}}" data-bs-toggle="modal"
+                    data-bs-target="#editAdminModal">
+                    Edit
+                  </button>
+
+
+                  <button class="btn btn-sm btn-secondary resetPasswordBtn" data-id="{{this._id}}"
+                    data-name="{{this.name}}" data-bs-toggle="modal" data-bs-target="#resetPasswordModal">
+                    Reset Password
+                  </button>
+
+
+                  <!-- DELETE BUTTON -->
+                  <a href="/admin/admins/delete/{{this._id}}" onclick="return confirm('Delete this admin?')"
+                    class="btn btn-sm btn-danger">
+                    Delete
+                  </a>
+                </td>
+              </tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ADD ADMIN MODAL ===================== -->
+<div class="modal fade" id="addAdminModal" tabindex="-1">
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content">
+
+      <form action="/admin/admins/add" method="POST">
+
+        <div class="modal-header" style="background:#5F47FF;color:white;">
+          <h5 class="modal-title">Add Admin</h5>
+          <button type="button" class="btn-close custom-close" data-bs-dismiss="modal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="mb-2">
+            <label>Name</label>
+            <input name="name" class="form-control" required placeholder="Enter admin Name">
+          </div>
+
+          <div class="mb-2">
+            <label>Mobile</label>
+            <input name="mobile" class="form-control" type="tel" pattern="^[6-9][0-9]{9}$" maxlength="10"
+              placeholder="Enter 10-digit mobile number" title="Enter a valid 10-digit mobile number starting with 6–9">
+          </div>
+
+
+          <div class="mb-2">
+            <label>Email</label>
+            <input name="email" type="email" class="form-control" required
+              pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" placeholder="example@email.com"
+              title="Enter a valid email address in lowercase (e.g., admin@example.com)">
+          </div>
+
+          <div class="mb-2">
+            <label>Password</label>
+
+            <div class="input-group">
+              <input name="password" id="addAdminPassword" type="password" class="form-control" required minlength="8"
+                maxlength="14" pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,14}$"
+                title="Password must be 8–14 characters and include at least 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character (@$!%*?&).">
+
+              <span class="input-group-text" style="cursor:pointer;" onclick="togglePassword('addAdminPassword', this)">
+                <i class="fa-solid fa-eye"></i>
+              </span>
+            </div>
+          </div>
+
+
+
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-primary">Add Admin</button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================== EDIT ADMIN MODAL ===================== -->
+<div class="modal fade" id="editAdminModal" tabindex="-1">
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content">
+
+      <form action="/admin/admins/edit" method="POST">
+
+        <div class="modal-header" style="background:#5F47FF;color:white;">
+          <h5 class="modal-title">Edit Admin</h5>
+          <button type="button" class="btn-close custom-close" data-bs-dismiss="modal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <input type="hidden" name="adminId" id="editAdminId">
+
+          <!-- NAME -->
+          <div class="mb-2">
+            <label>Name</label>
+            <input name="name" id="editName" class="form-control" required minlength="3" maxlength="50"
+              pattern="^[A-Za-z ]+$" title="Name should contain only letters and spaces">
+          </div>
+
+          <!-- MOBILE -->
+          <div class="mb-2">
+            <label>Mobile</label>
+            <input name="mobile" id="editMobile" class="form-control" type="tel" pattern="^[6-9][0-9]{9}$"
+              maxlength="10" placeholder="10-digit mobile number"
+              title="Enter a valid 10-digit mobile number starting with 6–9">
+          </div>
+
+          <!-- EMAIL -->
+          <div class="mb-2">
+            <label>Email</label>
+            <input name="email" id="editEmail" type="email" class="form-control" required
+              pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" placeholder="admin@example.com"
+              title="Enter a valid lowercase email address">
+          </div>
+        </div>
+
+
+        <div class="modal-footer">
+          <button class="btn btn-success">Update Admin</button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================== RESET PASSWORD MODAL ===================== -->
+<div class="modal fade" id="resetPasswordModal" tabindex="-1">
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content">
+
+      <form action="/admin/admins/reset-password" method="POST">
+
+        <div class="modal-header" style="background:#5F47FF;color:white;">
+          <h5 class="modal-title">Reset Admin Password</h5>
+          <button type="button" class="btn-close custom-close" data-bs-dismiss="modal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <input type="hidden" name="adminId" id="resetAdminId">
+
+          <div class="mb-2">
+            <label>Admin Name</label>
+            <input type="text" id="resetAdminName" class="form-control" disabled>
+          </div>
+
+          <div class="mb-2">
+            <label>New Password</label>
+
+            <div class="input-group">
+              <input type="password" name="password" id="resetAdminPassword" class="form-control" required minlength="8"
+                maxlength="14" pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,14}$"
+                title="Password must be 8–14 characters and include at least 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character (@$!%*?&).">
+
+              <span class="input-group-text" style="cursor:pointer;"
+                onclick="togglePassword('resetAdminPassword', this)">
+                <i class="fa-solid fa-eye"></i>
+              </span>
+            </div>
+          </div>
+
+
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-danger">Reset Password</button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+
+
+
+{{> footer}}
+
+
+
+<script>
+  $(document).on("click", ".resetPasswordBtn", function () {
+    $("#resetAdminId").val($(this).data("id"));
+    $("#resetAdminName").val($(this).data("name"));
+  });
+</script>
+
+<script>
+  function togglePassword(inputId, el) {
+    const input = document.getElementById(inputId);
+    const icon = el.querySelector("i");
+
+    if (input.type === "password") {
+      input.type = "text";
+      icon.classList.remove("fa-eye");
+      icon.classList.add("fa-eye-slash");
+    } else {
+      input.type = "password";
+      icon.classList.remove("fa-eye-slash");
+      icon.classList.add("fa-eye");
+    }
+  }
+</script>
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">

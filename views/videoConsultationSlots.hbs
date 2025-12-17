@@ -41,9 +41,20 @@
 
                         <div id="new-slots-container">
                           <div class="row mb-2 g-2 slot-row">
+
                             <div class="col-md-6">
                               <input type="time" name="startTime" class="form-control" required>
                             </div>
+
+                            <div class="col-md-4">
+                              <select name="specialization" class="form-select" required>
+                                <option value="">Select Specialization</option>
+                                {{#each specializations}}
+                                <option value="{{this.specializationName}}">{{this.specializationName}}</option>
+                                {{/each}}
+                              </select>
+                            </div>
+
 
                             <div class="col-md-2">
                               <button type="button" class="btn btn-outline-danger w-100" disabled>
@@ -102,11 +113,16 @@
                           <td>
                             <div class="d-flex flex-wrap gap-1">
                               {{#each this.slots}}
-                              <span class="badge bg-info text-dark slot-badge">
-                                {{this.startTime}}
-                                {{#if this.duration}}<small>({{this.duration}}m)</small>{{/if}}
-                              </span>
+                              <div class="d-inline-flex align-items-center gap-1">
+                                <span class="badge bg-info text-dark slot-badge">
+                                  {{this.startTime}}
+                                </span>
+                                <span class="badge bg-warning text-dark slot-badge">
+                                  {{this.specialization}}
+                                </span>
+                              </div>
                               {{/each}}
+
                             </div>
                           </td>
                           <td>
@@ -272,6 +288,15 @@
   });
 </script>
 
+<script>
+  window.specializationsOptions = `
+    {{#each specializations}}
+      <option value="{{this.specializationName}}">{{this.specializationName}}</option>
+    {{/each}}
+  `;
+</script>
+
+
 
 <script>
   function addNewSlotRow() {
@@ -300,6 +325,12 @@
     <div class="col-6">
       <input type="time" name="startTime" class="form-control" required>
     </div>
+
+     <div class="col-4">
+        <select name="specialization" class="form-select" required>
+          ${window.specializationsOptions}
+        </select>
+      </div>
    
     <div class="col-2">
       <button type="button" class="btn btn-outline-danger w-100" onclick="this.closest('.slot-row').remove()">
@@ -327,6 +358,12 @@
         <div class="col-6">
           <input type="time" name="startTime" class="form-control" value="${slot.startTime}" required>
         </div>
+
+        <div class="col-4">
+  <select name="specialization" class="form-select" required>
+    ${window.specializationsOptions}
+  </select>
+</div>
       
         <div class="col-2">
           <button type="button" class="btn btn-outline-danger w-100" onclick="this.closest('.slot-row').remove()">
@@ -335,6 +372,9 @@
         </div>
       `;
         container.appendChild(div);
+
+        const select = div.querySelector("select[name='specialization']");
+        select.value = slot.specialization || "";
       });
     }
   }
@@ -373,13 +413,6 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 
-{{!-- <script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const datePicker = document.getElementById("datePicker");
-    const today = new Date().toISOString().split("T")[0];
-    datePicker.setAttribute("min", today); // ⛔ disables past dates
-  });
-</script> --}}
 {{>footer}}
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

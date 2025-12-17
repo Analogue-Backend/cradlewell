@@ -236,6 +236,22 @@
   }
 
 
+  .table-scroll,
+  tbody {
+    max-height: 600px;
+    overflow-y: auto !important;
+    overflow-x: auto;
+  }
+
+
+
+  #example2 thead th {
+    position: sticky !important;
+    top: 0;
+    z-index: 999 !important;
+    background: #5F47FF !important;
+    color: white !important;
+  }
 
 
   /* Responsive Design */
@@ -335,7 +351,9 @@
             <div class="col-sm-12">
               <ol class="float-sm-right"></ol>
             </div>
-            <div class="col-sm-12" style="overflow-x: auto;">
+            <div class="col-sm-12 table-scroll">
+
+
               <table id="example2" class="datatable table table-bordered" style="width: 100%;">
                 <thead>
                   <tr>
@@ -351,6 +369,7 @@
                     <th>Verify Kyc</th>
                     <th>Subscription Status</th>
                     <th style="width: 80px;">Address</th>
+                    <th>Active & InActive</th>
                     <th class="no-export">Action</th>
                   </tr>
                 </thead>
@@ -388,28 +407,23 @@
                       {{else}}—{{/if}}
                     </td>
 
-                 <td>
-  <span class="kyc-status">
-    {{#if (eq this.profile.kycStatus "requested")}}
-      <!-- ✅ Active verify button when KYC is requested -->
-      <button 
-        class="verify-btn" 
-        data-bs-toggle="modal" 
-        data-bs-target="#kycModal"
-        style="background-color: #5F74FF; color: white; cursor: pointer;"
-        data-userid="{{this._id}}">
-        Verify Now
-      </button>
-    {{else}}
-      <!-- ❌ Disabled (blurred) button for other statuses -->
-      <button 
-        class="verify-btn" 
-        style="background-color: #5F74FF; color: white; filter: blur(1px); pointer-events: none;">
-        Verify Now
-      </button>
-    {{/if}}
-  </span>
-</td>
+                    <td>
+                      <span class="kyc-status">
+                        {{#if (eq this.profile.kycStatus "requested")}}
+                        <!-- ✅ Active verify button when KYC is requested -->
+                        <button class="verify-btn" data-bs-toggle="modal" data-bs-target="#kycModal"
+                          style="background-color: #5F74FF; color: white; cursor: pointer;" data-userid="{{this._id}}">
+                          Verify Now
+                        </button>
+                        {{else}}
+                        <!-- ❌ Disabled (blurred) button for other statuses -->
+                        <button class="verify-btn"
+                          style="background-color: #5F74FF; color: white; filter: blur(1px); pointer-events: none;">
+                          Verify Now
+                        </button>
+                        {{/if}}
+                      </span>
+                    </td>
 
 
                     <!-- ✅ Subscription Status -->
@@ -432,6 +446,16 @@
                     </td>
 
                     <td>{{this.profile.address}}</td>
+                    <td>
+                      <a href="/admin/users/status/{{this._id}}"
+                        class="btn btn-sm {{#if this.isActive}}btn-success{{else}}btn-warning{{/if}}">
+                        {{#if this.isActive}}
+                         <i class="fa-solid fa-user-check"></i> Active
+                        {{else}}
+                        <i class="fa-solid fa-user-slash"></i>InActive
+                        {{/if}}
+                      </a>
+                    </td>
                     <td>
                       <div class="eye d-flex justify-content-center">
                         <a href="/admin/User/{{this._id}}" class="btn btn-md btn-info m-1">
@@ -641,6 +665,32 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+<script>
+  $(document).on("click", ".toggle-user-btn", function (e) {
+    e.preventDefault();
+
+    let userId = $(this).data("id");
+    let current = $(this).data("active");
+    let newStatus = !current;
+    let button = $(this);
+
+    $.ajax({
+      url: `/admin/toggle-user-status/${userId}?isActive=${newStatus}`,
+      method: "POST",
+      success: function (res) {
+        if (res.success) {
+          button.data("active", newStatus);
+          button.text(newStatus ? "Deactivate" : "Activate");
+          button.toggleClass("btn-success btn-danger");
+        } else {
+          alert(res.message);
+        }
+      }
+    });
+  });
+</script>
 
 
 

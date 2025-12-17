@@ -6,6 +6,10 @@ const timeSlotSchema = new mongoose.Schema({
     required: true,
     match: /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/ // Validates time format HH:MM
   },
+   specialization: {
+    type: String,
+    required: true
+  }
 
 });
 
@@ -14,6 +18,7 @@ const videoConsultationSlotSchema = new mongoose.Schema({
     type: Date,
     required: true
   },
+ 
   timeSlots: [timeSlotSchema]
 }, {
   timestamps: true

@@ -1,25 +1,50 @@
 const VideoConsultationSlot = require("../../Models/ConsultationSlot");
+const SpecilizationModel = require("../../Models/SpecilizationModel");
 
 
 exports.getVideoConsultationSlots = async (req, res) => {
   try {
-    let { date } = req.query;
+    const { date, specializationId } = req.body;
+
+    console.log(date, specializationId)
+
     let filter = {};
+   
+    // If date is passed → get that date only
     if (date) {
       const queryDate = new Date(date);
       queryDate.setHours(0, 0, 0, 0);
       const nextDay = new Date(queryDate);
       nextDay.setDate(queryDate.getDate() + 1);
+
       filter.date = { $gte: queryDate, $lt: nextDay };
     }
 
-    let slots = await VideoConsultationSlot.find(filter).sort({ date: 1 }).lean();
+    let slots = await VideoConsultationSlot.find(filter)
+      .sort({ date: 1 })
+      .lean();
 
-    // ⏰ Current date & time
+    // Filter by specialization if provided
+    if (specializationId) {
+      const specialization = await SpecilizationModel.findById(specializationId);
+      if (specialization) {
+        const specializationName = specialization.specializationName;
+
+        slots = slots.map(slot => {
+          slot.timeSlots = slot.timeSlots.filter(
+            ts => ts.specialization === specializationName
+          );
+          return slot;
+        });
+
+        // Remove empty days
+        slots = slots.filter(slot => slot.timeSlots.length > 0);
+      }
+    }
+
+    // Filter past times for today
     const now = new Date();
-
     slots = slots.map(slot => {
-      // If slot date is today, filter out past times
       const slotDate = new Date(slot.date);
       if (
         slotDate.getFullYear() === now.getFullYear() &&
@@ -30,13 +55,13 @@ exports.getVideoConsultationSlots = async (req, res) => {
           const [hours, minutes] = ts.startTime.split(":").map(Number);
           const slotTime = new Date(slotDate);
           slotTime.setHours(hours, minutes, 0, 0);
-          return slotTime > now;
+          return slotTime > now; // keep only future times
         });
       }
       return slot;
     });
 
-   
+    // Remove empty days
     slots = slots.filter(slot => slot.timeSlots.length > 0);
 
     res.json(slots);
@@ -48,6 +73,8 @@ exports.getVideoConsultationSlots = async (req, res) => {
     });
   }
 };
+
+
 
 
 

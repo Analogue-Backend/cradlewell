@@ -5,6 +5,7 @@ const { sendPushNotification } = require("../../middlewares/notification");
 const UserModel = require('../../Models/UserModel')
 const VideoConsultationSlot = require('../../Models/ConsultationSlot');
 const DoctorsModel = require("../../Models/DoctorsModel");
+const Specialization = require("../../Models/SpecilizationModel");
 
 
 exports.getAllVideoConsultationRequests = async (req, res) => {
@@ -275,127 +276,127 @@ exports.deleteVideoConsultation = async (req, res) => {
 };
 
 
+
+
 exports.getVideoConsultationSlots = async (req, res) => {
   try {
     const allSlots = await VideoConsultationSlot.find({}).sort({ date: -1 });
-    
-    // Format the data for display
+    const specializations = await Specialization.find({}); // ⬅ fetch list
+
     const formattedSlots = allSlots.map(slot => {
       const slotDate = new Date(slot.date);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      
+
       return {
         date: slot.date.toISOString().split('T')[0],
-        formattedDate: slotDate.toLocaleDateString('en-US', { 
-          year: 'numeric', 
-          month: 'long', 
-          day: 'numeric' 
+        formattedDate: slotDate.toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
         }),
         dayOfWeek: slotDate.toLocaleDateString('en-US', { weekday: 'long' }),
         slots: slot.timeSlots,
         isPast: slotDate < today
       };
     });
-    
-    res.render('videoConsultationSlots', { 
-      title: 'Video Consultation Slots',
+
+    res.render("videoConsultationSlots", {
+      title: "Video Consultation Slots",
       allSlots: formattedSlots,
-      success: req.flash('success'),
-      error: req.flash('error')
+      specializations,  // ⬅ pass to UI
+      success: req.flash("success"),
+      error: req.flash("error")
     });
-  } catch (error) {
-    console.error('Error fetching video consultation slots:', error);
-    req.flash('error', 'Failed to load consultation slots');
-    res.redirect('/admin/dashboard');
+  } catch (err) {
+    console.log(err);
+    req.flash("error", "Failed to load consultation slots");
+    res.redirect("/admin/dashboard");
   }
 };
+
 
 
 exports.createVideoConsultationSlots = async (req, res) => {
   try {
-    const { date, startTime } = req.body;
-    
+    const { date, startTime, specialization } = req.body;
 
     const existingSlot = await VideoConsultationSlot.findOne({ date: new Date(date) });
-    
     if (existingSlot) {
-      req.flash('error', 'Slots already exist for this date. Please edit instead.');
-      return res.redirect('/admin/videoConsultationSlots');
+      req.flash("error", "Slots already exist for this date.");
+      return res.redirect("/admin/videoConsultationSlots");
     }
-    
-    // Handle multiple time slots (if added via the UI)
-    const timeSlots = Array.isArray(startTime) ? 
-      startTime.map((time, index) => ({
-        startTime: time,
-      
-      })) : [{
-        startTime: startTime,
-      
-      }];
-    
-    // Remove duplicates
+
+    const timeSlots = Array.isArray(startTime)
+      ? startTime.map((time, index) => ({
+          startTime: time,
+          specialization: specialization[index]   // ⬅ add specialization
+        }))
+      : [{
+          startTime,
+          specialization
+        }];
+
     const uniqueSlots = timeSlots.filter((slot, index, self) =>
       index === self.findIndex(s => s.startTime === slot.startTime)
     );
-    
-    // Create new slot document
+
     const newSlot = new VideoConsultationSlot({
       date: new Date(date),
       timeSlots: uniqueSlots
     });
-    
+
     await newSlot.save();
-    
-    req.flash('success', 'Consultation slots created successfully');
-    res.redirect('/admin/videoConsultationSlots');
+
+    req.flash("success", "Consultation slots created successfully");
+    res.redirect("/admin/videoConsultationSlots");
   } catch (error) {
-    console.error('Error creating video consultation slots:', error);
-    req.flash('error', 'Failed to create consultation slots');
-    res.redirect('/admin/videoConsultationSlots');
+    console.error(error);
+    req.flash("error", "Failed to create slots");
+    res.redirect("/admin/videoConsultationSlots");
   }
 };
 
-// Update existing video consultation slots
+
+
+
 exports.updateVideoConsultationSlots = async (req, res) => {
   try {
-    const { date, startTime } = req.body;
-    
-    // Find the existing slot
+    const { date, startTime, specialization } = req.body;
+
     const existingSlot = await VideoConsultationSlot.findOne({ date: new Date(date) });
-    
     if (!existingSlot) {
-      req.flash('error', 'No slots found for this date');
-      return res.redirect('/admin/videoConsultationSlots');
+      req.flash("error", "No slots found");
+      return res.redirect("/admin/videoConsultationSlots");
     }
-    
-    // Handle multiple time slots
-    const timeSlots = Array.isArray(startTime) ? 
-      startTime.map((time, index) => ({
-        startTime: time,
-       
-      })) : [{
-        startTime: startTime,
-       
-      }];
-    
-    // Remove duplicates
+
+    const timeSlots = Array.isArray(startTime)
+      ? startTime.map((time, index) => ({
+          startTime: time,
+          specialization: specialization[index]  // ⬅
+        }))
+      : [{
+          startTime,
+          specialization
+        }];
+
     const uniqueSlots = timeSlots.filter((slot, index, self) =>
       index === self.findIndex(s => s.startTime === slot.startTime)
     );
-    
-    // Update the slot
+
     existingSlot.timeSlots = uniqueSlots;
     await existingSlot.save();
-    
-    req.flash('success', 'Consultation slots updated successfully');
-    res.redirect('/admin/videoConsultationSlots');
+
+    req.flash("success", "Slots updated successfully");
+    res.redirect("/admin/videoConsultationSlots");
   } catch (error) {
-    console.error('Error updating video consultation slots:', error);
-    req.flash('error', 'Failed to update consultation slots');
-    res.redirect('/admin/videoConsultationSlots');
+    console.error(error);
+    req.flash("error", "Failed to update consultation slots");
+    res.redirect("/admin/videoConsultationSlots");
   }
 };
+
+
 
 // Delete video consultation slots
 exports.deleteVideoConsultationSlots = async (req, res) => {

@@ -4,6 +4,7 @@ const fs = require("fs").promises;
 const User = require("../Models/UserModel");
 const Nurse = require("../Models/NurseModel");
 const admin = require("../Models/AdminModel")
+const MultiAdmin = require("../Models/multiAdminModel")
 
 // middlewares/auth.js
 exports.generateToken = (userId, tokenType) => {
@@ -89,32 +90,47 @@ exports.nurseAuthenticated = async (req, res, next) => {
   }
 };
 
-exports.isAdmin = async(req,res,next) => {
-  try{
-  if(!req.session.admin){
+
+
+exports.isAdmin = async (req, res, next) => {
+  try {
+    if (!req.session.admin) {
       req.flash("error", "Please log in first");
-    return res.redirect("/admin/login")
-  }
- 
-    const adminExists = await admin.findById(req.session.admin._id);
-   if(!adminExists){
-    req.flash("error", "Unauthorized");
-       return res.redirect("/admin/login");
-   }
-   req.session.admin = {
-            _id: adminExists._id,
-            name: adminExists.name,
-            email: adminExists.email,
-           
-        };
-        next();
-      }
-      catch (error) {
-        console.error("Admin auth error:", error);
-    req.flash("error","something went wrong");
+      return res.redirect("/admin/login");
+    }
+
+    const { _id, role } = req.session.admin;
+
+    let adminExists = null;
+
+    // ✅ Check correct collection based on role
+    if (role === "admin") {
+      adminExists = await admin.findById(_id);
+    } else if (role === "subadmin") {
+      adminExists = await MultiAdmin.findById(_id);
+    }
+
+    if (!adminExists) {
+      req.flash("error", "Unauthorized access");
+      return res.redirect("/admin/login");
+    }
+
+    // ✅ Refresh session safely
+    req.session.admin = {
+      _id: adminExists._id,
+      name: adminExists.name,
+      email: adminExists.email,
+      role
+    };
+
+    next();
+  } catch (error) {
+    console.error("Admin auth error:", error);
+    req.flash("error", "Something went wrong");
     return res.redirect("/admin/login");
   }
 };
+
  
 
 

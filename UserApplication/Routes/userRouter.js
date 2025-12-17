@@ -76,7 +76,7 @@ router
     .get("/subscription-status", authenticated, cancelSubscription.getSubscriptionStatus)
     .post("/slotchange-request", authenticated, slotChangeRequest.requestSlotChange)
     .post("/pause-subscription/:subscriptionId", authenticated, pauseSubscription.pauseSubscription)
-    .get("/video-consultation-slots",VideoConsultationSlots.getVideoConsultationSlots)
+    .post("/video-consultation-slots",VideoConsultationSlots.getVideoConsultationSlots)
     .post("/delete-account",authenticated,deleteAccount.deleteAccount)
     .get("/user-notifications",authenticated,notificationController.getNotificationsByUser)
     .delete("/delete-notifications/:notificationId",authenticated,notificationController.deleteNotification)

@@ -354,12 +354,11 @@ exports.getUser = async (req, res) => {
     const usersWithSubscriptions = users.map(user => {
       return {
         ...user,
+        _id: user._id.toString(),
         subscriptions: subscriptionsMap[user._id] || [],
-
         subscriptionStatus: subscriptionsMap[user._id]?.[0]?.subscriptionStatus || "inactive"
       };
     });
-
     return res.render("allUsers", {
       users: usersWithSubscriptions,
       success: req.flash("success"),
@@ -603,6 +602,41 @@ exports.approveNurse = async (req, res) => {
     return res.redirect("/admin/allUnapprovedNurses");
   }
 };
+exports.updateUserStatus = async (req, res) => {
+  try {
+    const userId = req.params.userId;
+    const userExists = await User.findById(userId);
+    if (!userExists) {
+      req.flash("error", "User not found");
+      return res.redirect("/admin/allUsers");
+    }
+    const newStatus = !userExists.isActive
+    if (newStatus === false) {
+      const activeSubscription = await UserSubscriptionModel.findOne({
+        userId,
+        paymentStatus: "paid",
+        startDate: { $lte: new Date() },
+        endDate: { $gte: new Date() }
+      });
+      if (activeSubscription) {
+        req.flash("error", "Cannot deactivate — active subscription found for this User");
+        return res.redirect("/admin/allUsers");
+      }
+    }
+    userExists.isActive = newStatus;
+    await userExists.save();
+    req.flash("success", `User is now ${newStatus ? "Active" : "Inactive"}`);
+    return res.redirect("/admin/allUsers");
+  } catch (error) {
+    console.log("updateUserStatus error:", error);
+    req.flash("error", "Internal server error");
+    return res.redirect("/admin/allUsers");
+  }
+};
+
+
+
+
 
 
 
