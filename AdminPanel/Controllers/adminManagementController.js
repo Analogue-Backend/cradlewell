@@ -36,8 +36,6 @@ exports.addAdmin = async (req, res) => {
       return res.redirect("/admin/admins");
     }
 
-
-
     // Check in MultiAdmin
     const existsInMultiAdmin = await MultiAdmin.findOne({ email: normalizedEmail });
     if (existsInMultiAdmin) {

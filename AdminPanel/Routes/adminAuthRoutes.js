@@ -22,6 +22,7 @@ const adminNotificationController = require("../Controllers/adminNotificationCon
 const doctorsController = require("../../AdminPanel/Controllers/doctorsController")
 const settings = require("../../AdminPanel/Controllers/settings");
 const multiAdminController = require("../../AdminPanel/Controllers/adminManagementController")
+const generalLeaveController = require("../../AdminPanel/Controllers/nurseGeneralLeaveController")
 
 
 
@@ -186,6 +187,10 @@ router.get("/admins/delete/:id",isAdmin, multiAdminController.deleteAdmin);
 router.post(
   "/admins/reset-password",
   multiAdminController.resetAdminPassword);
+
+router.get("/nurse-general-leaves", generalLeaveController.getAllGeneralLeaves);
+router.post("/nurse-general-leaves/approve/:leaveId",generalLeaveController.approveGeneralLeave);
+router.post("/nurse-general-leaves/reject/:leaveId", generalLeaveController.rejectGeneralLeave);
 
 
 module.exports = router;
