@@ -48,7 +48,8 @@ router
  .put("/notifications/:notificationId",nurseAuthenticated,notificationController.markNotificationAsRead)
 
  .post("/resend-checkout",nurseAuthenticated,nurseSlotsController.resendCheckoutOtp)
- .post("/apply-general-leave",nurseAuthenticated,applyGeneralLeaveController.applyGeneralLeave);
+ .post("/apply-general-leave",nurseAuthenticated,applyGeneralLeaveController.applyGeneralLeave)
+ .get("/get-general-leaves",nurseAuthenticated,applyGeneralLeaveController.getMyGeneralLeaves);
 
  
 module.exports = router;

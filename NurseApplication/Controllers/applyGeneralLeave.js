@@ -40,3 +40,22 @@ exports.applyGeneralLeave = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
+
+exports.getMyGeneralLeaves = async (req, res) => {
+  try {
+    const nurseId = req.nurseId;
+
+    const leaves = await NurseGeneralLeave.find({ nurseId })
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: leaves.length,
+      data: leaves
+    });
+
+  } catch (err) {
+    console.error("Get nurse leaves error:", err);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
