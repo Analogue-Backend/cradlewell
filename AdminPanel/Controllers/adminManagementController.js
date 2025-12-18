@@ -1,5 +1,6 @@
 const MultiAdmin = require("../../Models/multiAdminModel")
 const Admin = require("../../Models/AdminModel")
+const bcrypt = require("bcryptjs")
 
 exports.renderAdminsPage = async (req, res) => {
   try {
@@ -19,6 +20,10 @@ exports.renderAdminsPage = async (req, res) => {
 
 exports.addAdmin = async (req, res) => {
   try {
+    if (req.admin.role !== "admin") {
+      req.flash("error", "Access denied");
+      return res.redirect("/admin/admins");
+    }
     const { name, mobile, email, password } = req.body;
 
 
@@ -31,6 +36,8 @@ exports.addAdmin = async (req, res) => {
       return res.redirect("/admin/admins");
     }
 
+
+
     // Check in MultiAdmin
     const existsInMultiAdmin = await MultiAdmin.findOne({ email: normalizedEmail });
     if (existsInMultiAdmin) {
@@ -38,9 +45,6 @@ exports.addAdmin = async (req, res) => {
       return res.redirect("/admin/admins");
     }
 
- 
-
-    // Create sub admin
     await MultiAdmin.create({
       name,
       mobile,
@@ -63,6 +67,11 @@ exports.addAdmin = async (req, res) => {
 
 exports.editAdmin = async (req, res) => {
   try {
+
+    if (!req.session.admin || req.session.admin.role !== "admin") {
+      req.flash("error", "Access denied");
+      return res.redirect("/admin/admins");
+    }
     const { name, mobile, email } = req.body;
 
     await MultiAdmin.findByIdAndUpdate(req.params.id, {
@@ -71,10 +80,13 @@ exports.editAdmin = async (req, res) => {
       email
     });
 
+
+
     req.flash("success", "Admin updated successfully");
     res.redirect("/admin/admins");
   } catch (err) {
     req.flash("error", "Failed to update admin");
+    console.log(err)
     res.redirect("/admin/admins");
   }
 };
@@ -82,7 +94,16 @@ exports.editAdmin = async (req, res) => {
 
 exports.deleteAdmin = async (req, res) => {
   try {
+     if (!req.session.admin || req.session.admin.role !== "admin") {
+      req.flash("error", "Access denied");
+      return res.redirect("/admin/admins");
+    }
     await MultiAdmin.findByIdAndDelete(req.params.id);
+
+    if (req.admin.role !== "admin") {
+      req.flash("error", "Access denied");
+      return res.redirect("/admin/dashboard");
+    }
 
     req.flash("success", "Admin deleted successfully");
     res.redirect("/admin/admins");
@@ -95,7 +116,18 @@ exports.deleteAdmin = async (req, res) => {
 
 exports.resetAdminPassword = async (req, res) => {
   try {
+     if (!req.session.admin || req.session.admin.role !== "admin") {
+      req.flash("error", "Access denied");
+      return res.redirect("/admin/admins");
+    }
     const { adminId, password } = req.body;
+    console.log(adminId)
+    console.log(password)
+
+    if (req.admin.role !== "admin") {
+      req.flash("error", "Access denied");
+      return res.redirect("/admin/dashboard");
+    }
     const hashed = await bcrypt.hash(password, 10);
 
     await MultiAdmin.findByIdAndUpdate(adminId, {
@@ -107,6 +139,7 @@ exports.resetAdminPassword = async (req, res) => {
 
   } catch (err) {
     req.flash("error", "Failed to update password");
+    console.log(err)
     return res.redirect("/admin/admins");
   }
 };

@@ -51,6 +51,7 @@
                   </button>
 
 
+
                   <button class="btn btn-sm btn-secondary resetPasswordBtn" data-id="{{this._id}}"
                     data-name="{{this.name}}" data-bs-toggle="modal" data-bs-target="#resetPasswordModal">
                     Reset Password
@@ -141,7 +142,8 @@
   <div class="modal-dialog modal-md modal-dialog-centered">
     <div class="modal-content">
 
-      <form action="/admin/admins/edit" method="POST">
+      <!-- IMPORTANT: form has NO action initially -->
+      <form id="editAdminForm" method="POST">
 
         <div class="modal-header" style="background:#5F47FF;color:white;">
           <h5 class="modal-title">Edit Admin</h5>
@@ -151,42 +153,36 @@
         </div>
 
         <div class="modal-body">
-          <input type="hidden" name="adminId" id="editAdminId">
+          <input type="hidden" id="editAdminId">
 
-          <!-- NAME -->
           <div class="mb-2">
             <label>Name</label>
-            <input name="name" id="editName" class="form-control" required minlength="3" maxlength="50"
-              pattern="^[A-Za-z ]+$" title="Name should contain only letters and spaces">
+            <input id="editName" name="name" class="form-control" required minlength="3" maxlength="50"
+              pattern="^[A-Za-z ]+$" title="Only letters and spaces allowed">
           </div>
 
-          <!-- MOBILE -->
           <div class="mb-2">
             <label>Mobile</label>
-            <input name="mobile" id="editMobile" class="form-control" type="tel" pattern="^[6-9][0-9]{9}$"
-              maxlength="10" placeholder="10-digit mobile number"
-              title="Enter a valid 10-digit mobile number starting with 6–9">
+            <input id="editMobile" name="mobile" class="form-control" type="tel" pattern="^[6-9][0-9]{9}$"
+              maxlength="10" title="Enter valid 10-digit mobile number">
           </div>
 
-          <!-- EMAIL -->
           <div class="mb-2">
             <label>Email</label>
-            <input name="email" id="editEmail" type="email" class="form-control" required
-              pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" placeholder="admin@example.com"
-              title="Enter a valid lowercase email address">
+            <input id="editEmail" name="email" type="email" class="form-control" required
+              pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" title="Enter valid lowercase email">
           </div>
         </div>
-
 
         <div class="modal-footer">
           <button class="btn btn-success">Update Admin</button>
         </div>
 
       </form>
-
     </div>
   </div>
 </div>
+
 
 <!-- ===================== RESET PASSWORD MODAL ===================== -->
 <div class="modal fade" id="resetPasswordModal" tabindex="-1">
@@ -267,6 +263,24 @@
     }
   }
 </script>
+
+<script>
+  $(document).on("click", ".editAdminBtn", function () {
+    const id = $(this).attr("data-id");
+    const name = $(this).attr("data-name");
+    const email = $(this).attr("data-email");
+    const mobile = $(this).attr("data-mobile");
+
+    $("#editAdminId").val(id);
+    $("#editName").val(name);
+    $("#editEmail").val(email);
+    $("#editMobile").val(mobile);
+
+    $("#editAdminForm").attr("action", "/admin/admins/edit/" + id);
+  });
+</script>
+
+
 
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
