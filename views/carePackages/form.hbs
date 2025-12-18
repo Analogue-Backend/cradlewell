@@ -737,22 +737,24 @@
 </script>
 
 <script>
-    (function () {
-        // Initialize specializations data from Handlebars
-        const specializations = [
-            {{ #each specializations }}
-            { _id: '{{this._id}}', specializationName: '{{this.specializationName}}' },
-    { {/each } }
-        ];
+(function () {
+    const specializations = [
+        {{#each specializations}}
+        {
+            _id: "{{this._id}}",
+            specializationName: "{{this.specializationName}}"
+        }{{#unless @last}},{{/unless}}
+        {{/each}}
+    ];
 
-    // Pre-selected specializations (for edit mode)
+
     const preSelectedIds = [
-        {{ #if pkg.specializations }}
-    { { #each pkg.specializations } }
-    '{{this}}',
-        {{/each }}
-    { {/if } }
-        ];
+        {{#if pkg.specializations}}
+        {{#each pkg.specializations}}
+        "{{this}}"{{#unless @last}},{{/unless}}
+        {{/each}}
+        {{/if}}
+    ];
 
     let selectedItems = [];
     let isOpen = false;
