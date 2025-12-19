@@ -56,6 +56,15 @@ app.use(
   })
 );
 
+
+
+app.use((req, res, next) => {
+  res.locals.sessionAdmin = req.session.admin || null;
+  next();
+});
+
+
+
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 app.use(express.json({ limit: "50mb" }));
 // ... later ...
