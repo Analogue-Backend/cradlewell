@@ -100,7 +100,10 @@ exports.getNurseProfile = async (req, res) => {
     const nurseId = req.nurseId;
     const nurse = await NurseModel.findById(nurseId);
     if (!nurse) return res.status(404).json({ message: "Nurse not found" })
-    return res.status(200).json({ profile: nurse.profile });
+    return res.status(200).json({ profile: nurse.profile ,
+      status: nurse.status,  
+      isApproved: nurse.isApproved,
+       });
   } catch (error) {
     res.status(500).json({ message: 'Error fetching NurseProfile' })
   }

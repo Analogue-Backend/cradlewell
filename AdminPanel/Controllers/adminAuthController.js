@@ -158,6 +158,8 @@ const sendGeneratedPassword = async (req, res) => {
       req.flash("error", "Email does not have admin access");
       return res.redirect("/admin/forgot-password");
     }
+
+      
     const newPassword = generatePassword(12);
     adminExists.password = newPassword;
     await adminExists.save();
