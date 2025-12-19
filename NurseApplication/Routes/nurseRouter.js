@@ -9,6 +9,7 @@ const reviewsController = require("../../NurseApplication/Controllers/reviewsCon
 const nurseAttendanceController = require("../../NurseApplication/Controllers/nurseAttendanceController");
 const SettingsController = require("../../NurseApplication/Controllers/settingsController")
 const notificationController = require("../../NurseApplication/Controllers/notificationController")
+const applyGeneralLeaveController = require("../../NurseApplication/Controllers/applyGeneralLeave")
 const router = express.Router();
 
 // --- Nurse Login & OTP Routes ---
@@ -46,7 +47,9 @@ router
  .get("/nurse-notifications",nurseAuthenticated,notificationController.getNotificationsByUser)
  .put("/notifications/:notificationId",nurseAuthenticated,notificationController.markNotificationAsRead)
 
- .post("/resend-checkout",nurseAuthenticated,nurseSlotsController.resendCheckoutOtp);
+ .post("/resend-checkout",nurseAuthenticated,nurseSlotsController.resendCheckoutOtp)
+ .post("/apply-general-leave",nurseAuthenticated,applyGeneralLeaveController.applyGeneralLeave)
+ .get("/get-general-leaves",nurseAuthenticated,applyGeneralLeaveController.getMyGeneralLeaves);
 
  
 module.exports = router;

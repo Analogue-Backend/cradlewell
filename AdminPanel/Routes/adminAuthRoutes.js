@@ -13,7 +13,7 @@ const videoConsultations = require("../../AdminPanel/Controllers/videoConsultati
 const cancelSubscriptionRequests = require("../../AdminPanel/Controllers/cancelSubscriptionRequests");
 const slotChangeRequestsController = require("../../AdminPanel/Controllers/slotChangeRequests");
 const calander = require("../../AdminPanel/Controllers/calander")
-const { isAdmin } = require("../../middlewares/auth");
+const { isAdmin ,onlySuperAdmin} = require("../../middlewares/auth");
 const testController = require("../Controllers/testController");
 const deleteAccount = require("../../AdminPanel/Controllers/deleteAccountRequests");
 const reportController = require("../../AdminPanel/Controllers/reportController");
@@ -22,6 +22,7 @@ const adminNotificationController = require("../Controllers/adminNotificationCon
 const doctorsController = require("../../AdminPanel/Controllers/doctorsController")
 const settings = require("../../AdminPanel/Controllers/settings");
 const multiAdminController = require("../../AdminPanel/Controllers/adminManagementController")
+const generalLeaveController = require("../../AdminPanel/Controllers/nurseGeneralLeaveController")
 
 
 
@@ -161,30 +162,34 @@ router.get("/nurseReviews", isAdmin, reviewController.displayReviews);
 
 
 router.get('/allnotifications', isAdmin, adminNotificationController.renderAllNotifications)
-router.get('/allnotifications/:id', isAdmin, adminNotificationController.markNotificationAsRead)  //mark notification as read
+router.get('/allnotifications/:id', isAdmin, adminNotificationController.markNotificationAsRead)
 router.get('/deletenotification/:id', isAdmin, adminNotificationController.deleteNotification)
 
-router.get("/doctors", doctorsController.getAllDoctors);
-router.post("/doctors/add", doctorsController.addDoctor);
-router.post("/doctors/update", doctorsController.updateDoctor);
-router.get("/doctors/delete/:id", doctorsController.deleteDoctor);
-router.post("/doctors/toggle-status/:id", doctorsController.toggleDoctorStatus);
-router.get("/specializations", doctorsController.allSpecializations);
+router.get("/doctors", isAdmin,doctorsController.getAllDoctors);
+router.post("/doctors/add",isAdmin, doctorsController.addDoctor);
+router.post("/doctors/update",isAdmin, doctorsController.updateDoctor);
+router.get("/doctors/delete/:id", isAdmin,doctorsController.deleteDoctor);
+router.post("/doctors/toggle-status/:id",isAdmin,doctorsController.toggleDoctorStatus);
+router.get("/specializations", isAdmin ,doctorsController.allSpecializations);
 
 // specialization routes
-router.post("/specializations/add", doctorsController.addSpecialization);
-router.post("/specializations/update", doctorsController.updateSpecialization);
-router.get("/specializations/delete/:id", doctorsController.deleteSpecialization);
+router.post("/specializations/add",isAdmin, doctorsController.addSpecialization);
+router.post("/specializations/update",isAdmin, doctorsController.updateSpecialization);
+router.get("/specializations/delete/:id",isAdmin, doctorsController.deleteSpecialization);
 
 
 
-router.get("/admins", multiAdminController.renderAdminsPage);
-router.post("/admins/add", multiAdminController.addAdmin);
-router.post("/admins/edit/:id", multiAdminController.editAdmin);
-router.get("/admins/delete/:id", multiAdminController.deleteAdmin);
+router.get("/admins",isAdmin, multiAdminController.renderAdminsPage);
+router.post("/admins/add", isAdmin,multiAdminController.addAdmin);
+router.post("/admins/edit/:id",isAdmin, multiAdminController.editAdmin);
+router.get("/admins/delete/:id",isAdmin, multiAdminController.deleteAdmin);
 router.post(
   "/admins/reset-password",
   multiAdminController.resetAdminPassword);
+
+router.get("/nurse-general-leaves", generalLeaveController.getAllGeneralLeaves);
+router.post("/nurse-general-leaves/approve/:leaveId",generalLeaveController.approveGeneralLeave);
+router.post("/nurse-general-leaves/reject/:leaveId", generalLeaveController.rejectGeneralLeave);
 
 
 module.exports = router;

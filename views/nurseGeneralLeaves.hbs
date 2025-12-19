@@ -1,0 +1,96 @@
+{{> header}}
+<title>Nurse General Leaves</title>
+
+<div class="row p-2" style="margin: 0;">
+    <div class="col-md-12">
+        <div class="card mt-2" style="border-left: 2px solid black;">
+            <div class="card-header" style="background-color:#5F47FF; color:white;">
+                <h4><b>Nurse General Leave</b></h4>
+            </div>
+
+            <div class="card-body p-2">
+                <div id="example1_wrapper">
+                    <div class="row">
+                        <div class="col-sm-12" style="overflow-x: auto;">
+                            <table id="example2" class="datatable table table-bordered" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>Nurse Name</th>
+                                        <th>Phone</th>
+                                        <th>Leave Type</th>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {{#each leaves}}
+                                    <tr>
+                                        <td>{{this.nurseId.profile.fullName}}</td>
+                                        <td>{{this.nurseId.phoneNumber}}</td>
+                                        <td class="text-capitalize">{{this.type}}</td>
+                                        <td>{{formatDate this.fromDate}}</td>
+                                        <td>{{formatDate this.toDate}}</td>
+                                        <td>
+                                            {{#if (eq this.status "pending")}}
+                                            <span class="badge bg-warning">Pending</span>
+                                            {{else if (eq this.status "approved")}}
+                                            <span class="badge bg-success">Approved</span>
+                                            {{else}}
+                                            <span class="badge bg-danger">Rejected</span>
+                                            {{/if}}
+                                        </td>
+
+                                        <td>
+                                            {{#if (eq this.status "pending")}}
+                                            <form action="/admin/nurse-general-leaves/approve/{{this._id}}"
+                                                method="POST" style="display:inline;">
+                                                <button class="btn btn-sm btn-success">Approve</button>
+                                            </form>
+
+                                            <button class="btn btn-sm btn-danger" data-bs-toggle="modal"
+                                                data-bs-target="#rejectModal{{this._id}}">
+                                                Reject
+                                            </button>
+                                            {{else}}
+                                            —
+                                            {{/if}}
+                                        </td>
+                                    </tr>
+
+                                    <!-- Reject Modal -->
+                                    <div class="modal fade" id="rejectModal{{this._id}}">
+                                        <div class="modal-dialog modal-sm">
+                                            <form method="POST"
+                                                action="/admin/nurse-general-leaves/reject/{{this._id}}">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h6>Reject Leave</h6>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <textarea name="rejectionReason" class="form-control"
+                                                            placeholder="Reason" required></textarea>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button class="btn btn-secondary"
+                                                            data-bs-dismiss="modal">Cancel</button>
+                                                        <button class="btn btn-danger">Reject</button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    {{> footer}}
