@@ -20,7 +20,7 @@ exports.renderAdminsPage = async (req, res) => {
 
 exports.addAdmin = async (req, res) => {
   try {
-    if (req.admin.role !== "admin") {
+    if (!req.session.admin || req.session.admin.role !== "admin") {
       req.flash("error", "Access denied");
       return res.redirect("/admin/admins");
     }
@@ -92,7 +92,7 @@ exports.editAdmin = async (req, res) => {
 
 exports.deleteAdmin = async (req, res) => {
   try {
-     if (!req.session.admin || req.session.admin.role !== "admin") {
+    if (!req.session.admin || req.session.admin.role !== "admin") {
       req.flash("error", "Access denied");
       return res.redirect("/admin/admins");
     }
@@ -114,7 +114,7 @@ exports.deleteAdmin = async (req, res) => {
 
 exports.resetAdminPassword = async (req, res) => {
   try {
-     if (!req.session.admin || req.session.admin.role !== "admin") {
+    if (!req.session.admin || req.session.admin.role !== "admin") {
       req.flash("error", "Access denied");
       return res.redirect("/admin/admins");
     }
