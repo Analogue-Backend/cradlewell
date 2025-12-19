@@ -21,15 +21,21 @@ exports.initHelper = () => {
         return d.toISOString().split('T')[0]; // formats as yyyy-mm-dd
     });
     hbs.registerHelper("range", function (from, to, block) {
-  let result = "";
-  for (let i = from; i <= to; i++) {
-    result += block.fn(i);
-  }
-  return result;
-});
-hbs.registerHelper('ifEquals', function (a, b, options) {
-  return (a.toString() === b?.toString()) ? options.fn(this) : options.inverse(this);
-});
+        let result = "";
+        for (let i = from; i <= to; i++) {
+            result += block.fn(i);
+        }
+        return result;
+    });
+    hbs.registerHelper('ifEquals', function (a, b, options) {
+        return (a.toString() === b?.toString()) ? options.fn(this) : options.inverse(this);
+    });
+
+
+    hbs.registerHelper("eq", function (a, b) {
+        return a === b;
+    });
+
 
 
 
@@ -38,16 +44,16 @@ hbs.registerHelper('ifEquals', function (a, b, options) {
         return new Date(date).toISOString().split('T')[0]; // '2025-04-28'
     });
 
-hbs.registerHelper('contains', function(item, list, options) {
-    if (!list) return options.inverse(this);
+    hbs.registerHelper('contains', function (item, list, options) {
+        if (!list) return options.inverse(this);
 
-    const arr = Array.isArray(list) ? list : [list];
-    const strItem = item != null ? item.toString() : '';
+        const arr = Array.isArray(list) ? list : [list];
+        const strItem = item != null ? item.toString() : '';
 
-    const found = arr.some(i => i != null && i.toString() === strItem);
+        const found = arr.some(i => i != null && i.toString() === strItem);
 
-    return found ? options.fn(this) : options.inverse(this);
-});
+        return found ? options.fn(this) : options.inverse(this);
+    });
 
 
     hbs.registerHelper('formatDateForInput', function (date) {
@@ -153,47 +159,47 @@ hbs.registerHelper('contains', function(item, list, options) {
         return `${day.toString().padStart(2, '0')}-${month.toString().padStart(2, '0')}-${year}`;
     });
 
-  hbs.registerHelper("DateTime7", function (value) {
-  if (!value) return "";
+    hbs.registerHelper("DateTime7", function (value) {
+        if (!value) return "";
 
-  // Handle Mongoose date objects or plain JS dates
-  let dateValue = value;
-  if (typeof value === "object" && value.toISOString) {
-    dateValue = value.toISOString();
-  }
+        // Handle Mongoose date objects or plain JS dates
+        let dateValue = value;
+        if (typeof value === "object" && value.toISOString) {
+            dateValue = value.toISOString();
+        }
 
-  let date = new Date(dateValue);
-  if (isNaN(date.getTime())) {
-    return "Invalid Date";
-  }
+        let date = new Date(dateValue);
+        if (isNaN(date.getTime())) {
+            return "Invalid Date";
+        }
 
-  let year = date.getFullYear().toString();
-  let month = (date.getMonth() + 1).toString().padStart(2, "0");
-  let day = date.getDate().toString().padStart(2, "0");
+        let year = date.getFullYear().toString();
+        let month = (date.getMonth() + 1).toString().padStart(2, "0");
+        let day = date.getDate().toString().padStart(2, "0");
 
-  return `${day}-${month}-${year}`;
-});
+        return `${day}-${month}-${year}`;
+    });
 
-    hbs.registerHelper('isSelected', function(optionId, selectedArray) {
-    if (!selectedArray) return '';
-    return selectedArray.includes(optionId.toString()) ? 'selected' : '';
-});
+    hbs.registerHelper('isSelected', function (optionId, selectedArray) {
+        if (!selectedArray) return '';
+        return selectedArray.includes(optionId.toString()) ? 'selected' : '';
+    });
 
 
-hbs.registerHelper('formatDateForInput', function(date) {
-  if (!date) return '';
-  
-  const d = new Date(date);
-  
-  // Check if the date is valid
-  if (isNaN(d.getTime())) return '';
+    hbs.registerHelper('formatDateForInput', function (date) {
+        if (!date) return '';
 
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  const year = d.getFullYear();
+        const d = new Date(date);
 
-  return `${year}-${month}-${day}`; // YYYY-MM-DD for <input type="date">
-});
+        // Check if the date is valid
+        if (isNaN(d.getTime())) return '';
+
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const year = d.getFullYear();
+
+        return `${year}-${month}-${day}`; // YYYY-MM-DD for <input type="date">
+    });
 
 
 

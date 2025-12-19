@@ -524,20 +524,32 @@
             </li>
 
 
-
+            {{#if sessionAdmin}}
+            {{#if (eq sessionAdmin.role "admin")}}
             <li class="nav-item">
               <a class="nav-link" href="/admin/adminprofile">
                 <i class="nav-icon fa-solid fa-user"></i>
                 <p>Profile</p>
               </a>
             </li>
+            {{/if}}
+            {{/if}}
+
+
+
+
+            {{#if sessionAdmin}}
+            {{#if (eq sessionAdmin.role "admin")}}
             <li class="nav-item">
               <a class="nav-link" href="/admin/admins">
                 <i class="nav-icon fa-solid fa-user-shield"></i>
-
                 <p>Admin Management</p>
               </a>
             </li>
+            {{/if}}
+            {{/if}}
+
+
             <li class="nav-item">
               <a href="/admin/homeBanners" class="nav-link">
                 <i class="nav-icon fa-solid fa-panorama"></i>
@@ -592,7 +604,7 @@
                     <p>Sick Leave Requests</p>
                   </a>
                 </li>
-                  <li class="nav-item">
+                <li class="nav-item">
                   <a href="/admin/nurse-general-leaves" class="nav-link {{#if isSickLeaveActive}}active{{/if}}">
                     <i class="nav-icon fa-solid fa-notes-medical"></i>
                     <p>General Leaves</p>

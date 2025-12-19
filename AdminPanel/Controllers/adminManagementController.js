@@ -20,7 +20,7 @@ exports.renderAdminsPage = async (req, res) => {
 
 exports.addAdmin = async (req, res) => {
   try {
-    if (req.admin.role !== "admin") {
+    if (!req.session.admin || req.session.admin.role !== "admin") {
       req.flash("error", "Access denied");
       return res.redirect("/admin/admins");
     }
@@ -42,6 +42,21 @@ exports.addAdmin = async (req, res) => {
       req.flash("error", "Admin already exists");
       return res.redirect("/admin/admins");
     }
+
+      // Mobile check in Admin
+    const adminMobileExists = await Admin.findOne({ mobile });
+    if (adminMobileExists) {
+      req.flash("error", "Admin with this phone number already exists");
+      return res.redirect("/admin/admins");
+    }
+
+     const multiAdminMobileExists = await MultiAdmin.findOne({ mobile });
+    if (multiAdminMobileExists) {
+      req.flash("error", "Admin with this phone number already exists");
+      return res.redirect("/admin/admins");
+    }
+
+
 
     await MultiAdmin.create({
       name,
@@ -65,56 +80,87 @@ exports.addAdmin = async (req, res) => {
 
 exports.editAdmin = async (req, res) => {
   try {
-
     if (!req.session.admin || req.session.admin.role !== "admin") {
       req.flash("error", "Access denied");
       return res.redirect("/admin/admins");
     }
-    const { name, mobile, email } = req.body;
 
-    await MultiAdmin.findByIdAndUpdate(req.params.id, {
-      name,
+    const { name, mobile, email } = req.body;
+    const adminId = req.params.id;
+
+    // Check mobile exists for another admin
+    const mobileExists = await MultiAdmin.findOne({
       mobile,
-      email
+      _id: { $ne: adminId }
     });
 
+    if (mobileExists) {
+      req.flash("error", "Phone number already in use by another admin");
+      return res.redirect("/admin/admins");
+    }
 
+    // Optional: normalize email
+    const normalizedEmail = email.toLowerCase().trim();
+
+    // Check email exists for another admin
+    const emailExists = await MultiAdmin.findOne({
+      email: normalizedEmail,
+      _id: { $ne: adminId }
+    });
+
+    if (emailExists) {
+      req.flash("error", "Email already in use by another admin");
+      return res.redirect("/admin/admins");
+    }
+
+    await MultiAdmin.findByIdAndUpdate(adminId, {
+      name,
+      mobile,
+      email: normalizedEmail
+    });
 
     req.flash("success", "Admin updated successfully");
-    res.redirect("/admin/admins");
+    return res.redirect("/admin/admins");
+
   } catch (err) {
+    console.error("Edit admin error:", err);
     req.flash("error", "Failed to update admin");
-    console.log(err)
-    res.redirect("/admin/admins");
+    return res.redirect("/admin/admins");
   }
 };
+
 
 
 exports.deleteAdmin = async (req, res) => {
   try {
-     if (!req.session.admin || req.session.admin.role !== "admin") {
+    // Authorization check (single source of truth)
+    if (!req.session.admin || req.session.admin.role !== "admin") {
       req.flash("error", "Access denied");
       return res.redirect("/admin/admins");
     }
-    await MultiAdmin.findByIdAndDelete(req.params.id);
 
-    if (req.admin.role !== "admin") {
-      req.flash("error", "Access denied");
-      return res.redirect("/admin/dashboard");
+    const deletedAdmin = await MultiAdmin.findByIdAndDelete(req.params.id);
+
+    if (!deletedAdmin) {
+      req.flash("error", "Admin not found");
+      return res.redirect("/admin/admins");
     }
 
     req.flash("success", "Admin deleted successfully");
-    res.redirect("/admin/admins");
+    return res.redirect("/admin/admins");
+
   } catch (err) {
+    console.error("Delete admin error:", err);
     req.flash("error", "Failed to delete admin");
-    res.redirect("/admin/admins");
+    return res.redirect("/admin/admins");
   }
 };
 
 
+
 exports.resetAdminPassword = async (req, res) => {
   try {
-     if (!req.session.admin || req.session.admin.role !== "admin") {
+    if (!req.session.admin || req.session.admin.role !== "admin") {
       req.flash("error", "Access denied");
       return res.redirect("/admin/admins");
     }
@@ -122,10 +168,7 @@ exports.resetAdminPassword = async (req, res) => {
     console.log(adminId)
     console.log(password)
 
-    if (req.admin.role !== "admin") {
-      req.flash("error", "Access denied");
-      return res.redirect("/admin/dashboard");
-    }
+
     const hashed = await bcrypt.hash(password, 10);
 
     await MultiAdmin.findByIdAndUpdate(adminId, {
