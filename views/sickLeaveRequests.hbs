@@ -63,27 +63,46 @@
                       {{/if}}
                     </td>
                     <td>
-                      {{#if this.slotAssignmentId}}
-                      <form action="/admin/sick-leave-requests/approve/{{this._id}}" method="POST" class="assign-form">
-                        <!-- hidden fields -->
-                        <input type="hidden" name="slotId" value="{{this.slotAssignmentId._id}}">
-                        <input type="hidden" name="dateId" value="{{this.dateId}}">
-                        <input type="hidden" name="originalNurseId" value="{{this.nurseId._id}}">
-                        <input type="hidden" name="newNurseName" class="new-nurse-name">
+  {{#if this.slotAssignmentId}}
 
-                        <div class="input-group input-group-sm">
-                          <select name="newNurseId" class="form-select form-select-sm replacement-nurse-dropdown"
-                            data-slot="{{this.slotAssignmentId._id}}" data-date="{{this.dateId}}" required>
-                            <option value="">Loading nurses...</option>
-                          </select>
-                          <button type="submit" class="btn btn-success btn-sm">Assign
-                          </button>
-                        </div>
-                      </form>
-                      {{else}}
-                      <span class="text-muted">No slot assigned</span>
-                      {{/if}}
-                    </td>
+    {{#if (eq this.status "approved")}}
+      <!-- Already approved -->
+      <span class="badge bg-success">
+        Replacement Assigned
+
+        
+      </span>
+
+    {{else}}
+      <!-- Pending → allow assignment -->
+      <form action="/admin/sick-leave-requests/approve/{{this._id}}" method="POST" class="assign-form">
+        <input type="hidden" name="slotId" value="{{this.slotAssignmentId._id}}">
+        <input type="hidden" name="dateId" value="{{this.dateId}}">
+        <input type="hidden" name="originalNurseId" value="{{this.nurseId._id}}">
+        <input type="hidden" name="newNurseName" class="new-nurse-name">
+
+        <div class="input-group input-group-sm">
+          <select
+            name="newNurseId"
+            class="form-select form-select-sm replacement-nurse-dropdown"
+            data-slot="{{this.slotAssignmentId._id}}"
+            data-date="{{this.dateId}}"
+            required>
+            <option value="">Loading nurses...</option>
+          </select>
+
+          <button type="submit" class="btn btn-success btn-sm">
+            Assign
+          </button>
+        </div>
+      </form>
+    {{/if}}
+
+  {{else}}
+    <span class="text-muted">No slot assigned</span>
+  {{/if}}
+</td>
+
 
                     <td>
                       <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal"
