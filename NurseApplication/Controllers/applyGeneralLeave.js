@@ -8,29 +8,32 @@ exports.applyGeneralLeave = async (req, res) => {
     const { fromDate, toDate, type, reason } = req.body;
 
     if (!fromDate || !toDate || !type) {
-      return res.status(400).json({ message: "Missing required fields" });
+      return res.status(400).json({
+        message: "Missing required fields"
+      });
     }
 
     const nurse = await Nurse.findById(nurseId);
     if (!nurse || !nurse.isApproved) {
-      return res.status(403).json({ message: "Nurse not approved" });
+      return res.status(403).json({
+        message: "Nurse not approved"
+      });
     }
 
     const from = new Date(fromDate);
     const to = new Date(toDate);
 
-    // -------------------- SICK LEAVE CONFLICT CHECK --------------------
-    const existingSickLeave = await NurseGeneralLeave.findOne({
+    // -------------------- OVERLAPPING LEAVE CHECK (SICK + CASUAL) --------------------
+    const existingLeave = await NurseGeneralLeave.findOne({
       nurseId,
-      type: "sick",
       status: { $in: ["pending", "approved"] },
       fromDate: { $lte: to },
       toDate: { $gte: from }
     });
 
-    if (existingSickLeave) {
+    if (existingLeave) {
       return res.status(409).json({
-        message: "Sick leave already applied for the selected date range"
+        message: `A ${existingLeave.type} leave is already applied for the selected date range`
       });
     }
 
@@ -57,7 +60,9 @@ exports.applyGeneralLeave = async (req, res) => {
 
   } catch (err) {
     console.error("General leave error:", err);
-    return res.status(500).json({ message: "Internal server error" });
+    return res.status(500).json({
+      message: "Internal server error"
+    });
   }
 };
 
