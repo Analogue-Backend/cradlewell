@@ -6,6 +6,10 @@ exports.getVideoConsultationSlots = async (req, res) => {
   try {
     const { date, specializationId } = req.body;
 
+    if(!specializationId){
+       return res.status(404).json({ message: "Specialization is Required" });
+    }
+
     console.log(date, specializationId)
 
     let filter = {};
