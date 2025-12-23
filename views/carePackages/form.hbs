@@ -897,80 +897,61 @@
 
 
 <script>
-    const countInput = document.getElementById("videoConsultationCount");
-    const selectHeader = document.getElementById("selectHeader");
-    const dropdownMenu = document.getElementById("dropdownMenu");
-    const specializationsInput = document.getElementById("specializationsInput");
-    const placeholder = document.getElementById("placeholder");
-    const specializationError = document.getElementById("specializationError");
+document.addEventListener("DOMContentLoaded", function () {
 
-    function toggleSpecializationSelect() {
-        const value = Number(countInput.value);
+  const countInput = document.getElementById("videoConsultationCount");
+  const selectHeader = document.getElementById("selectHeader");
+  const dropdownMenu = document.getElementById("dropdownMenu");
+  const specializationsInput = document.getElementById("specializationsInput");
+  const placeholder = document.getElementById("placeholder");
+  const specializationError = document.getElementById("specializationError");
 
-        if (value === 0) {
-            // Disable dropdown
-            selectHeader.classList.add("disabled-select");
-            dropdownMenu.style.display = "none";
+  // ---------- ENABLE / DISABLE BASED ON COUNT ----------
+  function toggleSpecializationSelect() {
+    const count = Number(countInput.value);
+    const hasExistingValue = specializationsInput.value.trim() !== "";
 
-            placeholder.textContent = "Not required";
+    if (count === 0) {
+      selectHeader.classList.add("disabled-select");
+      dropdownMenu.classList.remove("show");
+      placeholder.textContent = "Not required";
 
-            // Clear selections & error
-            specializationsInput.value = "";
-            specializationError.style.display = "none";
-            selectHeader.style.border = "1px solid #ccc";
-        } else {
-            // Enable dropdown
-            selectHeader.classList.remove("disabled-select");
-            placeholder.textContent = "Select";
-        }
+      // ❗ DO NOT clear hidden input in edit mode
+      specializationError.style.display = "none";
+      selectHeader.style.border = "1px solid #ccc";
+    } else {
+      selectHeader.classList.remove("disabled-select");
+      placeholder.textContent = hasExistingValue ? placeholder.textContent : "Select";
     }
+  }
 
-    // Run on page load
-    toggleSpecializationSelect();
+  toggleSpecializationSelect();
+  countInput.addEventListener("input", toggleSpecializationSelect);
 
-    countInput.addEventListener("input", toggleSpecializationSelect);
+  // ---------- FORM VALIDATION ----------
+  document.querySelector("form").addEventListener("submit", function (e) {
+    const count = Number(countInput.value);
+    const selected = specializationsInput.value.trim();
 
-    // Toggle dropdown on click (if not disabled)
-    selectHeader.addEventListener("click", function () {
-        if (selectHeader.classList.contains("disabled-select")) return;
+    if (count > 0 && !selected) {
+      e.preventDefault();
 
-        dropdownMenu.style.display =
-            dropdownMenu.style.display === "block" ? "none" : "block";
-    });
+      specializationError.style.display = "block";
+      selectHeader.style.border = "1px solid red";
+      selectHeader.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
 
-    // Close dropdown when clicking outside
-    document.addEventListener("click", function (e) {
-        if (!selectHeader.contains(e.target) && !dropdownMenu.contains(e.target)) {
-            dropdownMenu.style.display = "none";
-        }
-    });
+  // ---------- AUTO CLEAR ERROR ----------
+  document.addEventListener("click", function () {
+    if (specializationsInput.value.trim() !== "") {
+      specializationError.style.display = "none";
+      selectHeader.style.border = "1px solid #ccc";
+    }
+  });
 
-    // FORM VALIDATION
-    document.querySelector("form").addEventListener("submit", function (e) {
-        const count = Number(countInput.value);
-        const selected = specializationsInput.value.trim();
-
-        if (count > 0 && !selected) {
-            e.preventDefault();
-
-            // Show inline error
-            specializationError.style.display = "block";
-
-            // Highlight box
-            selectHeader.style.border = "1px solid red";
-
-            // Auto-scroll to field
-            selectHeader.scrollIntoView({ behavior: "smooth", block: "center" });
-
-            return;
-        }
-    });
-
-    // Hide error when user selects somethingz
-    document.addEventListener("click", function () {
-        if (specializationsInput.value.trim() !== "") {
-            specializationError.style.display = "none";
-            selectHeader.style.border = "1px solid #ccc";
-        }
-    });
+});
 </script>
+
+
+
