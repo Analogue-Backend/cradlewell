@@ -16,14 +16,34 @@ exports.applyGeneralLeave = async (req, res) => {
       return res.status(403).json({ message: "Nurse not approved" });
     }
 
+    const from = new Date(fromDate);
+    const to = new Date(toDate);
+
+    // -------------------- SICK LEAVE CONFLICT CHECK --------------------
+    const existingSickLeave = await NurseGeneralLeave.findOne({
+      nurseId,
+      type: "sick",
+      status: { $in: ["pending", "approved"] },
+      fromDate: { $lte: to },
+      toDate: { $gte: from }
+    });
+
+    if (existingSickLeave) {
+      return res.status(409).json({
+        message: "Sick leave already applied for the selected date range"
+      });
+    }
+
+    // -------------------- CREATE LEAVE --------------------
     await NurseGeneralLeave.create({
       nurseId,
-      fromDate,
-      toDate,
+      fromDate: from,
+      toDate: to,
       type,
       reason
     });
 
+    // -------------------- ADMIN NOTIFICATION --------------------
     await adminNotificationModel.create({
       userId: nurseId,
       title: "Nurse Leave Request",
@@ -31,15 +51,16 @@ exports.applyGeneralLeave = async (req, res) => {
       type: "generalLeave"
     });
 
-    res.status(200).json({
+    return res.status(200).json({
       message: "Leave request submitted successfully"
     });
 
   } catch (err) {
     console.error("General leave error:", err);
-    res.status(500).json({ message: "Internal server error" });
+    return res.status(500).json({ message: "Internal server error" });
   }
 };
+
 
 exports.getMyGeneralLeaves = async (req, res) => {
   try {
