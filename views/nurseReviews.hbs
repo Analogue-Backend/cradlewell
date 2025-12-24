@@ -18,6 +18,7 @@
                             <table id="example2" class="datatable table table-bordered" style="width: 100%;">
                                 <thead>
                                     <tr>
+                                        <th>Sno.</th>
                                         <th>User</th>
                                         <th>Nurse</th>
                                         <th>Rating</th>
@@ -28,6 +29,7 @@
                                 <tbody>
                                     {{#each reviews}}
                                     <tr>
+                                        <td>{{inc @index}}</td>
                                         <td>{{this.userName}}</td>
                                         <td>{{this.nurseName}}</td>
                                         <td>
