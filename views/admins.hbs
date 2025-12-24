@@ -29,6 +29,7 @@
           <table class="table table-bordered datatable" style="width:100%;">
             <thead>
               <tr>
+                <th>Sno.</th>
                 <th>Name</th>
                 <th>Email</th>
                 <th>Mobile</th>
@@ -38,6 +39,7 @@
             <tbody>
               {{#each admins}}
               <tr>
+                <td>{{inc @index}}</td>
                 <td>{{this.name}}</td>
                 <td>{{this.email}}</td>
                 <td>{{this.mobile}}</td>
