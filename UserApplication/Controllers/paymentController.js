@@ -89,7 +89,7 @@ exports.subscribeToPackage = async (req, res) => {
     const gstPercent = gstFraction * 100;
 
     const amountInPaise = Math.round(totalPrice * 100);
-    if (amountInPaise > 5000000)
+    if (amountInPaise > 50000000)
       return res.status(400).json({ message: "Amount exceeds Razorpay limit of ₹5,00,000" });
 
     const newSubscription = new UserSubscription({
