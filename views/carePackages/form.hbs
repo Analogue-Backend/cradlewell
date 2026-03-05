@@ -258,10 +258,10 @@
                      <div class="form-group">
                             <label for="name">Description<span class="text-danger">*</span></label>
                             <input type="text" id="description" name="description" class="form-control" value="{{pkg.description}}"
-                                maxlength="100" pattern="^(?!\s*$)(?!\d+$)(?![^\w\s]+$).+"
+                                maxlength="1000" pattern="^(?!\s*$)(?!\d+$)(?![^\w\s]+$).+"
                                 title="Name should not be empty, only spaces, only numbers, or only special characters"
                                 required>
-                            <small id="nameCounter" class="form-text text-muted">0 / 500 characters</small>
+                            <small id="descriptionCounter" class="form-text text-muted">0 / 1000 characters</small>
                         </div>
 
                 
