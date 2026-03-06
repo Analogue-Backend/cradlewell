@@ -183,6 +183,7 @@ exports.deleteCarePackage = async (req, res) => {
 exports.toggleCarePackage = async (req, res) => {
   try {
     const packageId = req.params.packageId;
+
     const pkg = await CarePackage.findById(packageId);
 
     if (!pkg) {

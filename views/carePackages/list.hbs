@@ -328,14 +328,13 @@
 
 <!-- Yoga Toggle Script -->
 <script>
-  let yogaModal = new bootstrap.Modal(document.getElementById('yogaToggleModal'));
-let selectedPackageId = null;
+ let yogaModal = new bootstrap.Modal(document.getElementById('yogaToggleModal'));
+let selectedYogaPackageId = null;
 
 function toggleYoga(packageId, currentStatus) {
-    selectedPackageId = packageId;
+    selectedYogaPackageId = packageId;
     const action = currentStatus === "on" ? "disable" : "enable";
 
-    // Update modal text and button color
     const message = action === "enable"
         ? "Are you sure you want to ENABLE Yoga Session for this package?"
         : "Are you sure you want to DISABLE Yoga Session for this package?";
@@ -346,63 +345,61 @@ function toggleYoga(packageId, currentStatus) {
     confirmBtn.classList.add(action === "enable" ? "btn-success" : "btn-danger");
     confirmBtn.innerText = action === "enable" ? "Yes, Enable" : "Yes, Disable";
 
-    // Set form action
     const form = document.getElementById("yogaToggleForm");
-    form.action = `/admin/care-packages/${selectedPackageId}/toggle-yoga`;
+    form.action = `/admin/care-packages/${selectedYogaPackageId}/toggle-yoga`;
 
-    // Show modal
     yogaModal.show();
 }
-
 </script>
 
 <script>
-    let packageModal = new bootstrap.Modal(document.getElementById('packageToggleModal'));
-    let selectedPackageId = null;
-    let selectedPackageAction = null;
+let packageModal = new bootstrap.Modal(document.getElementById('packageToggleModal'));
+let selectedPackageIdToggle = null;
+let selectedPackageAction = null;
 
-    function togglePackage(packageId, currentStatus) {
-        selectedPackageId = packageId;
-        selectedPackageAction = currentStatus === "enabled" ? "disable" : "enable";
+function togglePackage(packageId, currentStatus) {
+    selectedPackageIdToggle = packageId;
+    selectedPackageAction = currentStatus === "enabled" ? "disable" : "enable";
 
-        // Update modal message
-        const message = selectedPackageAction === "enable"
-            ? "Are you sure you want to ENABLE this Care Package?"
-            : "Are you sure you want to DISABLE this Care Package?";
-        document.getElementById("packageToggleMessage").innerText = message;
+    const message = selectedPackageAction === "enable"
+        ? "Are you sure you want to ENABLE this Care Package?"
+        : "Are you sure you want to DISABLE this Care Package?";
 
-        const confirmBtn = document.getElementById("confirmPackageToggleBtn");
-        if (selectedPackageAction === "enable") {
-            confirmBtn.classList.remove("btn-danger");
-            confirmBtn.classList.add("btn-success");
-            confirmBtn.innerText = "Yes, Enable";
-        } else {
-            confirmBtn.classList.remove("btn-success");
-            confirmBtn.classList.add("btn-danger");
-            confirmBtn.innerText = "Yes, Disable";
-        }
+    document.getElementById("packageToggleMessage").innerText = message;
 
-        packageModal.show();
+    const confirmBtn = document.getElementById("confirmPackageToggleBtn");
+
+    if (selectedPackageAction === "enable") {
+        confirmBtn.classList.remove("btn-danger");
+        confirmBtn.classList.add("btn-success");
+        confirmBtn.innerText = "Yes, Enable";
+    } else {
+        confirmBtn.classList.remove("btn-success");
+        confirmBtn.classList.add("btn-danger");
+        confirmBtn.innerText = "Yes, Disable";
     }
 
-    // Confirm toggle
-    document.getElementById("confirmPackageToggleBtn").addEventListener("click", async function () {
-        try {
-            const response = await fetch(`/admin/care-packages/${selectedPackageId}/toggle`, {
-                method: "PATCH",
-            });
-            const data = await response.json();
+    packageModal.show();
+}
 
-            if (data.success) {
-                location.reload();
-            } else {
-                alert("Failed: " + data.message);
-            }
-        } catch (error) {
-            console.error("Toggle Care Package Error:", error);
-            alert("Something went wrong!");
+document.getElementById("confirmPackageToggleBtn").addEventListener("click", async function () {
+    try {
+        const response = await fetch(`/admin/care-packages/${selectedPackageIdToggle}/toggle`, {
+            method: "PATCH",
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            location.reload();
+        } else {
+            alert("Failed: " + data.message);
         }
-    });
+    } catch (error) {
+        console.error("Toggle Care Package Error:", error);
+        alert("Something went wrong!");
+    }
+});
 </script>
 
 <script>
