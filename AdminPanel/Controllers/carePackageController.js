@@ -185,14 +185,11 @@ exports.toggleCarePackage = async (req, res) => {
     const packageId = req.params.packageId;
 
     const pkg = await CarePackage.findById(packageId);
-
     if (!pkg) {
       return res.status(404).json({ success: false, message: "Care Package not found" });
     }
-
     pkg.isEnabled = !pkg.isEnabled;
     await pkg.save();
-
     return res.status(200).json({
       success: true,
       message: `Care Package ${pkg.isEnabled ? "enabled" : "disabled"} successfully`,

@@ -450,7 +450,7 @@
                       <a href="/admin/users/status/{{this._id}}"
                         class="btn btn-sm {{#if this.isActive}}btn-success{{else}}btn-warning{{/if}}">
                         {{#if this.isActive}}
-                         <i class="fa-solid fa-user-check"></i> Active
+                        <i class="fa-solid fa-user-check"></i> Active
                         {{else}}
                         <i class="fa-solid fa-user-slash"></i>InActive
                         {{/if}}
@@ -531,7 +531,11 @@
             <td>${sub.endDate ? formatDate(sub.endDate) : '-'}</td>
             <td>₹${sub.amountPaid ? (sub.amountPaid / 100).toFixed(2) : '-'}</td>
 
-            <td>${sub.subscriptionStatus}</td>
+           <td style="font-weight:bold;color:
+${sub.paymentStatus === "paid" ? "green" :
+                  sub.paymentStatus === "pending" ? "orange" : "red"}">
+${sub.paymentStatus}
+</td>
           </tr>
         `);
             });

@@ -327,18 +327,35 @@ exports.getUser = async (req, res) => {
       .sort({ createdAt: -1 })
       .lean();
 
-
     const userIds = users.map(u => u._id);
-    const subscriptions = await UserSubscriptionModel.find({ userId: { $in: userIds } })
+
+    const subscriptions = await UserSubscriptionModel.find({
+      userId: { $in: userIds }
+    })
       .populate("carePackageId", "name duration")
       .populate("babyId", "name")
       .sort({ createdAt: -1 })
       .lean();
 
-
     const subscriptionsMap = {};
+
     subscriptions.forEach(sub => {
+
       const isExpired = sub.endDate && new Date(sub.endDate) < new Date();
+
+      let status = "inactive";
+
+      if (sub.paymentStatus === "paid") {
+        status = isExpired ? "expired" : "active";
+      }
+
+      if (sub.paymentStatus === "pending") {
+        status = "pending";
+      }
+
+      if (sub.paymentStatus === "cancelled") {
+        status = "cancelled";
+      }
 
       if (!subscriptionsMap[sub.userId]) {
         subscriptionsMap[sub.userId] = [];
@@ -346,24 +363,42 @@ exports.getUser = async (req, res) => {
 
       subscriptionsMap[sub.userId].push({
         ...sub,
-        subscriptionStatus: isExpired ? "expired" : (sub.subscriptionStatus || "active")
+        subscriptionStatus: status
       });
+
     });
 
-
     const usersWithSubscriptions = users.map(user => {
+
+      const userSubs = subscriptionsMap[user._id] || [];
+
+      let userStatus = "inactive";
+
+      if (userSubs.some(s => s.subscriptionStatus === "active")) {
+        userStatus = "active";
+      }
+      else if (userSubs.some(s => s.subscriptionStatus === "pending")) {
+        userStatus = "pending";
+      }
+      else if (userSubs.some(s => s.subscriptionStatus === "expired")) {
+        userStatus = "expired";
+      }
+
       return {
         ...user,
         _id: user._id.toString(),
-        subscriptions: subscriptionsMap[user._id] || [],
-        subscriptionStatus: subscriptionsMap[user._id]?.[0]?.subscriptionStatus || "inactive"
+        subscriptions: userSubs,
+        subscriptionStatus: userStatus
       };
+
     });
+
     return res.render("allUsers", {
       users: usersWithSubscriptions,
       success: req.flash("success"),
-      error: req.flash("error"),
+      error: req.flash("error")
     });
+
   } catch (error) {
     console.error("getUser Error:", error);
     req.flash("error", "Internal server error");
