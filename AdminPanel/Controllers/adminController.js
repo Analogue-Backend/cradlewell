@@ -319,7 +319,6 @@ exports.updateProfile = async (req, res) => {
 };
 
 
-
 exports.getUser = async (req, res) => {
   try {
 
