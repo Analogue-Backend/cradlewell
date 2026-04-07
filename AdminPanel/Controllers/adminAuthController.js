@@ -148,11 +148,11 @@ const forgotPasswordPage = (req, res) => {
 const sendGeneratedPassword = async (req, res) => {
   try {
     const { email } = req.body;
-    const mailDetails = await isValidEmail(email);
-    if (!mailDetails.isValid) {
-      req.flash('error', 'Invalid email format');
-      return res.redirect('/admin/forgot-password');
-    }
+    // const mailDetails = await isValidEmail(email);
+    // if (!mailDetails.isValid) {
+    //   req.flash('error', 'Invalid email format');
+    //   return res.redirect('/admin/forgot-password');
+    // }
     const adminExists = await Admin.findOne({ email });
     if (!adminExists) {
       req.flash("error", "Email does not have admin access");
