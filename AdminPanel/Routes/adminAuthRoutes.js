@@ -97,7 +97,7 @@ router.get("/Nurse/:id", isAdmin, nurseController.viewNurseDetails)
 router.get('/settings', settingsController.allSettings)
   .get("/support", settingsController.supportDetails)
   .get("/fee", settingsController.fee)
-  .post("/updatesettings/:id", settingsController.updateSettings)
+  .post("/updatesettings", settingsController.updateSettings)
   .get("/PrivacyPolicies", settings.allSettings)
   .post("/updatesettings/:id", settings.updateSettings);
 
@@ -105,7 +105,7 @@ router.get('/settings', settingsController.allSettings)
 //nursesettings
 router.get("/nursesettings", nurseSettingsController.nurseAllSettings);
 router.get('/nursesupport', nurseSettingsController.nurseSupportDetails);
-router.post('/updatenursesettings/:id', nurseSettingsController.updateNurseSettings);
+router.post('/updatenursesettings', nurseSettingsController.updateNurseSettings);
 
 
 
