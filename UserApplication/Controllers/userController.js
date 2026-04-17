@@ -138,16 +138,22 @@ exports.getAllCarePackages = async (req, res) => {
 exports.getCarePackageSlots = async (req, res) => {
     try {
         const packageId = req.params.id;
-        const carePackage = await CarePackages.findById(packageId, 'name timeSlots');
+        const carePackage = await CarePackages.findById(packageId, 'name timeSlots durations');
 
         if (!carePackage) {
             return res.status(404).json({ message: "Care Package not found" });
         }
 
+        // Collect time slots from durations[] array (new model) or flat timeSlots (legacy)
+        const allTimeSlots = carePackage.durations?.length
+            ? [...new Set(carePackage.durations.flatMap(d => d.timeSlots || []))]
+            : (carePackage.timeSlots || []);
+
         res.status(200).json({
             packageId: carePackage._id,
             name: carePackage.name,
-            timeSlots: carePackage.timeSlots
+            timeSlots: allTimeSlots,
+            durations: carePackage.durations || [],
         });
 
     } catch (error) {

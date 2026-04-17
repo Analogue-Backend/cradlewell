@@ -90,6 +90,8 @@ router.get('/allSubscriptions', isAdmin, subscriptionsController.getAllSubscript
 router.get("/subscription/:id", isAdmin, subscriptionsController.viewSubscriptionAndAssignNurse);
 router.post("/subscription/assign-nurse/:id", isAdmin, subscriptionsController.assignNurseToSlot);
 router.get("/available-nurses", isAdmin, subscriptionsController.getAvailableNurses);
+router.get("/subscription/:id/emergency-replace", isAdmin, subscriptionsController.getEmergencyReplace);
+router.post("/subscription/:id/emergency-replace", isAdmin, subscriptionsController.processEmergencyReplace);
 router.get("/Nurse/:id", isAdmin, nurseController.viewNurseDetails)
 
 

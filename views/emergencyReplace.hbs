@@ -1,0 +1,109 @@
+{{> header}}
+<title>Emergency Staff Replace</title>
+
+<div class="container py-4">
+  <div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header" style="background-color:#dc3545; color:white;">
+      <h4 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i> Emergency Staff Replacement</h4>
+    </div>
+    <div class="card-body">
+
+      {{#if success}}
+      <div class="alert alert-success">{{success}}</div>
+      {{/if}}
+      {{#if error}}
+      <div class="alert alert-danger">{{error}}</div>
+      {{/if}}
+
+      <!-- Subscription Summary -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <label class="font-weight-bold text-muted small">User</label>
+          <p class="mb-0 font-weight-bold">{{subscription.userId.profile.fullName}}</p>
+        </div>
+        <div class="col-md-3">
+          <label class="font-weight-bold text-muted small">Baby</label>
+          <p class="mb-0">{{subscription.babyId.name}}</p>
+        </div>
+        <div class="col-md-3">
+          <label class="font-weight-bold text-muted small">Package</label>
+          <p class="mb-0">{{subscription.carePackageId.name}}</p>
+        </div>
+        <div class="col-md-3">
+          <label class="font-weight-bold text-muted small">Time Slot</label>
+          <p class="mb-0">{{subscription.selectedTimeSlot}}</p>
+        </div>
+      </div>
+
+      <!-- Current Assignment -->
+      {{#if targetEntry}}
+      <div class="alert alert-warning d-flex align-items-center gap-3">
+        <i class="fas fa-user-nurse fa-2x text-warning me-3"></i>
+        <div>
+          <strong>Current Staff for {{formatDate targetEntry.date}}:</strong>
+          {{targetEntry.primaryNurseName}}
+          <br><small class="text-muted">Time Slot: {{targetEntry.timeSlot}}</small>
+        </div>
+      </div>
+      {{else}}
+      <div class="alert alert-info">No active assignment found for today. You can still select a date below.</div>
+      {{/if}}
+
+      <!-- Replace Form -->
+      <form action="/admin/subscription/{{subscription._id}}/emergency-replace" method="POST">
+
+        <div class="row">
+          <div class="form-group col-md-6">
+            <label class="font-weight-bold">Date to Replace <span class="text-danger">*</span></label>
+            <input type="date" name="targetDate" id="targetDate" class="form-control" required
+              value="{{#if targetEntry}}{{formatDateForInput targetEntry.date}}{{else}}{{todayDate}}{{/if}}">
+            <small class="form-text text-muted">Select the date for which the staff needs to be replaced.</small>
+          </div>
+
+          <div class="form-group col-md-6">
+            <label class="font-weight-bold">New Staff <span class="text-danger">*</span></label>
+            <select name="newNurseId" id="newNurseId" class="form-control" required>
+              <option value="">-- Select Replacement Staff --</option>
+              {{#each allNurses}}
+              <option value="{{this._id}}"
+                {{#if (eq this._id.toString ../targetEntry.primaryNurseId)}}disabled{{/if}}>
+                {{this.profile.fullName}}
+                {{#if (eq this._id.toString ../targetEntry.primaryNurseId)}} (Currently Assigned){{/if}}
+              </option>
+              {{/each}}
+            </select>
+          </div>
+        </div>
+
+        <div class="alert alert-info mt-2 p-2" style="font-size:13px;">
+          <i class="fas fa-bell me-1"></i>
+          After saving: the <strong>user</strong> will be notified of the new staff, and the <strong>new staff</strong> will receive an emergency assignment notification.
+        </div>
+
+        <div class="d-flex justify-content-between mt-3">
+          <a href="/admin/allSubscriptions" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Cancel
+          </a>
+          <button type="submit" class="btn btn-danger text-white">
+            <i class="fas fa-exchange-alt me-1"></i> Replace Staff Now
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+  document.querySelector("form").addEventListener("submit", function (e) {
+    const nurse = document.getElementById("newNurseId").value;
+    const date = document.getElementById("targetDate").value;
+    if (!nurse || !date) {
+      e.preventDefault();
+      Swal.fire({ icon: "warning", text: "Please select both a date and a replacement staff member." });
+    }
+  });
+</script>
+
+{{> footer}}

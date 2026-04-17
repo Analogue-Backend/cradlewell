@@ -33,8 +33,25 @@ exports.getAddCarePackage = async (req, res) => {
     }
 };
 
+const calcTimeSlots = (startTimes, durationHrs) => {
+    const durationMins = parseInt(durationHrs) * 60;
+    const list = Array.isArray(startTimes) ? startTimes : startTimes ? [startTimes] : [];
+    const format = (hh, mm) => {
+        const ampm = hh >= 12 ? 'PM' : 'AM';
+        const hour = hh % 12 || 12;
+        return `${hour}:${mm.toString().padStart(2, '0')}${ampm}`;
+    };
+    return list.filter(t => t).map(time => {
+        const [h, m] = time.split(':').map(Number);
+        const endMins = h * 60 + m + durationMins;
+        const endH = Math.floor(endMins / 60) % 24;
+        const endM = endMins % 60;
+        return `${format(h, m)} - ${format(endH, endM)}`;
+    });
+};
+
 exports.saveCarePackage = async (req, res) => {
-    const { id, name, duration,days, description,videoConsultationCount ,perDayPrice,specializations,pauseCount,minDays} = req.body;
+    const { id, name, shift, days, description, videoConsultationCount, specializations, pauseCount, minDays } = req.body;
 
     const features = Array.isArray(req.body.features)
         ? req.body.features
@@ -42,37 +59,17 @@ exports.saveCarePackage = async (req, res) => {
         ? [req.body.features]
         : [];
 
-    const startTimes = req.body.startTimes;
-    const timeSlots = [];
+    // Parse multi-duration blocks from form: durations[0][duration], durations[0][perDayPrice], durations[0][startTimes][]
+    const rawDurations = req.body.durations || [];
+    const durationsArr = Array.isArray(rawDurations) ? rawDurations : [rawDurations];
+    const durations = durationsArr.map(d => ({
+        duration: d.duration,
+        perDayPrice: d.perDayPrice,
+        timeSlots: calcTimeSlots(d.startTimes, d.duration),
+    }));
 
     try {
-        // Time slot calculation
-        if (startTimes && duration) {
-            const durationMins = parseInt(duration) * 60;
-            const startTimeList = Array.isArray(startTimes) ? startTimes : [startTimes];
-
-            startTimeList.forEach((time) => {
-                if (!time) return;
-
-                const [h, m] = time.split(':').map(Number);
-                const startMinutes = h * 60 + m;
-                const endMinutes = startMinutes + durationMins;
-                const endH = Math.floor(endMinutes / 60) % 24;
-                const endM = endMinutes % 60;
-
-                const format = (hh, mm) => {
-                    const ampm = hh >= 12 ? 'PM' : 'AM';
-                    const hour = hh % 12 || 12;
-                    return `${hour}:${mm.toString().padStart(2, '0')}${ampm}`;
-                };
-
-                timeSlots.push(`${format(h, m)} - ${format(endH, endM)}`);
-            });
-        }
-
         let picPath = null;
-
-        // If file is uploaded, handle it
         if (req.files && req.files.pic) {
             if (id) {
                 const existing = await CarePackage.findById(id);
@@ -81,38 +78,37 @@ exports.saveCarePackage = async (req, res) => {
                 picPath = await updateFileUpload(req.files.pic, "carePackages");
             }
         }
-        let parsedSpecializations = [];
 
-if (specializations) {
-    try {
-        parsedSpecializations = JSON.parse(specializations); // Convert JSON string -> array
-    } catch (err) {
-        console.error('Invalid specializations data', err);
-        parsedSpecializations = [];
-    }
-}
+        let parsedSpecializations = [];
+        if (specializations) {
+            try {
+                parsedSpecializations = JSON.parse(specializations);
+            } catch (err) {
+                console.error('Invalid specializations data', err);
+            }
+        }
+
         const carePackageData = {
             name,
-            duration,
+            shift: (name === 'Japa/Moba' || name === 'Nurse') ? (shift || '') : '',
             description,
-            timeSlots,
+            durations,
             days,
             features,
             videoConsultationCount,
-            perDayPrice,
             pauseCount,
             minDays,
-             specializations:parsedSpecializations
+            specializations: parsedSpecializations,
         };
 
         if (picPath) carePackageData.pic = picPath;
 
         if (id) {
             await CarePackage.findByIdAndUpdate(id, carePackageData);
-            req.flash('success','CarePackage updated successfully');
+            req.flash('success', 'CarePackage updated successfully');
         } else {
             await CarePackage.create(carePackageData);
-            req.flash('success','CarePackage added successfully');
+            req.flash('success', 'CarePackage added successfully');
         }
 
         res.redirect('/admin/care-packages');
@@ -129,7 +125,7 @@ exports.getEditCarePackage = async (req, res) => {
         const pkg = await CarePackage.findById(req.params.id);
         if (!pkg) return res.redirect('/admin/care-packages');
 
-        // Ensure timeSlots -> startTimes conversion
+        // Convert stored timeSlots back to 24hr startTimes per duration block
         const parseTo24HrTime = (str) => {
             const match = str.match(/(\d{1,2}:\d{2})(AM|PM)/i);
             if (!match) return "00:00";
@@ -140,10 +136,17 @@ exports.getEditCarePackage = async (req, res) => {
             return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
         };
 
-        pkg.startTimes = pkg.timeSlots.map(slot => {
-            const [start, _] = slot.split(' - ');
-            return parseTo24HrTime(start);
-        });
+        if (pkg.durations && pkg.durations.length) {
+            pkg.durations = pkg.durations.map((d, i) => ({
+                blockIndex: i,
+                duration: d.duration,
+                perDayPrice: d.perDayPrice,
+                startTimes: (d.timeSlots || []).map(slot => parseTo24HrTime(slot.split(' - ')[0])),
+                timeSlots: d.timeSlots,
+            }));
+        } else {
+            pkg.durations = [];
+        }
 
         // <-- Critical: Convert ObjectIds to strings
         pkg.specializations = Array.isArray(pkg.specializations)

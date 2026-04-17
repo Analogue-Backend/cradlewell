@@ -45,7 +45,19 @@ exports.subscribeToPackage = async (req, res) => {
     const parsedStartDate = new Date(startDate);
     const parsedEndDate = new Date(endDate);
 
-    let basePrice = finalDuration * parseFloat(carePackage.perDayPrice);
+    // Find the duration block whose timeSlots contains the selected time slot
+    const durationBlock = carePackage.durations
+      ? carePackage.durations.find(d => d.timeSlots && d.timeSlots.includes(selectedTimeSlot))
+      : null;
+    const perDayPriceValue = durationBlock
+      ? parseFloat(durationBlock.perDayPrice)
+      : parseFloat(carePackage.perDayPrice) || 0;
+
+    if (!perDayPriceValue) {
+      return res.status(400).json({ message: "Could not determine price for selected time slot." });
+    }
+
+    let basePrice = finalDuration * perDayPriceValue;
     const activeSubscription = await UserSubscription.findOne({
       babyId,
       endDate: { $gte: new Date() },
@@ -57,7 +69,13 @@ exports.subscribeToPackage = async (req, res) => {
 
     if (activeSubscription) {
       const currentPackage = await CarePackages.findById(activeSubscription.carePackageId);
-      const currentPrice = activeSubscription.duration * parseFloat(currentPackage.perDayPrice);
+      // Use stored perDayPrice from subscription if available, otherwise find from duration block
+      const currentPerDay = activeSubscription.perDayPrice
+        || (() => {
+          const block = currentPackage?.durations?.find(d => d.timeSlots?.includes(activeSubscription.selectedTimeSlot));
+          return block ? parseFloat(block.perDayPrice) : parseFloat(currentPackage?.perDayPrice) || 0;
+        })();
+      const currentPrice = activeSubscription.duration * currentPerDay;
 
 
       previousStartDate = activeSubscription.startDate;
@@ -83,7 +101,8 @@ exports.subscribeToPackage = async (req, res) => {
     }
 
     const setting = await settings.findOne();
-    const gstFraction = setting?.gstAmount ? parseFloat(setting.gstAmount) : 0.18;
+    // gstAmount in DB is stored as a percentage (e.g. 18 for 18%), divide by 100 to get fraction
+    const gstFraction = setting?.gstAmount ? parseFloat(setting.gstAmount) / 100 : 0.18;
     const gstAmount = basePrice * gstFraction;
     const totalPrice = basePrice + gstAmount;
     const gstPercent = gstFraction * 100;
@@ -130,7 +149,7 @@ exports.subscribeToPackage = async (req, res) => {
       amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
       details: {
-        perDayPrice: parseFloat(carePackage.perDayPrice),
+        perDayPrice: perDayPriceValue,
         duration: finalDuration,
         gstPercent,
         gstAmount,

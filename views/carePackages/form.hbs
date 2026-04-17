@@ -238,12 +238,22 @@
 
                         <!-- Name -->
                         <div class="form-group">
-                            <label for="name">Package Name<span class="text-danger">*</span></label>
-                            <input type="text" id="name" name="name" class="form-control" value="{{pkg.name}}"
-                                maxlength="100" pattern="^(?!\s*$)(?!\d+$)(?![^\w\s]+$).+"
-                                title="Name should not be empty, only spaces, only numbers, or only special characters"
-                                required>
-                            <small id="nameCounter" class="form-text text-muted">0 / 100 characters</small>
+                            <label for="name">Package Type<span class="text-danger">*</span></label>
+                            <select id="name" name="name" class="form-control" required>
+                                <option value="" disabled {{#unless pkg.name}}selected{{/unless}}>Select Package Type</option>
+                                <option value="Japa/Moba" {{#if (eq pkg.name "Japa/Moba")}}selected{{/if}}>Japa/Moba</option>
+                                <option value="Nurse" {{#if (eq pkg.name "Nurse")}}selected{{/if}}>Nurse</option>
+                            </select>
+                        </div>
+
+                        <!-- Shift (only for Japa/Moba) -->
+                        <div class="form-group col-md-4" id="shiftGroup" style="display:none;">
+                            <label for="shift">Shift<span class="text-danger">*</span></label>
+                            <select id="shift" name="shift" class="form-control">
+                                <option value="" disabled {{#unless pkg.shift}}selected{{/unless}}>Select Shift</option>
+                                <option value="Day Shift" {{#if (eq pkg.shift "Day Shift")}}selected{{/if}}>Day Shift</option>
+                                <option value="Night Shift" {{#if (eq pkg.shift "Night Shift")}}selected{{/if}}>Night Shift</option>
+                            </select>
                         </div>
 
                         <div class="form-group col-md-4">
@@ -266,57 +276,86 @@
 
                 
 
-                    <div class="row mt-2">
-                        {{!--
-                        <div class="form-group col-md-4">
-                            <label>Original Price<span class="text-danger"></span></label>
-                            <input type="number" name="originalPrice" id="originalprice" class="form-control" min="1"
-                                max="999999" value="{{pkg.originalPrice}}" title="Enter up to 6 digits only">
-                        </div> --}}
-
-                        <div class="form-group col-md-4">
-                            <label>Duration (in hours)<span class="text-danger">*</span></label>
-                            <select name="duration" id="duration" class="form-control" required>
-                                {{#range 1 24}}
-                                <option value="{{this}}" {{#if (eq ../pkg.duration this)}}selected{{/if}}>
-                                    {{this}} Hour{{#unless (eq this 1)}}s{{/unless}}
-                                </option>
-                                {{/range}}
-                            </select>
-
-
-
+                    <!-- Multi-Duration Blocks -->
+                    <div class="form-group col-md-12 mt-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label style="font-weight:700; font-size:15px;">Duration Blocks <span class="text-danger">*</span></label>
+                            <button type="button" class="btn btn-success btn-sm" id="add-duration-block">+ Add Duration</button>
                         </div>
-
-                        <div class="form-group col-md-4">
-                            <label>Per Day Price<span class="text-danger">*</span></label>
-                            <input type="number" name="perDayPrice" id="perDayPrice" class="form-control" min="1"
-                                max="999999" value="{{pkg.perDayPrice}}" title="Enter up to 6 digits only" required>
-                        </div>
-
-                    </div>
-                    <div class="form-group col-md-8">
-                        <label>Time Slots<span class="text-danger">*</span></label>
-                        <div id="time-slot-wrapper">
-                            {{#if pkg.startTimes}}
-                            {{#each pkg.startTimes}}
-                            <div class="form-row align-items-center mb-2 time-slot-item">
-                                <div class="col">
-                                    <input type="time" name="startTimes" class="form-control start-time"
-                                        value="{{this}}" required>
+                        <div id="duration-blocks-wrapper">
+                            {{#if pkg.durations}}
+                            {{#each pkg.durations}}
+                            <div class="duration-block card mb-3 p-3" style="border:1px solid #d0d7de; border-radius:8px;" data-index="{{blockIndex}}">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong>Duration Block {{inc blockIndex}}</strong>
+                                    <button type="button" class="btn btn-danger btn-sm remove-duration-block">Remove</button>
                                 </div>
-                                <div class="col">
-                                    <input type="text" class="form-control end-time" readonly
-                                        placeholder="End time will appear here" required>
+                                <div class="row">
+                                    <div class="form-group col-md-4">
+                                        <label>Duration (hours) <span class="text-danger">*</span></label>
+                                        <select name="durations[{{blockIndex}}][duration]" class="form-control block-duration" required>
+                                            <option value="" disabled {{#unless duration}}selected{{/unless}}>Select</option>
+                                            <option value="8" {{#if (eq duration "8")}}selected{{/if}}>8 Hours</option>
+                                            <option value="10" {{#if (eq duration "10")}}selected{{/if}}>10 Hours</option>
+                                            <option value="12" {{#if (eq duration "12")}}selected{{/if}}>12 Hours</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        <label>Per Day Price <span class="text-danger">*</span></label>
+                                        <input type="number" name="durations[{{blockIndex}}][perDayPrice]" class="form-control" min="1" max="999999" value="{{perDayPrice}}" required>
+                                    </div>
                                 </div>
-                                <div class="col-auto">
-                                    <button type="button" class="remove-slot">&times;</button>
+                                <div class="form-group">
+                                    <label>Time Slots <span class="text-danger">*</span></label>
+                                    <div class="slot-wrapper">
+                                        {{#each startTimes}}
+                                        <div class="form-row align-items-center mb-2 time-slot-item">
+                                            <div class="col">
+                                                <input type="time" name="durations[{{../blockIndex}}][startTimes][]" class="form-control start-time" value="{{this}}" required>
+                                            </div>
+                                            <div class="col">
+                                                <input type="text" class="form-control end-time" readonly placeholder="End time will appear here">
+                                            </div>
+                                            <div class="col-auto">
+                                                <button type="button" class="remove-slot">&times;</button>
+                                            </div>
+                                        </div>
+                                        {{/each}}
+                                    </div>
+                                    <button type="button" class="btn btn-outline-success btn-sm mt-1 add-slot-btn">+ Add Slot</button>
                                 </div>
                             </div>
                             {{/each}}
+                            {{else}}
+                            <!-- default empty block -->
+                            <div class="duration-block card mb-3 p-3" style="border:1px solid #d0d7de; border-radius:8px;" data-index="0">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong>Duration Block 1</strong>
+                                    <button type="button" class="btn btn-danger btn-sm remove-duration-block">Remove</button>
+                                </div>
+                                <div class="row">
+                                    <div class="form-group col-md-4">
+                                        <label>Duration (hours) <span class="text-danger">*</span></label>
+                                        <select name="durations[0][duration]" class="form-control block-duration" required>
+                                            <option value="" disabled selected>Select</option>
+                                            <option value="8">8 Hours</option>
+                                            <option value="10">10 Hours</option>
+                                            <option value="12">12 Hours</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        <label>Per Day Price <span class="text-danger">*</span></label>
+                                        <input type="number" name="durations[0][perDayPrice]" class="form-control" min="1" max="999999" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Time Slots <span class="text-danger">*</span></label>
+                                    <div class="slot-wrapper"></div>
+                                    <button type="button" class="btn btn-outline-success btn-sm mt-1 add-slot-btn">+ Add Slot</button>
+                                </div>
+                            </div>
                             {{/if}}
                         </div>
-                        <button type="button" class="btn btn-success mt-2" id="add-slot">+ Add Slot</button>
                     </div>
                     <div class="form-group col-md-12">
                         <label>Features <span class="text-danger">*</span></label>
@@ -465,104 +504,25 @@
 </script>
 
 <script>
-    document.addEventListener("input", function (e) {
-        if (e.target.classList.contains("start-time")) {
-            const allTimes = Array.from(document.querySelectorAll(".start-time"))
-                .map(input => input.value)
-                .filter(val => val !== "");
-
-            const duplicates = allTimes.filter((time, idx, arr) => arr.indexOf(time) !== idx);
-
-            if (duplicates.includes(e.target.value)) {
-
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Duplicate Slot',
-                    text: 'This time slot is already added!',
-                    confirmButtonColor: '#3085d6',
-                    confirmButtonText: 'OK'
-                });
-                e.target.value = "";
-            }
-        }
-    });
-
-    document.addEventListener("click", function (e) {
-        if (e.target.classList.contains("remove-slot")) {
-            e.target.closest(".time-slot-item").remove();
-        }
-    });
-
-</script>
-
-<script>
-    function enforceMaxLength(input) {
-        if (input.value.length > 6) {
-            input.value = input.value.slice(0, 6);
+    // Show/hide shift dropdown based on package type
+    function toggleShiftGroup() {
+        const nameSelect = document.getElementById('name');
+        const shiftGroup = document.getElementById('shiftGroup');
+        const shiftSelect = document.getElementById('shift');
+        if (nameSelect.value === 'Japa/Moba' || nameSelect.value === 'Nurse') {
+            shiftGroup.style.display = 'block';
+            shiftSelect.required = true;
+        } else {
+            shiftGroup.style.display = 'none';
+            shiftSelect.required = false;
+            shiftSelect.value = '';
         }
     }
-
-    document.getElementById("price").addEventListener("input", function () {
-        enforceMaxLength(this);
-    });
-
-    document.getElementById("originalprice").addEventListener("input", function () {
-        enforceMaxLength(this);
-    });
+    document.getElementById('name').addEventListener('change', toggleShiftGroup);
+    document.addEventListener('DOMContentLoaded', toggleShiftGroup);
 </script>
 
-
-{{!-- script for generation of slots --}}
 <script>
-    const durationInput = document.getElementById('duration');
-    const slotWrapper = document.getElementById('time-slot-wrapper');
-    const addSlotBtn = document.getElementById('add-slot');
-
-    addSlotBtn.addEventListener('click', () => {
-        const div = document.createElement('div');
-        div.className = 'form-row align-items-center mb-2 time-slot-item';
-        div.innerHTML = `
-            <div class="col">
-                <input type="time" name="startTimes" class="form-control start-time">
-            </div>
-            <div class="col">
-                <input type="text" class="form-control end-time" readonly placeholder="End time will appear here">
-            </div>
-            <div class="col-auto">
-                <button type="button" class="remove-slot">&times;</button>
-            </div>
-        `;
-        slotWrapper.appendChild(div);
-    });
-
-    slotWrapper.addEventListener('click', (e) => {
-        if (e.target.classList.contains('remove-slot')) {
-            e.target.closest('.time-slot-item').remove();
-        }
-    });
-
-    slotWrapper.addEventListener('change', (e) => {
-        if (e.target.classList.contains('start-time')) {
-            const startInput = e.target;
-            const endInput = startInput.closest('.time-slot-item').querySelector('.end-time');
-            const duration = parseInt(durationInput.value);
-
-            if (!duration || !startInput.value) {
-                endInput.value = '';
-                return;
-            }
-
-            const [startHour, startMin] = startInput.value.split(':').map(Number);
-            const totalStartMinutes = startHour * 60 + startMin;
-            const totalEndMinutes = totalStartMinutes + duration * 60;
-            const endHour = Math.floor(totalEndMinutes / 60) % 24;
-            const endMin = totalEndMinutes % 60;
-
-            const formattedEnd = `${String(endHour).padStart(2, '0')}:${String(endMin).padStart(2, '0')}`;
-            endInput.value = convertTo12Hour(startInput.value) + ' - ' + convertTo12Hour(formattedEnd);
-        }
-    });
-
     function convertTo12Hour(time) {
         let [hour, minute] = time.split(':');
         hour = parseInt(hour);
@@ -570,27 +530,175 @@
         hour = hour % 12 || 12;
         return `${hour}:${minute}${ampm}`;
     }
-</script>
 
-<script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const duration = parseInt(document.getElementById("duration").value);
-        document.querySelectorAll(".time-slot-item").forEach(item => {
-            const startInput = item.querySelector(".start-time");
-            const endInput = item.querySelector(".end-time");
-            if (startInput.value && duration) {
-                const [startHour, startMin] = startInput.value.split(":").map(Number);
-                const totalStartMinutes = startHour * 60 + startMin;
-                const totalEndMinutes = totalStartMinutes + duration * 60;
-                const endHour = Math.floor(totalEndMinutes / 60) % 24;
-                const endMin = totalEndMinutes % 60;
+    function calcEndTime(startTime, durationHrs) {
+        if (!startTime || !durationHrs) return '';
+        const [h, m] = startTime.split(':').map(Number);
+        const endMins = h * 60 + m + parseInt(durationHrs) * 60;
+        const endH = Math.floor(endMins / 60) % 24;
+        const endM = endMins % 60;
+        const formattedEnd = `${String(endH).padStart(2,'0')}:${String(endM).padStart(2,'0')}`;
+        return convertTo12Hour(startTime) + ' - ' + convertTo12Hour(formattedEnd);
+    }
 
-                const formattedEnd = `${String(endHour).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`;
-                endInput.value = convertTo12Hour(startInput.value) + " - " + convertTo12Hour(formattedEnd);
+    function getBlockIndex(block) {
+        return block.getAttribute('data-index');
+    }
+
+    function reindexBlocks() {
+        document.querySelectorAll('.duration-block').forEach((block, i) => {
+            block.setAttribute('data-index', i);
+            block.querySelector('strong').textContent = `Duration Block ${i + 1}`;
+            // reindex duration select
+            const durSel = block.querySelector('.block-duration');
+            if (durSel) durSel.name = `durations[${i}][duration]`;
+            // reindex price
+            const priceInput = block.querySelector('input[type=number]');
+            if (priceInput) priceInput.name = `durations[${i}][perDayPrice]`;
+            // reindex time inputs
+            block.querySelectorAll('.start-time').forEach(inp => {
+                inp.name = `durations[${i}][startTimes][]`;
+            });
+        });
+    }
+
+    function attachBlockEvents(block) {
+        // Add slot button
+        block.querySelector('.add-slot-btn').addEventListener('click', () => {
+            const idx = getBlockIndex(block);
+            const wrapper = block.querySelector('.slot-wrapper');
+            const row = document.createElement('div');
+            row.className = 'form-row align-items-center mb-2 time-slot-item';
+            row.innerHTML = `
+                <div class="col">
+                    <input type="time" name="durations[${idx}][startTimes][]" class="form-control start-time" required>
+                </div>
+                <div class="col">
+                    <input type="text" class="form-control end-time" readonly placeholder="End time will appear here">
+                </div>
+                <div class="col-auto">
+                    <button type="button" class="remove-slot">&times;</button>
+                </div>`;
+            wrapper.appendChild(row);
+        });
+
+        // Remove slot
+        block.querySelector('.slot-wrapper').addEventListener('click', e => {
+            if (e.target.classList.contains('remove-slot')) {
+                e.target.closest('.time-slot-item').remove();
             }
+        });
+
+        // Compute end time on start-time change
+        block.addEventListener('change', e => {
+            if (e.target.classList.contains('start-time') || e.target.classList.contains('block-duration')) {
+                const durSel = block.querySelector('.block-duration');
+                block.querySelectorAll('.time-slot-item').forEach(item => {
+                    const st = item.querySelector('.start-time');
+                    const et = item.querySelector('.end-time');
+                    if (st && st.value) et.value = calcEndTime(st.value, durSel.value);
+                });
+            }
+        });
+
+        // Duplicate slot check within this block
+        block.addEventListener('input', e => {
+            if (e.target.classList.contains('start-time')) {
+                const times = Array.from(block.querySelectorAll('.start-time')).map(i => i.value).filter(v => v);
+                const dups = times.filter((t, idx, arr) => arr.indexOf(t) !== idx);
+                if (dups.includes(e.target.value)) {
+                    Swal.fire({ icon: 'warning', title: 'Duplicate Slot', text: 'This time slot is already added in this block!', confirmButtonColor: '#3085d6' });
+                    e.target.value = '';
+                }
+            }
+        });
+
+        // Remove block button
+        block.querySelector('.remove-duration-block').addEventListener('click', () => {
+            if (document.querySelectorAll('.duration-block').length === 1) {
+                Swal.fire({ icon: 'warning', text: 'At least one duration block is required.' });
+                return;
+            }
+            block.remove();
+            reindexBlocks();
+        });
+    }
+
+    // Add new duration block
+    document.getElementById('add-duration-block').addEventListener('click', () => {
+        const wrapper = document.getElementById('duration-blocks-wrapper');
+        const idx = wrapper.querySelectorAll('.duration-block').length;
+        const block = document.createElement('div');
+        block.className = 'duration-block card mb-3 p-3';
+        block.style = 'border:1px solid #d0d7de; border-radius:8px;';
+        block.setAttribute('data-index', idx);
+        block.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong>Duration Block ${idx + 1}</strong>
+                <button type="button" class="btn btn-danger btn-sm remove-duration-block">Remove</button>
+            </div>
+            <div class="row">
+                <div class="form-group col-md-4">
+                    <label>Duration (hours) <span class="text-danger">*</span></label>
+                    <select name="durations[${idx}][duration]" class="form-control block-duration" required>
+                        <option value="" disabled selected>Select</option>
+                        <option value="8">8 Hours</option>
+                        <option value="10">10 Hours</option>
+                        <option value="12">12 Hours</option>
+                    </select>
+                </div>
+                <div class="form-group col-md-4">
+                    <label>Per Day Price <span class="text-danger">*</span></label>
+                    <input type="number" name="durations[${idx}][perDayPrice]" class="form-control" min="1" max="999999" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Time Slots <span class="text-danger">*</span></label>
+                <div class="slot-wrapper"></div>
+                <button type="button" class="btn btn-outline-success btn-sm mt-1 add-slot-btn">+ Add Slot</button>
+            </div>`;
+        wrapper.appendChild(block);
+        attachBlockEvents(block);
+    });
+
+    // Init existing blocks on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.duration-block').forEach(block => {
+            attachBlockEvents(block);
+            // Populate end times for existing slots
+            const durSel = block.querySelector('.block-duration');
+            block.querySelectorAll('.time-slot-item').forEach(item => {
+                const st = item.querySelector('.start-time');
+                const et = item.querySelector('.end-time');
+                if (st && st.value && durSel && durSel.value) et.value = calcEndTime(st.value, durSel.value);
+            });
         });
     });
 
+    // Form submit validation for duration blocks
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const blocks = document.querySelectorAll('.duration-block');
+        if (blocks.length === 0) {
+            e.preventDefault();
+            Swal.fire({ icon: 'warning', text: 'At least one duration block is required.' });
+            return;
+        }
+        for (const block of blocks) {
+            const dur = block.querySelector('.block-duration').value;
+            const price = block.querySelector('input[type=number]').value;
+            const slots = block.querySelectorAll('.start-time');
+            if (!dur || !price) {
+                e.preventDefault();
+                Swal.fire({ icon: 'warning', text: 'Please fill in duration and price for all blocks.' });
+                return;
+            }
+            if (slots.length === 0) {
+                e.preventDefault();
+                Swal.fire({ icon: 'warning', text: 'Each duration block must have at least one time slot.' });
+                return;
+            }
+        }
+    });
 </script>
 
 {{!-- counters for name descriptiona nd features --}}
@@ -618,7 +726,6 @@
         refreshCounter();
     }
 
-    updateCounter(document.getElementById("name"), "nameCounter", 100);
 
 </script>
 
@@ -714,40 +821,7 @@
     document.addEventListener("DOMContentLoaded", attachCounters);
 </script>
 
-<script>
-    document.querySelector("form").addEventListener("submit", function (e) {
-        const slotWrapper = document.getElementById("time-slot-wrapper");
-        const slots = slotWrapper.querySelectorAll(".time-slot-item");
 
-        if (slots.length === 0) {
-            e.preventDefault();
-            alert("At least one time slot is required!");
-            return false;
-        }
-
-        let valid = true;
-        slots.forEach(slot => {
-            const startTime = slot.querySelector(".start-time").value;
-            if (!startTime) {
-                valid = false;
-            }
-        });
-
-        if (!valid) {
-            e.preventDefault();
-            alert("Please fill in all time slots.");
-            return false;
-        }
-    });
-</script>
-
-<script>
-    document.getElementById("perDayPrice").addEventListener("input", function () {
-        if (this.value.length > 6) {
-            this.value = this.value.slice(0, 6);
-        }
-    });
-</script>
 
 <script>
 (function () {

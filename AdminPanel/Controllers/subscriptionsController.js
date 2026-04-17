@@ -398,6 +398,186 @@ exports.getAvailableNurses = async (req, res) => {
 
 
 
+// ─── EMERGENCY REPLACE ──────────────────────────────────────────────────────
+
+exports.getEmergencyReplace = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const subscription = await CarePackageSubscription.findById(id)
+      .populate("userId", "profile.fullName")
+      .populate("babyId", "name")
+      .populate("carePackageId", "name");
+
+    if (!subscription) {
+      req.flash("error", "Subscription not found");
+      return res.redirect("/admin/allSubscriptions");
+    }
+
+    const slotAssignment = await SlotAssignment.findOne({ subscriptionId: id });
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // Find today's (or next upcoming) date entry that hasn't been checked out
+    let targetEntry = null;
+    if (slotAssignment) {
+      targetEntry = slotAssignment.dates.find(d => {
+        const dDate = new Date(d.date);
+        dDate.setHours(0, 0, 0, 0);
+        return dDate.getTime() === today.getTime() && !d.isCheckoutCompleted && !d.isPaused;
+      });
+      // fallback: next future uncompleted day
+      if (!targetEntry) {
+        targetEntry = slotAssignment.dates.find(d => {
+          const dDate = new Date(d.date);
+          dDate.setHours(0, 0, 0, 0);
+          return dDate >= today && !d.isCheckoutCompleted && !d.isPaused;
+        });
+      }
+    }
+
+    const allNurses = await Nurse.find({ isApproved: true });
+
+    res.render("emergencyReplace", {
+      subscription,
+      slotAssignment,
+      targetEntry: targetEntry ? {
+        date: targetEntry.date,
+        primaryNurseId: targetEntry.primaryNurse ? targetEntry.primaryNurse.toString() : null,
+        primaryNurseName: targetEntry.primaryNurseName || "Not Assigned",
+        timeSlot: targetEntry.timeSlot,
+      } : null,
+      allNurses,
+      success: req.flash("success"),
+      error: req.flash("error"),
+    });
+  } catch (err) {
+    console.error("Emergency Replace GET error:", err);
+    req.flash("error", "Something went wrong.");
+    res.redirect("/admin/allSubscriptions");
+  }
+};
+
+exports.processEmergencyReplace = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { newNurseId, targetDate } = req.body;
+
+    if (!newNurseId || !targetDate) {
+      req.flash("error", "Please select a nurse and date.");
+      return res.redirect(`/admin/subscription/${id}/emergency-replace`);
+    }
+
+    const subscription = await CarePackageSubscription.findById(id)
+      .populate("userId")
+      .populate("carePackageId", "name");
+
+    if (!subscription) {
+      req.flash("error", "Subscription not found.");
+      return res.redirect("/admin/allSubscriptions");
+    }
+
+    const slotAssignment = await SlotAssignment.findOne({ subscriptionId: id });
+    if (!slotAssignment) {
+      req.flash("error", "No slot assignment found for this subscription.");
+      return res.redirect(`/admin/subscription/${id}/emergency-replace`);
+    }
+
+    const replacementDate = new Date(targetDate);
+    replacementDate.setHours(0, 0, 0, 0);
+
+    const dateIndex = slotAssignment.dates.findIndex(d => {
+      const dDate = new Date(d.date);
+      dDate.setHours(0, 0, 0, 0);
+      return dDate.getTime() === replacementDate.getTime();
+    });
+
+    if (dateIndex === -1) {
+      req.flash("error", "No assignment found for the selected date.");
+      return res.redirect(`/admin/subscription/${id}/emergency-replace`);
+    }
+
+    const dateEntry = slotAssignment.dates[dateIndex];
+    const oldNurseId = dateEntry.primaryNurse ? dateEntry.primaryNurse.toString() : null;
+
+    const newNurse = await Nurse.findById(newNurseId);
+    if (!newNurse) {
+      req.flash("error", "Selected nurse not found.");
+      return res.redirect(`/admin/subscription/${id}/emergency-replace`);
+    }
+
+    // Update that specific date entry
+    slotAssignment.dates[dateIndex].primaryNurse = newNurseId;
+    slotAssignment.dates[dateIndex].primaryNurseName = newNurse.profile?.fullName || "N/A";
+    slotAssignment.dates[dateIndex].isAnotherNurseAssigned = true;
+    slotAssignment.dates[dateIndex].checkInOtp = generateOtp();
+    slotAssignment.markModified("dates");
+    await slotAssignment.save();
+
+    // Remove that date from old nurse's bookings
+    if (oldNurseId && oldNurseId !== newNurseId) {
+      await Booking.updateOne(
+        { nurseId: oldNurseId },
+        { $pull: { bookings: { date: replacementDate } } }
+      );
+    }
+
+    // Add that date to new nurse's bookings
+    let newNurseBooking = await Booking.findOne({ nurseId: newNurseId });
+    if (!newNurseBooking) {
+      newNurseBooking = new Booking({
+        nurseId: newNurseId,
+        bookings: [{ date: replacementDate, timeSlot: dateEntry.timeSlot, status: "booked" }],
+      });
+    } else {
+      newNurseBooking.bookings.push({ date: replacementDate, timeSlot: dateEntry.timeSlot, status: "booked" });
+    }
+    await newNurseBooking.save();
+
+    const user = subscription.userId;
+    const carePackage = subscription.carePackageId;
+    const dateStr = replacementDate.toDateString();
+
+    // Notify user
+    if (user?.fcmToken) {
+      const body = `Your care staff has been changed for ${dateStr}. ${newNurse.profile?.fullName || "A new nurse"} will be attending.`;
+      const title = "Staff Replacement Update";
+      const response = await sendPushNotification(
+        user._id, user.fcmToken, user.fcmTokenType, title, body,
+        { type: "emergencyReplace", role: "user", subscriptionId: id }
+      );
+      await notificationModel.create({
+        title, body,
+        recipients: [{ userId: user._id, fcmToken: user.fcmToken, fcmTokenType: user.fcmTokenType, responseId: response.responseId || null, read: false }],
+        status: response.success ? "sent" : "failed",
+      });
+    }
+
+    // Notify new nurse
+    if (newNurse?.fcmToken) {
+      const body = `You have been assigned as emergency replacement for ${user?.profile?.fullName || "a user"} on ${dateStr}. Package: ${carePackage?.name || "N/A"}.`;
+      const title = "Emergency Assignment";
+      const response = await sendPushNotification(
+        newNurse._id, newNurse.fcmToken, newNurse.fcmTokenType, title, body,
+        { type: "emergencyReplace", role: "nurse", subscriptionId: id }
+      );
+      await notificationModel.create({
+        title, body,
+        recipients: [{ userId: newNurse._id, fcmToken: newNurse.fcmToken, fcmTokenType: newNurse.fcmTokenType, responseId: response.responseId || null, read: false }],
+        status: response.success ? "sent" : "failed",
+      });
+    }
+
+    req.flash("success", `Nurse replaced successfully for ${dateStr}. Notifications sent.`);
+    res.redirect("/admin/allSubscriptions");
+
+  } catch (err) {
+    console.error("Emergency Replace POST error:", err);
+    req.flash("error", "Something went wrong during emergency replacement.");
+    res.redirect("/admin/allSubscriptions");
+  }
+};
+
 // exports.getAvailableNurses = async (req, res) => {
 //   try {
 //     const { startDate, endDate } = req.query;

@@ -32,7 +32,13 @@ const userSubscriptionSchema = new mongoose.Schema({
   canUpdateNurseVisit: { type: Boolean, default: true  },
   canUpdateNurseVisitCount:{ type: Number, default: 0 },
 
-  expiresAt: { type: Date }
+  expiresAt: { type: Date },
+
+  perDayPrice: { type: Number },
+  baseAmount: { type: Number },
+  gstPercent: { type: Number },
+  gstAmount: { type: Number },
+  totalAmount: { type: Number },
 }, { timestamps: true });
 
 module.exports = mongoose.model("UserSubscription", userSubscriptionSchema);
